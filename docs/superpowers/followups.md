@@ -109,7 +109,7 @@ Minor findings a review raised and the build did not act on. Each is a candidate
 
 DESIGN.md records the build as it is. These are left for the phase 5 quality pass; none changes what a visitor can do.
 
-- `components/sheet/action.tsx` has `transition-colors duration-100`, the only eased motion in the build; the motion grammar is held steps.
+- (Fixed with the motion pass.) `components/sheet/action.tsx` had `transition-colors duration-100`, the only eased motion in the build.
 - The strongest link in FIG. 03 is drawn in `--accent` at 3px; text and thin strokes are meant to use `--accent-ink`.
 - FIG. 03's lines are anti-aliased (diagonals between nodes); only its nodes are crisp.
 - The theme toggle's icon is a round half-disc, unlike the pixel-grid mark, arrow and markers.
@@ -124,4 +124,10 @@ DESIGN.md records the build as it is. These are left for the phase 5 quality pas
 - Design: he has designed since class 10 (first year of senior high school). The bio says that, with no number of years.
 - Old photographs: his call was "whatever is best"; both files are deleted from `public/images/`. They stay on the live site until this branch is deployed.
 - Still open: the read-through of the seven new case studies, a platform rate rule for the contact endpoint, a native read of the Indonesian copy.
+
+## Motion pass (2026-11-28, at the owner's request: "jangan lupa buat animasi animasinya")
+
+- Ruling: four moments were added, all in held steps and all CSS (no Framer, no motion library): the hero plots itself on page open, link arrows step forward on hover, the submit button ticks while sending and the sent check is drawn, and the footer wordmark prints row by row on entering view. Sections do not animate in as they scroll past: one authored entrance and quiet feedback, not a reveal on every block — cost if wrong: the owner may want more; each is one CSS block to extend.
+- Ruling: the first line of the hero statement is never animated, so the page's main content paints at once — cost if wrong: none for the visitor.
+- Not yet done: a review of the motion by a fresh reviewer; LCP has not been measured with the entrance in place (phase 5).
 

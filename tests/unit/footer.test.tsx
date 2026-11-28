@@ -44,4 +44,11 @@ describe('Footer', () => {
     const footer = renderFooter()
     expect(within(footer).getByText(new RegExp(`${new Date().getFullYear()} Ikrar Gempur Tirani`))).toBeInTheDocument()
   })
+
+  it('lets the wordmark print itself once when it scrolls into view', () => {
+    const footer = renderFooter()
+    const wordmark = footer.querySelector('[data-wordmark]') as HTMLElement
+    expect(wordmark.parentElement).toHaveAttribute('data-play', 'shown')
+    expect(wordmark.parentElement).toHaveClass('wordmark-field')
+  })
 })

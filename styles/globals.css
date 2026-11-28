@@ -417,6 +417,97 @@
 }
 
 /*
+ * The sheet plots itself. When the page opens, the parts of the hero marked
+ * data-plot arrive on their beat, 70 ms apart, with no fade: the rest of the
+ * statement, the sentence, the actions, the title block cell by cell, and the
+ * system figure plate by plate from the data up. It is CSS alone, so it runs
+ * and ends without JavaScript, and the first line of the statement is never
+ * held back. Under reduced motion every part is simply there.
+ */
+[data-plot] {
+  animation: plot-in 1ms linear calc(var(--plot) * 70ms) both;
+}
+
+/* Held at nothing through its delay, then shown. */
+@keyframes plot-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* The check that confirms a sent message is drawn cell by cell. */
+[data-marker='done'] rect {
+  animation: plot-in 1ms linear calc(var(--cell) * 45ms + 60ms) both;
+}
+
+/* The arrow of a link takes two steps forward under the pointer; the link itself does not move. */
+.arrow-step {
+  transition: transform 120ms steps(2, end);
+}
+
+a:hover .arrow-step,
+a:focus-visible .arrow-step {
+  transform: translateX(4px);
+}
+
+/* Three cells that light in turn while a message is on its way. */
+.send-ticks {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.send-ticks > span {
+  width: 4px;
+  height: 4px;
+  background: currentColor;
+  opacity: 0.3;
+  animation: send-tick 720ms step-end calc(var(--tick) * 240ms) infinite;
+}
+
+@keyframes send-tick {
+  0% {
+    opacity: 1;
+  }
+
+  33.4% {
+    opacity: 0.3;
+  }
+}
+
+/*
+ * The footer wordmark prints itself row by row, like a dot-matrix line, the
+ * first time it scrolls into view (components/sheet/played.tsx). On a phone it
+ * is three lines of seven rows; from 40rem it is one.
+ */
+[data-play='armed'] > .wordmark {
+  clip-path: inset(0 0 100% 0);
+}
+
+[data-play='entered'] > .wordmark {
+  animation: print-rows 630ms steps(21, end) both;
+}
+
+@media (min-width: 40rem) {
+  [data-play='entered'] > .wordmark {
+    animation: print-rows 420ms steps(7, end) both;
+  }
+}
+
+@keyframes print-rows {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/*
  * Changing the theme wipes the new one in over the old in coarse pixels, in
  * held steps like every other motion here. lib/theme/transition.ts marks
  * <html> and supplies one mask per step while the wipe runs; it starts no

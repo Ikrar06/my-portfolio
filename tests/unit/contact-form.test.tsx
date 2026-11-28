@@ -173,6 +173,21 @@ describe('ContactForm announcements', () => {
   })
 })
 
+describe('ContactForm while a message is on its way', () => {
+  it('shows a ticking indicator in the button without changing what the button is called', async () => {
+    const fetchMock = vi.fn().mockReturnValue(new Promise<Response>(() => {}))
+    const user = renderForm(fetchMock)
+    expect(document.querySelector('[data-sending-ticks]')).toBeNull()
+    await fillValid(user)
+    await user.click(screen.getByRole('button', { name: t.send }))
+    const button = screen.getByRole('button', { name: t.sending })
+    const ticks = button.querySelector('[data-sending-ticks]') as HTMLElement
+    expect(ticks).toHaveAttribute('aria-hidden', 'true')
+    expect(ticks.children).toHaveLength(3)
+    expect([...ticks.children].map((tick) => (tick as HTMLElement).style.getPropertyValue('--tick'))).toEqual(['0', '1', '2'])
+  })
+})
+
 describe('ContactForm messages', () => {
   it('marks a sent message as done and a failure as a problem, in more than words', async () => {
     const user = renderForm(reply({ success: true }))

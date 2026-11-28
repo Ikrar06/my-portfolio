@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react'
+
 type MarkerProps = { kind: 'problem' | 'done' }
 
 /** Cells of a 16-unit square, drawn two units wide so the glyph is aliased like the figures. */
@@ -28,8 +30,9 @@ export function Marker({ kind }: MarkerProps) {
       shapeRendering="crispEdges"
       className={`mt-[0.2em] size-4 shrink-0 ${kind === 'done' ? 'bg-accent fill-on-accent' : 'bg-fg fill-bg'}`}
     >
-      {GLYPH[kind].map(([x, y, width, height]) => (
-        <rect key={`${x}-${y}`} x={x} y={y} width={width} height={height} />
+      {GLYPH[kind].map(([x, y, width, height], cell) => (
+        // The check is drawn cell by cell, left to right; a problem is shown at once.
+        <rect key={`${x}-${y}`} x={x} y={y} width={width} height={height} style={kind === 'done' ? ({ '--cell': String(cell) } as CSSProperties) : undefined} />
       ))}
     </svg>
   )

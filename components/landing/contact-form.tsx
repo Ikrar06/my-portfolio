@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useState, type FormEvent } from 'react'
+import { useId, useState, type CSSProperties, type FormEvent } from 'react'
 import { useTranslations } from 'next-intl'
 import { actionClass } from '@/components/sheet/action'
 import { Marker } from '@/components/sheet/marker'
@@ -117,6 +117,13 @@ export function ContactForm() {
         <div className="flex flex-col items-start">
           <button type="submit" disabled={status === 'sending'} className={`${actionClass('primary')} disabled:cursor-progress disabled:border-line disabled:bg-surface disabled:text-muted`}>
             {status === 'sending' ? t('sending') : t('send')}
+            {status === 'sending' ? (
+              <span data-sending-ticks aria-hidden="true" className="send-ticks">
+                {[0, 1, 2].map((tick) => (
+                  <span key={tick} style={{ '--tick': String(tick) } as CSSProperties} />
+                ))}
+              </span>
+            ) : null}
           </button>
           {/* Always on the page, empty or not: a live region is only announced if it was there before its text. */}
           <p role="status" className={status === 'sent' ? `${NOTICE} mt-4` : NOTICE}>

@@ -99,4 +99,43 @@ describe('Hero', () => {
     expect(screen.getByRole('link', { name: id.hero.viewWork })).toBeInTheDocument()
     expect(screen.getByText(getFacts('id')[1].label)).toBeInTheDocument()
   })
+
+  describe('entrance', () => {
+    const plot = (element: Element | null) => (element?.hasAttribute('data-plot') ? Number(element.getAttribute('data-plot')) : null)
+
+    it('never holds back the first line of the statement', () => {
+      const { container } = renderHero()
+      const [lead, rest] = [...container.querySelectorAll('h1 > span.block')]
+      expect(plot(lead)).toBeNull()
+      expect(plot(container.querySelector('h1'))).toBeNull()
+      expect(plot(rest)).toBe(1)
+    })
+
+    it('plots the title block cell by cell, left to right, after the actions', () => {
+      const { container } = renderHero()
+      const cells = [...container.querySelectorAll('[data-fact]')].map(plot) as number[]
+      expect(cells).toHaveLength(5)
+      expect(cells).toEqual([...cells].sort((a, b) => a - b))
+      expect(new Set(cells).size).toBe(5)
+      const actions = plot(container.querySelector('a[data-variant="primary"]')?.parentElement ?? null) as number
+      expect(Math.min(...cells)).toBeGreaterThan(actions)
+    })
+
+    it('stacks the system from the data up', () => {
+      const { container } = renderHero()
+      const order = ['data', 'training', 'model', 'evaluation', 'serving', 'product'].map((layer) => plot(container.querySelector(`[data-plate="${layer}"]`)) as number)
+      expect(order).toEqual([...order].sort((a, b) => a - b))
+      expect(new Set(order).size).toBe(6)
+    })
+
+    it('is over within nine beats and carries each beat as the variable the animation reads', () => {
+      const { container } = renderHero()
+      const parts = [...container.querySelectorAll<HTMLElement | SVGElement>('[data-plot]')]
+      expect(parts.length).toBeGreaterThanOrEqual(14)
+      for (const part of parts) {
+        expect(Number(part.getAttribute('data-plot'))).toBeLessThanOrEqual(8)
+        expect(part.style.getPropertyValue('--plot')).toBe(part.getAttribute('data-plot'))
+      }
+    })
+  })
 })

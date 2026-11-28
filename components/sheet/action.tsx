@@ -9,7 +9,7 @@ type ActionProps = {
 }
 
 const BASE =
-  'inline-flex min-h-11 items-center justify-center gap-2 border px-5 font-mono text-label uppercase transition-colors duration-100'
+  'inline-flex min-h-11 items-center justify-center gap-2 border px-5 font-mono text-label uppercase'
 
 const VARIANT: Record<ActionProps['variant'], string> = {
   primary: 'border-accent bg-accent text-on-accent hover:border-fg hover:bg-fg hover:text-bg',

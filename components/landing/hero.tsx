@@ -1,6 +1,7 @@
 import { useLocale, useTranslations } from 'next-intl'
 import { ExplodedSystem } from '@/components/figure/exploded-system'
 import { TitleBlock } from '@/components/landing/title-block'
+import { plot } from '@/components/sheet/plot'
 import { Action } from '@/components/sheet/action'
 import { Frame } from '@/components/sheet/frame'
 import { CV_PATH, getFacts, NAME } from '@/data/profile'
@@ -23,10 +24,10 @@ export function Hero() {
             <h1 className="text-display text-balance">
               <span className="sr-only">{NAME}: </span>
               <span className="block">{t('statementLead')}</span>{' '}
-              <span className="block text-subtle">{t('statementRest')}</span>
+              <span className="block text-subtle" {...plot(1)}>{t('statementRest')}</span>
             </h1>
-            <p className="max-w-[46ch] text-lead text-muted text-pretty">{t('sentence')}</p>
-            <div className="flex flex-wrap gap-3">
+            <p className="max-w-[46ch] text-lead text-muted text-pretty" {...plot(2)}>{t('sentence')}</p>
+            <div className="flex flex-wrap gap-3" {...plot(3)}>
               <Action href="#work" variant="primary">
                 {t('viewWork')}
               </Action>
@@ -37,7 +38,7 @@ export function Hero() {
           </div>
           <ExplodedSystem />
         </div>
-        <TitleBlock facts={getFacts(locale)} label={t('factsLabel')} />
+        <TitleBlock facts={getFacts(locale)} label={t('factsLabel')} plotFrom={4} />
       </Frame>
     </section>
   )

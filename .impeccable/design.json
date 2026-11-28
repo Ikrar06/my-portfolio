@@ -384,6 +384,26 @@
         "name": "reduced-motion",
         "value": "@media (prefers-reduced-motion: reduce)",
         "purpose": "All of the above is off: figures are complete, FIG. 00 changes at once, the theme changes with no transition."
+      },
+      {
+        "name": "sheet-plot",
+        "value": "plot-in 1ms linear calc(var(--plot) * 70ms) both",
+        "purpose": "On page open the hero's parts arrive on beats 70ms apart with no fade; CSS only; the first line of the statement is never animated."
+      },
+      {
+        "name": "wordmark-print",
+        "value": "print-rows 420ms steps(7, end) both",
+        "purpose": "The footer wordmark prints row by row the first time it scrolls into view; 630ms in 21 steps below 40rem."
+      },
+      {
+        "name": "arrow-step",
+        "value": "transform 120ms steps(2, end)",
+        "purpose": "A link's arrow moves 4px in two steps on hover or focus; the link itself does not move."
+      },
+      {
+        "name": "send-tick",
+        "value": "send-tick 720ms step-end calc(var(--tick) * 240ms) infinite",
+        "purpose": "Three cells light in turn in the submit button while a message is being sent; the only loop on the site, and it ends with the request."
       }
     ],
     "breakpoints": [

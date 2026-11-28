@@ -1,3 +1,4 @@
+import { Played } from '@/components/sheet/played'
 import { CONTACT, NAME, PROFILES } from '@/data/profile'
 
 const WORDS = NAME.toUpperCase().split(' ')
@@ -9,13 +10,13 @@ export function Footer() {
   return (
     <footer className="border-t border-line">
       <div className="mx-auto max-w-[80rem] px-6 pt-16 md:px-10 md:pt-24">
-        <div className="wordmark-field">
+        <Played className="wordmark-field">
           <p data-wordmark aria-hidden="true" className="wordmark font-pixel text-fg">
             {WORDS.map((word) => (
               <span key={word}>{word}</span>
             ))}
           </p>
-        </div>
+        </Played>
         <div className="mt-10 flex flex-col gap-x-8 gap-y-1 border-t border-line py-4 text-[0.9375rem] text-muted sm:flex-row sm:items-center">
           <p className="mr-auto py-2.5">
             © {new Date().getFullYear()} {NAME}

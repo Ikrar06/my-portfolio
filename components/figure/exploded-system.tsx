@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { useTranslations } from 'next-intl'
 import { DotPattern } from '@/components/figure/dot-pattern'
+import { plot } from '@/components/sheet/plot'
 
 /**
  * Figure zero: an AI system drawn as a stack of plates, from the data at the
@@ -34,6 +35,8 @@ const LABEL_GAP = 20
 const centreY = (index: number) => PLATE.halfHeight + index * OPEN_STEP
 /** How far a plate sits from its open position while the figure is closed. */
 const restOffset = (index: number) => (MIDDLE - index) * (OPEN_STEP - CLOSED_STEP)
+/** The beat on which a plate arrives when the page opens: the stack is built from the data up. */
+const arrival = (index: number) => 2 + (LAYERS.length - 1 - index)
 const points = (pairs: ReadonlyArray<readonly [number, number]>) => pairs.map(([x, y]) => `${x},${y}`).join(' ')
 
 function Plate({ layer, index }: { layer: Layer; index: number }) {
@@ -45,7 +48,13 @@ function Plate({ layer, index }: { layer: Layer; index: number }) {
   const right = points([[CENTRE_X, y + h], [CENTRE_X + w, y], [CENTRE_X + w, y + t], [CENTRE_X, y + h + t]])
 
   return (
-    <g data-plate={layer} style={{ '--rest': restOffset(index) } as CSSProperties} className="stroke-fg" strokeWidth={1}>
+    <g
+      data-plate={layer}
+      data-plot={arrival(index)}
+      style={{ '--rest': restOffset(index), '--plot': String(arrival(index)) } as CSSProperties}
+      className="stroke-fg"
+      strokeWidth={1}
+    >
       <polygon points={left} className={isModel ? 'fill-accent' : 'fill-fg'} />
       <polygon points={right} className={isModel ? 'fill-accent' : 'fill-bg'} />
       {isModel ? null : <polygon points={right} fill="url(#exploded-side)" />}
@@ -99,7 +108,7 @@ export function ExplodedSystem() {
           })}
         </ol>
       </div>
-      <figcaption className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+      <figcaption className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1" {...plot(8)}>
         <span className="font-pixel text-figure text-fg">FIG. 00</span>
         <span className="font-mono text-data text-muted">{t('figureCaption')}</span>
         <span className="exploded-hint font-mono text-data text-subtle">{t('figureHint')}</span>

@@ -48,7 +48,7 @@ export function WorkEntry({ work, figure }: WorkEntryProps) {
 /** A right-pointing arrow drawn on a pixel grid, to match the mark and the wordmark. */
 export function Arrow() {
   return (
-    <svg viewBox="0 0 12 12" aria-hidden="true" shapeRendering="crispEdges" className="size-3 shrink-0 fill-current">
+    <svg viewBox="0 0 12 12" aria-hidden="true" shapeRendering="crispEdges" className="arrow-step size-3 shrink-0 fill-current">
       <path d="M0 5h8V3h1v1h1v1h1v2h-1v1H9v1H8V7H0z" />
     </svg>
   )
