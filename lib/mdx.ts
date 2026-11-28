@@ -1,8 +1,17 @@
-// lib/mdx.ts
 import fs from 'node:fs/promises'
-import path from 'node:path'
-import matter from 'gray-matter'
 import { compileMDX } from 'next-mdx-remote/rsc'
+import type { Locale } from '@/i18n/routing'
+import {
+  ContentFrontmatterError,
+  ContentSlugMismatchError,
+  contentLabel,
+  listContentFiles,
+  loadProjectIndex,
+  readFrontmatter,
+  resolveContentFile,
+  type ProjectIndexEntry,
+  type ProjectKind,
+} from './content/paths'
 
 /** ====== TYPES ====== */
 // Define the type for social media sections
@@ -142,144 +151,131 @@ export type ProjectMeta = {
   instagramUrl: string
   linkedinUrl: string
   featured: boolean
+  /** Language of the text that was actually loaded. */
+  locale: Locale
+  /** True when the requested language had no translation and English was used. */
+  isFallback: boolean
 }
 
-export type ShotMeta = ShotFrontmatter & { file: string }
+export type ShotMeta = ShotFrontmatter & { file: string; locale: Locale; isFallback: boolean }
 
-type Compiled<T> = {
+export type Compiled<T> = {
   meta: T
   content: React.ReactElement
 }
 
-/** ====== PATHS ====== */
-const ROOT = process.cwd()
-const CODING_PROJECTS_DIR = path.join(ROOT, 'content', 'coding-projects')
-const DESIGN_PROJECTS_DIR = path.join(ROOT, 'content', 'design-projects')
-const SHOTS_DIR = path.join(ROOT, 'content', 'shots')
+type LoadOptions = { featuredFirst?: boolean }
 
-/** Utils */
-async function listMdx(dir: string) {
-  try {
-    const files = await fs.readdir(dir)
-    return files.filter((f) => f.toLowerCase().endsWith('.mdx'))
-  } catch (error) {
-    console.warn(`Directory ${dir} tidak ditemukan:`, error)
-    return []
-  }
+type MetaContext = {
+  file: string
+  slug: string
+  kind: ProjectKind
+  locale: Locale
+  isFallback: boolean
 }
 
-async function read(filePath: string) {
-  return fs.readFile(filePath, 'utf8')
+const PROJECT_TYPE: Record<ProjectKind, ProjectMeta['projectType']> = {
+  projects: 'coding',
+  design: 'design',
 }
 
-/** Helper function to safely access array properties */
+const DEFAULT_MONTH = 12
+
 function ensureArray<T>(value: T[] | undefined): T[] {
   return Array.isArray(value) ? value : []
 }
 
-/** Helper function to safely access string properties */
 function ensureString(value: string | undefined): string {
   return typeof value === 'string' ? value : ''
 }
 
-/** Helper function to safely access socialMediaSections */
 function ensureSocialMediaSections(value: SocialMediaSection[] | undefined): SocialMediaSection[] {
-  if (!Array.isArray(value)) return []
-  
-  return value.map(section => ({
+  return ensureArray(value).map((section) => ({
     title: ensureString(section.title),
     description: ensureString(section.description),
     images: ensureArray(section.images),
-    captions: ensureArray(section.captions)
+    captions: ensureArray(section.captions),
   }))
 }
 
-/** ====== PROJECTS (LIST / META) ====== */
-
-// Helper to process files from a directory
-async function processProjectFiles(files: string[], directory: string, projectType: 'coding' | 'design'): Promise<ProjectMeta[]> {
-  const items: ProjectMeta[] = []
-
-  for (const file of files) {
-    try {
-      const full = path.join(directory, file)
-      const raw = await read(full)
-      const { data } = matter(raw)
-      const fm = data as Partial<ProjectFrontmatter>
-
-      if (!fm?.title || !fm?.summary) {
-        console.warn(`Project ${file} tidak memiliki title atau summary, dilewati`)
-        continue
-      }
-
-      const slug = ensureString(fm.slug) || file.replace(/\.mdx$/i, '')
-
-      const projectMeta: ProjectMeta = {
-        title: fm.title,
-        slug,
-        file,
-        projectType,
-        year: fm.year || new Date().getFullYear(),
-        month: fm.month || 12, // default December jika tidak ada
-        role: ensureString(fm.role),
-        tools: ensureArray(fm.tools),
-        skills: ensureArray(fm.skills),
-        tags: ensureArray(fm.tags),
-        category: ensureString(fm.category) || 'Uncategorized',
-        duration: ensureString(fm.duration),
-        team: ensureString(fm.team),
-        client: ensureString(fm.client),
-        organization: ensureString(fm.organization),
-        organizationType: ensureString(fm.organizationType),
-        organizationWork: fm.organizationWork || false,
-        competitionWork: fm.competitionWork || false,
-        competitionName: ensureString(fm.competitionName),
-        competitionCategory: ensureString(fm.competitionCategory),
-        eventWork: fm.eventWork || false,
-        eventName: ensureString(fm.eventName),
-        eventType: ensureString(fm.eventType),
-        eventRole: ensureString(fm.eventRole),
-        eventDuration: ensureString(fm.eventDuration),
-        eventLocation: ensureString(fm.eventLocation),
-        summary: fm.summary,
-        cover: ensureString(fm.cover),
-        final: ensureArray(fm.final),
-        applications: ensureArray(fm.applications),
-        explorations: ensureArray(fm.explorations),
-        socialPosts: ensureArray(fm.socialPosts),
-        socialMediaSections: ensureSocialMediaSections(fm.socialMediaSections),
-        campaigns: ensureArray(fm.campaigns),
-        brandMaterials: ensureArray(fm.brandMaterials),
-        eventMaterials: ensureArray(fm.eventMaterials),
-        eventDocumentation: ensureArray(fm.eventDocumentation),
-        eventPromotion: ensureArray(fm.eventPromotion),
-        metrics: ensureArray(fm.metrics),
-        credits: ensureArray(fm.credits),
-        challenges: ensureString(fm.challenges),
-        solutions: ensureString(fm.solutions),
-        impact: ensureString(fm.impact),
-        testimonial: fm.testimonial,
-        liveUrl: ensureString(fm.liveUrl),
-        githubUrl: ensureString(fm.githubUrl),
-        reportUrl: ensureString(fm.reportUrl),
-        behanceUrl: ensureString(fm.behanceUrl),
-        dribbbleUrl: ensureString(fm.dribbbleUrl),
-        instagramUrl: ensureString(fm.instagramUrl),
-        linkedinUrl: ensureString(fm.linkedinUrl),
-        featured: fm.featured || false
-      }
-
-      items.push(projectMeta)
-    } catch (error) {
-      console.error(`Error processing project file ${file}:`, error)
-      continue
-    }
+function organizationFields(fm: Partial<ProjectFrontmatter>) {
+  return {
+    organization: ensureString(fm.organization),
+    organizationType: ensureString(fm.organizationType),
+    organizationWork: fm.organizationWork === true,
+    competitionWork: fm.competitionWork === true,
+    competitionName: ensureString(fm.competitionName),
+    competitionCategory: ensureString(fm.competitionCategory),
+    eventWork: fm.eventWork === true,
+    eventName: ensureString(fm.eventName),
+    eventType: ensureString(fm.eventType),
+    eventRole: ensureString(fm.eventRole),
+    eventDuration: ensureString(fm.eventDuration),
+    eventLocation: ensureString(fm.eventLocation),
   }
-
-  return items
 }
 
-// Newest first by year then month; optionally featured projects first.
+function mediaFields(fm: Partial<ProjectFrontmatter>) {
+  return {
+    cover: ensureString(fm.cover),
+    final: ensureArray(fm.final),
+    applications: ensureArray(fm.applications),
+    explorations: ensureArray(fm.explorations),
+    socialPosts: ensureArray(fm.socialPosts),
+    socialMediaSections: ensureSocialMediaSections(fm.socialMediaSections),
+    campaigns: ensureArray(fm.campaigns),
+    brandMaterials: ensureArray(fm.brandMaterials),
+    eventMaterials: ensureArray(fm.eventMaterials),
+    eventDocumentation: ensureArray(fm.eventDocumentation),
+    eventPromotion: ensureArray(fm.eventPromotion),
+  }
+}
+
+function linkFields(fm: Partial<ProjectFrontmatter>) {
+  return {
+    liveUrl: ensureString(fm.liveUrl),
+    githubUrl: ensureString(fm.githubUrl),
+    reportUrl: ensureString(fm.reportUrl),
+    behanceUrl: ensureString(fm.behanceUrl),
+    dribbbleUrl: ensureString(fm.dribbbleUrl),
+    instagramUrl: ensureString(fm.instagramUrl),
+    linkedinUrl: ensureString(fm.linkedinUrl),
+  }
+}
+
+function toProjectMeta(fm: Partial<ProjectFrontmatter>, ctx: MetaContext): ProjectMeta {
+  return {
+    title: ensureString(fm.title),
+    slug: ctx.slug,
+    file: ctx.file,
+    projectType: PROJECT_TYPE[ctx.kind],
+    year: fm.year || new Date().getFullYear(),
+    month: fm.month || DEFAULT_MONTH,
+    role: ensureString(fm.role),
+    tools: ensureArray(fm.tools),
+    skills: ensureArray(fm.skills),
+    tags: ensureArray(fm.tags),
+    category: ensureString(fm.category) || 'Uncategorized',
+    duration: ensureString(fm.duration),
+    team: ensureString(fm.team),
+    client: ensureString(fm.client),
+    summary: ensureString(fm.summary),
+    metrics: ensureArray(fm.metrics),
+    credits: ensureArray(fm.credits),
+    challenges: ensureString(fm.challenges),
+    solutions: ensureString(fm.solutions),
+    impact: ensureString(fm.impact),
+    testimonial: fm.testimonial,
+    featured: fm.featured === true,
+    locale: ctx.locale,
+    isFallback: ctx.isFallback,
+    ...organizationFields(fm),
+    ...mediaFields(fm),
+    ...linkFields(fm),
+  }
+}
+
+/** Newest first by year then month; optionally featured projects first. */
 function sortProjects(items: readonly ProjectMeta[], featuredFirst: boolean): ProjectMeta[] {
   return [...items].sort((a, b) => {
     if (featuredFirst && a.featured !== b.featured) return a.featured ? -1 : 1
@@ -288,183 +284,102 @@ function sortProjects(items: readonly ProjectMeta[], featuredFirst: boolean): Pr
   })
 }
 
-/** Get all coding projects from coding-projects folder */
-export async function getCodingProjects(options: { featuredFirst?: boolean } = {}): Promise<ProjectMeta[]> {
-  const { featuredFirst = false } = options
-  const files = await listMdx(CODING_PROJECTS_DIR)
-  const items = await processProjectFiles(files, CODING_PROJECTS_DIR, 'coding')
-  return sortProjects(items, featuredFirst)
-}
+type LoadedProject = { meta: ProjectMeta; path: string }
 
-/** Get all design projects from design-projects folder */
-export async function getDesignProjects(options: { featuredFirst?: boolean } = {}): Promise<ProjectMeta[]> {
-  const { featuredFirst = false } = options
-  const files = await listMdx(DESIGN_PROJECTS_DIR)
-  const items = await processProjectFiles(files, DESIGN_PROJECTS_DIR, 'design')
-  return sortProjects(items, featuredFirst)
-}
+/** Reads one project for a language, falling back to English when untranslated. */
+async function loadProject(locale: Locale, entry: ProjectIndexEntry, root?: string): Promise<LoadedProject> {
+  const resolved = await resolveContentFile(locale, entry.kind, entry.file, root)
+  const loadedLocale: Locale = resolved.isFallback ? 'en' : locale
+  const label = contentLabel(loadedLocale, entry.kind, entry.file)
+  const fm = await readFrontmatter<ProjectFrontmatter>(resolved.path)
 
-/** Get all projects from both coding and design folders */
-export async function getAllProjects(options: { featuredFirst?: boolean } = {}): Promise<ProjectMeta[]> {
-  const { featuredFirst = false } = options
-
-  // Read from both directories
-  const [codingFiles, designFiles] = await Promise.all([
-    listMdx(CODING_PROJECTS_DIR),
-    listMdx(DESIGN_PROJECTS_DIR)
-  ])
-
-  const [codingItems, designItems] = await Promise.all([
-    processProjectFiles(codingFiles, CODING_PROJECTS_DIR, 'coding'),
-    processProjectFiles(designFiles, DESIGN_PROJECTS_DIR, 'design')
-  ])
-
-  const items = [...codingItems, ...designItems]
-  return sortProjects(items, featuredFirst)
-}
-
-export async function getProjectSlugs(): Promise<string[]> {
-  const items = await getAllProjects()
-  return items.map((p) => p.slug)
-}
-
-/** ====== PROJECT DETAIL (COMPILE MDX) ====== */
-export async function getProjectBySlug(
-  slug: string
-): Promise<Compiled<ProjectMeta>> {
-  // Try both directories
-  const directories = [CODING_PROJECTS_DIR, DESIGN_PROJECTS_DIR]
-  let full: string | null = null
-
-  // First try direct file name match
-  for (const dir of directories) {
-    const guess = path.join(dir, `${slug}.mdx`)
-    try {
-      await fs.access(guess)
-      full = guess
-      break
-    } catch {
-      // Continue to next directory
-    }
+  const missing = (['title', 'summary'] as const).filter((key) => !fm[key])
+  if (missing.length > 0) throw new ContentFrontmatterError(label, missing.join(', '))
+  if (typeof fm.slug === 'string' && fm.slug !== '' && fm.slug !== entry.slug) {
+    throw new ContentSlugMismatchError(label, entry.slug, fm.slug)
   }
 
-  // If not found by filename, search by frontmatter slug
-  if (!full) {
-    for (const dir of directories) {
-      const files = await listMdx(dir)
-      let found = false
-
-      for (const f of files) {
-        const raw = await read(path.join(dir, f))
-        const { data } = matter(raw)
-        if ((data as Partial<ProjectFrontmatter>).slug === slug) {
-          full = path.join(dir, f)
-          found = true
-          break
-        }
-      }
-
-      if (found) break
-    }
-  }
-
-  if (!full) {
-    throw new Error(`Project dengan slug "${slug}" tidak ditemukan`)
-  }
-
-  const source = await read(full)
-
-  // compileMDX: parseFrontmatter=true agar frontmatter diambil langsung
-  const { frontmatter, content } = await compileMDX<ProjectFrontmatter>({
-    source,
-    options: {
-      parseFrontmatter: true,
-    },
+  const meta = toProjectMeta(fm, {
+    file: entry.file,
+    slug: entry.slug,
+    kind: entry.kind,
+    locale: loadedLocale,
+    isFallback: resolved.isFallback,
   })
-
-  // Merge dengan default values dengan type safety
-  const meta: ProjectMeta = {
-    title: frontmatter.title || 'Untitled Project',
-    slug,
-    file: path.basename(full),
-    projectType: full.startsWith(CODING_PROJECTS_DIR) ? 'coding' : 'design',
-    year: frontmatter.year || new Date().getFullYear(),
-    month: frontmatter.month || 12, // default December jika tidak ada
-    role: ensureString(frontmatter.role),
-    tools: ensureArray(frontmatter.tools),
-    skills: ensureArray(frontmatter.skills),
-    tags: ensureArray(frontmatter.tags),
-    category: ensureString(frontmatter.category) || 'Uncategorized',
-    duration: ensureString(frontmatter.duration),
-    team: ensureString(frontmatter.team),
-    client: ensureString(frontmatter.client),
-    organization: ensureString(frontmatter.organization),
-    organizationType: ensureString(frontmatter.organizationType),
-    organizationWork: frontmatter.organizationWork || false,
-    competitionWork: frontmatter.competitionWork || false,
-    competitionName: ensureString(frontmatter.competitionName),
-    competitionCategory: ensureString(frontmatter.competitionCategory),
-    // ← ADD EVENT FIELDS
-    eventWork: frontmatter.eventWork || false,
-    eventName: ensureString(frontmatter.eventName),
-    eventType: ensureString(frontmatter.eventType),
-    eventRole: ensureString(frontmatter.eventRole),
-    eventDuration: ensureString(frontmatter.eventDuration),
-    eventLocation: ensureString(frontmatter.eventLocation),
-    summary: frontmatter.summary || '',
-    cover: ensureString(frontmatter.cover),
-    final: ensureArray(frontmatter.final),
-    applications: ensureArray(frontmatter.applications),
-    explorations: ensureArray(frontmatter.explorations),
-    socialPosts: ensureArray(frontmatter.socialPosts),
-    socialMediaSections: ensureSocialMediaSections(frontmatter.socialMediaSections),
-    campaigns: ensureArray(frontmatter.campaigns),
-    brandMaterials: ensureArray(frontmatter.brandMaterials),
-    // ← ADD EVENT-SPECIFIC ARRAYS
-    eventMaterials: ensureArray(frontmatter.eventMaterials),
-    eventDocumentation: ensureArray(frontmatter.eventDocumentation),
-    eventPromotion: ensureArray(frontmatter.eventPromotion),
-    metrics: ensureArray(frontmatter.metrics),
-    credits: ensureArray(frontmatter.credits),
-    challenges: ensureString(frontmatter.challenges),
-    solutions: ensureString(frontmatter.solutions),
-    impact: ensureString(frontmatter.impact),
-    testimonial: frontmatter.testimonial,
-    liveUrl: ensureString(frontmatter.liveUrl),
-    githubUrl: ensureString(frontmatter.githubUrl),
-    reportUrl: ensureString(frontmatter.reportUrl),
-    behanceUrl: ensureString(frontmatter.behanceUrl),
-    dribbbleUrl: ensureString(frontmatter.dribbbleUrl),
-    instagramUrl: ensureString(frontmatter.instagramUrl),
-    linkedinUrl: ensureString(frontmatter.linkedinUrl),
-    featured: frontmatter.featured || false
-  }
-
-  return { meta, content }
+  return { meta, path: resolved.path }
 }
 
-/** ====== SHOTS (LIST / META) ====== */
-export async function getAllShots(): Promise<ShotMeta[]> {
-  const files = await listMdx(SHOTS_DIR)
-  const items: ShotMeta[] = []
+async function loadProjects(
+  locale: Locale,
+  kinds: readonly ProjectKind[],
+  options: LoadOptions,
+  root?: string,
+): Promise<ProjectMeta[]> {
+  const index = await loadProjectIndex(root)
+  const wanted = index.filter((entry) => kinds.includes(entry.kind))
+  const loaded = await Promise.all(wanted.map((entry) => loadProject(locale, entry, root)))
+  return sortProjects(loaded.map((project) => project.meta), options.featuredFirst === true)
+}
 
-  for (const file of files) {
-    try {
-      const full = path.join(SHOTS_DIR, file)
-      const raw = await read(full)
-      const { data } = matter(raw)
-      const fm = data as Partial<ShotFrontmatter>
+/** Engineering case studies. */
+export function getCodingProjects(locale: Locale, options: LoadOptions = {}, root?: string): Promise<ProjectMeta[]> {
+  return loadProjects(locale, ['projects'], options, root)
+}
 
-      if (!fm?.title || typeof fm.year !== 'number' || !Array.isArray(fm.tags) || !Array.isArray(fm.images)) {
-        continue
+/** Design case studies. */
+export function getDesignProjects(locale: Locale, options: LoadOptions = {}, root?: string): Promise<ProjectMeta[]> {
+  return loadProjects(locale, ['design'], options, root)
+}
+
+/** Engineering and design case studies together. */
+export function getAllProjects(locale: Locale, options: LoadOptions = {}, root?: string): Promise<ProjectMeta[]> {
+  return loadProjects(locale, ['projects', 'design'], options, root)
+}
+
+/** Slugs of record for every case study, the same in every language. */
+export async function getProjectSlugs(root?: string): Promise<string[]> {
+  const index = await loadProjectIndex(root)
+  return index.map((entry) => entry.slug)
+}
+
+/**
+ * One case study with its compiled body, or null when nothing matches.
+ * Matches the slug first, then the file name, because old links used either.
+ */
+export async function getProjectBySlug(
+  locale: Locale,
+  slug: string,
+  root?: string,
+): Promise<Compiled<ProjectMeta> | null> {
+  const index = await loadProjectIndex(root)
+  const entry =
+    index.find((candidate) => candidate.slug === slug) ??
+    index.find((candidate) => candidate.file.replace(/\.mdx$/i, '') === slug)
+  if (!entry) return null
+
+  const project = await loadProject(locale, entry, root)
+  const source = await fs.readFile(project.path, 'utf8')
+  const { content } = await compileMDX({ source, options: { parseFrontmatter: true } })
+  return { meta: project.meta, content }
+}
+
+function isShot(fm: Partial<ShotFrontmatter>): fm is ShotFrontmatter {
+  return Boolean(fm.title) && typeof fm.year === 'number' && Array.isArray(fm.tags) && Array.isArray(fm.images)
+}
+
+/** Standalone design shots, newest first. */
+export async function getAllShots(locale: Locale, root?: string): Promise<ShotMeta[]> {
+  const files = await listContentFiles('shots', root)
+  const shots = await Promise.all(
+    files.map(async (file): Promise<ShotMeta> => {
+      const resolved = await resolveContentFile(locale, 'shots', file, root)
+      const loadedLocale: Locale = resolved.isFallback ? 'en' : locale
+      const fm = await readFrontmatter<ShotFrontmatter>(resolved.path)
+      if (!isShot(fm)) {
+        throw new ContentFrontmatterError(contentLabel(loadedLocale, 'shots', file), 'title, year, tags or images')
       }
-
-      items.push({ ...(fm as ShotFrontmatter), file })
-    } catch (error) {
-      console.error(`Error processing shot file ${file}:`, error)
-      continue
-    }
-  }
-
-  return [...items].sort((a, b) => b.year - a.year)
+      return { ...fm, file, locale: loadedLocale, isFallback: resolved.isFallback }
+    }),
+  )
+  return [...shots].sort((a, b) => b.year - a.year)
 }

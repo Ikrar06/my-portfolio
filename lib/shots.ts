@@ -1,3 +1,4 @@
+import type { Locale } from '@/i18n/routing'
 import type { ShotMeta } from './mdx'
 import { getAllShots as loadAllShots } from './mdx'
 
@@ -9,8 +10,12 @@ export type ShotListOptions = {
 }
 
 /** All shots, newest first. */
-export async function getAllShots(options: ShotListOptions = {}): Promise<ShotMeta[]> {
-  const items = await loadAllShots()
+export async function getAllShots(
+  locale: Locale,
+  options: ShotListOptions = {},
+  root?: string,
+): Promise<ShotMeta[]> {
+  const items = await loadAllShots(locale, root)
   return typeof options.limit === 'number' && options.limit > 0
     ? items.slice(0, options.limit)
     : items

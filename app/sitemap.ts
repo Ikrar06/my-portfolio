@@ -15,8 +15,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]
 
   const [codingProjects, designProjects] = await Promise.all([
-    getCodingProjects(),
-    getDesignProjects()
+    getCodingProjects('en'),
+    getDesignProjects('en')
   ])
 
   const codingRoutes: MetadataRoute.Sitemap = codingProjects.map((project) => ({

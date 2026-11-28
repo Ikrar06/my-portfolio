@@ -1,4 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import fs from 'node:fs/promises'
+import os from 'node:os'
+import path from 'node:path'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { ContentFrontmatterError, ContentSlugMismatchError } from '@/lib/content/paths'
 import {
   getAllProjects,
   getCodingProjects,
@@ -10,20 +14,20 @@ import { getAllShots } from '@/lib/shots'
 
 describe('content loaders', () => {
   it('loads the 9 engineering projects with unique slugs', async () => {
-    const projects = await getCodingProjects()
+    const projects = await getCodingProjects('en')
     expect(projects).toHaveLength(9)
     expect(new Set(projects.map((p) => p.slug)).size).toBe(9)
     expect(projects.every((p) => p.projectType === 'coding')).toBe(true)
   })
 
   it('loads the 6 design projects', async () => {
-    const projects = await getDesignProjects()
+    const projects = await getDesignProjects('en')
     expect(projects).toHaveLength(6)
     expect(projects.every((p) => p.projectType === 'design')).toBe(true)
   })
 
   it('gives every project a title, slug and summary', async () => {
-    const all = [...(await getCodingProjects()), ...(await getDesignProjects())]
+    const all = [...(await getCodingProjects('en')), ...(await getDesignProjects('en'))]
     for (const p of all) {
       expect(p.title, p.file).not.toBe('')
       expect(p.slug, p.file).not.toBe('')
@@ -32,59 +36,66 @@ describe('content loaders', () => {
   })
 
   it('loads the 8 shots', async () => {
-    expect(await getAllShots()).toHaveLength(8)
+    expect(await getAllShots('en')).toHaveLength(8)
   })
 })
 
 describe('project ordering', () => {
   it('lists newest first by year, then month', async () => {
-    const projects = await getAllProjects()
+    const projects = await getAllProjects('en')
     const stamps = projects.map((p) => p.year * 100 + p.month)
     expect(stamps).toEqual([...stamps].sort((a, b) => b - a))
   })
 
   it('puts featured projects first when asked', async () => {
-    const projects = await getAllProjects({ featuredFirst: true })
+    const projects = await getAllProjects('en', { featuredFirst: true })
     const firstPlain = projects.findIndex((p) => !p.featured)
     expect(firstPlain).toBeGreaterThan(0)
     expect(projects.slice(firstPlain).every((p) => !p.featured)).toBe(true)
   })
 
   it('honours a limit', async () => {
-    expect(await getAllProjects({ limit: 3 })).toHaveLength(3)
+    expect(await getAllProjects('en', { limit: 3 })).toHaveLength(3)
   })
 
   it('returns all 15 projects without a limit', async () => {
-    expect(await getAllProjects()).toHaveLength(15)
+    expect(await getAllProjects('en')).toHaveLength(15)
   })
 
   it('does not reorder the list it was given', async () => {
-    const first = await getAllProjects()
-    const second = await getAllProjects({ featuredFirst: true })
+    const first = await getAllProjects('en')
+    const second = await getAllProjects('en', { featuredFirst: true })
     expect(first).not.toBe(second)
-    expect(await getAllProjects()).toEqual(first)
+    expect(await getAllProjects('en')).toEqual(first)
   })
 })
 
 describe('getProjectBySlug', () => {
   it('finds a project by its frontmatter slug', async () => {
-    const { meta } = await getProjectBySlug('nyc-311-data-mining')
-    expect(meta.title).toContain('NYC 311')
-    expect(meta.projectType).toBe('coding')
+    const project = await getProjectBySlug('en', 'nyc-311-data-mining')
+    expect(project?.meta.title).toContain('NYC 311')
+    expect(project?.meta.projectType).toBe('coding')
   })
 
   it('finds a design project and labels it as design', async () => {
-    const { meta } = await getProjectBySlug('nexus-2024')
-    expect(meta.projectType).toBe('design')
+    const project = await getProjectBySlug('en', 'nexus-2024')
+    expect(project?.meta.projectType).toBe('design')
   })
 
   it('compiles the body', async () => {
-    const { content } = await getProjectBySlug('nyc-311-data-mining')
-    expect(content).toBeTruthy()
+    const project = await getProjectBySlug('en', 'nyc-311-data-mining')
+    expect(project?.content).toBeTruthy()
   })
 
-  it('rejects an unknown slug', async () => {
-    await expect(getProjectBySlug('does-not-exist')).rejects.toThrow()
+  it('returns null for an unknown slug', async () => {
+    expect(await getProjectBySlug('en', 'does-not-exist')).toBeNull()
+  })
+
+  it('finds a project by file name as well as by slug', async () => {
+    const byFile = await getProjectBySlug('en', 'nyc311')
+    const bySlug = await getProjectBySlug('en', 'nyc-311-data-mining')
+    expect(byFile?.meta.slug).toBe('nyc-311-data-mining')
+    expect(bySlug?.meta.slug).toBe('nyc-311-data-mining')
   })
 })
 
@@ -97,11 +108,77 @@ describe('getProjectSlugs', () => {
 
 describe('shots', () => {
   it('lists newest first', async () => {
-    const years = (await getAllShots()).map((s) => s.year)
+    const years = (await getAllShots('en')).map((s) => s.year)
     expect(years).toEqual([...years].sort((a, b) => b - a))
   })
 
   it('honours a limit', async () => {
-    expect(await getAllShots({ limit: 2 })).toHaveLength(2)
+    expect(await getAllShots('en', { limit: 2 })).toHaveLength(2)
+  })
+})
+
+describe('locale fallback', () => {
+  it('falls back to English for every Indonesian project today', async () => {
+    const projects = await getCodingProjects('id')
+    expect(projects).toHaveLength(9)
+    expect(projects.every((p) => p.isFallback && p.locale === 'en')).toBe(true)
+  })
+
+  it('marks English content as not a fallback', async () => {
+    const projects = await getCodingProjects('en')
+    expect(projects.every((p) => !p.isFallback && p.locale === 'en')).toBe(true)
+  })
+
+  it('falls back for shots too', async () => {
+    const shots = await getAllShots('id')
+    expect(shots).toHaveLength(8)
+    expect(shots.every((s) => s.isFallback && s.locale === 'en')).toBe(true)
+  })
+})
+
+describe('translated content', () => {
+  const doc = (title: string, slug: string) =>
+    `---\ntitle: "${title}"\nslug: "${slug}"\nsummary: "S"\nyear: 2026\n---\nBody\n`
+  let root: string
+
+  beforeAll(async () => {
+    root = await fs.mkdtemp(path.join(os.tmpdir(), 'content-locale-'))
+    for (const dir of ['en/projects', 'en/design', 'en/shots', 'id/projects', 'id/design', 'id/shots']) {
+      await fs.mkdir(path.join(root, dir), { recursive: true })
+    }
+    await fs.writeFile(path.join(root, 'en/projects/a.mdx'), doc('English A', 'a'))
+    await fs.writeFile(path.join(root, 'en/projects/b.mdx'), doc('English B', 'b'))
+    await fs.writeFile(path.join(root, 'id/projects/a.mdx'), doc('Indonesia A', 'a'))
+  })
+
+  afterAll(async () => {
+    await fs.rm(root, { recursive: true, force: true })
+  })
+
+  it('uses the translation where one exists and English elsewhere', async () => {
+    const projects = await getCodingProjects('id', {}, root)
+    const a = projects.find((p) => p.slug === 'a')
+    const b = projects.find((p) => p.slug === 'b')
+    expect(a).toMatchObject({ title: 'Indonesia A', locale: 'id', isFallback: false })
+    expect(b).toMatchObject({ title: 'English B', locale: 'en', isFallback: true })
+  })
+
+  it('loads a translated case study by slug', async () => {
+    const project = await getProjectBySlug('id', 'a', root)
+    expect(project?.meta).toMatchObject({ title: 'Indonesia A', locale: 'id', isFallback: false })
+  })
+
+  it('fails loudly when a translation changes the slug', async () => {
+    await fs.writeFile(path.join(root, 'id/projects/b.mdx'), doc('Indonesia B', 'b-berbeda'))
+    await expect(getCodingProjects('id', {}, root)).rejects.toThrow(ContentSlugMismatchError)
+    await expect(getCodingProjects('id', {}, root)).rejects.toThrow(/id\/projects\/b\.mdx/)
+    await fs.rm(path.join(root, 'id/projects/b.mdx'))
+  })
+
+  it('fails loudly when a file has no title or summary', async () => {
+    await fs.writeFile(path.join(root, 'en/projects/z.mdx'), '---\nslug: "z"\n---\nBody\n')
+    await expect(getCodingProjects('en', {}, root)).rejects.toThrow(ContentFrontmatterError)
+    await expect(getCodingProjects('en', {}, root)).rejects.toThrow(/en\/projects\/z\.mdx/)
+    await fs.rm(path.join(root, 'en/projects/z.mdx'))
   })
 })
