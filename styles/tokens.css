@@ -1,0 +1,31 @@
+/*
+ * Colour tokens. Dark is the base; `.light` (set on <html> by the theme
+ * switch) overrides it. Checked for WCAG AA by tests/unit/tokens.test.ts.
+ *
+ * --accent is a fill only. Text and thin strokes in the accent colour use
+ * --accent-ink. --line is decorative and exempt from contrast rules; anything
+ * a person must see to operate a control uses --subtle or stronger.
+ */
+:root {
+  --bg: #0A0A0A;
+  --surface: #141414;
+  --line: #2A2A2A;
+  --fg: #EDEDEA;
+  --muted: #A3A39E;
+  --subtle: #8A8A85;
+  --accent: #C6F54A;
+  --accent-ink: #C6F54A;
+  --on-accent: #0B0B0C;
+}
+
+.light {
+  --bg: #F6F5F0;
+  --surface: #ECEBE5;
+  --line: #D5D4CD;
+  --fg: #0B0B0C;
+  --muted: #55554F;
+  --subtle: #64645E;
+  --accent: #C6F54A;
+  --accent-ink: #3F6B00;
+  --on-accent: #0B0B0C;
+}
