@@ -1,9 +1,10 @@
 import { useLocale, useTranslations } from 'next-intl'
-import { StudyFigure } from '@/components/case-study/study-figure'
+import { DrawnFigure, StudyCover, hasDrawnFigure } from '@/components/case-study/study-figure'
 import { StudyFoot } from '@/components/case-study/study-foot'
 import { StudyExtras } from '@/components/case-study/study-gallery'
 import { StudyHeader } from '@/components/case-study/study-header'
-import { StudySummary } from '@/components/case-study/study-summary'
+import { StudyPoints, StudyStack } from '@/components/case-study/study-summary'
+import { BackArrow } from '@/components/landing/work-entry'
 import { Link } from '@/i18n/navigation'
 import type { Study, StudySection } from '@/lib/content/study'
 
@@ -26,11 +27,16 @@ export function CaseStudy({ study, section }: CaseStudyProps) {
   const tFallback = useTranslations('fallback')
   const pageLocale = useLocale()
   const { meta, headings } = study
+  const drawn = hasDrawnFigure(meta.slug)
 
   return (
     <article lang={meta.locale} className="mx-auto max-w-[80rem] px-6 pb-20 pt-4 md:px-10 md:pb-28">
       <p lang={pageLocale}>
-        <Link href={`/${section}`} className="inline-flex min-h-11 items-center font-mono text-label uppercase text-muted hover:text-fg">
+        <Link
+          href={`/${section}`}
+          className="group inline-flex min-h-11 items-center gap-2 text-[0.9375rem] text-fg underline decoration-line underline-offset-[0.3em] hover:decoration-fg"
+        >
+          <BackArrow />
           {t(`back.${section}`)}
         </Link>
       </p>
@@ -40,11 +46,25 @@ export function CaseStudy({ study, section }: CaseStudyProps) {
         </p>
       ) : null}
       <StudyHeader meta={meta} />
-      <StudySummary meta={meta} />
-      <StudyFigure slug={meta.slug} cover={study.cover} coverAlt={t('coverAlt', { title: meta.title })} />
+      {drawn ? (
+        <div className="mt-12 grid gap-x-10 gap-y-10 lg:grid-cols-12">
+          <div className="min-w-0 lg:col-span-7">
+            <DrawnFigure slug={meta.slug} />
+          </div>
+          <div className="lg:col-span-5">
+            <StudyPoints meta={meta} stacked />
+          </div>
+        </div>
+      ) : (
+        <div className="mt-12">
+          <StudyPoints meta={meta} />
+        </div>
+      )}
+      <StudyStack meta={meta} />
+      {drawn ? null : <StudyCover cover={study.cover} alt={t('coverAlt', { title: meta.title })} />}
       <div className="mt-14 grid gap-x-10 gap-y-8 lg:grid-cols-12">
         {headings.length > 0 ? (
-          <nav aria-label={t('toc')} lang={pageLocale} className="min-w-0 self-start lg:sticky lg:top-6 lg:col-span-3">
+          <nav aria-label={t('toc')} lang={pageLocale} className="min-w-0 self-start lg:sticky lg:top-6 lg:col-span-3 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto">
             <p aria-hidden="true" className="font-mono text-label uppercase text-subtle">
               {t('toc')}
             </p>

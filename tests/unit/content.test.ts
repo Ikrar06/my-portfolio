@@ -182,3 +182,16 @@ describe('translated content', () => {
     await fs.rm(path.join(root, 'en/projects/z.mdx'))
   })
 })
+
+describe('case-study bodies', () => {
+  it('carry no styling of their own: the template sets them, in both themes', async () => {
+    const fs = await import('node:fs')
+    const path = await import('node:path')
+    const offenders = ['projects', 'design'].flatMap((kind) => {
+      const dir = path.join(process.cwd(), 'content', 'en', kind)
+      return fs.readdirSync(dir).filter((file) => /className=|style=/.test(fs.readFileSync(path.join(dir, file), 'utf8'))).map((file) => `${kind}/${file}`)
+    })
+    expect(offenders).toEqual([])
+  })
+})
+

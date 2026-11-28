@@ -42,7 +42,24 @@ describe('CaseStudy', () => {
 
   it('leads back to the index of its section', async () => {
     await renderStudy('sulo')
-    expect(screen.getByRole('link', { name: t.back.project })).toHaveAttribute('href', '/project')
+    const back = screen.getByRole('link', { name: t.back.project })
+    expect(back).toHaveAttribute('href', '/project')
+    expect(back.className).not.toMatch(/uppercase/)
+    expect(back.className).toMatch(/underline/)
+    expect(back.querySelector('svg[aria-hidden="true"]')).not.toBeNull()
+  })
+
+  it('draws the rules of the fact block as cell borders, so an empty track is ground and not a slab of line colour', async () => {
+    await renderStudy('sulo')
+    const facts = screen.getByRole('group', { name: t.facts.label })
+    expect(facts.className).not.toMatch(/bg-line/)
+    expect(facts.querySelector('dl')?.className).not.toMatch(/gap-px/)
+  })
+
+  it('puts the arrow of a link on the way into the neighbouring studies', async () => {
+    await renderStudy('sulo')
+    const links = within(screen.getByRole('navigation', { name: t.foot.label })).getAllByRole('link')
+    for (const link of links) expect(link.querySelector('svg.arrow-step')).not.toBeNull()
   })
 
   it('shows a fact only when the study states it', async () => {
@@ -57,7 +74,8 @@ describe('CaseStudy', () => {
   it('states the problem, the approach and the result side by side, each only if written', async () => {
     const { study } = await renderStudy('sulo')
     const summary = screen.getByRole('region', { name: t.summary.label })
-    expect(within(summary).getByRole('heading', { name: t.summary.problem })).toBeInTheDocument()
+    expect(within(summary).getAllByRole('term').map((term) => term.textContent)).toEqual([t.summary.problem, t.summary.approach, t.summary.result])
+    expect(within(summary).queryByRole('heading')).toBeNull()
     expect(within(summary).getByText(study.meta.challenges)).toBeInTheDocument()
     expect(within(summary).getByText(study.meta.solutions)).toBeInTheDocument()
     expect(within(summary).getByText(study.meta.impact)).toBeInTheDocument()

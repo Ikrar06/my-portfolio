@@ -3,8 +3,9 @@ import { getDesignProjects } from '@/lib/projects'
 import { getAllShots } from '@/lib/shots'
 import { resolveImage, type ResolvedImage } from './images'
 
-export type ArchiveStudy = { slug: string; title: string; year: number; category: string; cover: ResolvedImage | null }
-export type ArchiveShot = { title: string; year: number; caption?: string; image: ResolvedImage }
+/** `locale` is the language the title and caption are written in, which on /id may still be English. */
+export type ArchiveStudy = { slug: string; title: string; year: number; category: string; locale: Locale; cover: ResolvedImage | null }
+export type ArchiveShot = { title: string; year: number; locale: Locale; caption?: string; image: ResolvedImage }
 export type DesignArchiveData = { studies: ArchiveStudy[]; shots: ArchiveShot[] }
 
 /**
@@ -21,13 +22,14 @@ export async function loadDesignArchive(locale: Locale, publicDir?: string): Pro
       title: project.title,
       year: project.year,
       category: project.category,
+      locale: project.locale,
       cover: project.cover ? await resolveImage(project.cover, publicDir) : null,
     })),
   )
   const pieces = await Promise.all(
     shots.map(async (shot): Promise<ArchiveShot[]> => {
       const image = shot.images[0] ? await resolveImage(shot.images[0], publicDir) : null
-      return image ? [{ title: shot.title, year: shot.year, ...(shot.caption ? { caption: shot.caption } : {}), image }] : []
+      return image ? [{ title: shot.title, year: shot.year, locale: shot.locale, ...(shot.caption ? { caption: shot.caption } : {}), image }] : []
     }),
   )
 

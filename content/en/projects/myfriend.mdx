@@ -74,50 +74,50 @@ Contact photos are compressed client-side before upload — resized to 512x512 a
 
 ## Testing Results
 
-<div className="overflow-x-auto my-6">
-  <table className="min-w-full border-collapse">
+<div>
+  <table>
     <thead>
-      <tr className="bg-gradient-to-r from-framer-blue/20 to-framer-blue-light/20 border-b border-white/20">
-        <th className="px-6 py-3 text-left text-sm font-semibold text-white">Scenario</th>
-        <th className="px-6 py-3 text-left text-sm font-semibold text-white">Result</th>
-        <th className="px-6 py-3 text-left text-sm font-semibold text-white">Notes</th>
+      <tr>
+        <th>Scenario</th>
+        <th>Result</th>
+        <th>Notes</th>
       </tr>
     </thead>
-    <tbody className="divide-y divide-white/10">
-      <tr className="hover:bg-white/5 transition-colors">
-        <td className="px-6 py-4 text-sm text-text-secondary">App foreground</td>
-        <td className="px-6 py-4 text-sm text-emerald-400 font-semibold">Pass</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">Layer 1 + 3</td>
+    <tbody>
+      <tr>
+        <td>App foreground</td>
+        <td>Pass</td>
+        <td>Layer 1 + 3</td>
       </tr>
-      <tr className="hover:bg-white/5 transition-colors">
-        <td className="px-6 py-4 text-sm text-text-secondary">App background</td>
-        <td className="px-6 py-4 text-sm text-emerald-400 font-semibold">Pass</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">Layer 3 guaranteed</td>
+      <tr>
+        <td>App background</td>
+        <td>Pass</td>
+        <td>Layer 3 guaranteed</td>
       </tr>
-      <tr className="hover:bg-white/5 transition-colors">
-        <td className="px-6 py-4 text-sm text-text-secondary">App terminated</td>
-        <td className="px-6 py-4 text-sm text-emerald-400 font-semibold">Pass</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">Layer 2 + 3</td>
+      <tr>
+        <td>App terminated</td>
+        <td>Pass</td>
+        <td>Layer 2 + 3</td>
       </tr>
-      <tr className="hover:bg-white/5 transition-colors">
-        <td className="px-6 py-4 text-sm text-text-secondary">Do Not Disturb</td>
-        <td className="px-6 py-4 text-sm text-emerald-400 font-semibold">Pass</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">Alarm stream bypasses</td>
+      <tr>
+        <td>Do Not Disturb</td>
+        <td>Pass</td>
+        <td>Alarm stream bypasses</td>
       </tr>
-      <tr className="hover:bg-white/5 transition-colors">
-        <td className="px-6 py-4 text-sm text-text-secondary">Phone locked</td>
-        <td className="px-6 py-4 text-sm text-emerald-400 font-semibold">Pass</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">Full-screen intent</td>
+      <tr>
+        <td>Phone locked</td>
+        <td>Pass</td>
+        <td>Full-screen intent</td>
       </tr>
-      <tr className="hover:bg-white/5 transition-colors">
-        <td className="px-6 py-4 text-sm text-text-secondary">Battery saver</td>
-        <td className="px-6 py-4 text-sm text-emerald-400 font-semibold">Pass</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">exactAllowWhileIdle</td>
+      <tr>
+        <td>Battery saver</td>
+        <td>Pass</td>
+        <td>exactAllowWhileIdle</td>
       </tr>
-      <tr className="hover:bg-white/5 transition-colors">
-        <td className="px-6 py-4 text-sm text-text-secondary">Network offline</td>
-        <td className="px-6 py-4 text-sm text-amber-400 font-semibold">Partial</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">Scheduled alarms continue</td>
+      <tr>
+        <td>Network offline</td>
+        <td>Partial</td>
+        <td>Scheduled alarms continue</td>
       </tr>
     </tbody>
   </table>

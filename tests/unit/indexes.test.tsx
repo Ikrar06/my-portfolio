@@ -3,6 +3,7 @@ import { render, screen, within } from '@testing-library/react'
 import { NextIntlClientProvider } from 'next-intl'
 import { describe, expect, it, vi } from 'vitest'
 import en from '@/messages/en.json'
+import id from '@/messages/id.json'
 import { DesignArchive } from '@/components/case-study/design-archive'
 import { ProjectList } from '@/components/case-study/project-list'
 import { loadDesignArchive } from '@/lib/content/archive'
@@ -38,6 +39,7 @@ describe('ProjectList', () => {
       expect(link).toHaveTextContent(String(projects[index].year))
       if (projects[index].category) expect(link).toHaveTextContent(projects[index].category)
     })
+    for (const link of links) expect(link.innerHTML).not.toMatch(/line-clamp/)
     const years = projects.map((project) => project.year)
     expect(years).toEqual([...years].sort((a, b) => b - a))
   })
@@ -62,12 +64,25 @@ describe('DesignArchive', () => {
       expect(link).toHaveTextContent(archive.studies[index].title)
       expect(link).toHaveTextContent(String(archive.studies[index].year))
     })
+    for (const link of links) expect(link.querySelector('svg.arrow-step')).not.toBeNull()
     const shots = screen.getByRole('list', { name: en.index.shots })
     expect(within(shots).getAllByRole('listitem')).toHaveLength(archive.shots.length)
-    for (const image of container.querySelectorAll('img')) {
-      expect(image.getAttribute('alt')).toMatch(/\S/)
-      expect(Number(image.getAttribute('width'))).toBeGreaterThan(0)
-    }
+    for (const image of container.querySelectorAll('img')) expect(Number(image.getAttribute('width'))).toBeGreaterThan(0)
+    // A cover sits inside a link that already carries the title, so it is decoration; a single piece is described.
+    for (const cover of studies.querySelectorAll('img')) expect(cover).toHaveAttribute('alt', '')
+    for (const piece of shots.querySelectorAll('img')) expect(piece.getAttribute('alt')).toMatch(/\S/)
     expect(within(shots).getByText(archive.shots[0].title)).toBeInTheDocument()
   })
+
+  it('marks untranslated titles and captions as English on the Indonesian archive', async () => {
+    const archive = await loadDesignArchive('id')
+    render(
+      <NextIntlClientProvider locale="id" messages={id}>
+        <DesignArchive title={id.pages.designIndex} lead={id.index.designLead} archive={archive} />
+      </NextIntlClientProvider>,
+    )
+    for (const link of within(screen.getByRole('list', { name: id.index.studies })).getAllByRole('link')) expect(link).toHaveAttribute('lang', 'en')
+    for (const piece of within(screen.getByRole('list', { name: id.index.shots })).getAllByRole('listitem')) expect(piece).toHaveAttribute('lang', 'en')
+  })
 })
+

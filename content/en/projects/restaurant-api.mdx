@@ -51,34 +51,34 @@ Seven normalized entities: Users, Categories, MenuItems, Tables, Orders, OrderIt
 
 **Role-based access control** spans 30+ endpoints across three roles:
 
-<div className="overflow-x-auto my-6">
-  <table className="min-w-full border-collapse">
+<div>
+  <table>
     <thead>
-      <tr className="bg-gradient-to-r from-framer-blue/20 to-framer-blue-light/20 border-b border-white/20">
-        <th className="px-6 py-3 text-left text-sm font-semibold text-white">Role</th>
-        <th className="px-6 py-3 text-left text-sm font-semibold text-white">Permissions</th>
-        <th className="px-6 py-3 text-left text-sm font-semibold text-white">Restrictions</th>
+      <tr>
+        <th>Role</th>
+        <th>Permissions</th>
+        <th>Restrictions</th>
       </tr>
     </thead>
-    <tbody className="divide-y divide-white/10">
-      <tr className="hover:bg-white/5 transition-colors">
-        <td className="px-6 py-4 text-sm font-semibold text-blue-400">CUSTOMER</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">
+    <tbody>
+      <tr>
+        <td>CUSTOMER</td>
+        <td>
           Create orders<br/>
           View own orders<br/>
           Cancel PENDING orders<br/>
           Write reviews (for completed orders)<br/>
           Update/delete own reviews
         </td>
-        <td className="px-6 py-4 text-sm text-amber-400">
+        <td>
           Cannot see other users' orders<br/>
           Cannot modify menu/categories/tables<br/>
           Cannot change order status beyond cancel
         </td>
       </tr>
-      <tr className="hover:bg-white/5 transition-colors">
-        <td className="px-6 py-4 text-sm font-semibold text-emerald-400">STAFF</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">
+      <tr>
+        <td>STAFF</td>
+        <td>
           All CUSTOMER permissions<br/>
           View all orders<br/>
           Update order status (follow workflow)<br/>
@@ -86,16 +86,16 @@ Seven normalized entities: Users, Categories, MenuItems, Tables, Orders, OrderIt
           Create/update menu items<br/>
           Update table status
         </td>
-        <td className="px-6 py-4 text-sm text-amber-400">
+        <td>
           Cannot delete menu items<br/>
           Cannot delete categories/tables<br/>
           Cannot delete orders<br/>
           Cannot delete other users' reviews
         </td>
       </tr>
-      <tr className="hover:bg-white/5 transition-colors">
-        <td className="px-6 py-4 text-sm font-semibold text-purple-400">ADMIN</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">
+      <tr>
+        <td>ADMIN</td>
+        <td>
           All STAFF permissions<br/>
           Full CRUD on categories<br/>
           Delete menu items<br/>
@@ -104,7 +104,7 @@ Seven normalized entities: Users, Categories, MenuItems, Tables, Orders, OrderIt
           Delete any review<br/>
           View system-wide statistics
         </td>
-        <td className="px-6 py-4 text-sm text-amber-400">
+        <td>
           Can only delete orders with status CANCELLED<br/>
           (data retention policy)
         </td>
@@ -125,52 +125,52 @@ PENDING → CONFIRMED → PREPARING → READY → COMPLETED
 CANCELLED
 ```
 
-<div className="overflow-x-auto my-6">
-  <table className="min-w-full border-collapse">
+<div>
+  <table>
     <thead>
-      <tr className="bg-gradient-to-r from-framer-blue/20 to-framer-blue-light/20 border-b border-white/20">
-        <th className="px-6 py-3 text-left text-sm font-semibold text-white">Current Status</th>
-        <th className="px-6 py-3 text-left text-sm font-semibold text-white">Allowed Transitions</th>
-        <th className="px-6 py-3 text-left text-sm font-semibold text-white">Who Can Transition</th>
-        <th className="px-6 py-3 text-left text-sm font-semibold text-white">Side Effects</th>
+      <tr>
+        <th>Current Status</th>
+        <th>Allowed Transitions</th>
+        <th>Who Can Transition</th>
+        <th>Side Effects</th>
       </tr>
     </thead>
-    <tbody className="divide-y divide-white/10">
-      <tr className="hover:bg-white/5 transition-colors">
-        <td className="px-6 py-4 text-sm font-mono text-blue-400">PENDING</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">CONFIRMED, CANCELLED</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">STAFF/ADMIN (confirm), CUSTOMER (cancel)</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">If DINE_IN: set table status to OCCUPIED</td>
+    <tbody>
+      <tr>
+        <td>PENDING</td>
+        <td>CONFIRMED, CANCELLED</td>
+        <td>STAFF/ADMIN (confirm), CUSTOMER (cancel)</td>
+        <td>If DINE_IN: set table status to OCCUPIED</td>
       </tr>
-      <tr className="hover:bg-white/5 transition-colors">
-        <td className="px-6 py-4 text-sm font-mono text-emerald-400">CONFIRMED</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">PREPARING, CANCELLED</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">STAFF/ADMIN</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">None</td>
+      <tr>
+        <td>CONFIRMED</td>
+        <td>PREPARING, CANCELLED</td>
+        <td>STAFF/ADMIN</td>
+        <td>None</td>
       </tr>
-      <tr className="hover:bg-white/5 transition-colors">
-        <td className="px-6 py-4 text-sm font-mono text-amber-400">PREPARING</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">READY, CANCELLED</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">STAFF/ADMIN</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">None</td>
+      <tr>
+        <td>PREPARING</td>
+        <td>READY, CANCELLED</td>
+        <td>STAFF/ADMIN</td>
+        <td>None</td>
       </tr>
-      <tr className="hover:bg-white/5 transition-colors">
-        <td className="px-6 py-4 text-sm font-mono text-purple-400">READY</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">COMPLETED, CANCELLED</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">STAFF/ADMIN</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">None</td>
+      <tr>
+        <td>READY</td>
+        <td>COMPLETED, CANCELLED</td>
+        <td>STAFF/ADMIN</td>
+        <td>None</td>
       </tr>
-      <tr className="hover:bg-white/5 transition-colors">
-        <td className="px-6 py-4 text-sm font-mono text-emerald-500">COMPLETED</td>
-        <td className="px-6 py-4 text-sm text-red-400">None (terminal state)</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">N/A</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">Set table status to AVAILABLE, unlock review permissions</td>
+      <tr>
+        <td>COMPLETED</td>
+        <td>None (terminal state)</td>
+        <td>N/A</td>
+        <td>Set table status to AVAILABLE, unlock review permissions</td>
       </tr>
-      <tr className="hover:bg-white/5 transition-colors">
-        <td className="px-6 py-4 text-sm font-mono text-red-400">CANCELLED</td>
-        <td className="px-6 py-4 text-sm text-red-400">None (terminal state)</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">N/A</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">Set table status to AVAILABLE</td>
+      <tr>
+        <td>CANCELLED</td>
+        <td>None (terminal state)</td>
+        <td>N/A</td>
+        <td>Set table status to AVAILABLE</td>
       </tr>
     </tbody>
   </table>

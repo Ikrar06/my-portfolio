@@ -1,4 +1,5 @@
 import { useLocale, useTranslations } from 'next-intl'
+import { Arrow } from '@/components/landing/work-entry'
 import { Link } from '@/i18n/navigation'
 import type { Neighbour, StudySection } from '@/lib/content/study'
 
@@ -25,8 +26,11 @@ export function StudyFoot({ section, previous, next, titleLocale }: StudyFootPro
         <span lang={pageLocale} className="font-mono text-label uppercase text-subtle">
           {t(direction)}
         </span>
-        <span lang={titleLocale} className="text-heading underline decoration-line underline-offset-[0.25em] group-hover:decoration-fg">
-          {neighbour.title}
+        <span className={`flex items-baseline gap-3 ${direction === 'next' ? 'sm:flex-row-reverse' : ''}`}>
+          <span lang={titleLocale} className="text-heading underline decoration-line underline-offset-[0.25em] group-hover:decoration-fg">
+            {neighbour.title}
+          </span>
+          <Arrow />
         </span>
       </Link>
     ) : (

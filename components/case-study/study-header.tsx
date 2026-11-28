@@ -27,14 +27,15 @@ export function StudyHeader({ meta }: { meta: ProjectMeta }) {
 
   return (
     <Frame>
-      <header className="px-4 pb-8 pt-7 md:px-5 md:pb-10">
-        <h1 className="max-w-[24ch] text-title text-balance">{meta.title}</h1>
-        {meta.summary ? <p className="mt-5 max-w-[54ch] text-lead text-muted text-pretty">{meta.summary}</p> : null}
+      <header className="grid gap-x-10 gap-y-5 px-4 pb-8 pt-7 md:px-5 md:pb-10 lg:grid-cols-12 lg:items-end">
+        <h1 className="text-title text-balance lg:col-span-7">{meta.title}</h1>
+        {meta.summary ? <p className="max-w-[54ch] text-lead text-muted text-pretty lg:col-span-5">{meta.summary}</p> : null}
       </header>
-      <div role="group" aria-label={t('label')} lang={pageLocale} className="border-t border-line bg-line">
-        <dl className="study-facts grid gap-px">
+      {/* Each cell draws its own top and left rule; the block clips the outer ones, so an empty track is plain ground. */}
+      <div role="group" aria-label={t('label')} lang={pageLocale} className="overflow-hidden border-t border-line">
+        <dl className="study-facts -ml-px -mt-px grid">
           {facts.map((fact) => (
-            <div key={fact} data-fact={fact} className="bg-bg px-4 py-4 md:px-5">
+            <div key={fact} data-fact={fact} className="border-l border-t border-line px-4 py-4 md:px-5">
               <dt className="font-mono text-label uppercase text-subtle">{t(fact)}</dt>
               <dd lang={meta.locale} className="mt-1.5 text-[0.9375rem] leading-snug text-fg text-pretty">
                 {values[fact]}

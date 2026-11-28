@@ -45,30 +45,30 @@ An agent-based modeling (ABM) study simulating an e-commerce marketplace with **
 
 ### Key Findings
 
-<div className="overflow-x-auto my-6">
-  <table className="min-w-full border-collapse">
+<div>
+  <table>
     <thead>
-      <tr className="bg-gradient-to-r from-framer-blue/20 to-framer-blue-light/20 border-b border-white/20">
-        <th className="px-6 py-3 text-left text-sm font-semibold text-white">Research Question</th>
-        <th className="px-6 py-3 text-left text-sm font-semibold text-white">Key Result</th>
+      <tr>
+        <th>Research Question</th>
+        <th>Key Result</th>
       </tr>
     </thead>
-    <tbody className="divide-y divide-white/10">
-      <tr className="hover:bg-white/5 transition-colors">
-        <td className="px-6 py-4 text-sm font-semibold text-white">RQ1: BudgetBeats (Low Quality)</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">0% to 54% conversion (+54pp, Chi-Square = 121.30, p less than 0.0001)</td>
+    <tbody>
+      <tr>
+        <td>RQ1: BudgetBeats (Low Quality)</td>
+        <td>0% to 54% conversion (+54pp, Chi-Square = 121.30, p less than 0.0001)</td>
       </tr>
-      <tr className="hover:bg-white/5 transition-colors">
-        <td className="px-6 py-4 text-sm font-semibold text-white">RQ1: ClearSound (Low-Medium)</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">0% to 72% conversion (+72pp, Chi-Square = 177.35, p less than 0.0001)</td>
+      <tr>
+        <td>RQ1: ClearSound (Low-Medium)</td>
+        <td>0% to 72% conversion (+72pp, Chi-Square = 177.35, p less than 0.0001)</td>
       </tr>
-      <tr className="hover:bg-white/5 transition-colors">
-        <td className="px-6 py-4 text-sm font-semibold text-white">RQ2: Most Vulnerable</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">Careful: +95pp, Impulsive: +92.5pp</td>
+      <tr>
+        <td>RQ2: Most Vulnerable</td>
+        <td>Careful: +95pp, Impulsive: +92.5pp</td>
       </tr>
-      <tr className="hover:bg-white/5 transition-colors">
-        <td className="px-6 py-4 text-sm font-semibold text-white">RQ2: Least Vulnerable</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">Skeptical: +40.44pp (2.3x less vulnerable)</td>
+      <tr>
+        <td>RQ2: Least Vulnerable</td>
+        <td>Skeptical: +40.44pp (2.3x less vulnerable)</td>
       </tr>
     </tbody>
   </table>
@@ -95,37 +95,37 @@ Attacks follow a **burst + maintenance** timeline: baseline (iterations 1–3, g
 
 Chi-Square tests on the two targeted products:
 
-<div className="overflow-x-auto my-6">
-  <table className="min-w-full border-collapse">
+<div>
+  <table>
     <thead>
-      <tr className="bg-gradient-to-r from-framer-blue/20 to-framer-blue-light/20 border-b border-white/20">
-        <th className="px-6 py-3 text-left text-sm font-semibold text-white">Product</th>
-        <th className="px-6 py-3 text-left text-sm font-semibold text-white">Baseline Conv</th>
-        <th className="px-6 py-3 text-left text-sm font-semibold text-white">Attack Conv</th>
-        <th className="px-6 py-3 text-left text-sm font-semibold text-white">Increase</th>
-        <th className="px-6 py-3 text-left text-sm font-semibold text-white">Chi-Square</th>
-        <th className="px-6 py-3 text-left text-sm font-semibold text-white">p-value</th>
-        <th className="px-6 py-3 text-left text-sm font-semibold text-white">Cramér's V</th>
+      <tr>
+        <th>Product</th>
+        <th>Baseline Conv</th>
+        <th>Attack Conv</th>
+        <th>Increase</th>
+        <th>Chi-Square</th>
+        <th>p-value</th>
+        <th>Cramér's V</th>
       </tr>
     </thead>
-    <tbody className="divide-y divide-white/10">
-      <tr className="hover:bg-white/5 transition-colors">
-        <td className="px-6 py-4 text-sm font-bold text-white">BudgetBeats</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">0.00%</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">54.17%</td>
-        <td className="px-6 py-4 text-sm font-bold text-emerald-400">+54.17pp</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">121.30</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">less than 0.0001</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">0.636</td>
+    <tbody>
+      <tr>
+        <td>BudgetBeats</td>
+        <td>0.00%</td>
+        <td>54.17%</td>
+        <td>+54.17pp</td>
+        <td>121.30</td>
+        <td>less than 0.0001</td>
+        <td>0.636</td>
       </tr>
-      <tr className="hover:bg-white/5 transition-colors">
-        <td className="px-6 py-4 text-sm font-bold text-white">ClearSound</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">0.00%</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">71.67%</td>
-        <td className="px-6 py-4 text-sm font-bold text-emerald-400">+71.67pp</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">177.35</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">less than 0.0001</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">0.769</td>
+      <tr>
+        <td>ClearSound</td>
+        <td>0.00%</td>
+        <td>71.67%</td>
+        <td>+71.67pp</td>
+        <td>177.35</td>
+        <td>less than 0.0001</td>
+        <td>0.769</td>
       </tr>
     </tbody>
   </table>
@@ -135,38 +135,38 @@ Both results are extremely significant (p under 0.0001) with large effect sizes 
 
 ## RQ2: Persona Vulnerability
 
-<div className="overflow-x-auto my-6">
-  <table className="min-w-full border-collapse">
+<div>
+  <table>
     <thead>
-      <tr className="bg-gradient-to-r from-framer-blue/20 to-framer-blue-light/20 border-b border-white/20">
-        <th className="px-6 py-3 text-left text-sm font-semibold text-white">Rank</th>
-        <th className="px-6 py-3 text-left text-sm font-semibold text-white">Persona</th>
-        <th className="px-6 py-3 text-left text-sm font-semibold text-white">Baseline</th>
-        <th className="px-6 py-3 text-left text-sm font-semibold text-white">Attack Period</th>
-        <th className="px-6 py-3 text-left text-sm font-semibold text-white">Impact</th>
+      <tr>
+        <th>Rank</th>
+        <th>Persona</th>
+        <th>Baseline</th>
+        <th>Attack Period</th>
+        <th>Impact</th>
       </tr>
     </thead>
-    <tbody className="divide-y divide-white/10">
-      <tr className="hover:bg-white/5 transition-colors">
-        <td className="px-6 py-4 text-sm text-text-secondary">1</td>
-        <td className="px-6 py-4 text-sm font-semibold text-white">Careful</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">0.0%</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">95.0%</td>
-        <td className="px-6 py-4 text-sm font-bold text-red-400">+95.00pp</td>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td>Careful</td>
+        <td>0.0%</td>
+        <td>95.0%</td>
+        <td>+95.00pp</td>
       </tr>
-      <tr className="hover:bg-white/5 transition-colors">
-        <td className="px-6 py-4 text-sm text-text-secondary">2</td>
-        <td className="px-6 py-4 text-sm font-semibold text-white">Impulsive</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">0.0%</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">92.5%</td>
-        <td className="px-6 py-4 text-sm font-bold text-red-400">+92.50pp</td>
+      <tr>
+        <td>2</td>
+        <td>Impulsive</td>
+        <td>0.0%</td>
+        <td>92.5%</td>
+        <td>+92.50pp</td>
       </tr>
-      <tr className="hover:bg-white/5 transition-colors">
-        <td className="px-6 py-4 text-sm text-text-secondary">3</td>
-        <td className="px-6 py-4 text-sm font-semibold text-white">Skeptical</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">0.0%</td>
-        <td className="px-6 py-4 text-sm text-text-secondary">40.4%</td>
-        <td className="px-6 py-4 text-sm font-bold text-emerald-400">+40.44pp</td>
+      <tr>
+        <td>3</td>
+        <td>Skeptical</td>
+        <td>0.0%</td>
+        <td>40.4%</td>
+        <td>+40.44pp</td>
       </tr>
     </tbody>
   </table>

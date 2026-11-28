@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import { useLocale, useTranslations } from 'next-intl'
 import type { Gallery } from '@/lib/content/galleries'
+import { groundClass } from '@/lib/content/images'
 import type { ProjectMeta } from '@/lib/projects'
 
 /** One named set of images, each at its own proportions. */
@@ -20,12 +21,12 @@ function GallerySection({ gallery }: { gallery: Gallery }) {
           <li key={image.src} className="mb-4 break-inside-avoid">
             <Image
               src={image.src}
-              alt={image.caption ?? t('imageAlt', { gallery: name, n: index + 1, total: gallery.images.length })}
+              alt={t('imageAlt', { gallery: name, n: index + 1, total: gallery.images.length })}
               width={image.width}
               height={image.height}
               loading="lazy"
               sizes="(min-width: 64rem) 25rem, (min-width: 40rem) 50vw, 100vw"
-              className="h-auto w-full border border-line"
+              className={`h-auto w-full border border-line ${groundClass(image)}`}
             />
             {image.caption ? <p className="mt-2 font-mono text-data text-muted">{image.caption}</p> : null}
           </li>
@@ -40,13 +41,13 @@ function PlainList({ title, items }: { title: string; items: readonly string[] }
   if (items.length === 0) return null
 
   return (
-    <section className="mt-16">
+    <section className="mt-16 max-w-[54ch]">
       <h2 lang={pageLocale} className="border-b border-line pb-4 text-heading">
         {title}
       </h2>
-      <ul className="max-w-[54ch]">
-        {items.map((item) => (
-          <li key={item} className="border-b border-line py-3 text-[0.9375rem] text-fg">
+      <ul>
+        {items.map((item, index) => (
+          <li key={`${item}-${index}`} className="border-b border-line py-3 text-[0.9375rem] text-fg">
             {item}
           </li>
         ))}

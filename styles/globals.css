@@ -399,6 +399,42 @@
   letter-spacing: -0.015em;
 }
 
+/*
+ * Running text in the site's own terms: square list markers, tables set in
+ * the mono face with aligned figures and flush with the text edge, section
+ * headings that stop a little below the top of the window, and a quotation
+ * marked by its indent rather than a stripe.
+ */
+.prose :where(ul) > li::marker {
+  content: '\25AA\00A0\00A0';
+  color: var(--subtle);
+}
+
+.prose :where(table) {
+  font-family: var(--font-mono);
+  font-size: var(--text-data);
+  font-variant-numeric: tabular-nums;
+}
+
+.prose :where(th, td):first-child {
+  padding-inline-start: 0;
+}
+
+.prose :where(th) {
+  color: var(--fg);
+  font-weight: 500;
+}
+
+.prose :where(h2) {
+  scroll-margin-top: 1.5rem;
+}
+
+.prose :where(blockquote) {
+  border-inline-start-width: 0;
+  padding-inline-start: 1.5rem;
+  font-style: normal;
+}
+
 /* A wide table or a long line of code scrolls inside the text column instead of widening the page. */
 .prose :where(pre, table) {
   display: block;
@@ -430,7 +466,7 @@
 
 @media (min-width: 64rem) {
   .study-row {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 2fr) minmax(0, 5fr) auto 0.75rem;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 2fr) minmax(0, 6fr) auto 0.75rem;
     grid-template-areas: 'name kind summary year arrow';
   }
 

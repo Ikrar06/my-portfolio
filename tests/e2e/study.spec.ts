@@ -78,6 +78,40 @@ test.describe('case studies', () => {
     expect(longest).toBeLessThan(80)
   })
 
+  test('a table in a study is readable in the light theme: its header is ink on paper', async ({ browser }) => {
+    const context = await browser.newContext({ colorScheme: 'light', viewport: { width: 1440, height: 900 } })
+    const page = await context.newPage()
+    await page.goto('/project/chatbot-pustu')
+    const header = page.locator('.prose th').first()
+    await header.scrollIntoViewIfNeeded()
+    expect(await header.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(11, 11, 12)')
+    expect(await page.locator('.prose [class]').count()).toBe(0)
+    await context.close()
+  })
+
+  test('a transparent piece in the archive sits on its own ground, the same in both themes', async ({ browser }) => {
+    const grounds: string[] = []
+    for (const colorScheme of ['light', 'dark'] as const) {
+      const context = await browser.newContext({ colorScheme })
+      const page = await context.newPage()
+      await page.goto('/design')
+      grounds.push(await page.locator('img[src*="foundingfatherlogo"]').evaluate((el) => getComputedStyle(el).backgroundColor))
+      await context.close()
+    }
+    expect(grounds).toEqual(['rgb(10, 10, 10)', 'rgb(10, 10, 10)'])
+  })
+
+  test('on a laptop a featured study sets its figure beside the summary, and the title beside the lead', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/project/sulo')
+    const figure = await page.locator('figure.drawn-figure').boundingBox()
+    const summary = await page.getByRole('region', { name: en.study.summary.label }).boundingBox()
+    expect((figure?.x ?? 0) + (figure?.width ?? 0)).toBeLessThanOrEqual(summary?.x ?? 0)
+    const title = await page.getByRole('heading', { level: 1 }).boundingBox()
+    const lead = await page.locator('header h1 + p').boundingBox()
+    expect((title?.x ?? 0) + (title?.width ?? 0)).toBeLessThanOrEqual(lead?.x ?? 0)
+  })
+
   test('the facts are a ruled row on a laptop and never overflow on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/project/sulo')
@@ -103,7 +137,7 @@ test.describe('case studies', () => {
   })
 
   for (const scheme of ['dark', 'light'] as const) {
-    for (const study of ['/project/sulo', '/design/gdgoc']) {
+    for (const study of ['/project/sulo', '/design/gdgoc', '/project/nyc-311-data-mining', '/project/chatbot-pustu']) {
       test.describe(`${study} in the ${scheme} theme`, () => {
         test.use({ colorScheme: scheme })
 

@@ -14,13 +14,15 @@ const LINK = 'inline-flex min-h-11 items-center underline decoration-line underl
 /** A report kept on this site opens in place; anything else is another site. */
 const isExternal = (href: string) => /^https?:\/\//.test(href)
 
-/**
- * The case study in short: the problem, the approach and the result, then what
- * it was built with and where to see it. Each part appears only if the study
- * has it, so a study with no public code simply has no link.
- */
-export function StudySummary({ meta }: { meta: ProjectMeta }) {
-  const t = useTranslations('study')
+type StudySummaryProps = {
+  meta: ProjectMeta
+  /** One column, for the space beside a figure; otherwise three across on a wide screen. */
+  stacked?: boolean
+}
+
+/** The problem, the approach and the result, each only if the study states it. */
+export function StudyPoints({ meta, stacked = false }: StudySummaryProps) {
+  const t = useTranslations('study.summary')
   const pageLocale = useLocale()
   const points = (
     [
@@ -29,54 +31,61 @@ export function StudySummary({ meta }: { meta: ProjectMeta }) {
       ['result', meta.impact],
     ] as const
   ).filter(([, text]) => text.trim() !== '')
-  const links = LINKS.map(([id, field]) => ({ id, href: meta[field] })).filter((link) => link.href.trim() !== '')
+  if (points.length === 0) return null
 
   return (
-    <>
-      {points.length > 0 ? (
-        <section aria-label={t('summary.label')} className="mt-12 grid gap-x-10 border-t border-line md:grid-cols-3">
-          {points.map(([id, text]) => (
-            <div key={id} className="border-b border-line py-6 md:border-b-0">
-              <h2 lang={pageLocale} className="font-mono text-label uppercase text-subtle">
-                {t(`summary.${id}`)}
-              </h2>
-              <p className="mt-3 max-w-[48ch] text-[0.9375rem] text-fg text-pretty">{text}</p>
-            </div>
-          ))}
-        </section>
-      ) : null}
-      {meta.tools.length > 0 || links.length > 0 ? (
-        <div className="grid gap-x-10 gap-y-4 border-y border-line py-5 md:grid-cols-3">
-          {meta.tools.length > 0 ? (
-            <div className="md:col-span-2">
-              <p lang={pageLocale} id="study-stack" className="font-mono text-label uppercase text-subtle">
-                {t('stack')}
-              </p>
-              <ul aria-labelledby="study-stack" className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-data text-fg">
-                {meta.tools.map((tool) => (
-                  <li key={tool}>{tool}</li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-          {links.length > 0 ? (
-            <ul aria-label={t('links.label')} lang={pageLocale} className="flex flex-col text-[0.9375rem]">
-              {links.map((link) => (
-                <li key={link.id}>
-                  <a
-                    href={link.href}
-                    target={isExternal(link.href) ? '_blank' : undefined}
-                    rel={isExternal(link.href) ? 'noopener noreferrer' : undefined}
-                    className={LINK}
-                  >
-                    {t(`links.${link.id}`)}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          ) : null}
+    <section aria-label={t('label')}>
+      <dl className={`grid gap-x-10 border-t border-line ${stacked ? '' : 'lg:grid-cols-3'}`}>
+        {points.map(([id, text]) => (
+          <div key={id} className={`border-b border-line py-6 ${stacked ? '' : 'lg:border-b-0'}`}>
+            <dt lang={pageLocale} className="font-mono text-label uppercase text-subtle">
+              {t(id)}
+            </dt>
+            <dd className="mt-3 max-w-[48ch] text-[0.9375rem] text-fg text-pretty">{text}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
+/** What the study was built with and where to see it. A study with no public code simply has no link. */
+export function StudyStack({ meta }: { meta: ProjectMeta }) {
+  const t = useTranslations('study')
+  const pageLocale = useLocale()
+  const links = LINKS.map(([id, field]) => ({ id, href: meta[field] })).filter((link) => link.href.trim() !== '')
+  if (meta.tools.length === 0 && links.length === 0) return null
+
+  return (
+    <div className="grid gap-x-10 gap-y-4 border-y border-line py-5 lg:grid-cols-3">
+      {meta.tools.length > 0 ? (
+        <div className="lg:col-span-2">
+          <p lang={pageLocale} id="study-stack" className="font-mono text-label uppercase text-subtle">
+            {t('stack')}
+          </p>
+          <ul aria-labelledby="study-stack" className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-data text-fg">
+            {meta.tools.map((tool, index) => (
+              <li key={`${tool}-${index}`}>{tool}</li>
+            ))}
+          </ul>
         </div>
       ) : null}
-    </>
+      {links.length > 0 ? (
+        <ul aria-label={t('links.label')} lang={pageLocale} className="flex flex-col text-[0.9375rem]">
+          {links.map((link) => (
+            <li key={link.id}>
+              <a
+                href={link.href}
+                target={isExternal(link.href) ? '_blank' : undefined}
+                rel={isExternal(link.href) ? 'noopener noreferrer' : undefined}
+                className={LINK}
+              >
+                {t(`links.${link.id}`)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
   )
 }
