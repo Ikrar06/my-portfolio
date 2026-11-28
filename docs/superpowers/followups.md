@@ -154,3 +154,10 @@ DESIGN.md records the build as it is. These are left for the phase 5 quality pas
 - Only the first image of a single piece is shown in the archive; every piece has one today.
 - The fact block's rules are uneven when the last row is not full (the rule above the second row spans only its cells).
 - `text-[0.9375rem]` still has no token (now used on the detail pages too).
+
+## Phase 4 (2026-11-29): translation, in progress
+
+- Translated into Indonesian (content/id/projects): pokja-ai-rag-assistant, sulo, nyc311, smartfarm-tonasa, self-driving-car-rl, agent-hub, dehazing-dcp-from-scratch, iconnet-sales-dashboard. A unit test checks that a translation keeps its source's slug, year, tools and links.
+- Still English, with the notice on /id: financial-sentiment-analysis, ecommerce-trust-simulation, chatbot-pustu, iconnet-opex-dashboard, cirebon-kuring-cafe, lockin, myfriend, restaurant-api; the six design studies; the eight single pieces.
+- Convention used: technical terms that Indonesian engineers say in English stay in English (retrieval, reranker, embedding, pipeline, upsert, load test, reward); dataset labels such as complaint types are data and are not translated; decimals use a comma and thousands a point.
+- The owner has not yet read the translations; he asked earlier what "Bulan rekor" meant, so his read comes before the remaining fourteen studies are done in the same voice.
