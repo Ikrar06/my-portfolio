@@ -168,9 +168,9 @@
  * Figure zero, the system taken apart (components/figure/exploded-system.tsx).
  *
  * Each plate is drawn at its open position and carries --rest, the distance to
- * its place in the closed block. Where a pointer can hover, the figure rests
- * closed and opens on hover or keyboard focus, in held steps with no easing.
- * On a touch screen it is simply open. Labels sit beside their plates on a
+ * its place in the closed block. On a wide screen with a pointer that can
+ * hover, the figure rests closed and opens on hover or keyboard focus, in held
+ * steps with no easing. On a touch screen or a narrow window it is simply open. Labels sit beside their plates on a
  * wide screen and in a plain list below the drawing on a narrow one.
  */
 @layer components {
@@ -239,7 +239,12 @@
     }
   }
 
-  @media (hover: hover) {
+  /*
+   * Closed at rest only where it can be opened by hovering and the labels sit
+   * beside the plates. On a narrow window the labels are a list below the
+   * drawing, so the drawing stays open to match them.
+   */
+  @media (hover: hover) and (min-width: 64rem) {
     .exploded [data-plate] {
       transform: translateY(calc(var(--rest) * 1px));
     }
@@ -252,9 +257,7 @@
     .exploded-hint {
       display: inline;
     }
-  }
 
-  @media (hover: hover) and (min-width: 64rem) {
     .exploded-labels > li {
       opacity: 0;
       transition: opacity 0s linear 0s;
