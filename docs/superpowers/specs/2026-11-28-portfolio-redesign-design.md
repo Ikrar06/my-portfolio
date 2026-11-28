@@ -83,7 +83,7 @@ was dropped (section 5).
 
 ### 5.1 Where bitmap appears, and nowhere else
 
-1. The hero portrait, dithered (source: `public/images/foto-ikrar.jpg`).
+1. The hero figure: an AI system drawn as a stack of plates with dither-dot fills, which comes apart on hover. (Changed on 2026-11-28 at the owner's request: he prefers not to show his portrait. The accent colour is blue, also his choice.)
 2. Project covers and thumbnails, dithered at rest and resolving to the real
    image on hover or focus.
 3. Small labels and the footer wordmark, set in a pixel typeface.

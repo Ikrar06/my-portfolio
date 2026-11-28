@@ -87,7 +87,7 @@ test.describe('site shell', () => {
       const root = getComputedStyle(document.documentElement)
       return { caret: root.caretColor, scrollbar: root.scrollbarColor }
     })
-    expect(themed.caret).toBe('rgb(198, 245, 74)')
+    expect(themed.caret).toBe('rgb(43, 89, 255)')
     expect(themed.scrollbar).not.toBe('auto')
   })
 })

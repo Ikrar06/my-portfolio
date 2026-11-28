@@ -20,7 +20,7 @@ Success: a recruiter for an AI role understands within 30 seconds that Ikrar bui
 
 ## Positioning
 
-An AI engineer who covers the whole path from data to deployed product. Three things are true together and are rare in one final-year student:
+An AI engineer whose strongest field is NLP, and who covers the whole path from data to deployed product. He is not to be presented as a RAG engineer only: he also trains and fine-tunes models, works in computer vision and data science, and builds full-stack products. Three things are true together and are rare in one final-year student:
 
 - He builds the retrieval core of an institutional academic assistant at Pokja AI, LTDKA Universitas Hasanuddin: embedding and reranking, a vector database, semantic caching, a six-layer safety and routing pipeline, OCR ingestion, and model serving with vLLM on a GPU.
 - He ships full products, alone or in small teams: Sulo (browser extension, Android and iPhone apps), a cafe operating system, an internal finance dashboard hardened after a penetration test.
@@ -48,6 +48,9 @@ An AI engineer who covers the whole path from data to deployed product. Three th
 
 - Name: Ikrar Gempur Tirani. Domain: ikrar.dev.
 - Never write the product name "UniAI". Refer to "the RAG assistant at Pokja AI, LTDKA Universitas Hasanuddin". Do not describe team numbers or team structure there.
+- The hero hook is a plain portfolio statement, not a provocation: the owner rejected "I build retrieval systems and ship the products around them" and "Models are the easy part" and a version naming NLP. He chose "Building AI that works outside the notebook. From data and training to deployment." A joke in the second line was tried and rejected as cringe: keep the hook plain. The hook names no single field.
+- The accent colour is blue, by the owner's stated preference.
+- No photograph of the owner's face is published; he prefers not to show it.
 - Voice: first person, plain, specific. Numbers come with their context; no superlatives the work does not support.
 - The owner's stated taste, binding: clean, tidy, professional and impressive; a bitmap / dither look used as a restrained accent, never overdone. No standalone "proof numbers" section. Visual references the owner collected: `/Users/ikrargempurtirani/Documents/reference`.
 - Confirmed facts that override older material are listed in `docs/superpowers/specs/2026-11-28-portfolio-redesign-design.md`, section 6 (GPA 3.93, employer naming, dates, project figures).

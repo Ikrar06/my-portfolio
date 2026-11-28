@@ -7,7 +7,7 @@ describe('contrastRatio', () => {
   })
 
   it('is 1 for identical colours', () => {
-    expect(contrastRatio('#C6F54A', '#C6F54A')).toBeCloseTo(1, 5)
+    expect(contrastRatio('#2B59FF', '#2B59FF')).toBeCloseTo(1, 5)
   })
 
   it('does not depend on argument order', () => {

@@ -21,7 +21,7 @@
   --font-pixel: var(--font-geist-pixel-square), var(--font-geist-mono), ui-monospace, monospace;
 
   /* Type scale. Statements are tight and large; data is small and monospaced. */
-  --text-display: clamp(2.5rem, 6.4vw, 5.75rem);
+  --text-display: clamp(2.5rem, 4.45vw, 4rem);
   --text-display--line-height: 0.98;
   --text-display--letter-spacing: -0.035em;
   --text-display--font-weight: 500;
@@ -114,6 +114,156 @@
 
     .wordmark > span + span::before {
       content: ' ';
+    }
+  }
+}
+
+/*
+ * The title block: ruled cells, two across on a phone, five across on a wide
+ * screen. Every cell has a rule on its left except the first of a row, and a
+ * rule above it except in the first row.
+ */
+@layer components {
+  .title-block {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .title-block > div {
+    border-top-width: 1px;
+  }
+
+  .title-block > div:nth-child(-n + 2) {
+    border-top-width: 0;
+  }
+
+  .title-block > div:nth-child(even) {
+    border-left-width: 1px;
+  }
+
+  .title-block > div:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 64rem) {
+    .title-block {
+      grid-template-columns: 0.7fr 1.5fr 1.5fr 1fr 1.5fr;
+    }
+
+    .title-block > div {
+      border-top-width: 0;
+      border-left-width: 1px;
+    }
+
+    .title-block > div:first-child {
+      border-left-width: 0;
+    }
+
+    .title-block > div:last-child:nth-child(odd) {
+      grid-column: auto;
+    }
+  }
+}
+
+/*
+ * Figure zero, the system taken apart (components/figure/exploded-system.tsx).
+ *
+ * Each plate is drawn at its open position and carries --rest, the distance to
+ * its place in the closed block. Where a pointer can hover, the figure rests
+ * closed and opens on hover or keyboard focus, in held steps with no easing.
+ * On a touch screen it is simply open. Labels sit beside their plates on a
+ * wide screen and in a plain list below the drawing on a narrow one.
+ */
+@layer components {
+  .exploded {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    outline-offset: 8px;
+  }
+
+  /* On a phone narrower than the drawing, scale it down rather than overflow. */
+  .exploded > svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .exploded [data-plate] {
+    transition: transform 420ms steps(6, end);
+  }
+
+  .exploded-labels {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.5rem;
+  }
+
+  .exploded-hint {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    /* The caption wraps inside the figure's width instead of widening its column. */
+    .exploded-figure {
+      width: 33.75rem;
+    }
+
+    .exploded {
+      position: relative;
+      flex-direction: row;
+      gap: 0;
+    }
+
+    .exploded-labels {
+      position: relative;
+      display: block;
+      flex: 1;
+      height: calc(var(--figure-height) * 1px);
+    }
+
+    .exploded-labels > li {
+      position: absolute;
+      top: calc(var(--y) * 1px);
+      left: 1.25rem;
+      right: 0;
+      translate: 0 -0.6rem;
+    }
+
+    /* The leader line from the plate's right corner to its label. */
+    .exploded-labels > li::before {
+      content: '';
+      position: absolute;
+      top: 0.6rem;
+      right: calc(100% + 0.5rem);
+      width: calc(var(--lead) * 1px - 0.5rem);
+      border-top: 1px solid var(--subtle);
+    }
+  }
+
+  @media (hover: hover) {
+    .exploded [data-plate] {
+      transform: translateY(calc(var(--rest) * 1px));
+    }
+
+    .exploded:hover [data-plate],
+    .exploded:focus [data-plate] {
+      transform: translateY(0);
+    }
+
+    .exploded-hint {
+      display: inline;
+    }
+  }
+
+  @media (hover: hover) and (min-width: 64rem) {
+    .exploded-labels > li {
+      opacity: 0;
+      transition: opacity 0s linear 0s;
+    }
+
+    .exploded:hover .exploded-labels > li,
+    .exploded:focus .exploded-labels > li {
+      opacity: 1;
+      transition-delay: 420ms;
     }
   }
 }

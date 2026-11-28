@@ -102,8 +102,10 @@ test.describe('without JavaScript', () => {
       await page.waitForTimeout(800)
       const state = await page.locator('body').evaluate((body) => ({
         background: getComputedStyle(body).backgroundColor,
-        // Decorative layers (the photograph behind a dither) are hidden on purpose.
-        hidden: [...body.querySelectorAll('main *:not([aria-hidden="true"])')].filter((el) => {
+        // Hidden on purpose: decorative layers (the photograph behind a dither),
+        // and the hero figure's labels, which appear on hover or focus and
+        // need no JavaScript to do so.
+        hidden: [...body.querySelectorAll('main *:not([aria-hidden="true"]):not([data-layer-label])')].filter((el) => {
           const style = getComputedStyle(el)
           return style.opacity === '0' || style.visibility === 'hidden'
         }).length,

@@ -28,5 +28,43 @@
   "pages": {
     "projectIndex": "Semua karya",
     "designIndex": "Arsip desain"
+  },
+  "hero": {
+    "statementLead": "Membangun AI yang tetap jalan di luar notebook.",
+    "statementRest": "Dari data dan training sampai deployment.",
+    "sentence": "Saya mengerjakan model bahasa, retrieval, computer vision, dan data science, serta membangun produk full-stack di sekitar model saya. Mahasiswa tingkat akhir Teknik Informatika, Universitas Hasanuddin.",
+    "viewWork": "Lihat karya",
+    "downloadCv": "Unduh CV (PDF)",
+    "factsLabel": "Sekilas",
+    "figureLabel": "Sebuah sistem AI, dibongkar menjadi enam lapisannya",
+    "figureCaption": "Sebuah sistem AI, lapis demi lapis",
+    "figureHint": "Arahkan kursor untuk membongkarnya",
+    "layersLabel": "Lapisan, dari atas ke bawah",
+    "layers": {
+      "product": {
+        "name": "Produk",
+        "detail": "FastAPI, Next.js, Flutter"
+      },
+      "serving": {
+        "name": "Serving",
+        "detail": "vLLM, Docker, Nginx, GPU"
+      },
+      "safety": {
+        "name": "Evaluasi dan keamanan",
+        "detail": "Uji data terpisah, F1, Llama Guard"
+      },
+      "model": {
+        "name": "Model",
+        "detail": "PyTorch, Hugging Face, fine-tuning"
+      },
+      "retrieval": {
+        "name": "Retrieval",
+        "detail": "Embedding, Qdrant, reranking"
+      },
+      "data": {
+        "name": "Data",
+        "detail": "Polars, Pandas, pipeline OCR"
+      }
+    }
   }
 }

@@ -11,7 +11,13 @@ const entering = (page: Page) => page.locator(`${FIGURE} [data-layer="coarse"][d
 const opacity = (locator: ReturnType<typeof photo>) =>
   locator.evaluate((el) => getComputedStyle(el).opacity)
 
+// The hero no longer shows a dithered photograph (the owner prefers not to show
+// his portrait); the first dithered figures arrive with the work entries.
+const PENDING = 'no dithered figure on the page until the work entries arrive in Task 5'
+
 test.describe('dithered figure', () => {
+  test.fixme(true, PENDING)
+
   test('the portrait is a dither only: no photograph of the owner is on the page', async ({ page }) => {
     const requested: string[] = []
     page.on('request', (request) => requested.push(request.url()))
@@ -34,7 +40,6 @@ test.describe('dithered figure', () => {
   })
 
   test('resolves to the photograph on hover', async ({ page }, testInfo) => {
-    test.fixme(true, 'no resolving figure on the page until the work entries arrive in Task 5')
     test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
     await page.goto('/')
     await page.locator(FIGURE).first().hover()
@@ -49,7 +54,6 @@ test.describe('dithered figure', () => {
   })
 
   test('returns to the dither when the pointer leaves', async ({ page }, testInfo) => {
-    test.fixme(true, 'no resolving figure on the page until the work entries arrive in Task 5')
     test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
     await page.goto('/')
     await page.locator(FIGURE).first().hover()
@@ -70,6 +74,8 @@ test.describe('dithered figure', () => {
 })
 
 test.describe('dithered figure with reduced motion', () => {
+  test.fixme(true, PENDING)
+
   test.use({ reducedMotion: 'reduce' })
 
   test('swaps instantly and skips the entrance', async ({ page }, testInfo) => {
@@ -83,6 +89,8 @@ test.describe('dithered figure with reduced motion', () => {
 })
 
 test.describe('dithered figure without JavaScript', () => {
+  test.fixme(true, PENDING)
+
   test.use({ javaScriptEnabled: false })
 
   test('is still a dither', async ({ page }) => {
