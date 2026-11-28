@@ -131,3 +131,4 @@ DESIGN.md records the build as it is. These are left for the phase 5 quality pas
 - Ruling: the first line of the hero statement is never animated, so the page's main content paints at once — cost if wrong: none for the visitor.
 - Not yet done: a review of the motion by a fresh reviewer; LCP has not been measured with the entrance in place (phase 5).
 
+- Owner, after seeing the motion pass: "masih kurang wow sih animasinya, tidak ada animasi scroll, tapi isokey kerja nanti saja" — the motion is not yet impressive enough and he wants scroll animation. Deferred by him, not dropped: plan a scroll-driven pass (still in held steps) after phase 3, and treat "restraint" as less binding for motion than for the bitmap look.
