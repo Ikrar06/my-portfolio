@@ -23,7 +23,7 @@ export function Leadership({ roles }: { roles: readonly Role[] }) {
           <ul className="mt-6">
             {roles.map((role) => (
               <li key={role.id} className="border-t border-line py-5">
-                <h3 className="text-heading">{role.title}</h3>
+                <h3 className="text-heading text-balance">{role.title}</h3>
                 <p className="mt-1 text-[0.9375rem] text-muted">{role.organisation}</p>
                 <p className="mt-1 font-mono text-data text-subtle">
                   <time dateTime={role.start}>{formatPeriod(role, locale, tExperience('present'))}</time>

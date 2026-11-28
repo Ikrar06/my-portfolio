@@ -25,6 +25,31 @@ test.describe('landing sections', () => {
     })
   }
 
+  for (const path of ['/', '/id'] as const) {
+    test(`${path} cuts off no label in any drawn figure`, async ({ page }) => {
+      await page.goto(path)
+      await page.evaluate(() => document.fonts.ready)
+      // Every label must sit inside its drawing with a little air, in whichever language is longer.
+      const cutOff = await page.evaluate(() => {
+        const MARGIN = 8
+        return [...document.querySelectorAll('svg')].flatMap((svg) => {
+          const frame = svg.viewBox.baseVal
+          if (frame.width === 0) return []
+          return [...svg.querySelectorAll('text')].flatMap((label) => {
+            const box = label.getBBox()
+            const inside =
+              box.x >= frame.x + MARGIN &&
+              box.y >= frame.y + MARGIN &&
+              box.x + box.width <= frame.x + frame.width - MARGIN &&
+              box.y + box.height <= frame.y + frame.height - MARGIN
+            return inside ? [] : [`"${label.textContent}" spans ${Math.round(box.x)} to ${Math.round(box.x + box.width)} of ${frame.width}`]
+          })
+        })
+      })
+      expect(cutOff).toEqual([])
+    })
+  }
+
   test('the About link in the nav lands on the About section', async ({ page }) => {
     await page.goto('/')
     await page.getByRole('navigation', { name: en.nav.label }).getByRole('link', { name: en.nav.about }).click()

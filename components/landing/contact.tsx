@@ -2,14 +2,9 @@ import { useTranslations } from 'next-intl'
 import { ContactForm } from '@/components/landing/contact-form'
 import { Section } from '@/components/landing/section'
 import { Marker } from '@/components/sheet/marker'
-import { CONTACT } from '@/data/profile'
+import { CONTACT, PROFILES } from '@/data/profile'
 
 const withoutProtocol = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
-
-const ELSEWHERE = [
-  { name: 'GitHub', href: CONTACT.github },
-  { name: 'LinkedIn', href: CONTACT.linkedin },
-] as const
 
 /** How to reach him: the address first, the other places he can be found, then a form. */
 export function Contact() {
@@ -33,7 +28,7 @@ export function Contact() {
               <dt className="font-mono text-label uppercase text-subtle">{t('elsewhere')}</dt>
               <dd className="mt-1">
                 <ul className="flex flex-col">
-                  {ELSEWHERE.map((place) => (
+                  {PROFILES.map((place) => (
                     <li key={place.name}>
                       <a
                         href={place.href}

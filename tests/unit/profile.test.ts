@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CONTACT, CV_PATH, getFacts } from '@/data/profile'
+import { CONTACT, CV_PATH, getFacts, PROFILES } from '@/data/profile'
 
 const IDS = ['role', 'currently', 'education', 'basedIn', 'openTo']
 
@@ -45,5 +45,17 @@ describe('contact details', () => {
     expect(CONTACT.email).toMatch(/^[^@\s]+@[^@\s]+\.[a-z]+$/)
     expect(CONTACT.github).toMatch(/^https:\/\/github\.com\//)
     expect(CONTACT.linkedin).toMatch(/^https:\/\/www\.linkedin\.com\/in\//)
+  })
+
+  it('names Instagram as the owner gave it', () => {
+    expect(CONTACT.instagram).toBe('https://www.instagram.com/krargmprr/')
+  })
+
+  it('lists the profiles once, in the order they are shown everywhere', () => {
+    expect(PROFILES).toEqual([
+      { name: 'GitHub', href: CONTACT.github },
+      { name: 'LinkedIn', href: CONTACT.linkedin },
+      { name: 'Instagram', href: CONTACT.instagram },
+    ])
   })
 })

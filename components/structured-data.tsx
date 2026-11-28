@@ -1,3 +1,4 @@
+import { PROFILES } from '@/data/profile'
 import { SITE_NAME, SITE_URL } from '@/lib/seo'
 
 const PERSON = {
@@ -18,8 +19,8 @@ const PERSON = {
     'LLM serving',
     'Data Science',
   ],
-  sameAs: ['https://github.com/Ikrar06', 'https://www.linkedin.com/in/ikrargempurtirani/'],
-} as const
+  sameAs: PROFILES.map((profile) => profile.href),
+}
 
 /** Who the site is about, for search engines. Static; contains no user input. */
 export function StructuredData() {

@@ -6,7 +6,15 @@ export const CONTACT = {
   email: 'ikrargempurtrn@gmail.com',
   github: 'https://github.com/Ikrar06',
   linkedin: 'https://www.linkedin.com/in/ikrargempurtirani/',
+  instagram: 'https://www.instagram.com/krargmprr/',
 } as const
+
+/** His profiles on other sites, in the order every list of them uses. Names are brand names and are not translated. */
+export const PROFILES = [
+  { name: 'GitHub', href: CONTACT.github },
+  { name: 'LinkedIn', href: CONTACT.linkedin },
+  { name: 'Instagram', href: CONTACT.instagram },
+] as const
 
 export const CV_PATH = '/cv/Ikrar-Gempur-Tirani-CV.pdf'
 

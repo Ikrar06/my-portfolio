@@ -14,7 +14,7 @@ export function RoleRow({ role }: { role: Role }) {
         <time dateTime={role.start}>{formatPeriod(role, locale, t('present'))}</time>
       </p>
       <div className="lg:col-span-4">
-        <h3 className="text-heading">{role.title}</h3>
+        <h3 className="text-heading text-balance">{role.title}</h3>
         <p className="mt-1 text-[0.9375rem] text-muted">{role.organisation}</p>
         {role.note ? <p className="mt-1 font-mono text-data text-subtle">{role.note}</p> : null}
       </div>

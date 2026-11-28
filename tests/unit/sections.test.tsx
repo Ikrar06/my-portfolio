@@ -111,10 +111,23 @@ describe('GrowthFigure', () => {
   it('is a drawing described in words, with the real figures as text', () => {
     const { container } = wrap(<GrowthFigure number="FIG. 04" />)
     const image = screen.getByRole('img', { name: en.leadership.figure.alt })
-    for (const text of [en.leadership.figure.before, en.leadership.figure.after, en.leadership.figure.change]) {
+    const figure = en.leadership.figure
+    for (const text of [figure.before, figure.after, figure.change, figure.recordLabel, figure.recordValue]) {
       expect(image).toHaveTextContent(text)
     }
     expect(container.querySelectorAll('img, picture, image')).toHaveLength(0)
+  })
+
+  it('sets the record month on two short lines, so neither language runs out of the drawing', () => {
+    for (const locale of ['en', 'id'] as const) {
+      const figure = (locale === 'en' ? en : id).leadership.figure
+      const { container, unmount } = wrap(<GrowthFigure number="FIG. 04" />, locale)
+      const lines = [...container.querySelectorAll('[data-record] text')].map((line) => line.textContent)
+      expect(lines).toEqual([figure.recordLabel, figure.recordValue])
+      // 144 units are free to the right of the bars; a mono character at 13px is under 8 units wide.
+      for (const line of lines) expect((line ?? '').length).toBeLessThanOrEqual(17)
+      unmount()
+    }
   })
 
   it('draws the two bars in proportion to the two counts', () => {

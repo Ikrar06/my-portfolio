@@ -38,6 +38,7 @@ describe('Contact', () => {
   it.each([
     ['GitHub', CONTACT.github],
     ['LinkedIn', CONTACT.linkedin],
+    ['Instagram', CONTACT.instagram],
   ])('links to %s in a new tab without handing over the opener', (name, href) => {
     render(tree())
     const region = screen.getByRole('region', { name: en.contact.title })

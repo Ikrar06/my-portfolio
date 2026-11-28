@@ -16,16 +16,17 @@ function renderFooter() {
 }
 
 describe('Footer', () => {
-  it('links to GitHub, LinkedIn and email', () => {
+  it('links to GitHub, LinkedIn, Instagram and email', () => {
     const footer = renderFooter()
     expect(within(footer).getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', CONTACT.github)
     expect(within(footer).getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', CONTACT.linkedin)
+    expect(within(footer).getByRole('link', { name: 'Instagram' })).toHaveAttribute('href', CONTACT.instagram)
     expect(within(footer).getByRole('link', { name: CONTACT.email })).toHaveAttribute('href', `mailto:${CONTACT.email}`)
   })
 
-  it('opens the two profiles in a new tab safely', () => {
+  it('opens the profiles in a new tab safely', () => {
     const footer = renderFooter()
-    for (const name of ['GitHub', 'LinkedIn']) {
+    for (const name of ['GitHub', 'LinkedIn', 'Instagram']) {
       const link = within(footer).getByRole('link', { name })
       expect(link).toHaveAttribute('target', '_blank')
       expect(link).toHaveAttribute('rel', 'noopener noreferrer')

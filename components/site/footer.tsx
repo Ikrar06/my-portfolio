@@ -1,4 +1,4 @@
-import { CONTACT, NAME } from '@/data/profile'
+import { CONTACT, NAME, PROFILES } from '@/data/profile'
 
 const WORDS = NAME.toUpperCase().split(' ')
 
@@ -20,12 +20,11 @@ export function Footer() {
           <p className="mr-auto py-2.5">
             © {new Date().getFullYear()} {NAME}
           </p>
-          <a href={CONTACT.github} target="_blank" rel="noopener noreferrer" className={LINK}>
-            GitHub
-          </a>
-          <a href={CONTACT.linkedin} target="_blank" rel="noopener noreferrer" className={LINK}>
-            LinkedIn
-          </a>
+          {PROFILES.map((profile) => (
+            <a key={profile.name} href={profile.href} target="_blank" rel="noopener noreferrer" className={LINK}>
+              {profile.name}
+            </a>
+          ))}
           <a href={`mailto:${CONTACT.email}`} className={LINK}>
             {CONTACT.email}
           </a>

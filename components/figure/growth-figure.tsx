@@ -11,6 +11,10 @@ const BASELINE = 264
 /** Height of the taller bar; the other is drawn in proportion. */
 const FULL_HEIGHT = 200
 const BAR_WIDTH = 120
+/** Top of the taller bar, where the notes beside the bars begin. */
+const TOP = BASELINE - FULL_HEIGHT
+/** Left edge of the notes: 144 units are free between here and the frame's margin. */
+const NOTES_X = 424
 const BARS = {
   before: { x: 96, height: Math.round((FOLLOWERS.before / FOLLOWERS.after) * FULL_HEIGHT) },
   after: { x: 280, height: FULL_HEIGHT },
@@ -59,15 +63,20 @@ export function GrowthFigure({ number }: { number: string }) {
         </text>
 
         <g {...step(2)}>
-          <rect x={432} y={BASELINE - BARS.after.height} width={12} height={12} className="fill-accent" />
-          <text x={452} y={BASELINE - BARS.after.height + 11} className="fill-accent-ink font-mono text-[13px]">
+          <rect x={NOTES_X} y={TOP} width={12} height={12} className="fill-accent" />
+          <text x={NOTES_X + 20} y={TOP + 11} className="fill-accent-ink font-mono text-[13px]">
             {t('change')}
           </text>
         </g>
 
-        <text x={432} y={BASELINE + 22} textAnchor="start" className="fill-muted font-mono text-[11px]" {...step(3)}>
-          {t('record')}
-        </text>
+        <g data-record {...step(3)}>
+          <text x={NOTES_X} y={TOP + 46} className="fill-muted font-mono text-[11px]">
+            {t('recordLabel')}
+          </text>
+          <text x={NOTES_X} y={TOP + 64} className="fill-fg font-mono text-[13px]">
+            {t('recordValue')}
+          </text>
+        </g>
       </svg>
     </FigureFrame>
   )
