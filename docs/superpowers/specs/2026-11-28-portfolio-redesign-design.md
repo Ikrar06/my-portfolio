@@ -219,6 +219,8 @@ These override the CV and the current site wherever they differ.
 | AI internship employer | Pokja AI, LTDKA (Lembaga Transformasi Digital dan Kecerdasan Artifisial), Universitas Hasanuddin. Until July 2026 the unit was DSITD (Direktorat Sistem Informasi dan Transformasi Digital). | Owner; LTDKA's existence and the July 2026 change checked against ltdka.unhas.ac.id and a news report of 7 July 2026 |
 | AI internship entry | **One** experience entry, February 2026 – Present, because the job and the work did not change: "AI Engineer Intern · Pokja AI, LTDKA Universitas Hasanuddin", with the note "DSITD until July 2026". Do not describe the institution's structure beyond that. | Builder's call, owner asked to keep it simple |
 
+| AI internship team structure | Do not mention team numbers or how the teams are divided ("Team 2", "three-team organization"). The structure changed under LTDKA and is no longer clear. Describe the work only. | Owner |
+
 Two consequences:
 
 - The simulation's "7,580 agents" on the current site does not match the
