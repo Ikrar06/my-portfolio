@@ -271,7 +271,7 @@ An ink-coloured word with a hairline underline in `line`, offset 0.3em, that dar
 ### Frame And Title Block
 - **Frame:** a 1px `line` border with a registration tick at each corner: an 8px square, 1px `subtle` border, filled with the ground so it interrupts the frame.
 - **Title block:** a ruled row of cells along the frame's bottom edge. Each cell is a mono uppercase label in `subtle` over a compact value in `fg`.
-- **Case-study head:** the same frame around a study's title and its summary as a lead in `muted`; from 64rem up the title takes seven columns and the lead five, set on a shared bottom edge. Along the frame's bottom edge sits the fact block: year, kind, role, duration, team and client as cells of the title-block kind, as many across as fit at 10rem each. The rules are the cells' own top and left borders, clipped at the block's edge, and the last cell runs to the frame so a short last row still closes the grid. A fact the study does not state has no cell.
+- **Case-study head:** the same frame around a study's title and its summary as a lead in `muted`; from 64rem up the title takes seven columns and the lead five, set on a shared bottom edge. Along the frame's bottom edge sits the fact block: year, kind, role, duration, team and client as cells of the title-block kind, as many across as fit at 10rem each, in a wrapping row whose cells grow, so every row fills the block and a short last row still closes it. The rules are the cells' own top and left borders, clipped at the block's edge. A fact the study does not state has no cell.
 
 ### Rows
 - **Work row:** the whole row is the link. At rest, name in heading size, the rest in `muted`. On hover or focus the row inverts, ink for paper, with no transition.

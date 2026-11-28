@@ -112,16 +112,25 @@ test.describe('case studies', () => {
     expect((title?.x ?? 0) + (title?.width ?? 0)).toBeLessThanOrEqual(lead?.x ?? 0)
   })
 
-  for (const width of [390, 768, 1024] as const) {
-    test(`at ${width}px the fact block is a closed grid: its last cell reaches the frame`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 900 })
-      await page.goto('/project/chatbot-pustu')
-      const edges = await page.locator('[role=group] dl').evaluate((list) => {
-        const cells = [...list.children].map((cell) => cell.getBoundingClientRect())
-        return { block: Math.round(list.parentElement!.getBoundingClientRect().right), last: Math.round(cells.at(-1)!.right) }
+  for (const study of ['/project/chatbot-pustu', '/project/pokja-ai-rag-assistant', '/design/gdgoc']) {
+    for (const width of [360, 390, 768, 1024, 1440] as const) {
+      test(`${study} at ${width}px: every row of the fact block spans the block, so no rule is left open`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 })
+        await page.goto(study)
+        const rows = await page.locator('[role=group] dl').evaluate((list) => {
+          const block = list.parentElement!.getBoundingClientRect()
+          const byTop = new Map<number, number>()
+          for (const cell of list.children) {
+            const box = cell.getBoundingClientRect()
+            byTop.set(Math.round(box.top), (byTop.get(Math.round(box.top)) ?? 0) + box.width)
+          }
+          return [...byTop.values()].map((sum) => Math.round(sum - block.width))
+        })
+        expect(rows.length).toBeGreaterThanOrEqual(1)
+        // Each row's cells add up to the block's width (cells overlap the clipped outer rule by a pixel).
+        for (const difference of rows) expect(Math.abs(difference)).toBeLessThanOrEqual(2)
       })
-      expect(edges.last).toBe(edges.block)
-    })
+    }
   }
 
   test('in the archive the arrow of a study follows the last word of its title, however it wraps', async ({ page }) => {
@@ -139,6 +148,24 @@ test.describe('case studies', () => {
     )
     expect(placed).toEqual(placed.map(() => true))
   })
+
+  for (const width of [390, 768, 1024, 1440] as const) {
+    test(`at ${width}px no arrow is left alone on a line, in the archive or at the foot of a study`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      for (const path of ['/design', '/project/chatbot-pustu', '/project/nyc-311-data-mining', '/design/gdgoc']) {
+        await page.goto(path)
+        const alone = await page.locator('main svg.arrow-step').evaluateAll((arrows) =>
+          arrows.filter((arrow) => {
+            const word = arrow.previousElementSibling
+            if (!word || arrow.getClientRects().length === 0) return false
+            const lastLine = [...word.getClientRects()].at(-1)!
+            return arrow.getBoundingClientRect().top > lastLine.bottom - 2
+          }).length,
+        )
+        expect(alone, path).toBe(0)
+      }
+    })
+  }
 
   test('the facts are a ruled row on a laptop and never overflow on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })

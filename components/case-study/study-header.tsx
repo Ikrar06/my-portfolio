@@ -31,11 +31,11 @@ export function StudyHeader({ meta }: { meta: ProjectMeta }) {
         <h1 className="text-title text-balance lg:col-span-7">{meta.title}</h1>
         {meta.summary ? <p className="max-w-[54ch] text-lead text-muted text-pretty lg:col-span-5">{meta.summary}</p> : null}
       </header>
-      {/* Each cell draws its own top and left rule; the block clips the outer ones, so an empty track is plain ground. */}
+      {/* Cells wrap and stretch, so a short last row still spans the block; each draws its top and left rule and the block clips the outer ones. */}
       <div role="group" aria-label={t('label')} lang={pageLocale} className="overflow-hidden border-t border-line">
-        <dl className="study-facts -ml-px -mt-px grid">
+        <dl className="-ml-px -mt-px flex flex-wrap">
           {facts.map((fact) => (
-            <div key={fact} data-fact={fact} className="border-l border-t border-line px-4 py-4 md:px-5">
+            <div key={fact} data-fact={fact} className="study-fact border-l border-t border-line px-4 py-4 md:px-5">
               <dt className="font-mono text-label uppercase text-subtle">{t(fact)}</dt>
               <dd lang={meta.locale} className="mt-1.5 text-[0.9375rem] leading-snug text-fg text-pretty">
                 {values[fact]}

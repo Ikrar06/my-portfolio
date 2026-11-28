@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
-import { Arrow } from '@/components/landing/work-entry'
+import { ArrowTitle } from '@/components/case-study/arrow-title'
 import { Link } from '@/i18n/navigation'
 import { groundClass } from '@/lib/content/images'
 import type { DesignArchiveData } from '@/lib/content/archive'
@@ -38,10 +38,7 @@ export function DesignArchive({ title, lead, archive }: DesignArchiveProps) {
                 />
               ) : null}
               <span className="mt-3 flex items-baseline justify-between gap-4">
-                <span>
-                  <span className="text-heading underline decoration-line underline-offset-[0.25em] group-hover:decoration-fg">{study.title}</span>
-                  <Arrow className="ml-2 inline-block" />
-                </span>
+                <ArrowTitle title={study.title} />
                 <span className="font-mono text-data text-muted">{study.year}</span>
               </span>
               {study.category ? <span className="mt-1 block font-mono text-data text-muted">{study.category}</span> : null}

@@ -63,8 +63,10 @@ describe('CaseStudy', () => {
     if (!study.previous || !study.next) throw new Error('this study should have one on both sides')
     const [previous, next] = within(foot).getAllByRole('link')
     const forward = next.querySelector('svg.arrow-step') as SVGElement
-    expect(forward.previousElementSibling).toHaveTextContent(study.next.title)
-    expect(forward.parentElement?.className).not.toMatch(/\bflex\b/)
+    // The arrow is bound to the last word of the title, so the two wrap together.
+    expect(forward.parentElement?.className).toMatch(/whitespace-nowrap/)
+    expect(forward.previousElementSibling).toHaveTextContent(study.next.title.trim().split(/\s+/).at(-1)!)
+    expect(next).toHaveTextContent(study.next.title)
     const back = previous.querySelector('svg') as SVGElement
     expect(back.getAttribute('class')).not.toMatch(/arrow-step/)
     expect(back.nextElementSibling).toHaveTextContent(study.previous.title)
