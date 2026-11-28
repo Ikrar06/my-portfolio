@@ -24,19 +24,22 @@ type Layout = {
   record: { x: number; y: number }
 }
 
-/** Notes sit beside the bars: 144 units are free between them and the frame's margin. */
+/**
+ * The two bars take most of the sheet and the notes sit beside them: 144
+ * units are free between the taller bar and the frame's margin.
+ */
 const WIDE: Layout = {
   id: 'wide',
   width: WIDE_WIDTH,
-  height: 320,
-  baseline: 264,
-  fullHeight: 200,
-  barWidth: 120,
-  before: 96,
-  after: 280,
-  rule: [48, 528],
-  change: { x: 424, y: 64 },
-  record: { x: 424, y: 110 },
+  height: 448,
+  baseline: 380,
+  fullHeight: 288,
+  barWidth: 144,
+  before: 56,
+  after: 232,
+  rule: [32, 544],
+  change: { x: 424, y: 92 },
+  record: { x: 424, y: 138 },
 }
 
 /** Notes sit under the bars. */

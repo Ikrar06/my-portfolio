@@ -54,6 +54,23 @@ test.describe('landing sections', () => {
     }
   }
 
+  test('on a laptop the growth figure fills its sheet: the bars take most of the width and height', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/')
+    await page.locator('#leadership figure').evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    const shape = await page.locator('#leadership svg[data-layout="wide"]').evaluate((svg) => {
+      const frame = (svg.parentElement as HTMLElement).getBoundingClientRect()
+      const bars = [...svg.querySelectorAll('[data-bar]')].map((bar) => bar.getBoundingClientRect())
+      const left = Math.min(...bars.map((bar) => bar.left))
+      const right = Math.max(...bars.map((bar) => bar.right))
+      const tallest = Math.max(...bars.map((bar) => bar.height))
+      return { width: (right - left) / frame.width, height: tallest / frame.height, leftGap: left - frame.left, frameHeight: frame.height }
+    })
+    expect(shape.width).toBeGreaterThan(0.45)
+    expect(shape.height).toBeGreaterThan(0.6)
+    expect(shape.frameHeight).toBeGreaterThan(420)
+  })
+
   test('the About link in the nav lands on the About section', async ({ page }) => {
     await page.goto('/')
     await page.getByRole('navigation', { name: en.nav.label }).getByRole('link', { name: en.nav.about }).click()
