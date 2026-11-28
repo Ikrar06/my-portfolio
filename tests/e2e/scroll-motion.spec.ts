@@ -49,6 +49,53 @@ test.describe('scroll-driven motion', () => {
     expect(await page.locator('#experience h2').evaluate((el) => getComputedStyle(el, '::after').animationTimingFunction)).toMatch(/^steps\(/)
   })
 
+  test('text and components step up into place as they are scrolled to, and are whole once they are on screen', async ({ page }) => {
+    const blocks = page.locator('main [data-reveal]:not([data-reveal="print"])')
+    expect(await blocks.count()).toBeGreaterThanOrEqual(25)
+    const role = page.locator('#experience ol > li').first()
+    const state = () =>
+      role.evaluate((el) => ({ opacity: getComputedStyle(el).opacity, y: new DOMMatrixReadOnly(getComputedStyle(el).transform).m42, timing: getComputedStyle(el).animationTimingFunction }))
+    expect(await state()).toMatchObject({ opacity: '0', y: 24 })
+    expect((await state()).timing).toMatch(/steps\(/)
+    // On its way in a block is either not there or fully opaque: never a readable-but-faint text.
+    const seen = new Set<string>()
+    const top = await role.evaluate((el) => el.getBoundingClientRect().top + window.scrollY)
+    const height = page.viewportSize()!.height
+    for (let y = top - height - 20; y <= top - height + 400; y += 10) {
+      await page.evaluate((to) => window.scrollTo(0, to), y)
+      seen.add((await state()).opacity)
+    }
+    expect([...seen].sort()).toEqual(['0', '1'])
+    await centre(page, '#experience ol > li')
+    expect(await state()).toMatchObject({ opacity: '1', y: 0 })
+    // Every part of the page is whole once the reader has reached the end.
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.documentElement.scrollHeight; y += 300) {
+        window.scrollTo(0, y)
+        await new Promise((done) => requestAnimationFrame(done))
+      }
+    })
+    await centre(page, '#contact form')
+    for (const selector of ['#about [data-reveal]', '#contact [data-reveal]']) {
+      expect(new Set(await page.locator(selector).evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity))), selector).toEqual(new Set(['1']))
+    }
+  })
+
+  test('a section title is printed row by row as it arrives', async ({ page }) => {
+    const title = page.locator('#about h2 [data-reveal="print"]')
+    expect(await title.evaluate((el) => getComputedStyle(el).clipPath)).toMatch(/inset\(0(px)? 0(px)? 100%/)
+    await centre(page, '#about h2')
+    expect(await title.evaluate((el) => getComputedStyle(el).clipPath)).toMatch(/^inset\(0(px|%)?( 0(px|%)?){0,3}\)$|^none$/)
+  })
+
+  test('the contact form can still be reached and filled after it has stepped in', async ({ page }) => {
+    await page.goto('/#contact')
+    const name = page.locator('#contact form input[name="name"]')
+    await name.fill('Ada Lovelace')
+    await expect(name).toHaveValue('Ada Lovelace')
+    expect(await page.locator('#contact [data-reveal]').last().evaluate((el) => getComputedStyle(el).opacity)).toBe('1')
+  })
+
   test('the rows of the work list arrive one at a time as the list scrolls in', async ({ page }) => {
     const rows = page.locator('#work .work-row')
     const opacities = () => rows.evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity))
@@ -113,6 +160,7 @@ test.describe('scroll-driven motion, for a person who asked for less motion', ()
     expect(await maskOf(page, '#work [data-resolve]')).toBe('none')
     expect(await page.locator('#experience h2').evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el, '::after').transform).a)).toBe(1)
     expect(new Set(await page.locator('#work .work-row').evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity)))).toEqual(new Set(['1']))
+    expect(new Set(await page.locator('main [data-reveal]').evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity)))).toEqual(new Set(['1']))
   })
 })
 

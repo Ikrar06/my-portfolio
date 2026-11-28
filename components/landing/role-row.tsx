@@ -9,7 +9,7 @@ export function RoleRow({ role }: { role: Role }) {
   const locale = useLocale() as Locale
 
   return (
-    <li className="grid gap-x-10 gap-y-3 border-t border-line py-8 lg:grid-cols-12">
+    <li data-reveal className="grid gap-x-10 gap-y-3 border-t border-line py-8 lg:grid-cols-12">
       <p className="font-mono text-data text-muted lg:col-span-3">
         <time dateTime={role.start}>{formatPeriod(role, locale, t('present'))}</time>
       </p>

@@ -19,10 +19,10 @@ export function Leadership({ roles }: { roles: readonly Role[] }) {
           <GrowthFigure number="FIG. 04" />
         </div>
         <div className="lg:col-span-5">
-          <p className="max-w-[52ch] text-muted text-pretty">{t('intro')}</p>
+          <p data-reveal className="max-w-[52ch] text-muted text-pretty">{t('intro')}</p>
           <ul className="mt-6">
             {roles.map((role) => (
-              <li key={role.id} className="border-t border-line py-5">
+              <li key={role.id} data-reveal className="border-t border-line py-5">
                 <h3 className="text-heading text-balance">{role.title}</h3>
                 <p className="mt-1 text-[0.9375rem] text-muted">{role.organisation}</p>
                 <p className="mt-1 font-mono text-data text-subtle">
@@ -32,7 +32,7 @@ export function Leadership({ roles }: { roles: readonly Role[] }) {
               </li>
             ))}
           </ul>
-          <p className="border-t border-line pt-6">
+          <p data-reveal className="border-t border-line pt-6">
             <Action href={localizedPath(locale, '/design')} variant="secondary">
               {t('archive')}
             </Action>

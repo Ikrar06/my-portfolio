@@ -19,7 +19,7 @@ export function ProjectList({ title, lead, projects }: ProjectListProps) {
       <p className="mt-4 max-w-[52ch] text-lead text-muted text-pretty">{lead}</p>
       <ul className="mt-10 border-t border-line">
         {projects.map((project) => (
-          <li key={project.slug} className="border-b border-line">
+          <li key={project.slug} data-reveal className="border-b border-line">
             <Link
               href={`/project/${project.slug}`}
               lang={project.locale}

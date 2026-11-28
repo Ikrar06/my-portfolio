@@ -9,26 +9,42 @@ const insideViewport = async (page: Page, locator: Locator) => {
 }
 
 test.describe('hero', () => {
-  test('a laptop shows the statement, the portrait, the action and the start of the work', async ({ page }) => {
+  test('a laptop shows the statement, the figure, the action and the title block', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/')
     expect(await insideViewport(page, page.getByRole('heading', { level: 1 }))).toBe(true)
     expect(await insideViewport(page, page.locator('.exploded [data-plates]'))).toBe(true)
     expect(await insideViewport(page, page.getByRole('link', { name: en.hero.viewWork }))).toBe(true)
     expect(await insideViewport(page, page.locator('dl').first())).toBe(true)
-    const work = await page.locator('#work').boundingBox()
-    expect(work?.y ?? 9999).toBeLessThanOrEqual(900 - 48)
   })
 
+  // The owner's ruling (2026-11-29): the first screen is the hero alone. "Selected work" must not show until the page is scrolled.
   for (const [path, messages] of [['/', en], ['/id', id]] as const) {
-    test(`${path} shows the start of the selected work above the fold on a laptop`, async ({ page }) => {
-      await page.setViewportSize({ width: 1440, height: 900 })
-      await page.goto(path)
-      const heading = await page.getByRole('heading', { level: 2, name: messages.work.title, exact: true }).boundingBox()
-      expect(heading).not.toBeNull()
-      expect((heading?.y ?? 9999) + (heading?.height ?? 0)).toBeLessThanOrEqual(900)
-    })
+    for (const [width, height] of [[1440, 900], [1360, 885], [1280, 720], [1920, 1080]] as const) {
+      test(`${path} at ${width}x${height}: the hero sheet fills the first screen and the selected work starts below it`, async ({ page }) => {
+        await page.setViewportSize({ width, height })
+        await page.goto(path)
+        const heading = await page.getByRole('heading', { level: 2, name: messages.work.title, exact: true }).boundingBox()
+        const frame = await page.locator('main section').first().locator('> div').first().boundingBox()
+        const block = await page.locator('main section dl').first().boundingBox()
+        expect(heading?.y ?? 0).toBeGreaterThanOrEqual(height)
+        // On a window too short for the hero's content the sheet runs past the screen; the work still waits below it.
+        if (height < 860) return
+        expect((frame?.y ?? 0) + (frame?.height ?? 0)).toBeLessThanOrEqual(height)
+        // The title block closes the sheet near the foot of the screen, not somewhere in the middle of it.
+        expect((block?.y ?? 0) + (block?.height ?? 0)).toBeGreaterThanOrEqual(height - 64)
+      })
+    }
   }
+
+  test('on a short laptop window the hero grows past the screen instead of squeezing its text', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 560 })
+    await page.goto('/')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+    const title = await page.getByRole('heading', { level: 1 }).boundingBox()
+    const actions = await page.getByRole('link', { name: en.hero.viewWork }).boundingBox()
+    expect((title?.y ?? 0) + (title?.height ?? 0)).toBeLessThanOrEqual(actions?.y ?? 0)
+  })
 
   test('a phone shows the statement and the action without scrolling', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 })

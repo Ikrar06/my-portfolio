@@ -135,6 +135,9 @@ test.describe('contact', () => {
 
   test('the last section keeps clear of the footer', async ({ page }) => {
     await page.goto('/')
+    // Measured where a reader sees it: at the end of the page, with the form settled in place.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await page.waitForTimeout(200)
     const gap = await page.evaluate(() => {
       const button = document.querySelector('#contact button[type=submit]') as HTMLElement
       const footer = document.querySelector('footer') as HTMLElement

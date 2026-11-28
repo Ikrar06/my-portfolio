@@ -48,7 +48,7 @@ function PlainList({ title, items }: { title: string; items: readonly string[] }
       </h2>
       <ul>
         {items.map((item, index) => (
-          <li key={`${item}-${index}`} className="border-b border-line py-3 text-[0.9375rem] text-fg">
+          <li key={`${item}-${index}`} data-reveal className="border-b border-line py-3 text-[0.9375rem] text-fg">
             {item}
           </li>
         ))}

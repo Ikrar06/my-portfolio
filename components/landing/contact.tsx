@@ -14,9 +14,9 @@ export function Contact() {
     <Section id="contact" title={t('title')}>
       <div className="grid gap-x-10 gap-y-12 border-t border-line pt-10 lg:grid-cols-12">
         <div className="contact-field lg:col-span-7">
-          <p className="max-w-[52ch] text-lead text-fg text-pretty">{t('lead')}</p>
+          <p data-reveal className="max-w-[52ch] text-lead text-fg text-pretty">{t('lead')}</p>
           <dl className="mt-10">
-            <div className="border-t border-line py-6">
+            <div data-reveal className="border-t border-line py-6">
               <dt className="font-mono text-label uppercase text-subtle">{t('emailLabel')}</dt>
               <dd className="mt-3">
                 <a href={`mailto:${CONTACT.email}`} className="contact-email underline decoration-line hover:decoration-accent-ink">
@@ -24,7 +24,7 @@ export function Contact() {
                 </a>
               </dd>
             </div>
-            <div className="border-y border-line py-6">
+            <div data-reveal className="border-y border-line py-6">
               <dt className="font-mono text-label uppercase text-subtle">{t('elsewhere')}</dt>
               <dd className="mt-1">
                 <ul className="flex flex-col">
@@ -46,7 +46,7 @@ export function Contact() {
             </div>
           </dl>
         </div>
-        <div className="lg:col-span-5">
+        <div data-reveal className="lg:col-span-5">
           <ContactForm />
           <noscript>
             <p className="mt-6 flex max-w-[52ch] items-start gap-2 text-[0.9375rem] text-fg">

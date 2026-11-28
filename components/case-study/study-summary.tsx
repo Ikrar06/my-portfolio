@@ -37,7 +37,7 @@ export function StudyPoints({ meta, stacked = false }: StudySummaryProps) {
     <section aria-label={t('label')}>
       <dl className={`grid gap-x-10 border-t border-line ${stacked ? '' : 'lg:grid-cols-3'}`}>
         {points.map(([id, text]) => (
-          <div key={id} className={`border-b border-line py-6 ${stacked ? '' : 'lg:border-b-0'}`}>
+          <div key={id} data-reveal className={`border-b border-line py-6 ${stacked ? '' : 'lg:border-b-0'}`}>
             <dt lang={pageLocale} className="font-mono text-label uppercase text-subtle">
               {t(id)}
             </dt>
@@ -57,7 +57,7 @@ export function StudyStack({ meta }: { meta: ProjectMeta }) {
   if (meta.tools.length === 0 && links.length === 0) return null
 
   return (
-    <div className="grid gap-x-10 gap-y-4 border-y border-line py-5 lg:grid-cols-3">
+    <div data-reveal className="grid gap-x-10 gap-y-4 border-y border-line py-5 lg:grid-cols-3">
       {meta.tools.length > 0 ? (
         <div className="lg:col-span-2">
           <p lang={pageLocale} id="study-stack" className="font-mono text-label uppercase text-subtle">

@@ -20,17 +20,17 @@ export function WorkEntry({ work, figure }: WorkEntryProps) {
     <article data-figure-scope className="grid gap-x-10 gap-y-6 border-t border-line py-10 lg:grid-cols-12 lg:py-14">
       <div className="lg:col-span-7">{figure}</div>
       <div className="flex flex-col lg:col-span-5">
-        <h3 className="text-title text-balance">
+        <h3 data-reveal className="text-title text-balance">
           <Link href={work.href} className="hover:text-accent-ink">
             {work.name}
           </Link>
         </h3>
-        <p className="mt-3 font-mono text-data text-muted">
+        <p data-reveal className="mt-3 font-mono text-data text-muted">
           {work.kind} <span aria-hidden="true">·</span> {work.year}
         </p>
-        {work.blurb ? <p className="mt-6 max-w-[52ch] text-muted text-pretty">{work.blurb}</p> : null}
-        <p className="mt-4 max-w-[52ch] text-fg text-pretty">{work.fact}</p>
-        <p className="mt-6">
+        {work.blurb ? <p data-reveal className="mt-6 max-w-[52ch] text-muted text-pretty">{work.blurb}</p> : null}
+        <p data-reveal className="mt-4 max-w-[52ch] text-fg text-pretty">{work.fact}</p>
+        <p data-reveal className="mt-6">
           <Link
             href={work.href}
             aria-label={`${t('readCaseStudy')}: ${work.name}`}

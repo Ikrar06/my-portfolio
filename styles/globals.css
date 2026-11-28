@@ -516,6 +516,18 @@
 }
 
 /*
+ * The hero is the whole first screen on a laptop: its sheet reaches from under
+ * the nav to the foot of the window, so the selected work begins only after a
+ * scroll. 2.8125rem is the height of the nav with its rule. It is a minimum:
+ * on a short window the sheet is as tall as its content.
+ */
+@media (min-width: 64rem) {
+  .hero-screen {
+    min-height: calc(100svh - 2.8125rem);
+  }
+}
+
+/*
  * The sheet plots itself. When the page opens, the parts of the hero marked
  * data-plot arrive on their beat, 70 ms apart, with no fade: the rest of the
  * statement, the sentence, the actions, the title block cell by cell, and the
@@ -675,7 +687,7 @@ html[data-theme-wipe]::view-transition-new(root) {
       mask-size: 0.5rem 0.5rem;
       animation: dither-in step-end both;
       animation-timeline: view();
-      animation-range: entry 0% cover 32%;
+      animation-range: entry 0% entry 100%;
     }
 
     main section > h2 {
@@ -692,6 +704,29 @@ html[data-theme-wipe]::view-transition-new(root) {
       animation: draw-rule steps(12, end) both;
       animation-timeline: view();
       animation-range: entry 30% cover 28%;
+    }
+
+    /*
+     * Text and components arrive as they are scrolled to: a block appears in
+     * one step, never half transparent, then steps up into place over five
+     * held positions; a section title is printed row by row. Every range ends
+     * when the block is fully on screen, so the last block of a page, which
+     * cannot be scrolled any further, still finishes.
+     */
+    [data-reveal],
+    .prose > :where(h1, h2) {
+      animation:
+        row-in step-end both,
+        rise steps(5, end) both;
+      animation-timeline: view(), view();
+      animation-range-start: entry 0%, entry 0%;
+      animation-range-end: entry 20%, entry 100%;
+    }
+
+    [data-reveal='print'] {
+      animation: print-rows steps(8, end) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
     }
 
     .work-row {
@@ -760,6 +795,16 @@ html[data-theme-wipe]::view-transition-new(root) {
 @keyframes draw-rule {
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(1.5rem);
+  }
+
+  to {
+    transform: none;
+  }
 }
 
 /* Nothing, then there: one held step. */

@@ -59,7 +59,9 @@ test.describe('feedback', () => {
     test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
     await page.goto('/')
     const link = page.locator('#work article').first().getByRole('link', { name: new RegExp(en.work.readCaseStudy) })
-    await link.scrollIntoViewIfNeeded()
+    // Bring it to the middle of the screen, where its own scroll-in has finished.
+    await link.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    await page.waitForTimeout(150)
     const arrow = link.locator('svg')
     const shift = () => arrow.evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41)
     const before = await link.boundingBox()

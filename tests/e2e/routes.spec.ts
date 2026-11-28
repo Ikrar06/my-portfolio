@@ -122,8 +122,8 @@ test.describe('without JavaScript', () => {
         // Hidden on purpose, and shown without JavaScript: the hero figure's
         // labels (on hover, focus or scroll), the parts of a drawn figure that
         // appear step by step, and the rows of the work list, which CSS brings
-        // in as they scroll into view.
-        hidden: [...body.querySelectorAll('main *:not([aria-hidden="true"]):not([data-layer-label]):not([data-step]):not(.work-row)')].filter((el) => {
+        // in as they scroll into view, like every block marked data-reveal.
+        hidden: [...body.querySelectorAll('main *:not([aria-hidden="true"]):not([data-layer-label]):not([data-step]):not(.work-row):not([data-reveal]):not(.prose > h1):not(.prose > h2)')].filter((el) => {
           const style = getComputedStyle(el)
           return style.opacity === '0' || style.visibility === 'hidden'
         }).length,
