@@ -32,8 +32,8 @@ const SOURCES: readonly Source[] = [
   },
 ]
 
-/** Length of the long side, in dither pixels. */
-const GRIDS = { coarse: 96, fine: 192 } as const
+/** Long side of the coarse grid, in dither pixels. The fine grid is twice that. */
+const GRIDS = { coarse: 144 } as const
 const POLARITIES = ['ink', 'lit'] as const
 const PHOTO_LONG_SIDE = 960
 const OUT_DIR = 'public/dither'
@@ -128,9 +128,13 @@ async function renderSource(source: Source, colours: Record<Polarity, Rgb>) {
   const { info } = await cropped(source).toBuffer({ resolveWithObject: true })
   const full: Size = { width: info.width, height: info.height }
 
-  const grids: Record<string, unknown> = {}
-  for (const [grid, longSide] of Object.entries(GRIDS)) {
-    grids[grid] = await renderGrid(source, grid, fitLongSide(full, longSide), colours)
+  // The fine grid is exactly twice the coarse one, so both fill the same box
+  // when each dither pixel is drawn as a whole number of screen pixels.
+  const coarse = fitLongSide(full, GRIDS.coarse)
+  const fine: Size = { width: coarse.width * 2, height: coarse.height * 2 }
+  const grids = {
+    coarse: await renderGrid(source, 'coarse', coarse, colours),
+    fine: await renderGrid(source, 'fine', fine, colours),
   }
 
   const photoSize = fitLongSide(full, Math.min(PHOTO_LONG_SIDE, Math.max(full.width, full.height)))

@@ -99,7 +99,8 @@ test.describe('without JavaScript', () => {
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       const state = await page.locator('body').evaluate((body) => ({
         background: getComputedStyle(body).backgroundColor,
-        hidden: [...body.querySelectorAll('main *')].filter((el) => {
+        // Decorative layers (the photograph behind a dither) are hidden on purpose.
+        hidden: [...body.querySelectorAll('main *:not([aria-hidden="true"])')].filter((el) => {
           const style = getComputedStyle(el)
           return style.opacity === '0' || style.visibility === 'hidden'
         }).length,

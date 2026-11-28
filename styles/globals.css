@@ -19,6 +19,35 @@
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-pixel: var(--font-geist-pixel-square), var(--font-geist-mono), ui-monospace, monospace;
+
+  /* Type scale. Statements are tight and large; data is small and monospaced. */
+  --text-display: clamp(2.5rem, 6.4vw, 5.75rem);
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -0.035em;
+  --text-display--font-weight: 500;
+  --text-title: clamp(1.75rem, 3.2vw, 2.75rem);
+  --text-title--line-height: 1.08;
+  --text-title--letter-spacing: -0.025em;
+  --text-title--font-weight: 500;
+  --text-heading: 1.375rem;
+  --text-heading--line-height: 1.25;
+  --text-heading--letter-spacing: -0.015em;
+  --text-heading--font-weight: 500;
+  --text-lead: clamp(1.0625rem, 1.3vw, 1.25rem);
+  --text-lead--line-height: 1.5;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-data: 0.8125rem;
+  --text-data--line-height: 1.4;
+  --text-data--letter-spacing: 0.02em;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.3;
+  --text-label--letter-spacing: 0.06em;
+  --text-label--font-weight: 500;
+  --text-figure: 0.75rem;
+  --text-figure--line-height: 1;
+  --text-figure--letter-spacing: 0.04em;
+  --text-figure--font-weight: 500;
 }
 
 @layer base {
@@ -43,6 +72,101 @@
     outline: 2px solid var(--accent-ink);
     outline-offset: 2px;
   }
+}
+
+/*
+ * Dithered figures (components/figure/dither-figure.tsx).
+ *
+ * The box is a whole multiple of the bitmap: --dither-unit is the size of one
+ * fine pixel, so every dither pixel lands on whole screen pixels. `lit` draws
+ * the bright areas and shows on the dark theme; `ink` draws the dark areas and
+ * shows on the light theme.
+ */
+@layer components {
+  .dither-stack {
+    position: relative;
+    width: calc(var(--dither-w) * var(--dither-unit, 1px));
+    height: calc(var(--dither-h) * var(--dither-unit, 1px));
+    max-width: none;
+  }
+
+  .dither-stack > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+  }
+
+  .dither-stack > [data-layer='coarse'],
+  .dither-stack > [data-layer='fine'] {
+    image-rendering: pixelated;
+  }
+
+  .dither-stack > [data-layer='photo'] {
+    opacity: 0;
+    object-fit: cover;
+  }
+
+  .dither-stack > [data-polarity='ink'],
+  .light .dither-stack > [data-polarity='lit'] {
+    display: none;
+  }
+
+  .light .dither-stack > [data-polarity='ink'] {
+    display: block;
+  }
+
+  /*
+   * Entrance, once, for a figure in the first viewport: it arrives as the
+   * coarse dither and settles into the fine one. Two held states, no easing,
+   * like a display refreshing. Without it (and with reduced motion) the fine
+   * dither is simply there.
+   */
+  .dither-stack > [data-layer='coarse'] {
+    opacity: 0;
+  }
+
+  .dither-stack[data-enter] > [data-layer='coarse'] {
+    animation: dither-enter-coarse 520ms linear both;
+  }
+
+  .dither-stack[data-enter] > [data-layer='fine'] {
+    animation: dither-enter-fine 520ms linear both;
+  }
+
+  /*
+   * Resolve: on hover where a pointer can hover, and on keyboard focus
+   * anywhere, the fine dither gives way to the photograph after one held
+   * beat. A parent marked data-resolve-scope resolves the figures inside it.
+   */
+  .dither-figure[data-resolve] [data-layer='photo'] {
+    transition: opacity 0s linear 0s;
+  }
+
+  @media (hover: hover) {
+    .dither-figure[data-resolve]:hover [data-layer='photo'],
+    [data-resolve-scope]:hover .dither-figure[data-resolve] [data-layer='photo'] {
+      opacity: 1;
+      transition-delay: 90ms;
+    }
+  }
+
+  .dither-figure[data-resolve]:focus-within [data-layer='photo'],
+  [data-resolve-scope]:focus-within .dither-figure[data-resolve] [data-layer='photo'] {
+    opacity: 1;
+    transition-delay: 90ms;
+  }
+}
+
+@keyframes dither-enter-coarse {
+  0%, 60% { opacity: 1; }
+  60.1%, 100% { opacity: 0; }
+}
+
+@keyframes dither-enter-fine {
+  0%, 60% { opacity: 0; }
+  60.1%, 100% { opacity: 1; }
 }
 
 /*
@@ -75,6 +199,8 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    animation-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }

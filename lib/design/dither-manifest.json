@@ -4,14 +4,14 @@
     "width": 400,
     "height": 500,
     "coarse": {
-      "width": 77,
-      "height": 96,
+      "width": 115,
+      "height": 144,
       "ink": "/dither/portrait-coarse-ink.png",
       "lit": "/dither/portrait-coarse-lit.png"
     },
     "fine": {
-      "width": 154,
-      "height": 192,
+      "width": 230,
+      "height": 288,
       "ink": "/dither/portrait-fine-ink.png",
       "lit": "/dither/portrait-fine-lit.png"
     },
