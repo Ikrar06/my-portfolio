@@ -1,0 +1,135 @@
+---
+title: "Chatbot Anamnesis Medis dengan NLP (Chatbot PUSTU)"
+slug: "chatbot-pustu"
+year: 2025
+month: 12
+role: "Full Stack Developer & NLP Engineer"
+tools: ["Python", "Scikit-learn", "Flask", "Next.js", "TypeScript", "Gemini Flash 2.0 API", "TF-IDF", "Git", "Railway", "Vercel"]
+skills: ["Natural Language Processing", "Machine Learning", "Full Stack Development", "Dialog State Management", "Cloud Deployment"]
+tags: ["nlp", "healthcare", "full-stack"]
+category: "Aplikasi NLP Kesehatan"
+duration: "5 bulan"
+team: "Tim berdua"
+client: "Proyek akademik, mata kuliah Natural Language Processing"
+summary: "Chatbot anamnesis medis berbahasa Indonesia untuk Puskesmas dengan akurasi intent 92,61% pada 14 kelas, dilatih dengan 14.000 sampel yang dihasilkan Gemini 2.0 Flash serta pipeline preprocessing dan NER yang dibangun dari nol."
+challenges: "Petugas Puskesmas menghabiskan lebih dari 15 menit per pasien untuk anamnesis manual, pencatatannya tidak baku, dan belum ada dataset maupun model NER medis berbahasa Indonesia yang bisa dijadikan pijakan."
+solutions: "Membuat dataset seimbang berisi 14.000 sampel dengan Gemini 2.0 Flash, membangun normalisasi bahasa gaul dan NER berbasis kamus untuk 97 gejala dan 23 lokasi tubuh, lalu memasangkan klasifikasi TF-IDF + Multinomial Naive Bayes dengan manajemen dialog 14 tahap."
+impact: "Akurasi intent 92,61% pada 2.800 sampel uji dan ringkasan anamnesis terstruktur yang bisa diekspor sebagai PDF, di-deploy dari ujung ke ujung di Railway dan Vercel."
+cover: "/images/chatbotpustu/cover1.png"
+final: []
+liveUrl: "https://pustu-anamnesis-chatbot.vercel.app/"
+githubUrl: "https://github.com/Ikrar06/pustu-anamnesis-chatbot"
+metrics:
+  - "Akurasi klasifikasi intent 92,61% pada 2.800 sampel uji"
+  - "14.000 sampel latih seimbang dihasilkan dengan Gemini Flash 2.0 API"
+  - "97 jenis gejala + 23 lokasi tubuh dalam sistem NER buatan sendiri"
+  - "Manajemen dialog 14 tahap dengan pengisian otomatis yang cerdas"
+  - "94 pemetaan bahasa gaul + 93 stopword dalam pipeline preprocessing buatan sendiri"
+  - "Deployment cloud 24 jam (Railway + Vercel)"
+credits:
+  - "Gemini Flash 2.0 API dari Google untuk pembuatan data latih"
+  - "Pustaka Scikit-learn untuk Multinomial Naive Bayes"
+  - "Framework web Flask untuk backend REST API"
+  - "Next.js 16 dengan TypeScript untuk frontend"
+featured: true
+---
+
+## Gambaran Proyek
+
+**Chatbot PUSTU** adalah chatbot anamnesis medis full-stack untuk **Puskesmas**. Dibuat untuk mata kuliah Natural Language Processing, chatbot ini memakai **Multinomial Naive Bayes dengan vektorisasi TF-IDF** dan mencapai **akurasi klasifikasi intent 92,61%** pada 14 kelas intent medis berbahasa Indonesia. Proyeknya mencakup seluruh alur: pembuatan data dengan LLM, sistem NER buatan sendiri, manajemen dialog yang menyimpan keadaan, sampai deployment cloud 24 jam.
+
+## Masalah di Layanan Kesehatan
+
+Puskesmas di Indonesia bergulat dengan anamnesis pasien yang lambat dan tidak seragam: lebih dari 15 menit wawancara manual per pasien, pencatatan yang tidak baku, dan minimnya perangkat NLP medis berbahasa Indonesia yang andal, sementara klinik kecil tidak sanggup membeli sistem rekam medis elektronik komersial.
+
+## Arsitektur Teknis
+
+Sistem tiga lapis dengan backend bertenaga ML:
+
+- **Frontend (Vercel)**: antarmuka obrolan Next.js 16 + TypeScript dengan riwayat percakapan, mode gelap/terang, dan ekspor PDF di sisi klien.
+- **Backend (Railway)**: Flask + Gunicorn yang melayani klasifikasi intent, ekstraksi entitas, keadaan dialog, dan pengisian otomatis.
+- **Pipeline ML**: Multinomial Naive Bayes (alpha=0,1) di atas fitur TF-IDF (5.000 fitur, n-gram 1 sampai 2), preprocessing buatan sendiri, dan NER berbasis kamus (97 gejala, 23 lokasi tubuh) dengan penguatan kata kunci hibrida.
+
+## Pembuatan Data Latih (Gemini Flash 2.0)
+
+Karena belum ada dataset anamnesis medis berbahasa Indonesia, saya membuat **14.000 sampel seimbang** (masing-masing 1.000 untuk 14 intent) memakai Gemini Flash 2.0, dengan prompt yang disetel untuk bahasa medis sehari-hari orang Indonesia. Total biayanya sekitar $3,50 di tingkat gratis.
+
+Keempat belas intent mencakup seluruh wawancara: keluhan utama, gejala penyerta, durasi, lokasi, tingkat keparahan, riwayat penyakit, obat, alergi, dan faktor risiko, ditambah intent percakapan (salam, terima kasih, konfirmasi, penolakan, tidak jelas).
+
+## Preprocessing NLP (Dibangun dari Nol)
+
+Karena pustaka NLP bahasa Indonesia tidak punya kosakata medis dan tidak menangani bahasa gaul, saya membangun pipeline sendiri: huruf kecil, penghapusan tanda baca, tokenisasi, normalisasi bahasa gaul (94 pemetaan, misalnya *gak → tidak*, *udah → sudah*), dan penyaringan stopword (93 kata).
+
+Contoh: "Dok saya batuk gak sembuh-sembuh udah 3 hari" menjadi "batuk tidak sembuh sudah 3 hari".
+
+## Named Entity Recognition Buatan Sendiri
+
+Karena belum ada NER medis berbahasa Indonesia yang sudah dilatih, entitas diekstrak dengan pencocokan kamus dan regex: kamus 97 jenis gejala (beserta sinonim), 23 lokasi tubuh, dan 3 tingkat keparahan. Ekstraksi durasi memakai kata kunci konteks (*sudah, sejak, selama, sekitar*) untuk menghindari salah tangkap: "batuk sudah 3 hari" tertangkap, sedangkan "umur saya 28 tahun" ditolak dengan benar.
+
+**Validasi NER** (uji manual 500 sampel):
+
+<div>
+  <table>
+    <thead>
+      <tr>
+        <th>Jenis entitas</th>
+        <th>Precision</th>
+        <th>Recall</th>
+        <th>F1-Score</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Gejala</td>
+        <td>94,2%</td>
+        <td>87,3%</td>
+        <td>90,6%</td>
+      </tr>
+      <tr>
+        <td>Lokasi tubuh</td>
+        <td>96,1%</td>
+        <td>89,7%</td>
+        <td>92,8%</td>
+      </tr>
+      <tr>
+        <td>Durasi</td>
+        <td>92,5%</td>
+        <td>88,1%</td>
+        <td>90,2%</td>
+      </tr>
+      <tr>
+        <td>Tingkat keparahan</td>
+        <td>89,3%</td>
+        <td>85,6%</td>
+        <td>87,4%</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+## Klasifikasi Intent
+
+Naive Bayes dipilih karena inferensinya di bawah 10 ms, pelatihannya sekitar 2 detik untuk 14 ribu sampel, penanganan bawaan untuk fitur TF-IDF yang jarang, dan keluaran probabilistik yang mudah ditafsirkan untuk ambang keyakinan.
+
+**Data uji (2.800 sampel):** akurasi 92,61% dengan macro precision, recall, dan F1 sebesar 93%. Intent terkuat mencapai F1 98% (salam, riwayat obat, tidak jelas); yang terlemah adalah keluhan utama (84%, tertukar dengan gejala penyerta) dan tingkat keparahan (89%, kata kuncinya ambigu).
+
+Sebuah **lapisan hibrida** menguatkan prediksi ML dengan bukti kata kunci (ambang keyakinan 0,90 sampai 0,95), sehingga akurasi efektifnya naik menjadi sekitar 94%.
+
+## Manajemen Dialog
+
+Wawancara 14 tahap yang menyimpan keadaan berjalan dari salam dan data diri, lalu keluhan, gejala, durasi, lokasi, tingkat keparahan, riwayat, obat, alergi, dan faktor risiko, sampai ringkasan akhir. Algoritma **pengisian otomatis** mengisi tahap-tahap berikutnya ketika pengguna sudah menyebutkan informasinya lebih awal: "sakit kepala parah sudah 3 hari di bagian kanan" mengisi gejala, tingkat keparahan, durasi, dan lokasi sekaligus, sehingga rata-rata waktu wawancara berkurang sekitar 30%.
+
+## Deployment
+
+Backend berjalan di Railway (Python 3.10, Gunicorn, model dimuat di memori); frontend di Vercel (CDN global, Next.js 16 / React 19). Keduanya memakai HTTPS otomatis dan tersedia 24 jam.
+
+## Pelajaran Utama
+
+- Data buatan LLM adalah pengganti anotasi manual yang hemat biaya untuk domain yang miskin sumber daya (sekitar $3,50 dibanding lebih dari $1.000).
+- Kamus khusus domain mengungguli pustaka NLP bahasa Indonesia yang umum untuk NER medis (F1 di atas 90%, tanpa pelatihan).
+- ML klasik (Naive Bayes + TF-IDF) masih memberi akurasi setara produksi dengan inferensi kira-kira 100 kali lebih cepat daripada BERT dan tanpa biaya GPU.
+- Prediksi hibrida dan ambang keyakinan menurunkan tingkat kesalahan dan memungkinkan chatbot meminta penjelasan ketika ragu.
+
+---
+
+**Demo**: [pustu-anamnesis-chatbot.vercel.app](https://pustu-anamnesis-chatbot.vercel.app/) · **Sumber**: [repositori GitHub](https://github.com/Ikrar06/pustu-anamnesis-chatbot) · **Mata kuliah**: Natural Language Processing, Universitas Hasanuddin, 2025

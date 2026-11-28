@@ -1,3 +1,5 @@
+import fs from 'node:fs'
+import path from 'node:path'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import en from '../../messages/en.json'
@@ -6,6 +8,20 @@ import { loadProjectIndex } from '../../lib/content/paths'
 
 const CASE_STUDY = '/project/nyc-311-data-mining'
 const section = (kind: 'projects' | 'design') => (kind === 'projects' ? 'project' : 'design')
+
+/** Studies that have no Indonesian text yet, as paths under /id. Empty once everything is translated. */
+const untranslated = (kind: 'projects' | 'design') => {
+  const translated = new Set(fs.readdirSync(path.join(process.cwd(), 'content', 'id', kind)))
+  return fs
+    .readdirSync(path.join(process.cwd(), 'content', 'en', kind))
+    .filter((file) => file.endsWith('.mdx') && !translated.has(file))
+    .map((file) => {
+      const source = fs.readFileSync(path.join(process.cwd(), 'content', 'en', kind, file), 'utf8')
+      const slug = source.match(/^slug:\s*"?([^"\n]+)"?/m)?.[1] ?? file.replace(/\.mdx$/, '')
+      return `/id/${kind === 'projects' ? 'project' : 'design'}/${slug}`
+    })
+}
+const UNTRANSLATED = [...untranslated('projects'), ...untranslated('design')]
 
 test.describe('case studies', () => {
   test('answers every case-study URL in both languages', async ({ request }) => {
@@ -35,8 +51,8 @@ test.describe('case studies', () => {
   })
 
   test('marks untranslated case studies', async ({ page }) => {
-    // A study that has no Indonesian text yet; the translated ones are covered in study.spec.ts.
-    const response = await page.goto('/id/project/chatbot-pustu')
+    test.skip(UNTRANSLATED.length === 0, 'every study has an Indonesian text; the fallback is covered by unit tests')
+    const response = await page.goto(UNTRANSLATED[0])
     expect(response?.status()).toBe(200)
     await expect(page.getByText(id.fallback.notice)).toBeVisible()
     await expect(page.getByText(id.fallback.notice)).toHaveAttribute('lang', 'id')

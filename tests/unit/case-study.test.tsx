@@ -182,7 +182,14 @@ describe('CaseStudy', () => {
   })
 
   it('on an Indonesian page keeps an untranslated study marked as English, with the notice and labels in Indonesian', async () => {
-    const { container } = await renderStudy('chatbot-pustu', 'project', 'id')
+    // The English study, shown where an Indonesian one was asked for: what the loader returns for a study with no translation.
+    const english = await loadStudy('en', 'sulo', 'project')
+    const untranslated = { ...english!, meta: { ...english!.meta, isFallback: true } }
+    const { container } = render(
+      <NextIntlClientProvider locale="id" messages={id}>
+        <CaseStudy study={untranslated} section="project" />
+      </NextIntlClientProvider>,
+    )
     expect(container.querySelector('article')).toHaveAttribute('lang', 'en')
     const note = screen.getByRole('note')
     expect(note).toHaveTextContent(id.fallback.notice)

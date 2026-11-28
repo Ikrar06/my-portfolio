@@ -13,6 +13,20 @@ const slugsOf = (kind: 'projects' | 'design') =>
 
 const STUDIES = [...slugsOf('projects').map((slug) => `/project/${slug}`), ...slugsOf('design').map((slug) => `/design/${slug}`)]
 
+/** Studies that have no Indonesian text yet, as paths under /id. Empty once everything is translated. */
+const untranslated = (kind: 'projects' | 'design') => {
+  const translated = new Set(fs.readdirSync(path.join(process.cwd(), 'content', 'id', kind)))
+  return fs
+    .readdirSync(path.join(process.cwd(), 'content', 'en', kind))
+    .filter((file) => file.endsWith('.mdx') && !translated.has(file))
+    .map((file) => {
+      const source = fs.readFileSync(path.join(process.cwd(), 'content', 'en', kind, file), 'utf8')
+      const slug = source.match(/^slug:\s*"?([^"\n]+)"?/m)?.[1] ?? file.replace(/\.mdx$/, '')
+      return `/id/${kind === 'projects' ? 'project' : 'design'}/${slug}`
+    })
+}
+const UNTRANSLATED = [...untranslated('projects'), ...untranslated('design')]
+
 const noSidewaysScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
 
 /** Lazy images load as they near the viewport: read the page top to bottom first. */
@@ -177,9 +191,10 @@ test.describe('case studies', () => {
   })
 
   test('on the Indonesian site an untranslated study says so in Indonesian and labels itself in Indonesian', async ({ page }) => {
-    await page.goto('/id/project/chatbot-pustu')
+    test.skip(UNTRANSLATED.length === 0, 'every study has an Indonesian text; the fallback is covered by unit tests')
+    await page.goto(UNTRANSLATED[0])
     await expect(page.getByRole('note')).toHaveText(id.fallback.notice)
-    await expect(page.getByRole('link', { name: id.study.back.project })).toHaveAttribute('href', '/id/project')
+    await expect(page.getByRole('link', { name: new RegExp(`${id.study.back.project}|${id.study.back.design}`) })).toBeVisible()
     await expect(page.getByRole('group', { name: id.study.facts.label })).toBeVisible()
     await expect(page.locator('article')).toHaveAttribute('lang', 'en')
   })
