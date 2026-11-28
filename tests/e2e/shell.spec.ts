@@ -37,6 +37,27 @@ test.describe('site shell', () => {
     }
   })
 
+  test('the focus ring on every control in the header stays inside the header', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name === 'mobile', 'no hardware keyboard on the phone profile')
+    await page.goto('/')
+    const header = await page.locator('header').boundingBox()
+    const controls = await page.locator('header a, header button').count()
+    await page.keyboard.press('Tab')
+    for (let index = 0; index < controls; index += 1) {
+      await page.keyboard.press('Tab')
+      const ring = await page.evaluate(() => {
+        const element = document.activeElement as HTMLElement
+        const style = getComputedStyle(element)
+        const reach = parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth)
+        const box = element.getBoundingClientRect()
+        return { inHeader: Boolean(element.closest('header')), top: box.top - reach, bottom: box.bottom + reach }
+      })
+      expect(ring.inHeader, `control ${index}`).toBe(true)
+      expect(ring.top, `control ${index} ring top`).toBeGreaterThanOrEqual(0)
+      expect(ring.bottom, `control ${index} ring bottom`).toBeLessThanOrEqual((header?.y ?? 0) + (header?.height ?? 0))
+    }
+  })
+
   test('keyboard focus is clearly ringed', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === 'mobile', 'no hardware keyboard on the phone profile')
     await page.goto('/')

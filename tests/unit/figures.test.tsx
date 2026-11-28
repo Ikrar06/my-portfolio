@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from 'next-intl'
 import { describe, expect, it } from 'vitest'
 import en from '@/messages/en.json'
 import { ComplaintGraphFigure, COMPLAINTS } from '@/components/figure/complaint-graph-figure'
+import { GrowthFigure } from '@/components/figure/growth-figure'
 import { PipelineFigure } from '@/components/figure/pipeline-figure'
 import { SharedCoreFigure } from '@/components/figure/shared-core-figure'
 
@@ -59,33 +60,113 @@ describe('PipelineFigure', () => {
   })
 })
 
+const LAYOUTS = ['wide', 'narrow'] as const
+const drawing = (container: HTMLElement, layout: (typeof LAYOUTS)[number]) =>
+  container.querySelector(`svg[data-layout="${layout}"]`) as SVGSVGElement
+
+/** Where a path of M, H and V commands ends. */
+function endOf(path: string): { x: number; y: number } {
+  return [...path.matchAll(/([MHV])\s*(-?[\d.]+)(?:[\s,]+(-?[\d.]+))?/g)].reduce(
+    (point, [, command, first, second]) =>
+      command === 'M' ? { x: Number(first), y: Number(second) } : command === 'H' ? { ...point, x: Number(first) } : { ...point, y: Number(first) },
+    { x: 0, y: 0 },
+  )
+}
+
+describe.each([
+  ['SharedCoreFigure', <SharedCoreFigure key="s" number="FIG. 02" />, en.work.figures.sulo.alt],
+  ['ComplaintGraphFigure', <ComplaintGraphFigure key="c" number="FIG. 03" />, en.work.figures.nyc.alt],
+  ['GrowthFigure', <GrowthFigure key="g" number="FIG. 04" />, en.leadership.figure.alt],
+] as const)('%s drawings', (_name, element, alt) => {
+  it('has a wide drawing and a narrow one, each described in the same words', () => {
+    const { container } = wrap(element)
+    for (const layout of LAYOUTS) {
+      expect(drawing(container, layout)).toHaveAttribute('role', 'img')
+      expect(drawing(container, layout)).toHaveAttribute('aria-label', alt)
+    }
+  })
+
+  it('draws both at one unit per pixel, the narrow one small enough for a 360px phone', () => {
+    const { container } = wrap(element)
+    for (const layout of LAYOUTS) {
+      const svg = drawing(container, layout)
+      const [, , width, height] = (svg.getAttribute('viewBox') ?? '').split(' ').map(Number)
+      expect(Number(svg.getAttribute('width'))).toBe(width)
+      expect(Number(svg.getAttribute('height'))).toBe(height)
+    }
+    expect(Number(drawing(container, 'wide').getAttribute('width'))).toBe(576)
+    expect(Number(drawing(container, 'narrow').getAttribute('width'))).toBeLessThanOrEqual(304)
+  })
+
+  it('shows only the drawing that fits the screen', () => {
+    const { container } = wrap(element)
+    expect(drawing(container, 'wide').getAttribute('class')).toMatch(/\bhidden\b.*\bsm:block\b/)
+    expect(drawing(container, 'narrow').getAttribute('class')).toMatch(/\bsm:hidden\b/)
+  })
+
+  it('gives each drawing its own pattern names', () => {
+    const { container } = wrap(element)
+    const ids = [...container.querySelectorAll('pattern')].map((pattern) => pattern.id)
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+})
+
 describe('SharedCoreFigure', () => {
-  it('is one image described in words, naming the core and the three apps', () => {
-    wrap(<SharedCoreFigure number="FIG. 02" />)
-    const image = screen.getByRole('img', { name: en.work.figures.sulo.alt })
-    expect(image).toHaveTextContent(en.work.figures.sulo.core)
-    for (const app of en.work.figures.sulo.apps) expect(image).toHaveTextContent(app)
+  it.each(LAYOUTS)('names the core and the three apps in the %s drawing', (layout) => {
+    const { container } = wrap(<SharedCoreFigure number="FIG. 02" />)
+    expect(drawing(container, layout)).toHaveTextContent(en.work.figures.sulo.core)
+    for (const app of en.work.figures.sulo.apps) expect(drawing(container, layout)).toHaveTextContent(app)
+  })
+
+  it.each(LAYOUTS)('reaches every app through its top or left edge in the %s drawing, never from underneath', (layout) => {
+    const { container } = wrap(<SharedCoreFigure number="FIG. 02" />)
+    const svg = drawing(container, layout)
+    const connectors = [...svg.querySelectorAll('[data-connector]')]
+    expect(connectors.map((connector) => connector.getAttribute('data-connector'))).toEqual(['extension', 'android', 'iphone'])
+    for (const connector of connectors) {
+      const device = svg.querySelector(`[data-device="${connector.getAttribute('data-connector')}"]`) as SVGRectElement
+      const [x, y, width, height] = ['x', 'y', 'width', 'height'].map((name) => Number(device.getAttribute(name)))
+      const end = endOf(connector.getAttribute('d') ?? '')
+      const onTop = end.y === y && end.x > x && end.x < x + width
+      const onLeft = end.x === x && end.y > y && end.y < y + height
+      expect(onTop || onLeft, `${connector.getAttribute('data-connector')} ends at ${end.x},${end.y}`).toBe(true)
+    }
+  })
+
+  it('keeps three rows of content wide enough to see in every app, on the narrow drawing too', () => {
+    const { container } = wrap(<SharedCoreFigure number="FIG. 02" />)
+    for (const layout of LAYOUTS) {
+      const rows = [...drawing(container, layout).querySelectorAll('[data-row]')]
+      expect(rows).toHaveLength(9)
+      for (const row of rows) expect(Number(row.getAttribute('width'))).toBeGreaterThanOrEqual(8)
+    }
   })
 })
 
 describe('ComplaintGraphFigure', () => {
   it('names the six complaint types from the study', () => {
     expect(COMPLAINTS).toEqual(['Heat/Hot Water', 'Unsanitary Condition', 'Plumbing', 'Paint/Plaster', 'Water Leak', 'Door/Window'])
-    wrap(<ComplaintGraphFigure number="FIG. 03" />)
-    const image = screen.getByRole('img', { name: en.work.figures.nyc.alt })
-    for (const complaint of COMPLAINTS) expect(image).toHaveTextContent(complaint)
+    const { container } = wrap(<ComplaintGraphFigure number="FIG. 03" />)
+    for (const layout of LAYOUTS) for (const complaint of COMPLAINTS) expect(drawing(container, layout)).toHaveTextContent(complaint)
   })
 
-  it('joins every pair once: fifteen links', () => {
+  it('numbers the nodes on the narrow drawing and keys the numbers to the names below it', () => {
     const { container } = wrap(<ComplaintGraphFigure number="FIG. 03" />)
-    expect(container.querySelectorAll('[data-link]')).toHaveLength(15)
+    const narrow = drawing(container, 'narrow')
+    expect([...narrow.querySelectorAll('[data-node-number]')].map((node) => node.textContent)).toEqual(['1', '2', '3', '4', '5', '6'])
+    expect([...narrow.querySelectorAll('[data-legend]')].map((line) => line.textContent)).toEqual(COMPLAINTS.map((name, index) => `${index + 1} ${name}`))
   })
 
-  it('marks exactly one link as the strongest and labels it with its lift', () => {
+  it.each(LAYOUTS)('joins every pair once in the %s drawing: fifteen links', (layout) => {
     const { container } = wrap(<ComplaintGraphFigure number="FIG. 03" />)
-    const strongest = container.querySelectorAll('[data-link="strongest"]')
+    expect(drawing(container, layout).querySelectorAll('[data-link]')).toHaveLength(15)
+  })
+
+  it.each(LAYOUTS)('marks exactly one link as the strongest in the %s drawing and labels it with its lift', (layout) => {
+    const { container } = wrap(<ComplaintGraphFigure number="FIG. 03" />)
+    const strongest = drawing(container, layout).querySelectorAll('[data-link="strongest"]')
     expect(strongest).toHaveLength(1)
     expect(strongest[0].getAttribute('data-pair')).toBe('Paint/Plaster|Door/Window')
-    expect(container).toHaveTextContent(en.work.figures.nyc.strongest)
+    expect(drawing(container, layout)).toHaveTextContent(en.work.figures.nyc.strongest)
   })
 })

@@ -26,15 +26,18 @@ test.describe('landing sections', () => {
   }
 
   for (const path of ['/', '/id'] as const) {
-    test(`${path} cuts off no label in any drawn figure`, async ({ page }) => {
-      await page.goto(path)
+    for (const width of [360, 1440] as const) {
+      test(`${path} cuts off no label in any drawn figure at ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 })
+        await page.goto(path)
       await page.evaluate(() => document.fonts.ready)
       // Every label must sit inside its drawing with a little air, in whichever language is longer.
       const cutOff = await page.evaluate(() => {
         const MARGIN = 8
         return [...document.querySelectorAll('svg')].flatMap((svg) => {
           const frame = svg.viewBox.baseVal
-          if (frame.width === 0) return []
+          // A figure carries a wide and a narrow drawing; only the one on screen can be measured.
+          if (frame.width === 0 || svg.getClientRects().length === 0) return []
           return [...svg.querySelectorAll('text')].flatMap((label) => {
             const box = label.getBBox()
             const inside =
@@ -46,8 +49,9 @@ test.describe('landing sections', () => {
           })
         })
       })
-      expect(cutOff).toEqual([])
-    })
+        expect(cutOff).toEqual([])
+      })
+    }
   }
 
   test('the About link in the nav lands on the About section', async ({ page }) => {
@@ -78,14 +82,16 @@ test.describe('landing sections', () => {
     await expect(page).toHaveURL(/\/id\/design$/)
   })
 
-  test('the growth figure plays under the pointer', async ({ page }, testInfo) => {
+  test('the growth figure is complete at rest and replays under the pointer', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
     await page.goto('/')
     const scope = page.locator('#leadership [data-figure-scope]')
     await scope.scrollIntoViewIfNeeded()
-    const last = scope.locator('[data-step="3"]')
-    expect(await last.evaluate((el) => getComputedStyle(el).opacity)).toBe('0')
+    const last = scope.locator('[data-step="3"]:visible')
+    await page.mouse.move(2, 2)
+    await expect.poll(() => last.evaluate((el) => getComputedStyle(el).opacity), { timeout: 3000 }).toBe('1')
     await scope.hover()
+    expect(await last.evaluate((el) => getComputedStyle(el).animationName)).toBe('step-replay')
     await expect.poll(() => last.evaluate((el) => getComputedStyle(el).opacity), { timeout: 2000 }).toBe('1')
   })
 })

@@ -20,6 +20,16 @@ test.describe('hero', () => {
     expect(work?.y ?? 9999).toBeLessThanOrEqual(900 - 48)
   })
 
+  for (const [path, messages] of [['/', en], ['/id', id]] as const) {
+    test(`${path} shows the start of the selected work above the fold on a laptop`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await page.goto(path)
+      const heading = await page.getByRole('heading', { level: 2, name: messages.work.title, exact: true }).boundingBox()
+      expect(heading).not.toBeNull()
+      expect((heading?.y ?? 9999) + (heading?.height ?? 0)).toBeLessThanOrEqual(900)
+    })
+  }
+
   test('a phone shows the statement and the action without scrolling', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 })
     await page.goto('/')

@@ -96,4 +96,68 @@ describe('handleContact', () => {
     expect(response.status).toBe(400)
     expect(d.send).not.toHaveBeenCalled()
   })
+
+  it('measures the body itself, so padding an otherwise valid message does not get it through', async () => {
+    const d = deps()
+    const response = await handleContact(post({ ...valid, padding: 'x'.repeat(20_000) }), d)
+    expect(response.status).toBe(400)
+    expect(d.send).not.toHaveBeenCalled()
+  })
+
+  it('counts bytes, not characters, against the size limit', async () => {
+    const d = deps()
+    // 6,000 characters of three bytes each: under the limit as characters, over it as bytes.
+    const response = await handleContact(post({ ...valid, padding: '€'.repeat(6_000) }), d)
+    expect(response.status).toBe(400)
+    expect(d.send).not.toHaveBeenCalled()
+  })
+})
+
+describe('handleContact, asked from somewhere else', () => {
+  const refused = { success: false, error: 'forbidden' }
+
+  it('accepts a message the site itself posts', async () => {
+    const d = deps()
+    const response = await handleContact(post(valid, { origin: 'https://ikrar.dev', 'sec-fetch-site': 'same-origin' }), d)
+    expect(response.status).toBe(200)
+    expect(d.send).toHaveBeenCalledOnce()
+  })
+
+  it.each([
+    ['another site', { origin: 'https://evil.example' }],
+    ['an opaque origin', { origin: 'null' }],
+    ['a look-alike host', { origin: 'https://ikrar.dev.evil.example' }],
+    ['a browser that marks the request cross-site', { 'sec-fetch-site': 'cross-site' }],
+  ])('refuses a message posted from %s, before reading it', async (_from, headers) => {
+    const d = deps()
+    const response = await handleContact(post(valid, headers), d)
+    expect(response.status).toBe(403)
+    expect(await response.json()).toEqual(refused)
+    expect(d.send).not.toHaveBeenCalled()
+  })
+
+  it.each(['text/plain', 'application/x-www-form-urlencoded', 'multipart/form-data; boundary=x'])(
+    'refuses a body declared as %s, which a page on another site can send without asking',
+    async (type) => {
+      const d = deps()
+      const response = await handleContact(post(valid, { 'content-type': type }), d)
+      expect(response.status).toBe(415)
+      expect(await response.json()).toEqual(refused)
+      expect(d.send).not.toHaveBeenCalled()
+    },
+  )
+
+  it('accepts JSON declared with a character set', async () => {
+    const d = deps()
+    const response = await handleContact(post(valid, { 'content-type': 'application/json; charset=utf-8' }), d)
+    expect(response.status).toBe(200)
+  })
+
+  it('does not spend the sender\'s allowance on a refused request', async () => {
+    const limiter = createRateLimiter({ limit: 1, windowMs: 600_000 })
+    const d = deps({ limiter })
+    await handleContact(post(valid, { origin: 'https://evil.example' }), d)
+    const response = await handleContact(post(valid), d)
+    expect(response.status).toBe(200)
+  })
 })

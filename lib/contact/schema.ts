@@ -38,7 +38,7 @@ export function invalidFields(input: unknown): ContactField[] {
 }
 
 /** Why a message was not accepted, as the API reports it. */
-export const CONTACT_FAILURES = ['invalid', 'rate_limited', 'unavailable'] as const
+export const CONTACT_FAILURES = ['invalid', 'forbidden', 'rate_limited', 'unavailable'] as const
 export type ContactFailure = (typeof CONTACT_FAILURES)[number]
 
 /** What the API answers. The form parses replies with this: a reply is outside data too. */

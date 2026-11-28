@@ -211,17 +211,26 @@
     transition: transform 420ms steps(6, end);
   }
 
-  .exploded-labels {
+  /* On a phone: one ruled column in the order of the stack, name then what it is. */
+  .exploded-labels > li {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem 1.5rem;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0 1rem;
+    border-top: 1px solid var(--line);
+    padding-block: 0.625rem;
+  }
+
+  .exploded-labels > li:last-child {
+    border-bottom: 1px solid var(--line);
   }
 
   .exploded-hint {
     display: none;
   }
 
-  @media (min-width: 64rem) {
+  /* From tablet width up the names sit beside their plates, each on a leader line. */
+  @media (min-width: 40rem) {
     /* The caption wraps inside the figure's width instead of widening its column. */
     .exploded-figure {
       width: 33.75rem;
@@ -240,12 +249,25 @@
       height: calc(var(--figure-height) * 1px);
     }
 
-    .exploded-labels > li {
+    .exploded-labels > li,
+    .exploded-labels > li:last-child {
       position: absolute;
       top: calc(var(--y) * 1px);
       left: 1.25rem;
       right: 0;
+      display: block;
+      border: 0;
+      padding: 0;
       translate: 0 -0.6rem;
+    }
+
+    .exploded-labels .layer-name,
+    .exploded-labels .layer-detail {
+      display: block;
+    }
+
+    .exploded-labels .layer-detail {
+      margin-top: 0.25rem;
     }
 
     /* The leader line from the plate's right corner to its label. */
@@ -260,9 +282,9 @@
   }
 
   /*
-   * Closed at rest only where it can be opened by hovering and the labels sit
-   * beside the plates. On a narrow window the labels are a list below the
-   * drawing, so the drawing stays open to match them.
+   * Closed at rest only where it can be opened by hovering and the figure has
+   * its own column beside the statement. In one column a closed stack would
+   * leave most of its field empty, so there it stays open, as on a touch screen.
    */
   @media (hover: hover) and (min-width: 64rem) {
     .exploded [data-plate] {
@@ -328,9 +350,11 @@
  * Drawn figures (components/figure/*-figure.tsx).
  *
  * A part marked data-step appears at that step: step n after n held beats,
- * with no fade, like a display refreshing. The sequence runs when the entry
- * around the figure (data-figure-scope) or the figure itself is hovered or
- * holds keyboard focus. Where nothing can hover, every part is simply shown.
+ * with no fade, like a display refreshing. At rest a figure is complete, which
+ * is also how it reads without JavaScript. components/figure/played-figure.tsx
+ * hides the stepped parts of a figure that is still out of sight (armed) and
+ * lets them arrive once as it scrolls into view (entered). Hovering the entry
+ * around a figure (data-figure-scope), or focusing a link in it, replays them.
  */
 @layer components {
   /* A label drawn over lines keeps a margin of ground around its letters. */
@@ -341,17 +365,30 @@
     stroke-linejoin: round;
   }
 
-  @media (hover: hover) {
-    .drawn-figure [data-step] {
-      opacity: 0;
-      transition: opacity 0s linear 0s;
-    }
+  .drawn-figure[data-play='armed'] [data-step] {
+    opacity: 0;
+  }
 
+  .drawn-figure[data-play='entered'] [data-step] {
+    transition: opacity 0s linear calc(var(--step) * 110ms);
+  }
+
+  @media (hover: hover) {
     .drawn-figure:hover [data-step],
     [data-figure-scope]:hover .drawn-figure [data-step],
     [data-figure-scope]:focus-within .drawn-figure [data-step] {
+      animation: step-replay 1ms linear calc(var(--step) * 110ms) both;
+    }
+  }
+
+  /* Held at nothing through its delay, then shown: one step of a replay. */
+  @keyframes step-replay {
+    from {
+      opacity: 0;
+    }
+
+    to {
       opacity: 1;
-      transition-delay: calc(var(--step) * 110ms);
     }
   }
 }

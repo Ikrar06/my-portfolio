@@ -46,7 +46,7 @@ function Field({ field, label, error, children }: FieldProps) {
       </label>
       {children({ id, name: field, 'aria-invalid': error !== null, 'aria-describedby': error ? errorId : undefined })}
       {error ? (
-        <p className={`${NOTICE} mt-2`}>
+        <p role="alert" className={`${NOTICE} mt-2`}>
           <Marker kind="problem" />
           <span id={errorId}>{error}</span>
         </p>
@@ -114,11 +114,12 @@ export function ContactForm() {
             <input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
           </label>
         </div>
-        <div className="flex flex-col items-start gap-4">
+        <div className="flex flex-col items-start">
           <button type="submit" disabled={status === 'sending'} className={`${actionClass('primary')} disabled:cursor-progress disabled:border-line disabled:bg-surface disabled:text-muted`}>
             {status === 'sending' ? t('sending') : t('send')}
           </button>
-          <p role="status" className={`${NOTICE} empty:hidden`}>
+          {/* Always on the page, empty or not: a live region is only announced if it was there before its text. */}
+          <p role="status" className={status === 'sent' ? `${NOTICE} mt-4` : NOTICE}>
             {status === 'sent' ? (
               <>
                 <Marker kind="done" />
@@ -127,7 +128,7 @@ export function ContactForm() {
             ) : null}
           </p>
           {failure ? (
-            <p role="alert" className={NOTICE}>
+            <p role="alert" className={`${NOTICE} mt-4`}>
               <Marker kind="problem" />
               <span>{failure}</span>
             </p>

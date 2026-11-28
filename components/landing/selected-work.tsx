@@ -27,7 +27,7 @@ export function SelectedWork({ featured, listed }: SelectedWorkProps) {
   const locale = useLocale() as Locale
 
   return (
-    <section id="work" aria-labelledby="work-title" className="mx-auto max-w-[80rem] scroll-mt-6 px-6 pt-20 md:px-10 md:pt-28">
+    <section id="work" aria-labelledby="work-title" className="mx-auto max-w-[80rem] scroll-mt-6 px-6 pt-16 md:px-10 md:pt-8">
       <h2 id="work-title" className="pb-8 text-title">
         {t('title')}
       </h2>

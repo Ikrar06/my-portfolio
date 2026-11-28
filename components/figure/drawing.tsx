@@ -1,0 +1,45 @@
+export type DrawingLayout = 'wide' | 'narrow'
+
+/** Narrow enough for a 360px phone with the page's side padding, and a multiple of the 4-unit dot tile. */
+export const NARROW_WIDTH = 304
+export const WIDE_WIDTH = 576
+
+type DrawingProps = {
+  layout: DrawingLayout
+  width: number
+  height: number
+  /** What the drawing shows, in words. */
+  label: string
+  /** Aliased edges, for drawings made of horizontals and verticals. */
+  crisp?: boolean
+  children: React.ReactNode
+}
+
+const VISIBILITY: Record<DrawingLayout, string> = { wide: 'hidden sm:block', narrow: 'sm:hidden' }
+
+/**
+ * One layout of a figure, drawn at one unit per screen pixel so its dot fills
+ * and small labels stay sharp. A figure renders a wide and a narrow drawing;
+ * CSS shows the one that fits, and the other is out of the accessibility tree.
+ */
+export function Drawing({ layout, width, height, label, crisp = false, children }: DrawingProps) {
+  return (
+    <svg
+      role="img"
+      aria-label={label}
+      data-layout={layout}
+      width={width}
+      height={height}
+      viewBox={`0 0 ${width} ${height}`}
+      shapeRendering={crisp ? 'crispEdges' : undefined}
+      className={`${VISIBILITY[layout]} h-auto max-w-full`}
+    >
+      {children}
+    </svg>
+  )
+}
+
+/** The ruled field a drawing sits in. It spans the column; the drawing keeps its own size, centred. */
+export function Sheet({ children }: { children: React.ReactNode }) {
+  return <div className="flex justify-center border border-line">{children}</div>
+}

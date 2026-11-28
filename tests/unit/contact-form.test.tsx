@@ -151,6 +151,28 @@ describe('ContactForm', () => {
   })
 })
 
+describe('ContactForm announcements', () => {
+  it('announces each field error, so it is heard even when focus was already on the field', async () => {
+    const user = renderForm(reply({ success: true }))
+    await user.click(screen.getByRole('button', { name: t.send }))
+    expect(screen.getAllByRole('alert').map((alert) => alert.textContent)).toEqual([t.errors.name, t.errors.email, t.errors.message])
+  })
+
+  it('keeps the status region on the page while it is empty, so a sent message is announced', () => {
+    renderForm(reply({ success: true }))
+    const status = screen.getByRole('status')
+    expect(status).toBeEmptyDOMElement()
+    expect(status.className).not.toMatch(/\bhidden\b/)
+  })
+
+  it('treats a refusal for where the request came from as a failed delivery', async () => {
+    const user = renderForm(reply({ success: false, error: 'forbidden' }, 403))
+    await fillValid(user)
+    await user.click(screen.getByRole('button', { name: t.send }))
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(t.unavailable))
+  })
+})
+
 describe('ContactForm messages', () => {
   it('marks a sent message as done and a failure as a problem, in more than words', async () => {
     const user = renderForm(reply({ success: true }))

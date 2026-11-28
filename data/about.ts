@@ -9,12 +9,12 @@ const BIO: Record<Locale, readonly string[]> = {
   en: [
     "I'm Ikrar, an AI engineer in my final year of Informatics Engineering at Hasanuddin University in Makassar. I like the whole job: cleaning the data, training and evaluating the model, serving it, and building the product people actually touch.",
     'My work runs from fine-tuned transformers and retrieval systems to computer vision, reinforcement learning and data mining on tens of millions of records. I report what a model gets wrong as carefully as what it gets right.',
-    'Before engineering took over I spent five years in design and led creative teams, which is why I care how a system reads as much as how it runs.',
+    'Before engineering took over I worked in design and led creative teams, which is why I care how a system reads as much as how it runs.',
   ],
   id: [
     'Saya Ikrar, AI engineer di tahun terakhir Teknik Informatika, Universitas Hasanuddin, Makassar. Saya menikmati seluruh pekerjaannya: membersihkan data, melatih dan mengevaluasi model, menyajikannya, lalu membangun produk yang benar-benar dipakai orang.',
     'Pekerjaan saya membentang dari fine-tuning transformer dan sistem retrieval hingga computer vision, reinforcement learning, dan data mining pada puluhan juta data. Saya melaporkan kesalahan model seteliti keberhasilannya.',
-    'Sebelum fokus ke engineering, saya lima tahun berkecimpung di desain dan memimpin tim kreatif. Karena itu saya peduli pada cara sebuah sistem terbaca, bukan hanya cara ia berjalan.',
+    'Sebelum fokus ke engineering, saya berkecimpung di desain dan memimpin tim kreatif. Karena itu saya peduli pada cara sebuah sistem terbaca, bukan hanya cara ia berjalan.',
   ],
 }
 

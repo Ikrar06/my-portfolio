@@ -85,3 +85,34 @@ test.describe('the system figure, without JavaScript', () => {
     await expect(labels.nth(3)).toContainText(en.hero.layers.model.detail)
   })
 })
+
+test.describe('the system figure, between phone and laptop', () => {
+  test('at tablet width every name sits beside its own plate', async ({ page }) => {
+    await page.setViewportSize({ width: 768, height: 1024 })
+    await page.goto('/')
+    const drawing = await page.locator('.exploded [data-plates]').boundingBox()
+    const layers = ['product', 'serving', 'evaluation', 'model', 'training', 'data']
+    const centres: number[] = []
+    for (const layer of layers) {
+      const label = await page.locator(`.exploded [data-layer-label="${layer}"]`).boundingBox()
+      expect(label, layer).not.toBeNull()
+      expect(label?.x ?? 0, `${layer} is to the right of the plates`).toBeGreaterThanOrEqual((drawing?.x ?? 0) + (drawing?.width ?? 0))
+      centres.push((label?.y ?? 0) + (label?.height ?? 0) / 2)
+    }
+    expect(centres).toEqual([...centres].sort((a, b) => a - b))
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+  })
+
+  test('on a phone the names are one column in the order of the stack', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/')
+    const boxes = await page.locator('.exploded [data-layer-label]').evaluateAll((labels) =>
+      labels.map((label) => ({ name: label.getAttribute('data-layer-label'), x: Math.round(label.getBoundingClientRect().x), y: label.getBoundingClientRect().y })),
+    )
+    expect(boxes.map((box) => box.name)).toEqual(['product', 'serving', 'evaluation', 'model', 'training', 'data'])
+    expect(new Set(boxes.map((box) => box.x)).size).toBe(1)
+    expect(boxes.map((box) => box.y)).toEqual([...boxes.map((box) => box.y)].sort((a, b) => a - b))
+    expect(new Set(boxes.map((box) => box.y)).size).toBe(6)
+  })
+})
+

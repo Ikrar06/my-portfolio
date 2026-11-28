@@ -12,7 +12,7 @@ export function Nav() {
   const t = useTranslations('nav')
 
   return (
-    <header className="border-b border-line">
+    <header className="border-b border-line [&_:focus-visible]:-outline-offset-2">
       <nav
         aria-label={t('label')}
         className="mx-auto flex max-w-[80rem] flex-wrap items-center gap-x-2 px-6 md:px-10"

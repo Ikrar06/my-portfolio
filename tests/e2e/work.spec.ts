@@ -45,45 +45,103 @@ test.describe('selected work', () => {
   })
 
   for (const [index, name] of [[0, 'pipeline'], [1, 'shared core'], [2, 'complaint graph']] as const) {
-    test(`the ${name} figure plays in steps under the pointer`, async ({ page }, testInfo) => {
+    test(`the ${name} figure is complete at rest and replays in steps under the pointer`, async ({ page }, testInfo) => {
       test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover; see the touch test')
       await page.goto('/')
       const entry = page.locator('#work article').nth(index)
       await entry.scrollIntoViewIfNeeded()
-      const parts = entry.locator('[data-step]')
+      const parts = entry.locator('[data-step]:visible')
       const opacities = () => parts.evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity))
-      expect(new Set(await opacities())).toEqual(new Set(['0']))
+      const animations = () => parts.evaluateAll((els) => els.map((el) => getComputedStyle(el).animationName))
+      await page.mouse.move(2, 2)
+      await expect.poll(async () => new Set(await opacities()), { timeout: 3000 }).toEqual(new Set(['1']))
+      expect(new Set(await animations())).toEqual(new Set(['none']))
 
       await entry.hover()
-      await expect.poll(async () => new Set(await opacities()), { timeout: 3000 }).toEqual(new Set(['1']))
+      expect(new Set(await animations())).toEqual(new Set(['step-replay']))
       const delays = await parts.evaluateAll((els) =>
-        els.map((el) => [Number(el.getAttribute('data-step')), parseFloat(getComputedStyle(el).transitionDelay)]),
+        els.map((el) => [Number(el.getAttribute('data-step')), parseFloat(getComputedStyle(el).animationDelay)]),
       )
       for (const [step, delay] of delays) expect(delay).toBeCloseTo(step * 0.11, 2)
+      await expect.poll(async () => new Set(await opacities()), { timeout: 3000 }).toEqual(new Set(['1']))
 
       await page.mouse.move(2, 2)
-      await expect.poll(async () => new Set(await opacities()), { timeout: 1000 }).toEqual(new Set(['0']))
+      await expect.poll(async () => new Set(await animations())).toEqual(new Set(['none']))
+      expect(new Set(await opacities())).toEqual(new Set(['1']))
     })
   }
 
-  test('a keyboard user plays a figure by focusing the entry link', async ({ page }, testInfo) => {
+  test('a keyboard user replays a figure by focusing the entry link', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === 'mobile', 'no hardware keyboard on the phone profile')
     await page.goto('/')
     const entry = page.locator('#work article').nth(1)
-    const part = entry.locator('[data-step]').last()
-    expect(await part.evaluate((el) => getComputedStyle(el).opacity)).toBe('0')
+    const part = entry.locator('[data-step]:visible').last()
     await entry.getByRole('heading', { level: 3 }).getByRole('link').focus()
+    expect(await part.evaluate((el) => getComputedStyle(el).animationName)).toBe('step-replay')
     await expect.poll(() => part.evaluate((el) => getComputedStyle(el).opacity), { timeout: 3000 }).toBe('1')
   })
 
-  test('on a touch screen every figure is shown complete', async ({ page }, testInfo) => {
+  test('a figure below the fold waits out of sight, then plays once as it scrolls into view', async ({ page }) => {
+    await page.goto('/')
+    const figure = page.locator('#work figure').nth(2)
+    const part = figure.locator('[data-step]:visible').last()
+    await expect(figure).toHaveAttribute('data-play', 'armed')
+    expect(await figure.locator('[data-step]').last().evaluate((el) => getComputedStyle(el).opacity)).toBe('0')
+
+    await figure.scrollIntoViewIfNeeded()
+    await expect(figure).toHaveAttribute('data-play', 'entered')
+    expect(await part.evaluate((el) => parseFloat(getComputedStyle(el).transitionDelay))).toBeGreaterThan(0.1)
+    await expect.poll(() => part.evaluate((el) => getComputedStyle(el).opacity), { timeout: 3000 }).toBe('1')
+
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await figure.scrollIntoViewIfNeeded()
+    await expect(figure).toHaveAttribute('data-play', 'entered')
+    expect(await part.evaluate((el) => getComputedStyle(el).opacity)).toBe('1')
+  })
+
+  test('on a touch screen every figure ends up complete once it is on screen', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'mobile', 'the phone profile only')
     await page.goto('/')
-    await page.locator('#work').scrollIntoViewIfNeeded()
-    const opacities = await page.locator('#work [data-step]').evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity))
-    expect(opacities.length).toBeGreaterThan(20)
-    expect(new Set(opacities)).toEqual(new Set(['1']))
+    const figures = page.locator('#work figure')
+    await expect(figures).toHaveCount(3)
+    for (let index = 0; index < 3; index += 1) {
+      const figure = figures.nth(index)
+      await figure.scrollIntoViewIfNeeded()
+      const parts = figure.locator('[data-step]:visible')
+      expect(await parts.count()).toBeGreaterThan(3)
+      await expect
+        .poll(async () => new Set(await parts.evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity))), { timeout: 3000 })
+        .toEqual(new Set(['1']))
+    }
   })
+
+  for (const [width, layout] of [[390, 'narrow'], [768, 'wide'], [1440, 'wide']] as const) {
+    test(`at ${width}px each drawing is the ${layout} one, at one unit per pixel, inside a frame that spans the column`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto('/')
+      const sizes = await page.locator('#work figure, #leadership figure').evaluateAll((figures) =>
+        figures.flatMap((figure) => {
+          const shown = [...figure.querySelectorAll('svg[data-layout]')].filter((svg) => svg.getClientRects().length > 0)
+          return shown.map((svg) => {
+            const sheet = svg.parentElement as HTMLElement
+            return {
+              layout: svg.getAttribute('data-layout'),
+              drawn: Math.round(svg.getBoundingClientRect().width),
+              units: (svg as SVGSVGElement).viewBox.baseVal.width,
+              sheet: Math.round(sheet.getBoundingClientRect().width),
+              column: Math.round(figure.getBoundingClientRect().width),
+            }
+          })
+        }),
+      )
+      expect(sizes).toHaveLength(3)
+      for (const size of sizes) {
+        expect(size.layout).toBe(layout)
+        expect(size.drawn).toBe(size.units)
+        expect(size.sheet).toBe(size.column)
+      }
+    })
+  }
 
   test('a list row inverts under the pointer and stays readable', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
@@ -125,18 +183,23 @@ test.describe('selected work without JavaScript', () => {
       expect(box?.width ?? 0).toBeGreaterThan(200)
       expect(box?.height ?? 0).toBeGreaterThan(150)
     }
+    const opacities = await section.locator('[data-step]').evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity))
+    expect(new Set(opacities), 'every stepped part is drawn without JavaScript').toEqual(new Set(['1']))
   })
 })
 
 test.describe('drawn figures with reduced motion', () => {
   test.use({ reducedMotion: 'reduce' })
 
-  test('show all their parts at once, with no stepping', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
+  test('are complete from the start and replay with no stepping', async ({ page }, testInfo) => {
     await page.goto('/')
+    const figure = page.locator('#work figure').nth(2)
+    await expect(figure).toHaveAttribute('data-play', 'shown')
+    expect(await figure.locator('[data-step]:visible').last().evaluate((el) => getComputedStyle(el).opacity)).toBe('1')
+    test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
     const entry = page.locator('#work article').nth(2)
     await entry.hover()
-    const delays = await entry.locator('[data-step]').evaluateAll((els) => els.map((el) => parseFloat(getComputedStyle(el).transitionDelay)))
+    const delays = await entry.locator('[data-step]:visible').evaluateAll((els) => els.map((el) => parseFloat(getComputedStyle(el).animationDelay)))
     expect(Math.max(...delays)).toBeLessThanOrEqual(0.01)
   })
 })

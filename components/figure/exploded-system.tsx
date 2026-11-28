@@ -20,13 +20,13 @@ type Layer = (typeof LAYERS)[number]
 const DENSITY: Record<Layer, number> = { product: 2, serving: 4, evaluation: 6, model: 0, training: 9, data: 12 }
 
 const WIDTH = 320
-const HEIGHT = 560
+const HEIGHT = 500
 const CENTRE_X = 160
 /** Half the width and half the height of a plate's top face, and its thickness. */
 const PLATE = { halfWidth: 150, halfHeight: 62, thickness: 12 }
 const MODEL_PLATE = { halfWidth: 74, halfHeight: 31, thickness: 12 }
 /** Vertical distance between plates when the figure is open, and when closed. */
-const OPEN_STEP = 84
+const OPEN_STEP = 72
 const CLOSED_STEP = 14
 const MIDDLE = (LAYERS.length - 1) / 2
 const LABEL_GAP = 20
@@ -90,10 +90,10 @@ export function ExplodedSystem() {
                 data-layer-label={layer}
                 style={{ '--y': centreY(index), '--lead': WIDTH - edge + LABEL_GAP } as CSSProperties}
               >
-                <span className={`block text-[0.9375rem] font-medium leading-tight ${isModel ? 'text-accent-ink' : 'text-fg'}`}>
+                <span className={`layer-name text-[0.9375rem] font-medium leading-tight ${isModel ? 'text-accent-ink' : 'text-fg'}`}>
                   {t(`layers.${layer}.name`)}
                 </span>
-                <span className="mt-1 block font-mono text-data text-muted">{t(`layers.${layer}.detail`)}</span>
+                <span className="layer-detail font-mono text-data text-muted">{t(`layers.${layer}.detail`)}</span>
               </li>
             )
           })}

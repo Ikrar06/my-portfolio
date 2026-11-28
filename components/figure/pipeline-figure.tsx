@@ -18,7 +18,7 @@ export function PipelineFigure({ number }: PipelineFigureProps) {
 
   return (
     <FigureFrame number={number} caption={t('caption')}>
-      <div className="max-w-[36rem] border border-line">
+      <div className="border border-line">
         <p className="border-b border-line px-4 py-3 font-mono text-data text-muted">{t('question')}</p>
         <ol aria-label={t('label')}>
           {layers.map((layer, index) => (

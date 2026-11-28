@@ -1,83 +1,125 @@
 import { useTranslations } from 'next-intl'
 import { DotPattern } from '@/components/figure/dot-pattern'
+import { Drawing, NARROW_WIDTH, Sheet, WIDE_WIDTH, type DrawingLayout } from '@/components/figure/drawing'
 import { FigureFrame, step } from '@/components/figure/figure-frame'
 
 /** Instagram followers of GDG on Campus UNHAS at the start and end of his term. */
 const FOLLOWERS = { before: 2800, after: 4100 }
 
-const WIDTH = 576
-const HEIGHT = 320
-const BASELINE = 264
-/** Height of the taller bar; the other is drawn in proportion. */
-const FULL_HEIGHT = 200
-const BAR_WIDTH = 120
-/** Top of the taller bar, where the notes beside the bars begin. */
-const TOP = BASELINE - FULL_HEIGHT
-/** Left edge of the notes: 144 units are free between here and the frame's margin. */
-const NOTES_X = 424
-const BARS = {
-  before: { x: 96, height: Math.round((FOLLOWERS.before / FOLLOWERS.after) * FULL_HEIGHT) },
-  after: { x: 280, height: FULL_HEIGHT },
+type Layout = {
+  id: DrawingLayout
+  width: number
+  height: number
+  baseline: number
+  /** Height of the taller bar; the other is drawn in proportion. */
+  fullHeight: number
+  barWidth: number
+  /** Left edge of each bar. */
+  before: number
+  after: number
+  /** Where the baseline rule starts and ends. */
+  rule: readonly [number, number]
+  /** Top-left of the change marker, and of the two record lines. */
+  change: { x: number; y: number }
+  record: { x: number; y: number }
+}
+
+/** Notes sit beside the bars: 144 units are free between them and the frame's margin. */
+const WIDE: Layout = {
+  id: 'wide',
+  width: WIDE_WIDTH,
+  height: 320,
+  baseline: 264,
+  fullHeight: 200,
+  barWidth: 120,
+  before: 96,
+  after: 280,
+  rule: [48, 528],
+  change: { x: 424, y: 64 },
+  record: { x: 424, y: 110 },
+}
+
+/** Notes sit under the bars. */
+const NARROW: Layout = {
+  id: 'narrow',
+  width: NARROW_WIDTH,
+  height: 296,
+  baseline: 196,
+  fullHeight: 152,
+  barWidth: 88,
+  before: 24,
+  after: 136,
+  rule: [12, 292],
+  change: { x: 24, y: 250 },
+  record: { x: 136, y: 254 },
+}
+
+function GrowthDrawing({ layout }: { layout: Layout }) {
+  const t = useTranslations('leadership.figure')
+  const { baseline, barWidth } = layout
+  const heights = { before: Math.round((FOLLOWERS.before / FOLLOWERS.after) * layout.fullHeight), after: layout.fullHeight }
+  const pattern = (name: string) => `growth-${name}-${layout.id}`
+
+  return (
+    <Drawing layout={layout.id} width={layout.width} height={layout.height} label={t('alt')} crisp>
+      <defs>
+        <DotPattern id={pattern('before')} density={5} />
+        <DotPattern id={pattern('after')} density={11} />
+      </defs>
+
+      <line x1={layout.rule[0]} y1={baseline} x2={layout.rule[1]} y2={baseline} className="stroke-fg" strokeWidth={1} />
+
+      <rect data-bar="before" x={layout.before} y={baseline - heights.before} width={barWidth} height={heights.before} className="fill-bg stroke-fg" strokeWidth={1} />
+      <rect x={layout.before} y={baseline - heights.before} width={barWidth} height={heights.before} fill={`url(#${pattern('before')})`} />
+      <text x={layout.before} y={baseline - heights.before - 10} className="fill-fg font-mono text-[13px]">
+        {t('before')}
+      </text>
+
+      <g {...step(1)}>
+        <rect data-bar="after" x={layout.after} y={baseline - heights.after} width={barWidth} height={heights.after} className="fill-bg stroke-fg" strokeWidth={1} />
+        <rect x={layout.after} y={baseline - heights.after} width={barWidth} height={heights.after} fill={`url(#${pattern('after')})`} />
+        <text x={layout.after} y={baseline - heights.after - 10} className="fill-fg font-mono text-[13px]">
+          {t('after')}
+        </text>
+      </g>
+
+      <text x={layout.before} y={baseline + 22} className="fill-muted font-mono text-[11px]">
+        {t('unit')}
+      </text>
+
+      <g {...step(2)}>
+        <rect x={layout.change.x} y={layout.change.y} width={12} height={12} className="fill-accent" />
+        <text x={layout.change.x + 20} y={layout.change.y + 11} className="fill-accent-ink font-mono text-[13px]">
+          {t('change')}
+        </text>
+      </g>
+
+      <g data-record {...step(3)}>
+        <text x={layout.record.x} y={layout.record.y} className="fill-muted font-mono text-[11px]">
+          {t('recordLabel')}
+        </text>
+        <text x={layout.record.x} y={layout.record.y + 18} className="fill-fg font-mono text-[13px]">
+          {t('recordValue')}
+        </text>
+      </g>
+    </Drawing>
+  )
 }
 
 /**
  * Community growth as a drawing: two bars in proportion to the follower counts
- * at the start and end of the term. On hover the second bar arrives, then the
- * change, then the record month.
+ * at the start and end of the term. Played in steps, the second bar arrives,
+ * then the change, then the record month.
  */
 export function GrowthFigure({ number }: { number: string }) {
   const t = useTranslations('leadership.figure')
 
   return (
     <FigureFrame number={number} caption={t('caption')}>
-      <svg
-        role="img"
-        aria-label={t('alt')}
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        shapeRendering="crispEdges"
-        className="h-auto w-full max-w-[36rem] border border-line"
-      >
-        <defs>
-          <DotPattern id="growth-before" density={5} />
-          <DotPattern id="growth-after" density={11} />
-        </defs>
-
-        <line x1={48} y1={BASELINE} x2={WIDTH - 48} y2={BASELINE} className="stroke-fg" strokeWidth={1} />
-
-        <rect data-bar="before" x={BARS.before.x} y={BASELINE - BARS.before.height} width={BAR_WIDTH} height={BARS.before.height} className="fill-bg stroke-fg" strokeWidth={1} />
-        <rect x={BARS.before.x} y={BASELINE - BARS.before.height} width={BAR_WIDTH} height={BARS.before.height} fill="url(#growth-before)" />
-        <text x={BARS.before.x} y={BASELINE - BARS.before.height - 10} className="fill-fg font-mono text-[13px]">
-          {t('before')}
-        </text>
-
-        <g {...step(1)}>
-          <rect data-bar="after" x={BARS.after.x} y={BASELINE - BARS.after.height} width={BAR_WIDTH} height={BARS.after.height} className="fill-bg stroke-fg" strokeWidth={1} />
-          <rect x={BARS.after.x} y={BASELINE - BARS.after.height} width={BAR_WIDTH} height={BARS.after.height} fill="url(#growth-after)" />
-          <text x={BARS.after.x} y={BASELINE - BARS.after.height - 10} className="fill-fg font-mono text-[13px]">
-            {t('after')}
-          </text>
-        </g>
-
-        <text x={BARS.before.x} y={BASELINE + 22} className="fill-muted font-mono text-[11px]">
-          {t('unit')}
-        </text>
-
-        <g {...step(2)}>
-          <rect x={NOTES_X} y={TOP} width={12} height={12} className="fill-accent" />
-          <text x={NOTES_X + 20} y={TOP + 11} className="fill-accent-ink font-mono text-[13px]">
-            {t('change')}
-          </text>
-        </g>
-
-        <g data-record {...step(3)}>
-          <text x={NOTES_X} y={TOP + 46} className="fill-muted font-mono text-[11px]">
-            {t('recordLabel')}
-          </text>
-          <text x={NOTES_X} y={TOP + 64} className="fill-fg font-mono text-[13px]">
-            {t('recordValue')}
-          </text>
-        </g>
-      </svg>
+      <Sheet>
+        <GrowthDrawing layout={WIDE} />
+        <GrowthDrawing layout={NARROW} />
+      </Sheet>
     </FigureFrame>
   )
 }

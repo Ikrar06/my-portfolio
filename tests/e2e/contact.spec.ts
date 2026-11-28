@@ -53,6 +53,25 @@ test.describe('contact', () => {
     expect(bodies).toEqual([])
   })
 
+  test('the status region is rendered before anything is sent, so screen readers announce what arrives in it', async ({ page }) => {
+    await page.goto('/#contact')
+    const status = page.locator('#contact form [role=status]')
+    await expect(status).toHaveCount(1)
+    expect(await status.evaluate((el) => getComputedStyle(el).display)).not.toBe('none')
+    await expect(status).toBeEmpty()
+  })
+
+  test('pressing Enter in an empty field raises its error as an alert, though focus does not move', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name === 'mobile', 'no hardware keyboard')
+    await answerContact(page, 200, { success: true })
+    await page.goto('/#contact')
+    const form = page.locator('#contact form')
+    await form.getByLabel(en.contact.form.name).focus()
+    await page.keyboard.press('Enter')
+    await expect(form.getByRole('alert').filter({ hasText: en.contact.form.errors.name })).toBeVisible()
+    await expect(form.getByLabel(en.contact.form.name)).toBeFocused()
+  })
+
   test('a refusal for too many messages is explained and keeps the message', async ({ page }) => {
     await answerContact(page, 429, { success: false, error: 'rate_limited' })
     await page.goto('/#contact')

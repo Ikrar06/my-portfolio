@@ -21,11 +21,13 @@ function clientKey(request: Request): string {
   return forwarded?.split(',')[0]?.trim() || 'unknown'
 }
 
+const byteLength = (text: string) => new TextEncoder().encode(text).length
+
 async function readBody(request: Request): Promise<unknown> {
   if (Number(request.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) return null
   try {
     const text = await request.text()
-    return text.length > MAX_BODY_BYTES ? null : JSON.parse(text)
+    return byteLength(text) > MAX_BODY_BYTES ? null : JSON.parse(text)
   } catch {
     // Not JSON: treated as an invalid message, the same as a malformed one.
     return null
@@ -33,11 +35,35 @@ async function readBody(request: Request): Promise<unknown> {
 }
 
 /**
- * Handles one submission of the contact form: validate, drop automated
- * senders, limit bursts, then deliver. The response never repeats what the
+ * Whether a browser on another site made this request. A browser always sends
+ * Origin with a cross-site POST, and current ones add Sec-Fetch-Site. Tools
+ * that send neither are not browsers and are left to the other checks.
+ */
+function isCrossSite(request: Request): boolean {
+  if (request.headers.get('sec-fetch-site') === 'cross-site') return true
+  const origin = request.headers.get('origin')
+  if (origin === null) return false
+  const own = [new URL(request.url).host, request.headers.get('host')]
+  try {
+    return !own.includes(new URL(origin).host)
+  } catch {
+    // "null" and other values that are not an address: an opaque origin is not this site.
+    return true
+  }
+}
+
+/** Only JSON is accepted: a form on another site cannot send it without the browser asking first. */
+const isJson = (request: Request) => /^application\/json\b/i.test(request.headers.get('content-type') ?? '')
+
+/**
+ * Handles one submission of the contact form: refuse requests from other
+ * sites, validate, drop automated senders, limit bursts, then deliver. The response never repeats what the
  * mail provider said, only that delivery is unavailable.
  */
 export async function handleContact(request: Request, deps: ContactDeps): Promise<Response> {
+  if (isCrossSite(request)) return json({ success: false, error: 'forbidden' }, 403)
+  if (!isJson(request)) return json({ success: false, error: 'forbidden' }, 415)
+
   const body = await readBody(request)
   const fields = invalidFields(body)
   if (fields.length > 0) return json({ success: false, error: 'invalid', fields }, 400)

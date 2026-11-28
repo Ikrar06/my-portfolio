@@ -108,12 +108,15 @@ describe('Leadership', () => {
 })
 
 describe('GrowthFigure', () => {
-  it('is a drawing described in words, with the real figures as text', () => {
+  const LAYOUTS = ['wide', 'narrow'] as const
+  const drawing = (container: HTMLElement, layout: (typeof LAYOUTS)[number]) =>
+    container.querySelector(`svg[data-layout="${layout}"]`) as SVGSVGElement
+
+  it.each(LAYOUTS)('is a drawing with the real figures as text and no image, in the %s layout', (layout) => {
     const { container } = wrap(<GrowthFigure number="FIG. 04" />)
-    const image = screen.getByRole('img', { name: en.leadership.figure.alt })
     const figure = en.leadership.figure
     for (const text of [figure.before, figure.after, figure.change, figure.recordLabel, figure.recordValue]) {
-      expect(image).toHaveTextContent(text)
+      expect(drawing(container, layout)).toHaveTextContent(text)
     }
     expect(container.querySelectorAll('img, picture, image')).toHaveLength(0)
   })
@@ -122,17 +125,19 @@ describe('GrowthFigure', () => {
     for (const locale of ['en', 'id'] as const) {
       const figure = (locale === 'en' ? en : id).leadership.figure
       const { container, unmount } = wrap(<GrowthFigure number="FIG. 04" />, locale)
-      const lines = [...container.querySelectorAll('[data-record] text')].map((line) => line.textContent)
-      expect(lines).toEqual([figure.recordLabel, figure.recordValue])
-      // 144 units are free to the right of the bars; a mono character at 13px is under 8 units wide.
-      for (const line of lines) expect((line ?? '').length).toBeLessThanOrEqual(17)
+      for (const layout of LAYOUTS) {
+        const lines = [...drawing(container, layout).querySelectorAll('[data-record] text')].map((line) => line.textContent)
+        expect(lines).toEqual([figure.recordLabel, figure.recordValue])
+        // 144 units are free beside the bars; a mono character at 13px is under 8 units wide.
+        for (const line of lines) expect((line ?? '').length).toBeLessThanOrEqual(17)
+      }
       unmount()
     }
   })
 
-  it('draws the two bars in proportion to the two counts', () => {
+  it.each(LAYOUTS)('draws the two bars in proportion to the two counts in the %s layout', (layout) => {
     const { container } = wrap(<GrowthFigure number="FIG. 04" />)
-    const [before, after] = ['before', 'after'].map((key) => Number(container.querySelector(`[data-bar="${key}"]`)?.getAttribute('height')))
+    const [before, after] = ['before', 'after'].map((key) => Number(drawing(container, layout).querySelector(`[data-bar="${key}"]`)?.getAttribute('height')))
     expect(before / after).toBeCloseTo(2800 / 4100, 2)
   })
 

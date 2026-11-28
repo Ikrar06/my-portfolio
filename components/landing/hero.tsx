@@ -16,10 +16,10 @@ export function Hero() {
   const locale = useLocale() as Locale
 
   return (
-    <section className="mx-auto max-w-[80rem] px-6 pt-6 md:px-10 md:pt-8">
+    <section className="mx-auto max-w-[80rem] px-6 pt-6 md:px-10 md:pt-5">
       <Frame>
-        <div className="grid gap-x-10 gap-y-8 px-4 pb-6 pt-7 md:px-5 md:pt-8 lg:grid-cols-[minmax(0,1fr)_auto]">
-          <div className="flex flex-col gap-6">
+        <div className="grid gap-x-10 gap-y-8 px-4 pb-5 pt-7 md:px-5 lg:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="flex flex-col gap-5">
             <h1 className="text-display text-balance">
               <span className="sr-only">{NAME}: </span>
               <span className="block">{t('statementLead')}</span>{' '}
