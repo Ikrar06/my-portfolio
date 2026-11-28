@@ -102,3 +102,5 @@ Minor findings a review raised and the build did not act on. Each is a candidate
 - Content: `data/experience.ts` says "the university's first national informatics competition"; the CV says "inaugural national-level" and the design case study says first by the department.
 - Housekeeping: `allowImportingTsExtensions` in `tsconfig.json` and a `.gitignore` comment still refer to the deleted dither script; `type Locale` is redefined in four data files; `selected-work.tsx` repeats the `Section` markup (it now has its own top padding, so a prop on `Section` would remove the copy).
 - Budget: the contact form brings zod into the client bundle; measure it against the 600 KB budget in phase 5.
+- Figures: in the narrow FIG. 03 the "lift 12.4" label's ground halo cuts a small notch in the blue link it names (the wide drawing has the same condition); moving the label a few units left clears it. Noted by the finish reviewer's verdict pass, which ended in "ship".
+- Copy: the Indonesian figure label was "Bulan rekor", a literal rendering the owner did not recognise; it is now "Rekor bulanan". All Indonesian copy needs a native read in phase 4.
