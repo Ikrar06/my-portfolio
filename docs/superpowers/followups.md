@@ -117,3 +117,11 @@ DESIGN.md records the build as it is. These are left for the phase 5 quality pas
 - An invalid form field doubles its border with an inset `box-shadow`; it is a second pixel of border, not elevation.
 - The North Star line and the colour names in DESIGN.md come from the direction contract and have not been put to the owner.
 
+## Phase 2b: owner's answers (2026-11-28)
+
+- CV: compiled here with Tectonic (`brew install tectonic`) and placed at `public/cv/Ikrar-Gempur-Tirani-CV.pdf`: two pages, GPA 3.93, no product name. Two changes to the source made that possible: the pdfTeX-only lines are now guarded so XeTeX compiles it too, and the text block is 0.15in taller so the Achievements section stays on page two. The CV shows his phone number, as the old public PDF did.
+- ICONNET: "as the CV says". The sales case study now reads February to April 2026; the facts guard forbids "February to June 2026".
+- Design: he has designed since class 10 (first year of senior high school). The bio says that, with no number of years.
+- Old photographs: his call was "whatever is best"; both files are deleted from `public/images/`. They stay on the live site until this branch is deployed.
+- Still open: the read-through of the seven new case studies, a platform rate rule for the contact endpoint, a native read of the Indonesian copy.
+

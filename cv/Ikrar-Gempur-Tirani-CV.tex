@@ -17,7 +17,8 @@
 \usepackage{fancyhdr}
 \usepackage[english]{babel}
 \usepackage{tabularx}
-\input{glyphtounicode}
+% pdfTeX only: makes the PDF's text machine readable. XeTeX and LuaTeX (Tectonic) do this by themselves.
+\ifdefined\pdfgentounicode\input{glyphtounicode}\fi
 
 \pagestyle{fancy}
 \fancyhf{}
@@ -30,7 +31,7 @@
 \addtolength{\evensidemargin}{-0.5in}
 \addtolength{\textwidth}{1in}
 \addtolength{\topmargin}{-.5in}
-\addtolength{\textheight}{1.0in}
+\addtolength{\textheight}{1.15in}
 \setlength{\footskip}{4.08003pt}
 
 \urlstyle{same}
@@ -43,8 +44,7 @@
   \vspace{-4pt}\scshape\raggedright\large
 }{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
 
-\pdfgentounicode=1
-
+\ifdefined\pdfgentounicode\pdfgentounicode=1\fi
 %-------------------------
 % Custom commands
 \newcommand{\resumeItem}[1]{

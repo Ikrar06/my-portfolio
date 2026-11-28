@@ -4,6 +4,11 @@ import { getAbout } from '@/data/about'
 const GROUPS = ['languages', 'ml', 'llm', 'data', 'backend', 'apps', 'tools']
 
 describe('getAbout', () => {
+  it('says when the design work began, as the owner told it: his first year of senior high school', () => {
+    expect(getAbout('en').bio.join(' ')).toMatch(/designing since my first year of high school/)
+    expect(getAbout('id').bio.join(' ')).toMatch(/mendesain sejak kelas 10 SMA/)
+  })
+
   it.each(['en', 'id'] as const)('has a short bio in %s', (locale) => {
     const { bio } = getAbout(locale)
     expect(bio.length).toBeGreaterThanOrEqual(2)

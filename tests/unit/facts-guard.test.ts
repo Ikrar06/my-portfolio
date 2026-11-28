@@ -16,6 +16,7 @@ const FORBIDDEN: ReadonlyArray<{ pattern: RegExp; why: string }> = [
   { pattern: /\bTeam 2\b|three-team/i, why: 'do not describe the team structure' },
   { pattern: /7,580/, why: 'the trust simulation has 1,200 + 530 + 6,000 = 7,730 agents' },
   { pattern: /June 2025\s*[–-]\s*March 2026|duration: "10 months"/, why: 'the Cirebon Kuring work ran from June 2025 to January 2026 (8 months)' },
+  { pattern: /February to June 2026/, why: 'the ICONNET internship ran from February to April 2026, as the CV says (owner, 2026-11-28)' },
   { pattern: /\b(five|5)\+? years (in|of) design|lima tahun/i, why: 'no source states how many years he spent in design; do not put a number on it' },
 ]
 

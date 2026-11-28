@@ -57,8 +57,8 @@ An AI engineer whose strongest field is NLP, and who covers the whole path from 
 
 ## Evidence on Hand
 
-- Portrait: none is published, by the owner's choice. `public/images/foto-ikrar.jpg` is an old file nothing on this branch references; whether to delete it is his call.
-- CV: `public/cv/Ikrar-Gempur-Tirani-CV.pdf` (outdated; the corrected source is `cv/Ikrar-Gempur-Tirani-CV.tex`).
+- Portrait: none is published, by the owner's choice. The two old photographs were removed from `public/images/` on 2026-11-28.
+- CV: `public/cv/Ikrar-Gempur-Tirani-CV.pdf`, compiled on 2026-11-28 from `cv/Ikrar-Gempur-Tirani-CV.tex` with `tectonic -o public/cv cv/Ikrar-Gempur-Tirani-CV.tex`.
 - 16 engineering case studies and 6 design case studies in `content/en/`, with covers under `public/images/` for most. Reports: `public/reports/`.
 - Real figures, each tied to a project: 21.3M NYC 311 records mined; 86.67% accuracy on 10,686 financial headlines; 92.61% intent accuracy for the Puskesmas chatbot; 530 fake and 1,200 genuine reviews in the trust simulation; Instagram growth of 46% and 1M+ views as GDGoC Head of Creative Media.
 - Public repositories at github.com/Ikrar06, including Sulo (public product images in its repository), Smartfarm Tonasa (live demo), self-driving car RL, agent-hub, dehazing.
