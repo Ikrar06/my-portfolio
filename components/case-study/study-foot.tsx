@@ -1,5 +1,5 @@
 import { useLocale, useTranslations } from 'next-intl'
-import { Arrow } from '@/components/landing/work-entry'
+import { Arrow, BackArrow } from '@/components/landing/work-entry'
 import { Link } from '@/i18n/navigation'
 import type { Neighbour, StudySection } from '@/lib/content/study'
 
@@ -26,11 +26,13 @@ export function StudyFoot({ section, previous, next, titleLocale }: StudyFootPro
         <span lang={pageLocale} className="font-mono text-label uppercase text-subtle">
           {t(direction)}
         </span>
-        <span className={`flex items-baseline gap-3 ${direction === 'next' ? 'sm:flex-row-reverse' : ''}`}>
+        {/* The arrow runs in the line of the title, so it stays with the last word however the title wraps. */}
+        <span>
+          {direction === 'previous' ? <BackArrow className="mr-2 inline-block" /> : null}
           <span lang={titleLocale} className="text-heading underline decoration-line underline-offset-[0.25em] group-hover:decoration-fg">
             {neighbour.title}
           </span>
-          <Arrow />
+          {direction === 'next' ? <Arrow className="ml-2 inline-block" /> : null}
         </span>
       </Link>
     ) : (

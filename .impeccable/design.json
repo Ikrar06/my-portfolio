@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-28T13:45:28+00:00",
+  "generatedAt": "2026-11-28T14:48:15+00:00",
   "title": "Design System: Ikrar Gempur Tirani",
   "extensions": {
     "colorMeta": {
@@ -336,27 +336,27 @@
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Section headings and featured project names."
+        "purpose": "Section headings, featured project names, and the title of a case study or an index page."
       },
       "heading": {
         "displayName": "Heading",
-        "purpose": "Role titles, work-row names, the form legend."
+        "purpose": "Role titles, work-row and index-row names, the form legend, gallery and list headings on a case study, titles in previous and next and under an archive cover."
       },
       "lead": {
         "displayName": "Lead",
-        "purpose": "The sentence under a statement and a section's first paragraph."
+        "purpose": "The sentence under a statement, a section's first paragraph, the summary in a case-study head, a quotation. 46 to 54ch."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Running text, 52 to 58ch."
+        "purpose": "Running text, 52 to 58ch; the text of a case study is held to 56ch."
       },
       "data": {
         "displayName": "Data",
-        "purpose": "Geist Mono, sentence case: dates, kinds, captions, addresses."
+        "purpose": "Geist Mono, sentence case: dates, kinds, captions, addresses, the stack of a case study, tables in running text."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Geist Mono uppercase: the term above a value, and the text of an action."
+        "purpose": "Geist Mono uppercase: the term above a value, above a list of links or tools, and the text of an action."
       },
       "figure": {
         "displayName": "Figure",
@@ -398,12 +398,17 @@
       {
         "name": "arrow-step",
         "value": "transform 120ms steps(2, end)",
-        "purpose": "A link's arrow moves 4px in two steps on hover or focus; the link itself does not move."
+        "purpose": "The arrow of a link into a case study moves 4px in two steps on hover or focus; the link itself does not move. The back arrow, on the back link and on the previous study, does not step."
       },
       {
         "name": "send-tick",
         "value": "send-tick 720ms step-end calc(var(--tick) * 240ms) infinite",
         "purpose": "Three cells light in turn in the submit button while a message is being sent; the only loop on the site, and it ends with the request."
+      },
+      {
+        "name": "done-check",
+        "value": "plot-in 1ms linear calc(var(--cell) * 45ms + 60ms) both",
+        "purpose": "The check in the done marker is drawn cell by cell, 45ms apart, when a message has been sent."
       }
     ],
     "breakpoints": [
@@ -449,6 +454,14 @@
         13,
         5
       ]
+    },
+    "images": {
+      "border": "1px solid var(--line)",
+      "declaredGround": {
+        "dark": "#0A0A0A",
+        "light": "#F6F5F0"
+      },
+      "note": "Artwork with transparency sits on the ground it was made for, measured at build and the same in both themes; an opaque image has none. A missing file is left out with no placeholder."
     }
   },
   "components": [
@@ -520,11 +533,27 @@
       "description": "A drawing in a hairline field, shaded with 4x4 Bayer dots, with one blue part, numbered in the pixel face and captioned in mono.",
       "html": "<figure class=\"ds-figure\"><div class=\"ds-figure-field\"><svg width=\"160\" height=\"96\" viewBox=\"0 0 160 96\" shape-rendering=\"crispEdges\" role=\"img\" aria-label=\"A shaded core with one accent square\"><defs><pattern id=\"ds-dots\" width=\"8\" height=\"8\" patternUnits=\"userSpaceOnUse\"><rect x=\"0\" y=\"0\" width=\"2\" height=\"2\" fill=\"var(--fg)\"/><rect x=\"4\" y=\"0\" width=\"2\" height=\"2\" fill=\"var(--fg)\"/><rect x=\"2\" y=\"2\" width=\"2\" height=\"2\" fill=\"var(--fg)\"/><rect x=\"6\" y=\"2\" width=\"2\" height=\"2\" fill=\"var(--fg)\"/><rect x=\"0\" y=\"4\" width=\"2\" height=\"2\" fill=\"var(--fg)\"/><rect x=\"4\" y=\"4\" width=\"2\" height=\"2\" fill=\"var(--fg)\"/><rect x=\"2\" y=\"6\" width=\"2\" height=\"2\" fill=\"var(--fg)\"/><rect x=\"6\" y=\"6\" width=\"2\" height=\"2\" fill=\"var(--fg)\"/></pattern></defs><rect x=\"40.5\" y=\"8.5\" width=\"80\" height=\"80\" fill=\"var(--bg)\" stroke=\"var(--fg)\"/><rect x=\"40\" y=\"8\" width=\"80\" height=\"80\" fill=\"url(#ds-dots)\"/><rect x=\"64\" y=\"32\" width=\"32\" height=\"32\" fill=\"var(--accent)\"/></svg></div><figcaption class=\"ds-figure-caption\"><span class=\"ds-figure-number\">FIG. 02</span><span class=\"ds-figure-text\">One core, three apps</span></figcaption></figure>",
       "css": ".ds-figure { margin: 0; } .ds-figure-field { display: flex; justify-content: center; border: 1px solid var(--line); padding: 1rem 0; } .ds-figure-caption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; margin-top: 0.75rem; } .ds-figure-number { font-family: var(--font-geist-pixel-square), var(--font-geist-mono), ui-monospace, monospace; font-size: 0.75rem; font-weight: 500; line-height: 1; letter-spacing: 0.04em; color: var(--fg); } .ds-figure-text { font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8125rem; letter-spacing: 0.02em; color: var(--muted); }"
+    },
+    {
+      "name": "Case Study Head",
+      "kind": "card",
+      "refersTo": "fact-cell",
+      "description": "The sheet that opens a case study: the frame around the title and its lead, with a block of facts whose rules are the cells' own borders.",
+      "html": "<div class=\"ds-head\"><span class=\"ds-head-tick ds-head-tl\"></span><span class=\"ds-head-tick ds-head-tr\"></span><span class=\"ds-head-tick ds-head-bl\"></span><span class=\"ds-head-tick ds-head-br\"></span><header class=\"ds-head-top\"><h1 class=\"ds-head-title\">Sulo: a Study Companion for Unhas Students</h1><p class=\"ds-head-lead\">An unofficial study companion that puts tasks, deadlines and attendance next to the academic calendar.</p></header><div class=\"ds-head-facts\"><dl><div><dt>Year</dt><dd>2026</dd></div><div><dt>Kind</dt><dd>Product</dd></div><div><dt>Role</dt><dd>Designer and developer</dd></div><div><dt>With</dt><dd>Independent project</dd></div></dl></div></div>",
+      "css": ".ds-head { position: relative; border: 1px solid var(--line); color: var(--fg); font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif; } .ds-head-tick { position: absolute; width: 0.5rem; height: 0.5rem; border: 1px solid var(--subtle); background: var(--bg); } .ds-head-tl { top: 0; left: 0; translate: -50% -50%; } .ds-head-tr { top: 0; right: 0; translate: 50% -50%; } .ds-head-bl { bottom: 0; left: 0; translate: -50% 50%; } .ds-head-br { bottom: 0; right: 0; translate: 50% 50%; } .ds-head-top { display: grid; gap: 1.25rem 2.5rem; padding: 1.75rem 1.25rem 2.5rem; } @media (min-width: 64rem) { .ds-head-top { grid-template-columns: 7fr 5fr; align-items: end; } } .ds-head-title { margin: 0; font-size: clamp(1.75rem, 3.2vw, 2.75rem); font-weight: 500; line-height: 1.08; letter-spacing: -0.025em; text-wrap: balance; } .ds-head-lead { margin: 0; max-width: 54ch; font-size: clamp(1.0625rem, 1.3vw, 1.25rem); line-height: 1.5; color: var(--muted); } .ds-head-facts { overflow: hidden; border-top: 1px solid var(--line); } .ds-head-facts dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr)); margin: -1px 0 0 -1px; } .ds-head-facts dl > div { padding: 1rem 1.25rem; border-top: 1px solid var(--line); border-left: 1px solid var(--line); } .ds-head-facts dl > div:last-child { grid-column-end: -1; } .ds-head-facts dt { font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.75rem; font-weight: 500; line-height: 1.3; letter-spacing: 0.06em; text-transform: uppercase; color: var(--subtle); } .ds-head-facts dd { margin: 0.375rem 0 0; font-size: 0.9375rem; line-height: 1.375; }"
+    },
+    {
+      "name": "Project Index Row",
+      "kind": "custom",
+      "refersTo": "study-row",
+      "description": "One case study in the project index: the whole row is the link, it inverts ink for paper on hover or focus, and its arrow takes two steps forward.",
+      "html": "<a href=\"#\" class=\"ds-study-row\"><span class=\"ds-study-row-name\">Sulo</span><span class=\"ds-study-row-kind\">Product</span><span class=\"ds-study-row-summary\">A study companion that puts tasks and deadlines next to the academic calendar.</span><span class=\"ds-study-row-year\">2026</span><svg viewBox=\"0 0 12 12\" aria-hidden=\"true\" shape-rendering=\"crispEdges\" class=\"ds-study-arrow\"><path d=\"M0 5h8V3h1v1h1v1h1v2h-1v1H9v1H8V7H0z\"/></svg></a>",
+      "css": ".ds-study-row { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 2fr) minmax(0, 6fr) auto 0.75rem; align-items: baseline; gap: 0.25rem 1.5rem; padding: 1.25rem 0.75rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--fg); text-decoration: none; font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif; } .ds-study-row-name { font-size: 1.375rem; font-weight: 500; line-height: 1.25; letter-spacing: -0.015em; } .ds-study-row-kind, .ds-study-row-year { font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8125rem; line-height: 1.4; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; color: var(--muted); } .ds-study-row-summary { font-size: 0.9375rem; color: var(--muted); } .ds-study-arrow { width: 0.75rem; height: 0.75rem; fill: currentColor; transition: transform 120ms steps(2, end); } .ds-study-row:hover, .ds-study-row:focus-visible { background: var(--fg); color: var(--bg); } .ds-study-row:hover span, .ds-study-row:focus-visible span { color: var(--bg); } .ds-study-row:hover .ds-study-arrow, .ds-study-row:focus-visible .ds-study-arrow { transform: translateX(4px); } .ds-study-row:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; } @media (prefers-reduced-motion: reduce) { .ds-study-arrow { transition-duration: 0.01ms; } }"
     }
   ],
   "narrative": {
     "northStar": "One Engineer's Drawing Sheet",
-    "overview": "The site is a single technical sheet for one person. The first viewport is a framed field with a registration tick at each corner, a statement set large on the left, a numbered figure on the right and a ruled title block along the bottom edge. Everything below continues the sheet: ruled rows, numbered figures beside the projects they describe, labels in small monospace capitals. It is ink on paper, and the dark theme is the same sheet inverted.\n\nThe bitmap look is an accent, held to four places: figures drawn in code, the pixel face on figure numbers and the footer wordmark, the small square message markers, and the theme change. Tone in a figure comes from ordered 4x4 Bayer dot patterns in the ink colour, never from a dithered photograph. Motion follows one grammar: parts appear in held steps, like a display refreshing, and nothing eases.\n\nThe density is that of a drawing sheet, not a dashboard: one column of sections inside an 80rem field, generous vertical space between sections, tight ruled rows inside them. Proof is never pulled out into its own band; every number sits beside the project that earned it.",
+    "overview": "The site is a single technical sheet for one person. The first viewport is a framed field with a registration tick at each corner, a statement set large on the left, a numbered figure on the right and a ruled title block along the bottom edge. Everything below continues the sheet: ruled rows, numbered figures beside the projects they describe, labels in small monospace capitals. A case study is a sheet of its own: the same frame around its title, its lead and a block of facts, then ruled rows, the text and its images. It is ink on paper, and the dark theme is the same sheet inverted.\n\nThe bitmap look is an accent, held to four places: figures drawn in code, the pixel face on figure numbers and the footer wordmark, the small square message markers, and the theme change. Tone in a figure comes from ordered 4x4 Bayer dot patterns in the ink colour, never from a dithered photograph. Motion follows one grammar: parts appear in held steps, like a display refreshing, and nothing eases.\n\nThe density is that of a drawing sheet, not a dashboard: one column of sections inside an 80rem field, generous vertical space between sections, tight ruled rows inside them. Proof is never pulled out into its own band; every number sits beside the project that earned it.",
     "keyCharacteristics": [
       "A framed sheet with corner ticks and a title block opens the page.",
       "Square corners, 1px hairline rules, flat surfaces.",
@@ -548,6 +577,11 @@
       {
         "name": "The Inversion Rule",
         "body": "Emphasis by state is ink for paper: a hovered or focused row, and a hovered action, swap `fg` and `bg`. No tint, no third colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Declared Ground Rule",
+        "body": "Artwork with a transparent ground is given the ground it was made for, and keeps it in both themes: the dark Ground behind light artwork, the paper Ground behind dark artwork. The tone is measured from the file when the page is built. An opaque image gets no ground of its own.",
         "section": "colors"
       },
       {
@@ -584,7 +618,11 @@
       "Do mark a message with the pixel-square marker and say the meaning in words beside it.",
       "Do keep targets at least 2.75rem tall and the focus outline visible: 2px `accent-ink`, offset 2px.",
       "Do write in the first person, plainly and specifically, with each number beside the project that earned it.",
-      "Do keep the hero hook plain: \"Building AI that works outside the notebook. From data and training to deployment.\""
+      "Do keep the hero hook plain: \"Building AI that works outside the notebook. From data and training to deployment.\"",
+      "Do end every link that leads forward into a case study with the stepping pixel arrow: work rows, index rows, archive covers, the next study.",
+      "Do leave the alt text empty on a cover inside a link that already names its study; give every other image alt text that says what it is.",
+      "Do give transparent artwork its declared ground, the same in both themes.",
+      "Do leave out a fact, a summary point, a link or an image the study does not have; the row or cell is simply absent."
     ],
     "donts": [
       "Don't use shadows, gradients, glass, blur or glow.",
@@ -600,7 +638,11 @@
       "Don't add a second accent colour.",
       "Don't name a single field in the hero hook, add a joke to it, or present the owner as a RAG engineer only.",
       "Don't write the product name \"UniAI\"; say \"the RAG assistant at Pokja AI, LTDKA Universitas Hasanuddin\".",
-      "Don't fake a screenshot, a testimonial or a result; a target is called a target."
+      "Don't fake a screenshot, a testimonial or a result; a target is called a target.",
+      "Don't put a `className` or a `style` in the body of a case study; the template sets the text, in both themes.",
+      "Don't show a placeholder for an image whose file is missing.",
+      "Don't put a stripe beside a quotation, or set running text wider than 56ch.",
+      "Don't make the back arrow step, on the back link or on the previous study."
     ]
   }
 }

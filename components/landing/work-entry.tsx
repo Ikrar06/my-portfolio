@@ -46,18 +46,18 @@ export function WorkEntry({ work, figure }: WorkEntryProps) {
 }
 
 /** A right-pointing arrow drawn on a pixel grid, to match the mark and the wordmark. */
-export function Arrow() {
+export function Arrow({ className = '' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 12 12" aria-hidden="true" shapeRendering="crispEdges" className="arrow-step size-3 shrink-0 fill-current">
+    <svg viewBox="0 0 12 12" aria-hidden="true" shapeRendering="crispEdges" className={`arrow-step size-3 shrink-0 fill-current ${className}`}>
       <path d="M0 5h8V3h1v1h1v1h1v2h-1v1H9v1H8V7H0z" />
     </svg>
   )
 }
 
 /** The same arrow pointing back, for the way out of a page. It does not step: it leads away, not in. */
-export function BackArrow() {
+export function BackArrow({ className = '' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 12 12" aria-hidden="true" shapeRendering="crispEdges" className="size-3 shrink-0 -scale-x-100 fill-current">
+    <svg viewBox="0 0 12 12" aria-hidden="true" shapeRendering="crispEdges" className={`size-3 shrink-0 -scale-x-100 fill-current ${className}`}>
       <path d="M0 5h8V3h1v1h1v1h1v2h-1v1H9v1H8V7H0z" />
     </svg>
   )

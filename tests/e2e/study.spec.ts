@@ -112,6 +112,34 @@ test.describe('case studies', () => {
     expect((title?.x ?? 0) + (title?.width ?? 0)).toBeLessThanOrEqual(lead?.x ?? 0)
   })
 
+  for (const width of [390, 768, 1024] as const) {
+    test(`at ${width}px the fact block is a closed grid: its last cell reaches the frame`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto('/project/chatbot-pustu')
+      const edges = await page.locator('[role=group] dl').evaluate((list) => {
+        const cells = [...list.children].map((cell) => cell.getBoundingClientRect())
+        return { block: Math.round(list.parentElement!.getBoundingClientRect().right), last: Math.round(cells.at(-1)!.right) }
+      })
+      expect(edges.last).toBe(edges.block)
+    })
+  }
+
+  test('in the archive the arrow of a study follows the last word of its title, however it wraps', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/design')
+    const placed = await page.getByRole('list', { name: en.index.studies }).locator('a').evaluateAll((links) =>
+      links.map((link) => {
+        const title = link.querySelector('span > span') as HTMLElement
+        const arrow = link.querySelector('svg.arrow-step') as SVGElement
+        const lines = [...title.getClientRects()]
+        const last = lines.at(-1)!
+        const box = arrow.getBoundingClientRect()
+        return box.top >= last.top - 2 && box.bottom <= last.bottom + 6
+      }),
+    )
+    expect(placed).toEqual(placed.map(() => true))
+  })
+
   test('the facts are a ruled row on a laptop and never overflow on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/project/sulo')

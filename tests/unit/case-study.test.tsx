@@ -56,10 +56,18 @@ describe('CaseStudy', () => {
     expect(facts.querySelector('dl')?.className).not.toMatch(/gap-px/)
   })
 
-  it('puts the arrow of a link on the way into the neighbouring studies', async () => {
-    await renderStudy('sulo')
-    const links = within(screen.getByRole('navigation', { name: t.foot.label })).getAllByRole('link')
-    for (const link of links) expect(link.querySelector('svg.arrow-step')).not.toBeNull()
+  it('ends the way forward with the stepping arrow and starts the way back with the back arrow, each inside its title line', async () => {
+    // A study from the middle of the index: the newest has nothing before it.
+    const { study } = await renderStudy('nyc-311-data-mining')
+    const foot = screen.getByRole('navigation', { name: t.foot.label })
+    if (!study.previous || !study.next) throw new Error('this study should have one on both sides')
+    const [previous, next] = within(foot).getAllByRole('link')
+    const forward = next.querySelector('svg.arrow-step') as SVGElement
+    expect(forward.previousElementSibling).toHaveTextContent(study.next.title)
+    expect(forward.parentElement?.className).not.toMatch(/\bflex\b/)
+    const back = previous.querySelector('svg') as SVGElement
+    expect(back.getAttribute('class')).not.toMatch(/arrow-step/)
+    expect(back.nextElementSibling).toHaveTextContent(study.previous.title)
   })
 
   it('shows a fact only when the study states it', async () => {

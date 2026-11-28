@@ -38,9 +38,9 @@ export function DesignArchive({ title, lead, archive }: DesignArchiveProps) {
                 />
               ) : null}
               <span className="mt-3 flex items-baseline justify-between gap-4">
-                <span className="flex items-baseline gap-3">
+                <span>
                   <span className="text-heading underline decoration-line underline-offset-[0.25em] group-hover:decoration-fg">{study.title}</span>
-                  <Arrow />
+                  <Arrow className="ml-2 inline-block" />
                 </span>
                 <span className="font-mono text-data text-muted">{study.year}</span>
               </span>

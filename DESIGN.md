@@ -117,6 +117,24 @@ components:
     textColor: "{colors.fg}"
     rounded: "{rounded.none}"
     padding: "1rem"
+  fact-cell:
+    backgroundColor: "transparent"
+    textColor: "{colors.fg}"
+    rounded: "{rounded.none}"
+    padding: "1rem"
+  study-row:
+    backgroundColor: "transparent"
+    textColor: "{colors.fg}"
+    rounded: "{rounded.none}"
+    padding: "1.25rem 0.75rem"
+  study-row-hover:
+    backgroundColor: "{colors.fg}"
+    textColor: "{colors.bg}"
+  notice:
+    backgroundColor: "transparent"
+    textColor: "{colors.muted}"
+    rounded: "{rounded.none}"
+    padding: "0.75rem 1rem"
   marker-problem:
     backgroundColor: "{colors.fg}"
     textColor: "{colors.bg}"
@@ -140,7 +158,7 @@ components:
 
 **Creative North Star: "One Engineer's Drawing Sheet"**
 
-The site is a single technical sheet for one person. The first viewport is a framed field with a registration tick at each corner, a statement set large on the left, a numbered figure on the right and a ruled title block along the bottom edge. Everything below continues the sheet: ruled rows, numbered figures beside the projects they describe, labels in small monospace capitals. It is ink on paper, and the dark theme is the same sheet inverted.
+The site is a single technical sheet for one person. The first viewport is a framed field with a registration tick at each corner, a statement set large on the left, a numbered figure on the right and a ruled title block along the bottom edge. Everything below continues the sheet: ruled rows, numbered figures beside the projects they describe, labels in small monospace capitals. A case study is a sheet of its own: the same frame around its title, its lead and a block of facts, then ruled rows, the text and its images. It is ink on paper, and the dark theme is the same sheet inverted.
 
 The bitmap look is an accent, held to four places: figures drawn in code, the pixel face on figure numbers and the footer wordmark, the small square message markers, and the theme change. Tone in a figure comes from ordered 4x4 Bayer dot patterns in the ink colour, never from a dithered photograph. Motion follows one grammar: parts appear in held steps, like a display refreshing, and nothing eases.
 
@@ -179,6 +197,8 @@ Two neutral grounds, near black and warm paper, with one blue. Dark is the base 
 
 **The Inversion Rule.** Emphasis by state is ink for paper: a hovered or focused row, and a hovered action, swap `fg` and `bg`. No tint, no third colour.
 
+**The Declared Ground Rule.** Artwork with a transparent ground is given the ground it was made for, and keeps it in both themes: the dark Ground behind light artwork, the paper Ground behind dark artwork. The tone is measured from the file when the page is built. An opaque image gets no ground of its own.
+
 ## Typography
 
 **Display Font:** Geist Sans (with ui-sans-serif, system-ui, sans-serif)
@@ -190,15 +210,15 @@ Two neutral grounds, near black and warm paper, with one blue. Dark is the base 
 
 ### Hierarchy
 - **Display** (500, fluid up to 4rem, 0.98, -0.035em): the hero statement only. Set in two tones, `fg` then `subtle`, and balanced.
-- **Title** (500, fluid up to 2.75rem, 1.08, -0.025em): section headings and featured project names.
-- **Heading** (500, 1.375rem, 1.25, -0.015em): role titles, row names in the work list, the form legend.
-- **Lead** (regular, fluid up to 1.25rem, 1.5): the sentence under a statement and the first paragraph of a section. Kept to 46 to 52ch.
-- **Body** (regular, 1rem, 1.6): running text, in `muted` for supporting copy and `fg` for the fact that matters. Kept to 52 to 58ch.
-- **Data** (regular, 0.8125rem, 0.02em, Geist Mono, sentence case): dates, kinds, captions, addresses, the language switch.
-- **Label** (500, 0.75rem, 0.06em, Geist Mono, uppercase): the term above a value in the title block and definition lists, and the text of an action.
+- **Title** (500, fluid up to 2.75rem, 1.08, -0.025em): section headings, featured project names, and the title of a case study or an index page.
+- **Heading** (500, 1.375rem, 1.25, -0.015em): role titles, row names in the work list and the project index, the form legend, the headings of galleries and lists on a case study, the titles in previous and next and under an archive cover.
+- **Lead** (regular, fluid up to 1.25rem, 1.5): the sentence under a statement, the first paragraph of a section, the summary in a case-study head and a quotation after the text. Kept to 46 to 54ch.
+- **Body** (regular, 1rem, 1.6): running text, in `muted` for supporting copy and `fg` for the fact that matters. Kept to 52 to 58ch; the text of a case study is held to 56ch.
+- **Data** (regular, 0.8125rem, 0.02em, Geist Mono, sentence case): dates, kinds, captions, addresses, the language switch, the stack of a case study, tables in running text.
+- **Label** (500, 0.75rem, 0.06em, Geist Mono, uppercase): the term above a value in the title block, the fact block and definition lists, the term above a list of links or tools, and the text of an action.
 - **Figure** (500, 0.75rem, 0.04em, Geist Pixel Square): figure numbers ("FIG. 02") and the step numbers inside FIG. 01.
 
-Two sizes sit outside the tokens. A compact body size (0.9375rem) is used for navigation, the footer, title-block values, field labels and notices. Text inside a drawing is Geist Mono at 11px or 13px in drawing units. The footer wordmark and the contact email are sized from their container, not from the scale.
+Two sizes sit outside the tokens. A compact body size (0.9375rem) is used for navigation, the footer, title-block and fact-block values, field labels and notices, and on detail pages for summary sentences, the table of contents, index summaries, ruled sentence lists and the back link. Text inside a drawing is Geist Mono at 11px or 13px in drawing units. The footer wordmark and the contact email are sized from their container, not from the scale.
 
 ### Named Rules
 **The Three Faces Rule.** Geist Sans states, Geist Mono labels and measures, Geist Pixel numbers the figures and signs the footer. The pixel face is never used for a heading, a sentence or a control.
@@ -211,9 +231,11 @@ Two sizes sit outside the tokens. A compact body size (0.9375rem) is used for na
 
 One centred field, 80rem at most, with a 1.5rem gutter that becomes 2.5rem from 48rem up. Sections stack in one column, each opened by its heading over a hairline, with 5rem above it (7rem from 48rem up).
 
-From 64rem up a section's content sits on twelve columns with a 2.5rem gap. A figure takes seven and its text five; a role row is three, four, five; about is six and six; contact is seven and five. Below 64rem everything is one column in reading order. The hero is the exception: the statement takes the free width and FIG. 00 keeps its own drawn width beside it.
+From 64rem up a section's content sits on twelve columns with a 2.5rem gap. A figure takes seven and its text five; a role row is three, four, five; about is six and six; contact is seven and five. Below 64rem text and figure stack in one column in reading order; only ruled cells and images sit side by side there: the title block two across, the facts of a case study as many as fit at 10rem each, previous and next two across from 40rem, gallery and archive columns two across from 40rem. The hero is the exception: the statement takes the free width and FIG. 00 keeps its own drawn width beside it.
 
-Rows are ruled, not boxed: a hairline above each, 1rem to 2rem of padding, baseline-aligned columns. The work list is one line of name, kind, fact, year and arrow from 64rem up, and name with year, then kind, then fact below it. The title block is five cells across from 64rem up and two across below, with a rule between every pair of cells.
+Rows are ruled, not boxed: a hairline above each, 1rem to 2rem of padding, baseline-aligned columns. The work list is one line of name, kind, fact, year and arrow from 64rem up, and name with year, then kind, then fact below it. The project index follows it: name, kind, summary, year and arrow on one line from 64rem up (four, two and six parts of the width), and name with year, then kind, then summary below. The title block is five cells across from 64rem up and two across below, with a rule between every pair of cells.
+
+A case study runs in one order inside the same 80rem field: the back link, the head, the summary, the stack and links, the cover, the text, the galleries, the numbers and credits, previous and next. A study with a drawn figure shows the figure in place of a cover, on seven columns from 64rem up with the summary stacked beside it on five. Without a figure the summary is three across from 64rem up and stacked below. From 64rem up the table of contents takes three columns and stays in view, 1.5rem from the top of the window, while the text takes nine and is held to 56ch; below 64rem the contents are a plain ruled list above the text. Galleries and the single pieces of the archive are masonry columns, one, then two from 40rem, then three from 64rem, with every image at its real proportions; the archive's covers are a grid on the same counts, cropped to 4:3.
 
 Every control is at least 2.75rem tall. Breakpoints in use: 40rem, 48rem, 64rem. The layout is checked down to 360px.
 
@@ -228,7 +250,7 @@ Flat. There are no shadows, no gradients, no blur, no translucency and no glow. 
 
 Every corner is square (0px): actions, fields, frames, figure fields, markers, the site mark. Borders are 1px hairlines on all sides or on one edge as a rule between rows; a rule is never thickened into a coloured stripe on one side of a block.
 
-The recurring forms are the frame (a hairline rectangle with an 8px open square tick centred on each corner), the ruled cell, and the pixel square: 8px squares as step indicators in figures, 12px and 32px accent squares as the highlighted part, a 16px square for a marker. Glyphs that belong to the system, the arrow, the mark and the marker signs, are drawn on a pixel grid with aliased edges.
+The recurring forms are the frame (a hairline rectangle with an 8px open square tick centred on each corner), the ruled cell, and the pixel square: 8px squares as step indicators in figures, 12px and 32px accent squares as the highlighted part, a 16px square for a marker. Glyphs that belong to the system, the arrow, the mark and the marker signs, are drawn on a pixel grid with aliased edges. An image is a square-cornered rectangle inside a 1px hairline border, never masked to another shape.
 
 ## Components
 
@@ -242,16 +264,48 @@ Flat, square, labelled in mono capitals. They read as stamped, not pressed.
 - **Sending:** the submit button drops to `surface` with a `line` border and `muted` text.
 
 ### Text Links
-An ink-coloured word with a hairline underline in `line`, offset 0.3em, that darkens to `fg` on hover. Inside a 2.75rem tall target. A link that leads into a case study ends with the pixel arrow.
+An ink-coloured word with a hairline underline in `line`, offset 0.3em, that darkens to `fg` on hover. Inside a 2.75rem tall target. A link that leads into a case study ends with the pixel arrow, which steps forward under the pointer. On a title in heading size (previous and next, an archive cover) the underline sits at 0.25em and the arrow runs in the line of the title, so it stays with the last word however the title wraps.
+- **Back link:** the way out of a detail page, above its head: the same text link in compact size, led by the pixel arrow mirrored to point back. This arrow does not step; it leads away, not in.
+- **Outside links:** the links of a case study (live site, code, report) are plain text links in a column; one that leaves the site opens in a new tab.
 
 ### Frame And Title Block
 - **Frame:** a 1px `line` border with a registration tick at each corner: an 8px square, 1px `subtle` border, filled with the ground so it interrupts the frame.
 - **Title block:** a ruled row of cells along the frame's bottom edge. Each cell is a mono uppercase label in `subtle` over a compact value in `fg`.
+- **Case-study head:** the same frame around a study's title and its summary as a lead in `muted`; from 64rem up the title takes seven columns and the lead five, set on a shared bottom edge. Along the frame's bottom edge sits the fact block: year, kind, role, duration, team and client as cells of the title-block kind, as many across as fit at 10rem each. The rules are the cells' own top and left borders, clipped at the block's edge, and the last cell runs to the frame so a short last row still closes the grid. A fact the study does not state has no cell.
 
 ### Rows
 - **Work row:** the whole row is the link. At rest, name in heading size, the rest in `muted`. On hover or focus the row inverts, ink for paper, with no transition.
+- **Project index row:** the work row of the index page, with a summary in compact size in place of the fact. It inverts the same way and its arrow steps.
 - **Role row:** period in mono data, title with organisation, then a summary. Not interactive as a whole.
 - **Definition row:** a mono uppercase term in `subtle` beside or above its value, ruled above and below.
+- **Summary rows:** problem, approach and result of a case study as definition rows: the term over a compact sentence in `fg`, held to 48ch, with 1.5rem above and below. Three across under one rule from 64rem up; stacked with a rule under each below that, or beside a figure. A point the study does not state is left out.
+- **Stack and links row:** ruled above and below. The tools as a wrapping line of mono data under their label, on two thirds of the width from 64rem up, and the outside links on the last third.
+- **Sentence list:** "In numbers" and the credits. A heading over a hairline, then one compact sentence in `fg` per ruled row, held to 54ch.
+- **Previous and next:** a ruled pair at the foot of a case study, two across from 40rem with the next study set to the right. Each is a mono label over the study's title in heading size, underlined as a text link. The next study ends with the stepping arrow; the previous one starts with the back arrow, which does not step.
+
+### Table Of Contents
+A mono uppercase label over a ruled list of the study's sections: one compact link per row in `muted` that turns `fg` on hover, each row 2.75rem tall. From 64rem up it stays in view beside the text and scrolls on its own if it is taller than the window; below that it is the same list above the text. A study with no sections has none, and its text takes the full width.
+
+### Running Text
+The text of a case study, written in MDX and set only by the template.
+- **Measure:** 56ch at most, in `fg`.
+- **Headings:** weight 500, -0.015em. A section heading stops 1.5rem below the top of the window when it is jumped to.
+- **Lists:** a small square marker in `subtle`.
+- **Tables:** the mono face at data size with tabular numerals, hairline rules, the header in `fg` at 500, the first column flush with the text edge. A wide table scrolls inside the column.
+- **Quotations:** a 1.5rem indent, upright, with no stripe.
+- **Code:** on `surface`, square, with no backticks drawn around it; a long line scrolls inside its block.
+
+### Images And Galleries
+- **Image:** a 1px `line` border, square, at the file's real proportions. Transparent artwork sits on its declared ground (see the Declared Ground Rule).
+- **Cover:** the full width of the field, under the stack and links row. A study with a drawn figure has no cover.
+- **Gallery:** a heading over a hairline, an optional sentence in `muted`, then masonry columns with a 1rem gap. A caption is one line of mono data in `muted` under its image.
+- **Quotation:** after the galleries, under its own heading: the words in lead size in `fg`, then who said it in mono data.
+- **Archive cover:** the cover cropped to 4:3, then the title in heading size with the stepping arrow and the year in mono data on one baseline, then the kind in mono data. The whole block is the link.
+- **Single piece:** the image at its real proportions, then its title in compact medium weight with the year in mono data, and an optional caption in `muted`. Not a link.
+- **A missing file:** left out. No placeholder, frame or broken image stands in for it, and a gallery left with no images is not shown.
+
+### Notices
+The note that a study is shown in English because it has no translation: one compact sentence in `muted` inside a 1px `line` border, between the back link and the head. It is a note, not a message, so it carries no marker.
 
 ### Inputs / Fields
 - **Style:** transparent ground, 1px `subtle` border, square, body text, label above in compact medium weight.
@@ -271,7 +325,7 @@ The signature component. A figure is a drawing, then a caption line: its number 
 - **Field.** A drawn figure sits centred in a 1px `line` field that spans its column.
 - **Two layouts.** Each drawn figure has a wide drawing (576 units) and a narrow one (304 units, for a 360px phone); CSS shows the one that fits. FIG. 00 is a single 320 by 500 drawing that scales down, with its labels on leader lines from 40rem up and in a ruled list below it on a phone. FIG. 01 is a column of ruled cells and reflows as text.
 - **Accent.** At most one blue part per figure, the thing the figure is about.
-- **Motion.** Parts marked with a step appear at that step, 110ms apart, with no fade. A figure plays once when 35% of it has scrolled into view, and replays when its entry is hovered or a link in it is focused. A figure already on screen at load, and every figure without JavaScript, is simply complete. FIG. 00 rests closed on a wide screen with a hovering pointer and opens in six held steps over 420ms on hover or focus, its labels arriving when it has opened; on a touch screen or a narrow window it is shown open. Four more moments use the same grammar. When the page opens the sheet plots itself: the rest of the statement, the sentence, the actions, the title block cell by cell and the plates of FIG. 00 from the data up arrive on beats 70ms apart, in CSS alone, and the first line of the statement is never held back. The footer wordmark prints row by row the first time it scrolls into view (seven steps over 420ms on one line, twenty-one over 630ms on a phone). The arrow of a link takes two steps forward, 4px in 120ms, under the pointer, while the link stays put. While a message is being sent three cells in the button light in turn, and the check that confirms it is drawn cell by cell. Actions change colour at once.
+- **Motion.** Parts marked with a step appear at that step, 110ms apart, with no fade. A figure plays once when 35% of it has scrolled into view, and replays when its entry is hovered or a link in it is focused. A figure already on screen at load, and every figure without JavaScript, is simply complete. FIG. 00 rests closed on a wide screen with a hovering pointer and opens in six held steps over 420ms on hover or focus, its labels arriving when it has opened; on a touch screen or a narrow window it is shown open. Four more moments use the same grammar. When the page opens the sheet plots itself: the rest of the statement, the sentence, the actions, the title block cell by cell and the plates of FIG. 00 from the data up arrive on beats 70ms apart, in CSS alone, and the first line of the statement is never held back. The footer wordmark prints row by row the first time it scrolls into view (seven steps over 420ms on one line, twenty-one over 630ms on a phone). The arrow of a link takes two steps forward, 4px in 120ms, under the pointer, while the link stays put. While a message is being sent three cells in the button light in turn, and the check that confirms it is drawn cell by cell, 45ms apart. Actions change colour at once.
 
 ### Theme Change
 The new theme wipes in over the old through eight Bayer steps in 320ms, held, on a 6rem tile, so the page changes in the same ordered pattern the figures are shaded with. Where the browser has no view transitions the theme changes at once.
@@ -295,6 +349,10 @@ The name in Geist Pixel Square capitals, sized to fill the field: three stacked 
 - **Do** keep targets at least 2.75rem tall and the focus outline visible: 2px `accent-ink`, offset 2px.
 - **Do** write in the first person, plainly and specifically, with each number beside the project that earned it.
 - **Do** keep the hero hook plain: "Building AI that works outside the notebook. From data and training to deployment."
+- **Do** end every link that leads forward into a case study with the stepping pixel arrow: work rows, index rows, archive covers, the next study.
+- **Do** leave the alt text empty on a cover inside a link that already names its study; give every other image alt text that says what it is.
+- **Do** give transparent artwork its declared ground, the same in both themes.
+- **Do** leave out a fact, a summary point, a link or an image the study does not have; the row or cell is simply absent.
 
 ### Don't:
 - **Don't** use shadows, gradients, glass, blur or glow.
@@ -311,3 +369,7 @@ The name in Geist Pixel Square capitals, sized to fill the field: three stacked 
 - **Don't** name a single field in the hero hook, add a joke to it, or present the owner as a RAG engineer only.
 - **Don't** write the product name "UniAI"; say "the RAG assistant at Pokja AI, LTDKA Universitas Hasanuddin".
 - **Don't** fake a screenshot, a testimonial or a result; a target is called a target.
+- **Don't** put a `className` or a `style` in the body of a case study; the template sets the text, in both themes.
+- **Don't** show a placeholder for an image whose file is missing.
+- **Don't** put a stripe beside a quotation, or set running text wider than 56ch.
+- **Don't** make the back arrow step, on the back link or on the previous study.

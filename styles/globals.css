@@ -429,6 +429,16 @@
   scroll-margin-top: 1.5rem;
 }
 
+/* Code keeps square corners and shows no backticks around it. */
+.prose :where(pre, code) {
+  border-radius: 0;
+}
+
+.prose :where(code)::before,
+.prose :where(code)::after {
+  content: none;
+}
+
 .prose :where(blockquote) {
   border-inline-start-width: 0;
   padding-inline-start: 1.5rem;
@@ -479,6 +489,11 @@
 /* The facts of a case study: as many ruled cells in a row as fit, each at least 10rem wide. */
 .study-facts {
   grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+}
+
+/* The last fact runs to the frame, so a short last row still closes the grid. */
+.study-facts > :last-child {
+  grid-column-end: -1;
 }
 
 /*
