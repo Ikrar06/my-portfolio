@@ -66,14 +66,14 @@ describe('Footer', () => {
   it('closes with his first name, very large, as decoration: out of the accessibility tree', () => {
     const wordmark = renderFooter().querySelector('[data-wordmark]') as HTMLElement
     expect(wordmark).toHaveAttribute('aria-hidden', 'true')
-    expect(wordmark.textContent).toBe('IKRAR')
-    expect(wordmark.className).toMatch(/\bfont-pixel\b/)
+    expect(wordmark.textContent).toBe('ikrar')
+    expect(wordmark.parentElement).toHaveClass('wordmark-field')
   })
 
-  it('lets the wordmark print itself once when it scrolls into view', () => {
-    const wordmark = renderFooter().querySelector('[data-wordmark]') as HTMLElement
-    expect(wordmark.parentElement).toHaveAttribute('data-play', 'shown')
-    expect(wordmark.parentElement).toHaveClass('wordmark-field')
+  it('offers the two actions as the same controls the hero uses', () => {
+    const footer = renderFooter()
+    expect(within(footer).getByRole('link', { name: new RegExp(t.write) })).toHaveAttribute('data-variant', 'primary')
+    expect(within(footer).getByRole('link', { name: t.cv })).toHaveAttribute('data-variant', 'secondary')
   })
 
   it('carries the year and his full name', () => {

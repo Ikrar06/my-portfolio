@@ -98,31 +98,26 @@ test.describe('feedback', () => {
 })
 
 test.describe('the footer wordmark', () => {
-  const field = (page: Page) => page.locator('footer .wordmark-field')
-  const clip = (page: Page) => page.locator('footer [data-wordmark]').evaluate((el) => getComputedStyle(el).clipPath)
+  const mask = (page: Page) => page.locator('footer .wordmark-field').evaluate((el) => getComputedStyle(el).maskImage)
+  const inked = (value: string) => (decodeURIComponent(value).match(/<rect /g) ?? []).length
 
-  test('waits out of sight, then prints itself row by row when it scrolls into view', async ({ page }) => {
+  test('gathers from a sparse screen of dots into a dense one as the page reaches its end', async ({ page }) => {
     await page.goto('/')
-    await expect(field(page)).toHaveAttribute('data-play', 'armed')
-    expect(await clip(page)).toMatch(/inset\(0(px)? 0(px)? 100%/)
-    await page.locator('footer').scrollIntoViewIfNeeded()
+    test.skip(!(await page.evaluate(() => CSS.supports('animation-timeline: view()'))), 'no scroll-driven animations: the wordmark is simply at its full screen')
+    const before = inked(await mask(page))
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-    await expect(field(page)).toHaveAttribute('data-play', 'entered')
-    const animation = await page.locator('footer [data-wordmark]').evaluate((el) => {
-      const style = getComputedStyle(el)
-      return { name: style.animationName, timing: style.animationTimingFunction }
-    })
-    expect(animation.name).toBe('print-rows')
-    expect(animation.timing).toMatch(/^steps\(/)
-    await expect.poll(() => clip(page), { timeout: 3000 }).toMatch(/^inset\(0(px|%)?( 0(px|%)?){0,3}\)$|^none$/)
+    await page.waitForTimeout(250)
+    const after = inked(await mask(page))
+    expect(before).toBeLessThanOrEqual(4)
+    expect(after).toBeGreaterThanOrEqual(10)
   })
 
-  test.describe('without JavaScript', () => {
-    test.use({ javaScriptEnabled: false })
+  test.describe('for a person who asked for less motion', () => {
+    test.use({ reducedMotion: 'reduce' })
 
-    test('is simply there', async ({ page }) => {
+    test('is at its full screen from the start', async ({ page }) => {
       await page.goto('/')
-      expect(await clip(page)).toBe('none')
+      expect(inked(await mask(page))).toBeGreaterThanOrEqual(10)
     })
   })
 })

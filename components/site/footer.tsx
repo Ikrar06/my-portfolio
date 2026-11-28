@@ -1,6 +1,5 @@
 import { useTranslations } from 'next-intl'
-import { Arrow } from '@/components/landing/work-entry'
-import { Played } from '@/components/sheet/played'
+import { Action } from '@/components/sheet/action'
 import { CONTACT, CV_PATH, NAME, PROFILES } from '@/data/profile'
 import { Link } from '@/i18n/navigation'
 
@@ -9,9 +8,9 @@ const LABEL = 'font-mono text-label uppercase text-subtle'
 
 /**
  * The page's close: who he is and how to reach him, the way round the site,
- * then his first name in the pixel face, as wide as the sheet and cut off at
- * its foot. The name is decoration, dissolving into dots like the figures, and
- * is hidden from assistive technology.
+ * then his first name, heavy and tightly set, as wide as the sheet and cut off
+ * at its foot. The name is decoration, screened with dots like the figures'
+ * shading, and is hidden from assistive technology.
  */
 export function Footer() {
   const t = useTranslations('footer')
@@ -28,7 +27,7 @@ export function Footer() {
     <footer className="border-t border-line">
       <div className="mx-auto max-w-[80rem] px-6 pt-16 md:px-10 md:pt-24">
         <div className="grid gap-x-10 gap-y-12 lg:grid-cols-12">
-          <p className="max-w-[22ch] text-heading text-balance lg:col-span-4">{t('statement')}</p>
+          <p className="max-w-[20ch] text-title text-balance lg:col-span-4">{t('statement')}</p>
 
           <nav aria-label={t('explore')} className="lg:col-span-2">
             <p aria-hidden="true" className={LABEL}>
@@ -61,25 +60,27 @@ export function Footer() {
           </div>
 
           <div className="lg:col-span-4">
-            <a href={`mailto:${CONTACT.email}`} className="group inline-flex min-h-11 items-center text-title text-accent-ink">
-              <span className="underline decoration-line underline-offset-[0.2em] group-hover:decoration-accent-ink">{t('write')}</span>
-              <Arrow className="ml-3 size-4" />
-            </a>
-            <p className="mt-1 font-mono text-data text-muted">{CONTACT.email}</p>
-            <p className="mt-3 max-w-[36ch] text-small text-muted text-pretty">{t('writeNote')}</p>
-            <p className="mt-3 border-t border-line pt-1 text-small text-fg">
-              <a href={CV_PATH} download className={LINK}>
+            <p className="flex flex-wrap gap-3">
+              <Action href={`mailto:${CONTACT.email}`} variant="primary">
+                {t('write')}
+              </Action>
+              <Action href={CV_PATH} variant="secondary" download>
                 {t('cv')}
-              </a>
+              </Action>
             </p>
+            <p className="mt-4 font-mono text-data text-fg">{CONTACT.email}</p>
+            <p className="mt-2 max-w-[36ch] text-small text-muted text-pretty">{t('writeNote')}</p>
           </div>
         </div>
 
-        <Played className="wordmark-field mt-16 md:mt-24">
-          <p data-wordmark aria-hidden="true" className="wordmark font-pixel text-fg">
-            IKRAR
+      </div>
+      {/* Outside the padded column, so the word runs the full width of the sheet. */}
+      <div className="mx-auto mt-16 max-w-[80rem] px-6 md:mt-20 md:px-10">
+        <div className="wordmark-field">
+          <p data-wordmark aria-hidden="true" className="wordmark text-fg">
+            ikrar
           </p>
-        </Played>
+        </div>
       </div>
       <div className="border-t border-line">
         <p className="mx-auto max-w-[80rem] px-6 py-5 text-small text-muted md:px-10">

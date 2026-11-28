@@ -160,7 +160,7 @@ components:
 
 The site is a single technical sheet for one person. The first viewport is a framed field with a registration tick at each corner, a statement set large on the left, a numbered figure on the right and a ruled title block along the bottom edge. Everything below continues the sheet: ruled rows, numbered figures beside the projects they describe, labels in small monospace capitals. A case study is a sheet of its own: the same frame around its title, its lead and a block of facts, then ruled rows, the text and its images. It is ink on paper, and the dark theme is the same sheet inverted.
 
-The bitmap look is an accent, held to four places: figures drawn in code, the pixel face on figure numbers and the footer wordmark, the small square message markers, and the theme change. Tone in a figure comes from ordered 4x4 Bayer dot patterns in the ink colour, never from a dithered photograph. Motion follows one grammar: parts appear in held steps, like a display refreshing, and nothing eases.
+The bitmap look is an accent, held to four places: figures drawn in code, the pixel face on figure numbers, the dot screen on the footer wordmark, the small square message markers, and the theme change. Tone in a figure comes from ordered 4x4 Bayer dot patterns in the ink colour, never from a dithered photograph. Motion follows one grammar: parts appear in held steps, like a display refreshing, and nothing eases.
 
 The density is that of a drawing sheet, not a dashboard: one column of sections inside an 80rem field, generous vertical space between sections, tight ruled rows inside them. Proof is never pulled out into its own band; every number sits beside the project that earned it.
 
@@ -171,7 +171,7 @@ The density is that of a drawing sheet, not a dashboard: one column of sections 
 - One blue, used as a fill.
 - Figures drawn in code at one unit per pixel, shaded with Bayer dots.
 - Held steps for every motion, all of it off under reduced motion.
-- Geist Sans for statements, Geist Mono for labels and data, Geist Pixel for figure numbers and the wordmark.
+- Geist Sans for statements, Geist Mono for labels and data, Geist Pixel for figure numbers. The footer wordmark is Geist Sans at its heaviest.
 
 ## Colors
 
@@ -225,9 +225,9 @@ Two sizes sit outside the tokens. A compact body size (0.9375rem) is used for na
 
 **The Bare Heading Rule.** A heading stands alone: no label above it, no section number beside it. Uppercase mono labels belong to values, not to headings.
 
-**The Four Rem Rule.** No statement is set larger than the display size. The footer wordmark, which fills its field in the pixel face, is the one mark that is larger, and it is a signature, not a heading.
+**The Four Rem Rule.** No statement is set larger than the display size. The footer wordmark, which fills its field in the heaviest sans, is the one mark that is larger, and it is a signature, not a heading.
 
-**The footer.** A one-line statement, the way round the site, his profiles, and writing to him as the action in `accent-ink` at title size with the address under it. Then his first name, IKRAR, in the pixel face: as wide as the sheet, taller than its field so the field cuts it off at the foot, in full ink that dissolves downward through eight bands of the Bayer pattern. It is never made faint with opacity: a fade here is made of dots. From 90rem, where the scale beside the sheet shows the reading position, the browser's own scrollbar is hidden.
+**The footer.** A statement at title size, the way round the site, his profiles, and the two actions of the hero again (write to him, download the CV) with the address under them. Then his first name, "ikrar", in Geist Sans at weight 800 and -0.04em: as wide as the sheet and taller than its field, so the field cuts the letters off a little over half way down the x-height. The field is full ink behind a Bayer screen (12 of 16 cells, 3px cells), so the letters are shaded with dots like the figures; it is never made faint with opacity. Where scrolling can drive it, the screen gathers from sparse to dense as the page reaches its end. From 90rem, where the scale beside the sheet shows the reading position, the browser's own scrollbar is hidden.
 
 ## Layout
 
@@ -365,7 +365,7 @@ The name in Geist Pixel Square capitals, sized to fill the field: three stacked 
 - **Don't** set text in `accent`, or draw a hairline in it.
 - **Don't** put a label above a heading, number the sections, or build tiles of big numbers.
 - **Don't** set a statement larger than 4rem.
-- **Don't** use Geist Pixel for anything but figure numbers and the footer wordmark.
+- **Don't** use Geist Pixel for anything but figure numbers.
 - **Don't** spread the bitmap look beyond figures, pixel-face labels, markers and the theme change.
 - **Don't** add a second accent colour.
 - **Don't** name a single field in the hero hook, add a joke to it, or present the owner as a RAG engineer only.

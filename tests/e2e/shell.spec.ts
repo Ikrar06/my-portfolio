@@ -71,7 +71,7 @@ test.describe('site shell', () => {
     expect(outline.width).toBeGreaterThanOrEqual(2)
   })
 
-  test('the footer closes on his first name: as wide as the sheet, cut off at the foot, in full ink that dissolves into dots', async ({ page }) => {
+  test('the footer closes on his first name: heavy, as wide as the sheet, cut off at the foot, in ink screened with dots', async ({ page }) => {
     for (const width of [360, 768, 1440]) {
       await page.setViewportSize({ width, height: 800 })
       await page.goto('/')
@@ -90,6 +90,7 @@ test.describe('site shell', () => {
           fontSize: parseFloat(style.fontSize),
           fieldHeight: field.height,
           opacity: parseFloat(style.opacity),
+          weight: Number(style.fontWeight),
           mask: getComputedStyle(el.parentElement as HTMLElement).maskImage,
           clipped: getComputedStyle(el.parentElement as HTMLElement).overflow,
         }
@@ -98,6 +99,7 @@ test.describe('site shell', () => {
       expect(mark.overflow, `at ${width}px`).toBeLessThanOrEqual(1)
       // The letters run past the foot of their field and are cut there.
       expect(mark.fieldHeight, `at ${width}px`).toBeLessThan(mark.fontSize * 0.8)
+      expect(mark.weight, `at ${width}px`).toBeGreaterThanOrEqual(700)
       expect(mark.clipped).toMatch(/hidden|clip/)
       // Full ink, never transparency: a faint wordmark fails contrast checks and looks muddy on both grounds.
       expect(mark.opacity).toBe(1)
