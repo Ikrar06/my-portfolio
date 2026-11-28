@@ -78,6 +78,6 @@ const config: Config = {
   		}
   	}
   },
-  plugins: [typography, require("tailwindcss-animate")],  // ← aktifkan plugin
+  plugins: [typography],
 }
 export default config

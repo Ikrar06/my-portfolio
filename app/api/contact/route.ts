@@ -67,9 +67,9 @@ export async function POST(req: Request) {
     }
 
     return Response.json({ ok: true }, { status: 200 })
-  } catch (err: any) {
+  } catch (err: unknown) {
     return Response.json(
-      { ok: false, error: err?.message || 'Unexpected error' },
+      { ok: false, error: err instanceof Error ? err.message : 'Unexpected error' },
       { status: 500 }
     )
   }

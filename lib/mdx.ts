@@ -279,23 +279,13 @@ async function processProjectFiles(files: string[], directory: string, projectTy
   return items
 }
 
-// Helper to sort projects
-function sortProjects(items: ProjectMeta[], featuredFirst: boolean): ProjectMeta[] {
-  if (featuredFirst) {
-    return items.sort((a, b) => {
-      if (a.featured && !b.featured) return -1
-      if (!a.featured && b.featured) return 1
-      // Sort by year desc, then month desc
-      if (b.year !== a.year) return b.year - a.year
-      return b.month - a.month
-    })
-  } else {
-    return items.sort((a, b) => {
-      // Sort by year desc, then month desc
-      if (b.year !== a.year) return b.year - a.year
-      return b.month - a.month
-    })
-  }
+// Newest first by year then month; optionally featured projects first.
+function sortProjects(items: readonly ProjectMeta[], featuredFirst: boolean): ProjectMeta[] {
+  return [...items].sort((a, b) => {
+    if (featuredFirst && a.featured !== b.featured) return a.featured ? -1 : 1
+    if (b.year !== a.year) return b.year - a.year
+    return b.month - a.month
+  })
 }
 
 /** Get all coding projects from coding-projects folder */
@@ -338,101 +328,6 @@ export async function getProjectSlugs(): Promise<string[]> {
   return items.map((p) => p.slug)
 }
 
-/** ====== PROJECT FILTERING HELPERS ====== */
-export async function getProjectsByType(): Promise<{
-  projects: ProjectMeta[]
-  organizationWork: ProjectMeta[]
-  competitionWork: ProjectMeta[]
-  eventWork: ProjectMeta[] // ← ADD THIS
-  all: ProjectMeta[]
-}> {
-  const allProjects = await getAllProjects()
-  
-  const projects = allProjects.filter(p => !p.organizationWork && !p.competitionWork && !p.eventWork)
-  const organizationWork = allProjects.filter(p => p.organizationWork)
-  const competitionWork = allProjects.filter(p => p.competitionWork)
-  const eventWork = allProjects.filter(p => p.eventWork) // ← ADD THIS
-  
-  return {
-    projects,
-    organizationWork,
-    competitionWork,
-    eventWork, // ← ADD THIS
-    all: allProjects
-  }
-}
-
-// ← ADD EVENT-SPECIFIC FUNCTIONS
-export async function getEventProjects(): Promise<ProjectMeta[]> {
-  const allProjects = await getAllProjects()
-  return allProjects.filter(p => p.eventWork)
-}
-
-export async function getProjectsByEvent(eventName: string): Promise<ProjectMeta[]> {
-  const allProjects = await getAllProjects()
-  return allProjects.filter(p => 
-    p.eventWork && 
-    p.eventName.toLowerCase().includes(eventName.toLowerCase())
-  )
-}
-
-export async function getProjectsByEventType(eventType: string): Promise<ProjectMeta[]> {
-  const allProjects = await getAllProjects()
-  return allProjects.filter(p => 
-    p.eventWork && 
-    p.eventType.toLowerCase() === eventType.toLowerCase()
-  )
-}
-
-export async function getCompetitionProjects(): Promise<ProjectMeta[]> {
-  const allProjects = await getAllProjects()
-  return allProjects.filter(p => p.competitionWork)
-}
-
-export async function getProjectsByCompetition(competitionName: string): Promise<ProjectMeta[]> {
-  const allProjects = await getAllProjects()
-  return allProjects.filter(p => 
-    p.competitionWork && 
-    p.competitionName.toLowerCase().includes(competitionName.toLowerCase())
-  )
-}
-
-export async function getProjectsByCompetitionCategory(competitionCategory: string): Promise<ProjectMeta[]> {
-  const allProjects = await getAllProjects()
-  return allProjects.filter(p => 
-    p.competitionWork && 
-    p.competitionCategory.toLowerCase() === competitionCategory.toLowerCase()
-  )
-}
-
-export async function getFeaturedProjects(): Promise<ProjectMeta[]> {
-  const allProjects = await getAllProjects()
-  return allProjects.filter(p => p.featured)
-}
-
-export async function getProjectsByCategory(category: string): Promise<ProjectMeta[]> {
-  const allProjects = await getAllProjects()
-  return allProjects.filter(p => p.category === category)
-}
-
-export async function getProjectsByTag(tag: string): Promise<ProjectMeta[]> {
-  const allProjects = await getAllProjects()
-  return allProjects.filter(p => p.tags.includes(tag))
-}
-
-export async function getProjectsByYear(year: number): Promise<ProjectMeta[]> {
-  const allProjects = await getAllProjects()
-  return allProjects.filter(p => p.year === year)
-}
-
-export async function getProjectsByOrganization(organization: string): Promise<ProjectMeta[]> {
-  const allProjects = await getAllProjects()
-  return allProjects.filter(p => 
-    p.organizationWork && 
-    p.organization.toLowerCase().includes(organization.toLowerCase())
-  )
-}
-
 /** ====== PROJECT DETAIL (COMPILE MDX) ====== */
 export async function getProjectBySlug(
   slug: string
@@ -462,7 +357,7 @@ export async function getProjectBySlug(
       for (const f of files) {
         const raw = await read(path.join(dir, f))
         const { data } = matter(raw)
-        if ((data as any)?.slug === slug) {
+        if ((data as Partial<ProjectFrontmatter>).slug === slug) {
           full = path.join(dir, f)
           found = true
           break
@@ -492,6 +387,7 @@ export async function getProjectBySlug(
     title: frontmatter.title || 'Untitled Project',
     slug,
     file: path.basename(full),
+    projectType: full.startsWith(CODING_PROJECTS_DIR) ? 'coding' : 'design',
     year: frontmatter.year || new Date().getFullYear(),
     month: frontmatter.month || 12, // default December jika tidak ada
     role: ensureString(frontmatter.role),
@@ -547,164 +443,6 @@ export async function getProjectBySlug(
   return { meta, content }
 }
 
-/** ====== METADATA EXTRACTION HELPERS ====== */
-export async function getUniqueCategories(): Promise<string[]> {
-  const projects = await getAllProjects()
-  const categories = [...new Set(
-    projects
-      .map(p => p.category)
-      .filter(cat => cat !== '')
-  )]
-  return categories.sort()
-}
-
-export async function getUniqueTags(): Promise<string[]> {
-  const projects = await getAllProjects()
-  const tags = [...new Set(projects.flatMap(p => p.tags))]
-  return tags.sort()
-}
-
-export async function getUniqueSkills(): Promise<string[]> {
-  const projects = await getAllProjects()
-  const skills = [...new Set(projects.flatMap(p => p.skills))]
-  return skills.sort()
-}
-
-export async function getUniqueTools(): Promise<string[]> {
-  const projects = await getAllProjects()
-  const tools = [...new Set(projects.flatMap(p => p.tools))]
-  return tools.sort()
-}
-
-export async function getUniqueYears(): Promise<number[]> {
-  const projects = await getAllProjects()
-  const years = [...new Set(projects.map(p => p.year))]
-  return years.sort((a, b) => b - a)
-}
-
-export async function getUniqueOrganizations(): Promise<string[]> {
-  const projects = await getAllProjects()
-  const organizations = [...new Set(
-    projects
-      .filter(p => p.organizationWork && p.organization !== '')
-      .map(p => p.organization)
-  )]
-  return organizations.sort()
-}
-
-export async function getUniqueOrganizationTypes(): Promise<string[]> {
-  const projects = await getAllProjects()
-  const types = [...new Set(
-    projects
-      .filter(p => p.organizationWork && p.organizationType !== '')
-      .map(p => p.organizationType)
-  )]
-  return types.sort()
-}
-
-export async function getUniqueClients(): Promise<string[]> {
-  const projects = await getAllProjects()
-  const clients = [...new Set(
-    projects
-      .filter(p => !p.organizationWork && !p.eventWork && p.client !== '')
-      .map(p => p.client)
-  )]
-  return clients.sort()
-}
-
-export async function getUniqueCompetitions(): Promise<string[]> {
-  const projects = await getAllProjects()
-  const competitions = [...new Set(
-    projects
-      .filter(p => p.competitionWork && p.competitionName !== '')
-      .map(p => p.competitionName)
-  )]
-  return competitions.sort()
-}
-
-export async function getUniqueCompetitionCategories(): Promise<string[]> {
-  const projects = await getAllProjects()
-  const categories = [...new Set(
-    projects
-      .filter(p => p.competitionWork && p.competitionCategory !== '')
-      .map(p => p.competitionCategory)
-  )]
-  return categories.sort()
-}
-
-// ← ADD EVENT-SPECIFIC METADATA FUNCTIONS
-export async function getUniqueEvents(): Promise<string[]> {
-  const projects = await getAllProjects()
-  const events = [...new Set(
-    projects
-      .filter(p => p.eventWork && p.eventName !== '')
-      .map(p => p.eventName)
-  )]
-  return events.sort()
-}
-
-export async function getUniqueEventTypes(): Promise<string[]> {
-  const projects = await getAllProjects()
-  const eventTypes = [...new Set(
-    projects
-      .filter(p => p.eventWork && p.eventType !== '')
-      .map(p => p.eventType)
-  )]
-  return eventTypes.sort()
-}
-
-export async function getUniqueEventLocations(): Promise<string[]> {
-  const projects = await getAllProjects()
-  const locations = [...new Set(
-    projects
-      .filter(p => p.eventWork && p.eventLocation !== '')
-      .map(p => p.eventLocation)
-  )]
-  return locations.sort()
-}
-
-/** ====== STATISTICS ====== */
-export async function getProjectStats(): Promise<{
-  total: number
-  projects: number
-  organizationWork: number
-  competitionWork: number
-  eventWork: number // ← ADD THIS
-  featured: number
-  categories: number
-  uniqueTags: number
-  uniqueSkills: number
-  yearRange: { earliest: number; latest: number }
-}> {
-  const allProjects = await getAllProjects()
-  const projects = allProjects.filter(p => !p.organizationWork && !p.competitionWork && !p.eventWork)
-  const organizationWork = allProjects.filter(p => p.organizationWork)
-  const competitionWork = allProjects.filter(p => p.competitionWork)
-  const eventWork = allProjects.filter(p => p.eventWork) // ← ADD THIS
-  const featured = allProjects.filter(p => p.featured)
-  
-  const categories = await getUniqueCategories()
-  const tags = await getUniqueTags()
-  const skills = await getUniqueSkills()
-  const years = await getUniqueYears()
-
-  return {
-    total: allProjects.length,
-    projects: projects.length,
-    organizationWork: organizationWork.length,
-    competitionWork: competitionWork.length,
-    eventWork: eventWork.length, // ← ADD THIS
-    featured: featured.length,
-    categories: categories.length,
-    uniqueTags: tags.length,
-    uniqueSkills: skills.length,
-    yearRange: {
-      earliest: Math.min(...years),
-      latest: Math.max(...years)
-    }
-  }
-}
-
 /** ====== SHOTS (LIST / META) ====== */
 export async function getAllShots(): Promise<ShotMeta[]> {
   const files = await listMdx(SHOTS_DIR)
@@ -728,18 +466,5 @@ export async function getAllShots(): Promise<ShotMeta[]> {
     }
   }
 
-  // Terbaru dulu
-  items.sort((a, b) => b.year - a.year)
-  return items
-}
-
-/** (Opsional) Compile satu file shots jika butuh render konten MDX di halaman khusus */
-export async function compileShotFile(file: string): Promise<Compiled<ShotFrontmatter>> {
-  const full = path.join(SHOTS_DIR, file)
-  const source = await read(full)
-  const { frontmatter, content } = await compileMDX<ShotFrontmatter>({
-    source,
-    options: { parseFrontmatter: true },
-  })
-  return { meta: frontmatter, content }
+  return [...items].sort((a, b) => b.year - a.year)
 }
