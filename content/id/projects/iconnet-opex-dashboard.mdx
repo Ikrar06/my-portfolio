@@ -1,0 +1,140 @@
+---
+title: "Dashboard Keuangan ICONNET: Monitoring OPEX, Persekot, dan Kontrak"
+slug: "iconnet-opex-dashboard"
+year: 2026
+month: 2
+role: "Full Stack Developer Intern"
+tools: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS", "Express.js", "PostgreSQL", "Redis", "Docker", "PM2", "ECharts", "ExcelJS", "PapaParse", "jsPDF", "react-grid-layout"]
+skills: ["Full-Stack Development", "Database Design", "Data Reconciliation", "Financial Reporting", "Role-Based Access Control", "Application Security", "Linux Deployment", "Team Collaboration"]
+tags: ["nextjs", "express", "postgresql", "internship"]
+category: "Dashboard Bisnis Internal"
+duration: "3 bulan"
+team: "Tim magang berempat"
+client: "PLN Icon Plus (ICONNET) - SBU Sulawesi & IBT I"
+summary: "Dashboard keuangan internal untuk PLN Icon Plus yang menggantikan pelaporan berbasis spreadsheet dengan empat modul (monitoring OPEX, pelacakan persekot, anggaran kontrak tenaga alih daya, dan monitoring kendaraan) di atas Next.js + Express + PostgreSQL, diperkuat setelah penetration test menyeluruh."
+challenges: "Realisasi anggaran, persekot, dan biaya tenaga alih daya dicatat di file Excel terpisah yang direkonsiliasi staf keuangan dengan tangan, sehingga pelaporan lambat dan angkanya tidak seragam antarwilayah."
+solutions: "Membangun monorepo berisi dashboard Next.js dan API Express di atas PostgreSQL: unggah file dengan langkah tinjau dari pending ke confirmed, model relasional yang merekonsiliasi transaksi dengan referensi anggaran, widget grafik yang bisa digeser, serta ekspor CSV / Excel / PDF."
+impact: "Empat alur pelaporan pindah ke satu dashboard berbasis peran yang di-deploy di VPS Linux Hetzner; rekonsiliasi manual digantikan impor otomatis dan setiap temuan penetration test diperbaiki sebelum dipakai."
+# ─────────────────────────────────────────────────────────────
+# IMAGE PLACEHOLDERS — uncomment each line once the file exists
+# in /public/images/iconnet/ (see PLACEHOLDERS.md there).
+# Use dummy data only; do not publish real financial figures.
+# ─────────────────────────────────────────────────────────────
+# cover: "/images/iconnet/cover.png"
+# final:
+#   - "/images/iconnet/cover.png"
+#   - "/images/iconnet/login.png"
+#   - "/images/iconnet/opex-overview.png"
+#   - "/images/iconnet/opex-upload.png"
+#   - "/images/iconnet/persekot-list.png"
+#   - "/images/iconnet/persekot-detail.png"
+#   - "/images/iconnet/pagu-overview.png"
+#   - "/images/iconnet/pagu-varcost.png"
+#   - "/images/iconnet/vehicle-monitoring.png"
+#   - "/images/iconnet/dark-mode.png"
+metrics:
+  - "4 modul: monitoring OPEX, persekot, anggaran kontrak tenaga alih daya, monitoring kendaraan"
+  - "Monorepo Next.js 16 + Express di atas PostgreSQL dengan cache sisi server di Redis"
+  - "Unggah Excel / CSV dengan langkah tinjau pending → confirmed sebelum data masuk ke grafik"
+  - "4 tingkat akses (superadmin, admin, staff, viewer) yang ditegakkan di web maupun API"
+  - "Penguatan keamanan: blacklist JWT saat logout, validasi magic byte file, pembatasan login (5 percobaan / 15 menit), hashing bcrypt"
+  - "Ekspor CSV, Excel, dan PDF dengan urutan kolom yang bisa diatur"
+  - "Widget dashboard yang bisa digeser dan diubah ukurannya, dibuat dengan react-grid-layout dan ECharts"
+  - "Diuji coba di LAN kantor, lalu di-deploy ke VPS Linux Hetzner (PostgreSQL dalam Docker, PM2)"
+# Set to true once cover.png is added so the homepage card has an image
+featured: false
+---
+
+## Gambaran Proyek
+
+Selama magang di **PLN Icon Plus (ICONNET)**, SBU Sulawesi & IBT I, saya bekerja dalam **tim magang berempat** mengerjakan dashboard internal yang memindahkan pemantauan keuangan unit dari spreadsheet yang tercecer ke satu aplikasi web. Dashboard ini mencakup empat area belanja operasional.
+
+{/* IMAGE: dashboard overview — /images/iconnet/opex-overview.png */}
+
+## Modul
+
+<div>
+  <table>
+    <thead>
+      <tr>
+        <th>Modul</th>
+        <th>Yang dipantau</th>
+        <th>Fitur utama</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Monitoring OPEX</td>
+        <td>Anggaran operasional dibanding realisasi</td>
+        <td>Impor CSV harian, snapshot, pemetaan ke referensi anggaran, grafik tren</td>
+      </tr>
+      <tr>
+        <td>Persekot</td>
+        <td>Uang muka dan penyelesaiannya per wilayah</td>
+        <td>Form input berjenjang, lampiran kuitansi, validasi admin, ekspor CSV / Excel</td>
+      </tr>
+      <tr>
+        <td>PAGU Non-PO</td>
+        <td>Anggaran kontrak tenaga alih daya</td>
+        <td>Unggah Excel untuk lembur, perjalanan dinas, dan tunjangan shift; biaya variabel per bagian; catatan top-up dan relokasi; catatan pelatihan dan penugasan</td>
+      </tr>
+      <tr>
+        <td>Monitoring Kendaraan</td>
+        <td>Sewa kendaraan operasional</td>
+        <td>CRUD, endpoint analitik, grafik ringkasan</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+## Arsitektur
+
+Satu monorepo npm workspaces dengan dua aplikasi:
+
+- **`apps/web`**: Next.js 16 (App Router, TypeScript, Tailwind CSS 4). Grafik memakai ECharts; widget dashboard bisa digeser dan diubah ukurannya dengan react-grid-layout; ekspor memakai ExcelJS, PapaParse, dan jsPDF.
+- **`apps/api`**: REST API Express di atas PostgreSQL, dengan Redis untuk cache sisi server bagi query ringkasan yang berat dan cache halaman di sisi klien di atasnya.
+
+## Alur Unggah dan Rekonsiliasi
+
+Sebagian besar data datang sebagai ekspor Excel atau CSV dari sistem lain, jadi impor dirancang untuk ditinjau dulu sebelum memengaruhi angka apa pun:
+
+```
+Unggah .xlsx / .csv (superadmin)
+      ↓
+Baca header → buat batch unggahan (status: pending)
+      ↓
+Sisipkan baris sekaligus, perkaya tiap baris dari data master (mis. ID pegawai → bagian)
+      ↓
+Tinjau → konfirmasi (status: confirmed) → data muncul di grafik dan ekspor
+```
+
+Baris digabungkan dengan tabel referensi (kode anggaran, produk, data master pegawai), sehingga setiap transaksi direkonsiliasi dengan pos anggarannya, bukan dicocokkan dengan tangan.
+
+{/* IMAGE: upload & confirm screen — /images/iconnet/opex-upload.png */}
+
+## Keamanan
+
+Aplikasi ini melewati satu siklus penetration test penuh sebelum dipakai. Perbaikannya meliputi:
+
+- **Autentikasi**: JWT dengan masa berlaku 24 jam dan blacklist di sisi server sehingga token dicabut saat logout; kata sandi di-hash dengan bcrypt.
+- **Perlindungan brute force**: login dibatasi 5 percobaan per IP setiap 15 menit.
+- **Unggah file**: jenis file diperiksa dari magic byte, bukan hanya dari ekstensinya.
+- **Input dan header**: sanitasi input di middleware dan header keamanan ditangani di lapisan Nginx.
+- **Otorisasi**: empat peran (superadmin, admin, staff, viewer) diperiksa di middleware web maupun di API; misalnya hanya admin yang memvalidasi transaksi persekot dan hanya superadmin yang mengonfirmasi unggahan.
+
+## Deployment
+
+Versi pertama berjalan di sebuah PC kantor untuk jaringan lokal: PostgreSQL di Docker, API dan aplikasi web di bawah PM2 yang menyala otomatis saat boot, dan skrip start yang mendeteksi IP LAN mesin lalu membangun ulang frontend ketika IP-nya berubah, sehingga staf non-teknis bisa menjaganya tetap berjalan.
+
+Setelah itu aplikasi dipindahkan ke **VPS Linux Hetzner** di belakang Nginx, dan di sanalah penetration test serta penguatan keamanannya dilakukan.
+
+## Pelajaran Utama
+
+- Memperlakukan setiap impor sebagai batch yang bisa ditinjau membuat dashboard ini layak dipercaya oleh pengguna keuangan.
+- Keamanan harus dirancang sejak awal, juga untuk alat internal; temuan pentest membentuk kode autentikasi dan unggahannya.
+- Uji coba di LAN kantor lebih dulu memberi staf keuangan kesempatan memvalidasi alur kerjanya sebelum pindah ke server cloud yang sudah diperkuat.
+- Membagi modul di antara empat orang berjalan baik karena pola unggah, autentikasi, dan data referensinya dipakai bersama.
+
+---
+
+**Perusahaan**: PLN Icon Plus (ICONNET), SBU Sulawesi & IBT I · **Periode**: Februari – April 2026 · Kode sumbernya privat.

@@ -1,0 +1,151 @@
+---
+title: "Cirebon Kuring Cafe: Sistem Manajemen Kafe"
+slug: "cirebon-kuring-cafe"
+year: 2025
+month: 6
+role: "Full Stack Developer"
+tools: ["Next.js 15", "React 19", "TypeScript", "Flutter", "Supabase", "PostgreSQL", "Deno Edge Functions", "Tailwind CSS", "Zustand", "BLoC", "Turborepo", "pnpm", "Vercel", "Telegram Bot API"]
+skills: ["System Architecture", "Monorepo Management", "Database Design", "Row-Level Security", "Realtime Systems", "Mobile Development", "Inventory Costing", "Payroll & Attendance Logic"]
+tags: ["nextjs", "flutter", "supabase", "monorepo", "full-stack"]
+category: "Sistem Bisnis Full-Stack"
+duration: "8 bulan"
+team: "Developer tunggal"
+client: "Cirebon Kuring Cafe"
+summary: "Sistem operasional kafe yang terdiri dari 4 aplikasi di atas satu backend Supabase: pemesanan lewat QR meja, tablet staf Flutter untuk 4 peran, portal pegawai, dan dashboard pemilik, ditopang 69 migrasi dan lebih dari 15 edge function."
+challenges: "Kafe membutuhkan pemesanan, pengecekan pembayaran, stok, absensi, dan penggajian yang tetap sinkron antara pelanggan, empat peran staf, dan pemilik, tanpa membeli alat POS, inventaris, dan HR secara terpisah."
+solutions: "Membangun monorepo Turborepo berisi tiga aplikasi Next.js dan satu aplikasi tablet Flutter yang berbagi satu database Supabase, dengan aturan bisnis di kebijakan Row-Level Security, trigger SQL, dan edge function Deno."
+impact: "Satu alur pesanan realtime dari QR meja ke dapur sampai struk, pengurangan stok otomatis dengan harga pokok rata-rata bergerak, dan absensi ber-geofence yang mengalir ke penggajian bulanan. Dikerjakan sendiri dalam lebih dari 200 commit."
+githubUrl: "https://github.com/Ikrar06/CirebonKuringCafeApp"
+# ─────────────────────────────────────────────────────────────
+# IMAGE PLACEHOLDERS — uncomment each line once the file exists
+# in /public/images/cirebon-kuring/ (see PLACEHOLDERS.md there).
+# ─────────────────────────────────────────────────────────────
+# cover: "/images/cirebon-kuring/cover.png"
+# liveUrl: "https://..."
+# final:
+#   - "/images/cirebon-kuring/cover.png"
+#   - "/images/cirebon-kuring/customer-menu.png"
+#   - "/images/cirebon-kuring/customer-checkout.png"
+#   - "/images/cirebon-kuring/customer-order-status.png"
+#   - "/images/cirebon-kuring/owner-dashboard.png"
+#   - "/images/cirebon-kuring/owner-analytics.png"
+#   - "/images/cirebon-kuring/owner-inventory.png"
+#   - "/images/cirebon-kuring/tablet-kasir.png"
+#   - "/images/cirebon-kuring/tablet-kitchen.png"
+#   - "/images/cirebon-kuring/employee-attendance.png"
+# applications:
+#   - "/images/cirebon-kuring/table-qr.jpg"
+#   - "/images/cirebon-kuring/in-use.jpg"
+metrics:
+  - "4 applications in one Turborepo monorepo sharing types, utils and UI packages"
+  - "3 Next.js apps (customer, employee, owner) + 1 Flutter tablet app with 4 staff roles"
+  - "69 versioned SQL migrations with Row-Level Security policies per role"
+  - "15+ Supabase Edge Functions for orders, payments, stock, attendance and reports"
+  - "Automatic ingredient deduction on order completion using moving-average cost"
+  - "Geofenced attendance, shift scheduling, overtime, leave and payslip generation"
+  - "Bluetooth thermal receipt printing and Telegram notifications for staff and owner"
+  - "200+ commits, designed, built and maintained solo"
+# Set to true once cover.png is added so the homepage card has an image
+featured: false
+---
+
+## Gambaran Proyek
+
+Sistem operasional lengkap untuk Cirebon Kuring Cafe, mencakup semuanya sejak pelanggan memindai kode QR di mejanya sampai pemilik menutup penggajian bulan itu. Alih-alih merangkai alat POS, inventaris, dan HR yang terpisah, semuanya berada di **satu backend Supabase (PostgreSQL)** dan disajikan lewat empat aplikasi yang masing-masing dibuat untuk tujuannya.
+
+{/* IMAGE: architecture diagram (optional) — /images/cirebon-kuring/architecture.png */}
+
+## Empat Aplikasi
+
+<div>
+  <table>
+    <thead>
+      <tr>
+        <th>Aplikasi</th>
+        <th>Stack</th>
+        <th>Dipakai oleh</th>
+        <th>Tanggung jawab utama</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Web Pelanggan</td>
+        <td>Next.js, Zustand</td>
+        <td>Tamu</td>
+        <td>Pemesanan lewat QR meja, kustomisasi menu, checkout (tunai, QRIS, transfer), status pesanan langsung, penilaian</td>
+      </tr>
+      <tr>
+        <td>Tablet Staf</td>
+        <td>Flutter, BLoC, get_it</td>
+        <td>Kasir, dapur, pelayan, stok</td>
+        <td>Verifikasi pembayaran, layar dapur, serah terima pesanan, penerimaan stok, cetak struk termal</td>
+      </tr>
+      <tr>
+        <td>Portal Pegawai</td>
+        <td>Next.js</td>
+        <td>Semua pegawai</td>
+        <td>Absen masuk/pulang dengan geofence, jadwal, pengajuan cuti dan lembur, slip gaji bulanan</td>
+      </tr>
+      <tr>
+        <td>Dashboard Pemilik</td>
+        <td>Next.js, Recharts, jsPDF</td>
+        <td>Pemilik</td>
+        <td>Menu dan resep, inventaris dan pemasok, promo, shift dan penggajian, rekonsiliasi kas, analitik penjualan / keuangan / staf</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+## Arsitektur
+
+Repositorinya adalah **monorepo Turborepo + pnpm**. Paket bersama menjaga keempat aplikasi tetap konsisten:
+
+- `shared-types`: satu sumber kebenaran untuk pesanan, menu, pembayaran, inventaris, dan pegawai
+- `utils`: perhitungan mata uang, pajak, diskon, dan gaji, ditambah validator khas Indonesia
+- `ui-components`: komponen React bersama
+- `database`: helper query bertipe
+
+Aturan bisnis yang tidak boleh dilewati klien mana pun, yaitu validasi pesanan, verifikasi pembayaran, pengurangan stok, validasi absensi, dan pembuatan laporan, berjalan sebagai **Deno Edge Functions** di Supabase, sementara kebijakan **Row-Level Security** memastikan tiap peran hanya bisa membaca dan menulis apa yang menjadi haknya.
+
+{/* IMAGE: owner dashboard overview — /images/cirebon-kuring/owner-dashboard.png */}
+
+## Alur Pesanan
+
+```
+Pindai QR meja → Lihat dan atur menu → Checkout
+      ↓
+Pembayaran (tunai / QRIS / transfer dengan unggah bukti)
+      ↓
+Kasir memverifikasi → Layar dapur → Pelayan mengantar → Selesai
+      ↓
+Bahan berkurang otomatis · Struk dicetak · Pelanggan bisa menilai
+```
+
+Setiap perubahan status dikirim secara realtime, sehingga halaman status pesanan pelanggan, tablet dapur, dan tampilan pesanan langsung milik pemilik selalu menunjukkan keadaan yang sama.
+
+{/* IMAGE: customer flow (menu → checkout → status) — /images/cirebon-kuring/customer-*.png */}
+
+## Inventaris yang Menghitung Biayanya Sendiri
+
+Item menu terhubung ke bahan-bahannya, sehingga pesanan yang selesai **otomatis mengurangi stok** di tingkat database. Pembelian dicatat sebagai batch dengan tanggal kedaluwarsa, dan harga pokok per satuan tiap bahan dihitung ulang dengan metode **rata-rata bergerak** (termasuk alokasi ongkos kirim). Artinya margin kotor per item menu dihitung dari yang benar-benar dibayar kafe, bukan dari perkiraan tetap. Batch yang kedaluwarsa dihapusbukukan otomatis dan peringatan stok menipis dikirim ke pemilik.
+
+{/* IMAGE: inventory / stock movements page — /images/cirebon-kuring/owner-inventory.png */}
+
+## Urusan Pegawai
+
+- **Absensi**: absen masuk divalidasi terhadap radius lokasi kafe yang sudah diatur, dengan aturan keterlambatan dan pulang cepat yang ditetapkan pemilik.
+- **Penjadwalan**: templat shift dan penyusun jadwal mingguan.
+- **Pengajuan**: cuti dan lembur diajukan dari portal pegawai ke pemilik untuk disetujui.
+- **Penggajian**: gaji bulanan dihitung dari absensi dan lembur, diekspor sebagai slip gaji PDF.
+
+{/* IMAGE: employee portal attendance — /images/cirebon-kuring/employee-attendance.png */}
+
+## Pelajaran Utama
+
+- Menaruh aturan penting di database dan edge function, bukan di antarmuka, menjaga empat klien yang berbeda tetap konsisten.
+- Monorepo dengan tipe bersama menangkap perubahan yang merusak antaraplikasi sejak kompilasi.
+- Data operasional sungguhan (stok, kas, absensi) memaksa penanganan yang cermat untuk kasus-kasus tepi yang jarang dibahas tutorial: pembayaran sebagian, batch kedaluwarsa, lupa absen pulang.
+
+---
+
+**Repositori**: [CirebonKuringCafeApp](https://github.com/Ikrar06/CirebonKuringCafeApp) · **Periode**: Juni 2025 – Januari 2026
