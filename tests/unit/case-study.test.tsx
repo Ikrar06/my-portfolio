@@ -133,7 +133,7 @@ describe('CaseStudy', () => {
   })
 
   it('shows neither figure nor cover nor gallery for a study with no images yet, and nothing broken', async () => {
-    const { container } = await renderStudy('cirebon-kuring-cafe')
+    const { container } = await renderStudy('dehazing-dcp-from-scratch')
     expect(container.querySelector('[data-cover]')).toBeNull()
     expect(container.querySelector('[data-gallery]')).toBeNull()
     expect(container.querySelectorAll('img')).toHaveLength(0)
@@ -205,6 +205,41 @@ describe('CaseStudy', () => {
     expect(screen.queryByRole('note')).toBeNull()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Sulo: Teman Belajar untuk Mahasiswa Unhas')
     expect(study.headings.map((heading) => heading.text)).toEqual(['Masalahnya', 'Pendekatannya', 'Hasilnya'])
+  })
+
+  it('calls the images of an engineering study its screens and sets them in one row that scrolls sideways', async () => {
+    const { container } = await renderStudy('sulo')
+    const gallery = container.querySelector('[data-gallery="final"]') as HTMLElement
+    expect(within(gallery).getByRole('heading', { level: 2 })).toHaveTextContent(t.galleries.screens)
+    const strip = within(gallery).getByRole('region', { name: t.galleries.screens })
+    // A region that scrolls must be reachable by keyboard, so the arrow keys can move it.
+    expect(strip).toHaveAttribute('tabindex', '0')
+    expect(within(strip).getAllByRole('listitem')).toHaveLength(13)
+    expect(gallery).toHaveTextContent('13')
+  })
+
+  it('keeps calling the images of a design study its final designs', async () => {
+    const { container } = await renderStudy('saung-waste-management-design', 'design')
+    const gallery = container.querySelector('[data-gallery="final"]') as HTMLElement
+    expect(within(gallery).getByRole('heading', { level: 2 })).toHaveTextContent(t.galleries.final)
+  })
+
+  it('says what each screen is, in the words of the study, and uses those words to describe the image', async () => {
+    const { study, container } = await renderStudy('sulo')
+    const images = study.galleries[0].images
+    expect(images.every((image) => (image.caption ?? '').length > 10)).toBe(true)
+    const first = container.querySelector('[data-gallery="final"] li') as HTMLElement
+    expect(first).toHaveTextContent(images[0].caption!)
+    // The caption is on the page as text, so the image itself is not described a second time.
+    expect(first.querySelector('img')).toHaveAttribute('alt', '')
+  })
+
+  it('has the same screens, with captions in Indonesian, on the Indonesian site', async () => {
+    const english = await loadStudy('en', 'sulo', 'project')
+    const indonesian = await loadStudy('id', 'sulo', 'project')
+    const [a, b] = [english!.galleries[0].images, indonesian!.galleries[0].images]
+    expect(b.map((image) => image.src)).toEqual(a.map((image) => image.src))
+    expect(b.every((image, index) => image.caption && image.caption !== a[index].caption)).toBe(true)
   })
 })
 

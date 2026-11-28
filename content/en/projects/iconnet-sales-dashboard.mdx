@@ -15,6 +15,17 @@ summary: "An internal dashboard for ICONNET sales data: six separate iCRM export
 challenges: "Sales data came out of the iCRM system as six separate files in two formats, and seeing one customer's full journey meant joining them by hand."
 solutions: "A Python pipeline that cleans, joins and enriches the six files and upserts the result into PostgreSQL, behind an Express API and a Next.js dashboard with a customer table, upload history, dictionaries and a map."
 impact: "One upload turns six exports into a single customer view, with every upload logged by rows added, updated and failed. Shown here with dummy data only."
+cover: "/images/iconnet-sales/overview.png"
+final:
+  - "/images/iconnet-sales/overview.png"
+  - "/images/iconnet-sales/customers-list.png"
+  - "/images/iconnet-sales/pipeline.png"
+  - "/images/iconnet-sales/map.png"
+captions:
+  "/images/iconnet-sales/overview.png": "The analytics page. Every customer shown is a made-up sample."
+  "/images/iconnet-sales/customers-list.png": "The customer list after one upload: 1,200 sample customers, with filters by status, promotion and service."
+  "/images/iconnet-sales/pipeline.png": "The upload page, where the six iCRM exports come in."
+  "/images/iconnet-sales/map.png": "Customers across Sulawesi, drawn from tiles hosted with the application."
 featured: false
 ---
 

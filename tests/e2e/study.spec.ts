@@ -36,6 +36,17 @@ async function readThrough(page: Page) {
     await page.evaluate((y) => window.scrollTo(0, y), top)
     await page.waitForTimeout(60)
   }
+  // Galleries scroll sideways: bring every image of every strip on screen once, so the lazy ones load.
+  await page.evaluate(async () => {
+    for (const strip of document.querySelectorAll<HTMLElement>('[data-strip]')) {
+      strip.scrollIntoView({ block: 'center' })
+      for (let x = 0; x <= strip.scrollWidth; x += 400) {
+        strip.scrollLeft = x
+        await new Promise((done) => setTimeout(done, 40))
+      }
+      strip.scrollLeft = 0
+    }
+  })
   await page.waitForFunction(() => [...document.images].every((image) => image.complete), undefined, { timeout: 20_000 })
 }
 
@@ -180,6 +191,102 @@ test.describe('case studies', () => {
       }
     })
   }
+
+  test('on a phone a set of desktop screens only is framed wide, with no empty bands above and below', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/project/iconnet-opex-dashboard')
+    const image = page.locator('[data-gallery="final"] [data-strip] img').first()
+    await image.scrollIntoViewIfNeeded()
+    const box = await image.boundingBox()
+    expect(box!.width / box!.height).toBeGreaterThan(1.6)
+    expect(box!.height).toBeGreaterThan(150)
+  })
+
+  for (const width of [390, 1440] as const) {
+    test(`at ${width}px a gallery is one tidy row: every image the same height, scrolling sideways inside the page`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto('/project/sulo')
+      const strip = page.locator('[data-gallery="final"] [data-strip]')
+      await strip.scrollIntoViewIfNeeded()
+      const shape = await strip.evaluate((el) => ({
+        heights: [...new Set([...el.querySelectorAll('img')].map((image) => Math.round(image.getBoundingClientRect().height)))],
+        widest: Math.max(...[...el.querySelectorAll('li')].map((item) => Math.ceil(item.getBoundingClientRect().width))),
+        captionGap: Math.max(...[...el.querySelectorAll('li')].map((item) => { const image = item.querySelector('img'); const caption = item.querySelector('p'); return image && caption ? caption.getBoundingClientRect().top - image.getBoundingClientRect().bottom : 0 })),
+        scrolls: el.scrollWidth > el.clientWidth + 50,
+        snaps: getComputedStyle(el).scrollSnapType,
+        captionsFit: [...el.querySelectorAll('li')].every((item) => item.scrollWidth <= Math.ceil(item.getBoundingClientRect().width) + 1),
+      }))
+      // Every image has the same height (on a phone each sits whole inside the same square frame), so the row has no ragged foot.
+      expect(shape.heights).toHaveLength(1)
+      // An image that has not loaded yet already holds its place: nothing collapses to its border and jumps later.
+      expect(shape.heights[0]).toBeGreaterThan(150)
+      expect(shape.widest).toBeLessThanOrEqual(width)
+      // A caption sits right under its own image, however tall the neighbours are.
+      expect(shape.captionGap).toBeLessThanOrEqual(16)
+      expect(shape.scrolls).toBe(true)
+      expect(shape.snaps).toMatch(/^x/)
+      expect(shape.captionsFit).toBe(true)
+      expect(await noSidewaysScroll(page)).toBe(true)
+    })
+  }
+
+  test('a gallery says plainly that it scrolls: two arrow buttons and its own bar, in place of the browser\'s scrollbar', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/project/sulo')
+    const gallery = page.locator('[data-gallery="final"]')
+    const strip = gallery.locator('[data-strip]')
+    const previous = gallery.getByRole('button', { name: en.study.strip.previous })
+    const next = gallery.getByRole('button', { name: en.study.strip.next })
+    await strip.scrollIntoViewIfNeeded()
+    await expect(next).toBeVisible()
+    await expect(previous).toBeDisabled()
+    await expect(next).toBeEnabled()
+    expect(await strip.evaluate((el) => getComputedStyle(el).scrollbarWidth)).toBe('none')
+
+    const thumb = gallery.locator('[data-strip-thumb]')
+    const left = () => thumb.evaluate((el) => el.getBoundingClientRect().left)
+    const start = await left()
+    await next.click()
+    await expect.poll(() => strip.evaluate((el) => el.scrollLeft), { timeout: 3000 }).toBeGreaterThan(200)
+    await expect(previous).toBeEnabled()
+    await expect.poll(left).toBeGreaterThan(start + 10)
+
+    // At the far end there is nothing more to show, and the button says so.
+    await strip.evaluate((el) => el.scrollTo({ left: el.scrollWidth }))
+    await expect(next).toBeDisabled()
+    await previous.click()
+    await expect(next).toBeEnabled()
+  })
+
+  test('the buttons of a gallery are large enough to press on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/project/sulo')
+    const next = page.locator('[data-gallery="final"]').getByRole('button', { name: en.study.strip.next })
+    await next.scrollIntoViewIfNeeded()
+    const box = await next.boundingBox()
+    expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(44)
+  })
+
+  test.describe('a gallery without JavaScript', () => {
+    test.use({ javaScriptEnabled: false })
+
+    test('still scrolls, with the browser\'s own thin bar and no dead buttons', async ({ page }) => {
+      await page.goto('/project/sulo')
+      const gallery = page.locator('[data-gallery="final"]')
+      await expect(gallery.getByRole('button')).toHaveCount(0)
+      expect(await gallery.locator('[data-strip]').evaluate((el) => getComputedStyle(el).scrollbarWidth)).toBe('thin')
+    })
+  })
+
+  test('a gallery can be moved with the keyboard alone', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name === 'mobile', 'no hardware keyboard')
+    await page.goto('/project/sulo')
+    const strip = page.locator('[data-gallery="final"] [data-strip]')
+    await strip.focus()
+    await page.keyboard.press('ArrowRight')
+    await page.keyboard.press('ArrowRight')
+    await expect.poll(() => strip.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0)
+  })
 
   test('the facts are a ruled row on a laptop and never overflow on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })

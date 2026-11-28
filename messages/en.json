@@ -192,7 +192,8 @@
       "socialMediaSections": "Social media",
       "eventMaterials": "Event materials",
       "eventPromotion": "Promotion",
-      "eventDocumentation": "Documentation"
+      "eventDocumentation": "Documentation",
+      "screens": "Screens"
     },
     "metrics": "In numbers",
     "credits": "Credits",
@@ -201,6 +202,10 @@
       "label": "More work",
       "previous": "Previous",
       "next": "Next"
+    },
+    "strip": {
+      "previous": "Earlier images",
+      "next": "More images"
     }
   },
   "index": {

@@ -15,6 +15,23 @@ summary: "Sistem operasional kafe yang terdiri dari 4 aplikasi di atas satu back
 challenges: "Kafe membutuhkan pemesanan, pengecekan pembayaran, stok, absensi, dan penggajian yang tetap sinkron antara pelanggan, empat peran staf, dan pemilik, tanpa membeli alat POS, inventaris, dan HR secara terpisah."
 solutions: "Membangun monorepo Turborepo berisi tiga aplikasi Next.js dan satu aplikasi tablet Flutter yang berbagi satu database Supabase, dengan aturan bisnis di kebijakan Row-Level Security, trigger SQL, dan edge function Deno."
 impact: "Satu alur pesanan realtime dari QR meja ke dapur sampai struk, pengurangan stok otomatis dengan harga pokok rata-rata bergerak, dan absensi ber-geofence yang mengalir ke penggajian bulanan. Dikerjakan sendiri dalam lebih dari 200 commit."
+cover: "/images/cirebon-kuring/cover.png"
+final:
+  - "/images/cirebon-kuring/cover.png"
+  - "/images/cirebon-kuring/owner-analytics.png"
+  - "/images/cirebon-kuring/owner-inventory.png"
+  - "/images/cirebon-kuring/customer-menu.png"
+  - "/images/cirebon-kuring/customer-checkout.png"
+  - "/images/cirebon-kuring/customer-order-status.png"
+  - "/images/cirebon-kuring/employee-attendance.png"
+captions:
+  "/images/cirebon-kuring/cover.png": "Tampilan langsung pemilik: status tiap meja dan pesanan yang menunggu, dengan data contoh."
+  "/images/cirebon-kuring/owner-analytics.png": "Analitik penjualan untuk pemilik."
+  "/images/cirebon-kuring/owner-inventory.png": "Inventaris: stok tiap bahan."
+  "/images/cirebon-kuring/customer-menu.png": "Menu tamu setelah memindai kode QR di meja 3."
+  "/images/cirebon-kuring/customer-checkout.png": "Checkout, dengan pilihan cara bayar."
+  "/images/cirebon-kuring/customer-order-status.png": "Status pesanan, diperbarui seiring dapur bekerja."
+  "/images/cirebon-kuring/employee-attendance.png": "Pegawai melakukan absen masuk, dicek terhadap lokasi kafe."
 githubUrl: "https://github.com/Ikrar06/CirebonKuringCafeApp"
 # ─────────────────────────────────────────────────────────────
 # IMAGE PLACEHOLDERS — uncomment each line once the file exists

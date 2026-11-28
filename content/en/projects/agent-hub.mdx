@@ -15,6 +15,15 @@ summary: "A cross-platform command-line toolkit that runs a multi-agent coding p
 challenges: "Coding agents that run on your own machine need structure: stages, isolation from your working tree, a way to stop them, and a record of what they did."
 solutions: "A pipeline of fixed stages, each run in an isolated Git worktree, with two kinds of gate that wait for a person, a lock and queue for concurrent runs, and a local monitor."
 impact: "Unit tests and a mocked end-to-end run of the whole pipeline pass on macOS. Verification on Windows with a real model was still pending when this was written."
+cover: "/images/agent-hub/monitor.png"
+final:
+  - "/images/agent-hub/monitor.png"
+  - "/images/agent-hub/monitor-run-detail.png"
+  - "/images/agent-hub/vscode-panel.png"
+captions:
+  "/images/agent-hub/monitor.png": "The web monitor: every run and the stage it has reached. The runs shown are samples."
+  "/images/agent-hub/monitor-run-detail.png": "One run in detail: its task, model, branch and timeline."
+  "/images/agent-hub/vscode-panel.png": "The panel in VS Code: a prompt box, run, stop and resume, and the list of runs."
 githubUrl: "https://github.com/Ikrar06/agent-hub"
 ---
 
@@ -35,3 +44,5 @@ A local model can write code, but one long conversation is a poor way to run it.
 ## Status
 
 On macOS the unit tests pass, and so does a mocked end-to-end run that covers every stage, both gates, resume, worktree isolation, in-place operation, the lock and queue, and the failure and stall scenarios. Verification on a Windows PC with a real model was still pending when this was written.
+
+The screenshots show the web monitor and the VS Code panel with sample runs in made-up repositories, not runs of a real model.

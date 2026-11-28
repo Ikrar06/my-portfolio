@@ -38,13 +38,14 @@ describe('loadStudy', () => {
 
   it('finds the cover when its file exists and reports none when it does not', async () => {
     expect((await loadStudy('en', 'sulo', 'project'))?.cover).toMatchObject({ src: '/images/sulo/hero.png' })
-    expect((await loadStudy('en', 'cirebon-kuring-cafe', 'project'))?.cover).toBeNull()
+    expect((await loadStudy('en', 'dehazing-dcp-from-scratch', 'project'))?.cover).toBeNull()
+    expect((await loadStudy('en', 'cirebon-kuring-cafe', 'project'))?.cover).toMatchObject({ src: '/images/cirebon-kuring/cover.png', width: 1920, height: 1080 })
     expect((await loadStudy('en', 'pokja-ai-rag-assistant', 'project'))?.cover).toBeNull()
   })
 
-  it('shows no gallery for a study whose screenshots have not arrived', async () => {
-    expect((await loadStudy('en', 'cirebon-kuring-cafe', 'project'))?.galleries).toEqual([])
-    expect((await loadStudy('en', 'iconnet-opex-dashboard', 'project'))?.galleries).toEqual([])
+  it('shows no gallery for a study that names no images', async () => {
+    expect((await loadStudy('en', 'dehazing-dcp-from-scratch', 'project'))?.galleries).toEqual([])
+    expect((await loadStudy('en', 'pokja-ai-rag-assistant', 'project'))?.galleries).toEqual([])
   })
 
   it('keeps the galleries of a design study, without the images that are missing', async () => {

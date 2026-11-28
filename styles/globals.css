@@ -514,6 +514,70 @@
   }
 }
 
+/*
+ * A gallery: one row of images, all the same height, that scrolls sideways
+ * and settles on the start of an image. The caption under an image is as wide
+ * as the image and no wider. The scrollbar is thin and in the page's colours,
+ * so it shows there is more without drawing attention.
+ */
+.gallery-strip {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: var(--subtle) transparent;
+  padding-bottom: 1rem;
+}
+
+/* Once the page is interactive the row has its own bar and buttons, and the browser's bar is put away. */
+.gallery-strip[data-enhanced] {
+  scrollbar-width: none;
+  padding-bottom: 0;
+}
+
+.gallery-strip[data-enhanced]::-webkit-scrollbar {
+  display: none;
+}
+
+.gallery-item {
+  flex: none;
+  scroll-snap-align: start;
+  /* The item takes the image's width; the caption wraps inside it instead of widening it. */
+  display: grid;
+  grid-template-columns: min-content;
+  /* An image shorter than its neighbours keeps its caption right under it. */
+  align-content: start;
+}
+
+.gallery-item > img {
+  width: auto;
+  max-width: none;
+  height: clamp(16rem, 52vh, 30rem);
+}
+
+.gallery-item > p {
+  min-width: 0;
+}
+
+/*
+ * On a phone a desktop screen at that height would be wider than the window,
+ * and a phone screen beside it would be twice as tall. There every image sits
+ * whole inside the same frame, so the row keeps one height and an image
+ * holds its place before it has loaded.
+ */
+@media (max-width: 39.99rem) {
+  .gallery-item > img {
+    width: 82vw;
+    height: 82vw;
+    object-fit: contain;
+  }
+
+  /* A set with no upright screen needs no square: the frame is as wide as a desktop screen is. */
+  [data-frame='wide'] > .gallery-item > img {
+    height: calc(82vw * 9 / 16);
+  }
+}
+
 /* A fact of a case study: at least 10rem wide, growing so each row of facts fills the block. */
 .study-fact {
   flex: 1 1 10rem;

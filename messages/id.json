@@ -192,7 +192,8 @@
       "socialMediaSections": "Media sosial",
       "eventMaterials": "Materi acara",
       "eventPromotion": "Promosi",
-      "eventDocumentation": "Dokumentasi"
+      "eventDocumentation": "Dokumentasi",
+      "screens": "Tampilan aplikasi"
     },
     "metrics": "Dalam angka",
     "credits": "Kredit",
@@ -201,6 +202,10 @@
       "label": "Karya lain",
       "previous": "Sebelumnya",
       "next": "Berikutnya"
+    },
+    "strip": {
+      "previous": "Gambar sebelumnya",
+      "next": "Gambar berikutnya"
     }
   },
   "index": {

@@ -66,4 +66,13 @@ describe('getGalleries', () => {
     const galleries = await getGalleries({ ...EMPTY, final: ['/a.png'], socialMediaSections: [{ images: ['/b.png'] }, { images: ['/c.png'] }] }, dir)
     expect(new Set(galleries.map((gallery) => gallery.key)).size).toBe(3)
   })
+
+  it('puts a caption beside each image of a plain list that the study describes, and none beside the rest', async () => {
+    const galleries = await getGalleries({ ...EMPTY, final: ['/a.png', '/b.png'], captions: { '/a.png': 'The owner dashboard', '/gone.png': 'Never shown' } }, dir)
+    expect(galleries[0].images).toEqual([
+      { src: '/a.png', width: 40, height: 30, caption: 'The owner dashboard' },
+      { src: '/b.png', width: 40, height: 30 },
+    ])
+  })
 })
+

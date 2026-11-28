@@ -16,7 +16,7 @@ export const GALLERY_KINDS = [
 ] as const
 
 export type GalleryKind = (typeof GALLERY_KINDS)[number]
-export type GallerySource = Pick<ProjectMeta, GalleryKind>
+export type GallerySource = Pick<ProjectMeta, GalleryKind> & { captions?: Record<string, string> }
 export type GalleryImage = ResolvedImage & { caption?: string }
 
 export type Gallery = {
@@ -57,7 +57,7 @@ export async function getGalleries(source: GallerySource, publicDir?: string): P
         images: await resolveEntries((section.images ?? []).map((src, at) => ({ src, caption: section.captions?.[at] })), publicDir),
       }))
     }
-    return [(async () => ({ key: kind, kind, images: await resolveEntries((source[kind] ?? []).map((src) => ({ src })), publicDir) }))()]
+    return [(async () => ({ key: kind, kind, images: await resolveEntries((source[kind] ?? []).map((src) => ({ src, caption: source.captions?.[src] })), publicDir) }))()]
   })
 
   const galleries = await Promise.all(pending)

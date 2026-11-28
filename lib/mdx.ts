@@ -53,6 +53,7 @@ export type ProjectFrontmatter = {
   summary: string
   cover?: string
   final?: string[]
+  captions?: unknown
   applications?: string[]
   explorations?: string[]
   socialPosts?: string[]
@@ -124,6 +125,8 @@ export type ProjectMeta = {
   summary: string
   cover: string
   final: string[]
+  /** What each image shows, by its path: a short line set under it. */
+  captions: Record<string, string>
   applications: string[]
   explorations: string[]
   socialPosts: string[]
@@ -157,6 +160,12 @@ export type ProjectMeta = {
   locale: Locale
   /** True when the requested language had no translation and English was used. */
   isFallback: boolean
+}
+
+/** The captions of a study: a map from image path to one line of text; anything else is ignored. */
+function captionsOf(value: unknown): Record<string, string> {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return {}
+  return Object.fromEntries(Object.entries(value).filter((entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1].trim() !== ''))
 }
 
 export type ShotMeta = ShotFrontmatter & { file: string; locale: Locale; isFallback: boolean }
@@ -221,6 +230,7 @@ function mediaFields(fm: Partial<ProjectFrontmatter>) {
   return {
     cover: ensureString(fm.cover),
     final: ensureArray(fm.final),
+    captions: captionsOf(fm.captions),
     applications: ensureArray(fm.applications),
     explorations: ensureArray(fm.explorations),
     socialPosts: ensureArray(fm.socialPosts),

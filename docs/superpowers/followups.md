@@ -187,3 +187,11 @@ DESIGN.md records the build as it is. These are left for the phase 5 quality pas
 - Owner: "karena ada seperti scroll bar di kiri kayaknya scrollbar bawaan matiin aja deh". Ruling: the browser's scrollbar is hidden only where the scale is shown (from 90rem, with scroll-driven animations, without reduced motion); elsewhere there would be nothing left to show the reading position — cost if wrong: on a wide screen a person who relies on dragging the scrollbar has none; the page still scrolls by wheel, keys and touch.
 - Owner, on the first version of the new footer: "kok jelek ya, coba perbaiki dan buat benar benar bebas anda berekspresi asal hasilnya sempurna". What was wrong: Geist Pixel has thin strokes and wide spacing, so the giant word looked gaunt, and the dissolve read as noise. Ruling: the wordmark is now "ikrar" in Geist Sans at weight 800, tightly set and cut off at the foot like his first reference, behind an even Bayer screen so it is shaded like the figures; the pixel face is kept for figure numbers only. The top block uses the hero's two actions instead of a large blue link — cost if wrong: the footer no longer uses the pixel face at all, which the first design doc had planned.
 
+
+## Galleries and installed screenshots (2026-11-29)
+
+- Ruling: a gallery is one sideways strip, not a wall of images. Laptop: every image at one height. Phone: every image whole inside one frame (square when the set has upright screens, 16:9 when it has none), so the row keeps one height and an unloaded image holds its place.
+- Ruling: the strip has its own bar (a hairline track with a thumb) and two 44px arrow buttons, which also say that the row moves sideways. Without JavaScript the native thin scrollbar stays.
+- Ruling: each screenshot has a one-line caption from the `captions` frontmatter; a captioned image has an empty `alt`.
+- Not installed: Cirebon Kuring `owner-dashboard.png` (shows a bug: cards read zero), duplicate covers, `self-driving/training.mp4`. The archive's `_repos/dashboard-iconnet-src.tgz` is company source and is never copied into the repo.
+- For the owner: the agent-hub manifest says the pipeline engine is a stub in the repo, while the case study says a mocked end-to-end run passes; the Smartfarm demo shows "no data for 70 days"; the cafe attendance screen shows the cafe's coordinates.

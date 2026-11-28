@@ -15,6 +15,15 @@ summary: "Toolkit command-line lintas platform yang menjalankan pipeline coding 
 challenges: "Agen coding yang berjalan di mesin sendiri butuh struktur: tahapan, isolasi dari working tree Anda, cara untuk menghentikannya, dan catatan tentang apa yang sudah dikerjakan."
 solutions: "Pipeline dengan tahapan tetap, masing-masing berjalan di Git worktree yang terisolasi, dengan dua jenis gerbang yang menunggu keputusan manusia, kunci dan antrean untuk run yang bersamaan, serta monitor lokal."
 impact: "Unit test dan satu run end-to-end tiruan untuk seluruh pipeline lolos di macOS. Verifikasi di Windows dengan model sungguhan masih tertunda saat tulisan ini dibuat."
+cover: "/images/agent-hub/monitor.png"
+final:
+  - "/images/agent-hub/monitor.png"
+  - "/images/agent-hub/monitor-run-detail.png"
+  - "/images/agent-hub/vscode-panel.png"
+captions:
+  "/images/agent-hub/monitor.png": "Monitor web: setiap run dan tahap yang sudah dicapainya. Run yang tampil adalah contoh."
+  "/images/agent-hub/monitor-run-detail.png": "Rincian satu run: tugas, model, branch, dan lini masanya."
+  "/images/agent-hub/vscode-panel.png": "Panel di VS Code: kotak prompt, tombol run, stop, dan resume, serta daftar run."
 githubUrl: "https://github.com/Ikrar06/agent-hub"
 ---
 
@@ -35,3 +44,5 @@ Model lokal bisa menulis kode, tetapi satu percakapan panjang bukan cara yang ba
 ## Status
 
 Di macOS unit test lolos, begitu pula satu run end-to-end tiruan yang mencakup setiap tahapan, kedua gerbang, pelanjutan run, isolasi worktree, operasi di tempat, kunci dan antrean, serta skenario gagal dan macet. Verifikasi di PC Windows dengan model sungguhan masih tertunda saat tulisan ini dibuat.
+
+Screenshot menampilkan monitor web dan panel VS Code dengan run contoh di repositori fiktif, bukan run model sungguhan.
