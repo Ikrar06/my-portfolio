@@ -148,10 +148,18 @@ describe('locale fallback', () => {
     expect(projects.every((p) => !p.isFallback && p.locale === 'en')).toBe(true)
   })
 
-  it('falls back for shots too', async () => {
-    const shots = await getAllShots('id')
-    expect(shots).toHaveLength(8)
-    expect(shots.every((s) => s.isFallback && s.locale === 'en')).toBe(true)
+  it('serves a single piece in Indonesian where its title and caption are translated, in English otherwise', async () => {
+    const fs = await import('node:fs')
+    const translated = fs.readdirSync('content/id/shots').filter((file) => file.endsWith('.mdx'))
+    const [english, indonesian] = await Promise.all([getAllShots('en'), getAllShots('id')])
+    expect(indonesian).toHaveLength(8)
+    for (const shot of indonesian) {
+      const isTranslated = translated.includes(shot.file)
+      expect(shot.locale, shot.file).toBe(isTranslated ? 'id' : 'en')
+      expect(shot.isFallback, shot.file).toBe(!isTranslated)
+      // A translation shows the same image as its source.
+      expect(shot.images, shot.file).toEqual(english.find((source) => source.file === shot.file)?.images)
+    }
   })
 })
 
