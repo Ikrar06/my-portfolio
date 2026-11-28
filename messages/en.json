@@ -210,5 +210,15 @@
     "shots": "Single pieces",
     "shotAlt": "{title}",
     "coverAlt": "{title}: cover image"
+  },
+  "footer": {
+    "statement": "AI engineer in Makassar, building AI that works outside the notebook.",
+    "explore": "Explore",
+    "allWork": "All work",
+    "designArchive": "Design archive",
+    "elsewhere": "Elsewhere",
+    "write": "Write to me",
+    "writeNote": "Open to full-time roles, internships, freelance and research.",
+    "cv": "Download CV (PDF)"
   }
 }

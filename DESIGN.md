@@ -227,6 +227,8 @@ Two sizes sit outside the tokens. A compact body size (0.9375rem) is used for na
 
 **The Four Rem Rule.** No statement is set larger than the display size. The footer wordmark, which fills its field in the pixel face, is the one mark that is larger, and it is a signature, not a heading.
 
+**The footer.** A one-line statement, the way round the site, his profiles, and writing to him as the action in `accent-ink` at title size with the address under it. Then his first name, IKRAR, in the pixel face: as wide as the sheet, taller than its field so the field cuts it off at the foot, in full ink that dissolves downward through eight bands of the Bayer pattern. It is never made faint with opacity: a fade here is made of dots. From 90rem, where the scale beside the sheet shows the reading position, the browser's own scrollbar is hidden.
+
 ## Layout
 
 One centred field, 80rem at most, with a 1.5rem gutter that becomes 2.5rem from 48rem up. Sections stack in one column, each opened by its heading over a hairline, with 5rem above it (7rem from 48rem up).

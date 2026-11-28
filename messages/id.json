@@ -210,5 +210,15 @@
     "shots": "Karya lepas",
     "shotAlt": "{title}",
     "coverAlt": "{title}: gambar sampul"
+  },
+  "footer": {
+    "statement": "AI engineer di Makassar, membangun AI yang tetap jalan di luar notebook.",
+    "explore": "Jelajahi",
+    "allWork": "Semua karya",
+    "designArchive": "Arsip desain",
+    "elsewhere": "Di tempat lain",
+    "write": "Tulis ke saya",
+    "writeNote": "Terbuka untuk kerja penuh waktu, magang, freelance, dan riset.",
+    "cv": "Unduh CV (PDF)"
   }
 }

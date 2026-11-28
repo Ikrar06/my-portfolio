@@ -71,26 +71,58 @@ test.describe('site shell', () => {
     expect(outline.width).toBeGreaterThanOrEqual(2)
   })
 
-  test('the footer wordmark fills its width without overflowing', async ({ page }) => {
+  test('the footer closes on his first name: as wide as the sheet, cut off at the foot, in full ink that dissolves into dots', async ({ page }) => {
     for (const width of [360, 768, 1440]) {
       await page.setViewportSize({ width, height: 800 })
       await page.goto('/')
       await page.evaluate(() => document.fonts.ready)
-      // Measure the text itself: a nowrap line can overflow a box that fits.
-      const share = await page.locator('[data-wordmark]').evaluate((el) => {
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+      await page.waitForTimeout(900)
+      const mark = await page.locator('[data-wordmark]').evaluate((el) => {
         const field = (el.parentElement as HTMLElement).getBoundingClientRect()
-        const widest = Math.max(
-          ...[...el.children].map((word) => {
-            const range = document.createRange()
-            range.selectNodeContents(word)
-            return range.getBoundingClientRect().right
-          }),
-        )
-        return (widest - field.left) / field.width
+        const range = document.createRange()
+        range.selectNodeContents(el)
+        const text = range.getBoundingClientRect()
+        const style = getComputedStyle(el)
+        return {
+          share: text.width / field.width,
+          overflow: text.right - field.right,
+          fontSize: parseFloat(style.fontSize),
+          fieldHeight: field.height,
+          opacity: parseFloat(style.opacity),
+          mask: getComputedStyle(el.parentElement as HTMLElement).maskImage,
+          clipped: getComputedStyle(el.parentElement as HTMLElement).overflow,
+        }
       })
-      expect(share, `at ${width}px`).toBeLessThanOrEqual(1)
-      expect(share, `at ${width}px`).toBeGreaterThan(0.95)
+      expect(mark.share, `at ${width}px`).toBeGreaterThan(0.95)
+      expect(mark.overflow, `at ${width}px`).toBeLessThanOrEqual(1)
+      // The letters run past the foot of their field and are cut there.
+      expect(mark.fieldHeight, `at ${width}px`).toBeLessThan(mark.fontSize * 0.8)
+      expect(mark.clipped).toMatch(/hidden|clip/)
+      // Full ink, never transparency: a faint wordmark fails contrast checks and looks muddy on both grounds.
+      expect(mark.opacity).toBe(1)
+      expect(mark.mask).toMatch(/^url\("data:image\/svg\+xml/)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
     }
+  })
+
+  test('nothing in the footer is transparent', async ({ page }) => {
+    await page.goto('/')
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await page.waitForTimeout(600)
+    const faint = await page.locator('footer *').evaluateAll((els) => els.filter((el) => parseFloat(getComputedStyle(el).opacity) < 1).length)
+    expect(faint).toBe(0)
+  })
+
+  test('where the scale beside the sheet shows the reading position, the browser\'s own scrollbar is hidden, and only there', async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 900 })
+    await page.goto('/')
+    test.skip(!(await page.evaluate(() => CSS.supports('animation-timeline: view()'))), 'no scroll-driven animations, so no scale')
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollbarWidth)).toBe('none')
+    await page.evaluate(() => window.scrollTo(0, 800))
+    expect(await page.evaluate(() => window.scrollY)).toBe(800)
+    await page.setViewportSize({ width: 1280, height: 800 })
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollbarWidth)).toBe('auto')
   })
 
   test('the site icon is the pixel monogram, as a vector', async ({ page, request }) => {
