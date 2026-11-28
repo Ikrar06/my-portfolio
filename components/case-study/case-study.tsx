@@ -59,7 +59,7 @@ export function CaseStudy({ study, section }: CaseStudyProps) {
             </ol>
           </nav>
         ) : null}
-        <div className={`prose min-w-0 max-w-[70ch] ${headings.length > 0 ? 'lg:col-span-9' : 'lg:col-span-12'}`}>{study.content}</div>
+        <div className={`prose min-w-0 max-w-[56ch] ${headings.length > 0 ? 'lg:col-span-9' : 'lg:col-span-12'}`}>{study.content}</div>
       </div>
       <StudyExtras meta={meta} galleries={study.galleries} />
       <StudyFoot section={section} previous={study.previous} next={study.next} titleLocale={meta.locale} />

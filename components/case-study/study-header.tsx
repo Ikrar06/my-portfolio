@@ -29,7 +29,7 @@ export function StudyHeader({ meta }: { meta: ProjectMeta }) {
     <Frame>
       <header className="px-4 pb-8 pt-7 md:px-5 md:pb-10">
         <h1 className="max-w-[24ch] text-title text-balance">{meta.title}</h1>
-        {meta.summary ? <p className="mt-5 max-w-[62ch] text-lead text-muted text-pretty">{meta.summary}</p> : null}
+        {meta.summary ? <p className="mt-5 max-w-[54ch] text-lead text-muted text-pretty">{meta.summary}</p> : null}
       </header>
       <div role="group" aria-label={t('label')} lang={pageLocale} className="border-t border-line bg-line">
         <dl className="study-facts grid gap-px">

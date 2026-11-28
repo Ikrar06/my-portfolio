@@ -14,7 +14,7 @@ function GallerySection({ gallery }: { gallery: Gallery }) {
       <h2 lang={gallery.title ? undefined : pageLocale} className="border-b border-line pb-4 text-heading">
         {name}
       </h2>
-      {gallery.description ? <p className="mt-4 max-w-[62ch] text-muted text-pretty">{gallery.description}</p> : null}
+      {gallery.description ? <p className="mt-4 max-w-[54ch] text-muted text-pretty">{gallery.description}</p> : null}
       <ul className="mt-6 gap-4 sm:columns-2 lg:columns-3">
         {gallery.images.map((image, index) => (
           <li key={image.src} className="mb-4 break-inside-avoid">
@@ -44,7 +44,7 @@ function PlainList({ title, items }: { title: string; items: readonly string[] }
       <h2 lang={pageLocale} className="border-b border-line pb-4 text-heading">
         {title}
       </h2>
-      <ul className="max-w-[62ch]">
+      <ul className="max-w-[54ch]">
         {items.map((item) => (
           <li key={item} className="border-b border-line py-3 text-[0.9375rem] text-fg">
             {item}
@@ -72,7 +72,7 @@ export function StudyExtras({ meta, galleries }: { meta: ProjectMeta; galleries:
           <h2 lang={pageLocale} className="border-b border-line pb-4 text-heading">
             {t('testimonial')}
           </h2>
-          <figure className="mt-6 max-w-[62ch]">
+          <figure className="mt-6 max-w-[54ch]">
             <blockquote className="text-lead text-fg text-pretty">{testimonial.quote}</blockquote>
             <figcaption className="mt-4 font-mono text-data text-muted">
               {[testimonial.author, testimonial.role, testimonial.company].filter(Boolean).join(', ')}

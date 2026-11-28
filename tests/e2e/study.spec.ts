@@ -63,6 +63,21 @@ test.describe('case studies', () => {
     await expect(toc).toBeInViewport()
   })
 
+  test('running text keeps a readable measure on a laptop: under 80 characters a line', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/project/sulo')
+    const longest = await page.locator('.prose p').evaluateAll((paragraphs) =>
+      Math.max(
+        ...paragraphs.map((paragraph) => {
+          const lines = Math.max(1, Math.round(paragraph.getBoundingClientRect().height / parseFloat(getComputedStyle(paragraph).lineHeight)))
+          return lines < 3 ? 0 : (paragraph.textContent ?? '').length / lines
+        }),
+      ),
+    )
+    expect(longest).toBeGreaterThan(40)
+    expect(longest).toBeLessThan(80)
+  })
+
   test('the facts are a ruled row on a laptop and never overflow on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/project/sulo')
