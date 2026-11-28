@@ -202,5 +202,13 @@
       "previous": "Previous",
       "next": "Next"
     }
+  },
+  "index": {
+    "projectLead": "Every engineering case study on this site, newest first.",
+    "designLead": "Brand, interface and social media work from the years I led creative teams, then single pieces that never needed a case study.",
+    "studies": "Case studies",
+    "shots": "Single pieces",
+    "shotAlt": "{title}",
+    "coverAlt": "{title}: cover image"
   }
 }

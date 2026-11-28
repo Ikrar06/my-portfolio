@@ -410,6 +410,36 @@
   overflow-wrap: break-word;
 }
 
+/*
+ * A row of the project index. On a phone: title and year, then the kind, then
+ * the summary. On a wide screen: one ruled line.
+ */
+.study-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'name year'
+    'kind kind'
+    'summary summary';
+}
+
+.study-row-name { grid-area: name; }
+.study-row-kind { grid-area: kind; }
+.study-row-summary { grid-area: summary; }
+.study-row-year { grid-area: year; }
+.study-row-arrow { display: none; }
+
+@media (min-width: 64rem) {
+  .study-row {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 2fr) minmax(0, 5fr) auto 0.75rem;
+    grid-template-areas: 'name kind summary year arrow';
+  }
+
+  .study-row-arrow {
+    display: block;
+    grid-area: arrow;
+  }
+}
+
 /* The facts of a case study: as many ruled cells in a row as fit, each at least 10rem wide. */
 .study-facts {
   grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));

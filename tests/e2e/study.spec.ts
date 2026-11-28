@@ -114,3 +114,58 @@ test.describe('case studies', () => {
     })
   })
 })
+
+test.describe('the two indexes', () => {
+  for (const [path, messages] of [['', en], ['/id', id]] as const) {
+    test(`${path || '/'}project lists all sixteen studies, each leading to a page that exists`, async ({ page, request }) => {
+      await page.goto(`${path}/project`)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(messages.pages.projectIndex)
+      const hrefs = await page.locator('main ul a').evaluateAll((links) => links.map((link) => link.getAttribute('href')))
+      expect(hrefs).toHaveLength(16)
+      for (const href of hrefs) expect((await request.get(href ?? '')).status(), href ?? '').toBe(200)
+    })
+
+    test(`${path || '/'}design shows six studies and the single pieces, with no broken image`, async ({ page }) => {
+      await page.goto(`${path}/design`)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(messages.pages.designIndex)
+      await expect(page.getByRole('list', { name: messages.index.studies }).getByRole('link')).toHaveCount(6)
+      expect(await page.getByRole('list', { name: messages.index.shots }).getByRole('listitem').count()).toBeGreaterThanOrEqual(1)
+      await readThrough(page)
+      expect(await page.evaluate(() => [...document.images].filter((image) => image.naturalWidth === 0).length)).toBe(0)
+    })
+  }
+
+  for (const index of ['/project', '/design']) {
+    test(`${index} fits a small phone`, async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 740 })
+      await page.goto(index)
+      expect(await noSidewaysScroll(page)).toBe(true)
+    })
+
+    for (const scheme of ['dark', 'light'] as const) {
+      test.describe(`${index} in the ${scheme} theme`, () => {
+        test.use({ colorScheme: scheme })
+
+        test('has no serious accessibility violation', async ({ page }) => {
+          await page.goto(index)
+          await readThrough(page)
+          const { violations } = await new AxeBuilder({ page }).analyze()
+          expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([])
+        })
+      })
+    }
+  }
+
+  test('a row of the project index inverts under the pointer and its arrow steps forward', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/project')
+    const row = page.locator('main ul a').first()
+    await row.hover()
+    const colours = await row.evaluate((el) => ({ background: getComputedStyle(el).backgroundColor, text: getComputedStyle(el).color }))
+    expect(colours.background).toBe('rgb(237, 237, 234)')
+    expect(colours.text).toBe('rgb(10, 10, 10)')
+    await expect.poll(() => row.locator('svg').evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41)).toBe(4)
+  })
+})
+

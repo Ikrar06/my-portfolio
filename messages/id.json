@@ -202,5 +202,13 @@
       "previous": "Sebelumnya",
       "next": "Berikutnya"
     }
+  },
+  "index": {
+    "projectLead": "Semua studi kasus engineering di situs ini, dari yang terbaru.",
+    "designLead": "Karya merek, antarmuka, dan media sosial dari masa saya memimpin tim kreatif, lalu karya lepas yang tidak memerlukan studi kasus.",
+    "studies": "Studi kasus",
+    "shots": "Karya lepas",
+    "shotAlt": "{title}",
+    "coverAlt": "{title}: gambar sampul"
   }
 }

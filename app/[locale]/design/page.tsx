@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import { ProjectList } from '@/components/case-study/project-list'
+import { DesignArchive } from '@/components/case-study/design-archive'
 import type { Locale } from '@/i18n/routing'
-import { getDesignProjects } from '@/lib/projects'
+import { loadDesignArchive } from '@/lib/content/archive'
 import { pageMetadata } from '@/lib/seo'
 
 export async function generateMetadata({ params }: PageProps<'/[locale]/design'>): Promise<Metadata> {
@@ -16,7 +16,8 @@ export default async function IndexPage({ params }: PageProps<'/[locale]/design'
   const locale = (await params).locale as Locale
   setRequestLocale(locale)
   const t = await getTranslations('pages')
-  const projects = await getDesignProjects(locale)
+  const tIndex = await getTranslations('index')
+  const archive = await loadDesignArchive(locale)
 
-  return <ProjectList title={t('designIndex')} basePath="/design" projects={projects} />
+  return <DesignArchive title={t('designIndex')} lead={tIndex('designLead')} archive={archive} />
 }

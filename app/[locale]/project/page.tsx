@@ -18,5 +18,7 @@ export default async function IndexPage({ params }: PageProps<'/[locale]/project
   const t = await getTranslations('pages')
   const projects = await getCodingProjects(locale)
 
-  return <ProjectList title={t('projectIndex')} basePath="/project" projects={projects} />
+  const tIndex = await getTranslations('index')
+
+  return <ProjectList title={t('projectIndex')} lead={tIndex('projectLead')} projects={projects} />
 }
