@@ -1,0 +1,140 @@
+---
+title: "Penambangan Pola Keluhan Kota pada Data NYC 311 (21 Juta+ Data)"
+slug: "nyc-311-data-mining"
+year: 2026
+month: 6
+role: "Data Scientist & Data Mining Engineer"
+tools: ["Python", "Polars", "mlxtend (FP-Growth)", "Scikit-learn", "SciPy", "Pandas", "Matplotlib", "Jupyter Notebook", "Git"]
+skills: ["Association Rule Mining", "Clustering", "Big Data Processing", "Statistical Validation", "Exploratory Data Analysis", "Confounder Control"]
+tags: ["data-mining", "big-data", "urban-analytics"]
+category: "Data Science"
+duration: "3 minggu"
+team: "Proyek mandiri"
+client: "Proyek akademik, mata kuliah Data Science"
+summary: "Data mining pada 21,3 juta laporan NYC 311 yang menemukan 'sindrom' bangunan berisi enam jenis keluhan (rata-rata lift 8,48) dan memvalidasinya dengan 11 juta catatan inspeksi: tingkat pelanggaran 12 sampai 44 kali lebih tinggi."
+challenges: "Data 311 mencatat apa yang dilaporkan warga, bukan apa yang benar-benar ada, sementara catatan inspeksi yang bisa menjadi pembanding sebagian justru dipicu oleh keluhan yang sama."
+solutions: "Menambang 764.114 keranjang per bangunan dengan FP-Growth di Polars, lalu memvalidasi polanya dengan desain dosis-respons pada jendela waktu sebelumnya, dikelompokkan menurut ukuran bangunan."
+impact: "Bangunan dengan sindrom lengkap punya 12 sampai 44 kali lebih banyak pelanggaran terverifikasi, bahkan sebelum keluhannya diajukan. Tiga tipologi lingkungan bertahan 84,2% stabil selama enam tahun, dan satu temuan semu sengaja ditolak."
+cover: "/images/nyc311/cover1.png"
+final: []
+liveUrl: ""
+githubUrl: "https://github.com/Ikrar06/nyc-311-data-mining"
+reportUrl: "/reports/nyc-311-data-mining-report.pdf"
+metrics:
+  - "21,3 juta data mentah diolah menjadi 764.114 keranjang transaksi per bangunan"
+  - "95.902 frequent itemset ditambang dengan FP-Growth (min_support 0,005)"
+  - "Sindrom enam item dengan rata-rata lift berpasangan 8,48 (bootstrap 95% CI [7,44; 9,55])"
+  - "Tingkat pelanggaran terverifikasi 12 sampai 44 kali lebih tinggi pada bangunan bersindrom lengkap (jendela sebelumnya)"
+  - "3 tipologi lingkungan dengan stabilitas temporal 84,2% selama 6 tahun"
+  - "1 temuan semu sengaja ditolak setelah gagal di pengujian jendela independen"
+credits:
+  - "NYC Open Data untuk dataset 311 Service Requests, PLUTO, dan pelanggaran HPD"
+  - "U.S. Census Bureau untuk data American Community Survey (ACS)"
+  - "Pustaka mlxtend untuk implementasi FP-Growth"
+  - "Polars untuk pengolahan dataframe berkinerja tinggi"
+featured: true
+---
+
+## Gambaran Proyek
+
+**Penambangan Pola Keluhan Kota** adalah proyek data mining dari awal sampai akhir pada dataset **NYC 311 Service Requests** (21,3 juta data). Dikerjakan untuk mata kuliah Data Science, proyek ini menggabungkan **association rule mining dengan FP-Growth** dan **clustering K-means** untuk menjawab dua pertanyaan penelitian yang masih terbuka: apakah jenis-jenis keluhan muncul bersamaan pada satu bangunan lebih sering daripada kebetulan, dan apakah lingkungan membentuk tipologi keluhan yang stabil? Setiap pola yang ditemukan divalidasi dengan sumber independen, yaitu 11 juta catatan resmi pelanggaran hasil inspeksi perumahan, melalui desain dua jendela waktu yang dibuat untuk memisahkan sinyal nyata dari gema administratif.
+
+## Masalahnya: Data yang Mencatat Laporan, Bukan Kenyataan
+
+Data 311 punya keterbatasan mendasar: ia mencatat apa yang *dilaporkan* warga, bukan apa yang benar-benar *ada*. Perilaku melapor berbeda secara sistematis antarlingkungan dan antarlapisan sosial-ekonomi. Lebih rumit lagi, di New York keluhan perumahan diteruskan ke lembaga HPD untuk diinspeksi, sehingga catatan pelanggaran yang semestinya menjadi pembanding sebagian justru *disebabkan oleh* keluhan itu sendiri. Validasi yang naif akan berputar-putar. Seluruh proyek dirancang di sekitar masalah ini.
+
+## Arsitektur Teknis
+
+Pipeline dua fase yang memisahkan eksplorasi dari konfirmasi:
+
+- **Fase 1, penemuan murni (hanya 311)**: pipeline Polars membersihkan 21,3 juta data menjadi 18,85 juta, mengelompokkannya menjadi 764.114 "keranjang" per bangunan (satu keranjang = jenis keluhan unik di satu bangunan), lalu menambang frequent itemset dengan FP-Growth.
+- **Fase 2, validasi eksternal**: pola yang ditemukan diperkaya dengan atribut properti PLUTO (ukuran, kepemilikan), divalidasi terhadap pelanggaran HPD melalui dua jendela waktu, dan diberi konteks dengan data sensus ACS.
+- **Komputasi**: Python 3.12.8, Polars 1.41.2 sebagai mesin utama (pandas hanya untuk interop dengan mlxtend), FP-Growth dari mlxtend 0.24.0, scikit-learn 1.9.0, seed tetap 42 untuk semua langkah stokastik.
+
+## Arkeologi Kualitas Data
+
+Tiga bug data yang tidak tampak tertangkap dengan memeriksa nilai mentah sebelum konversi tipe. Masing-masing akan merusak hasil:
+
+- **Luas bangunan di PLUTO memakai titik sebagai pemisah ribuan**, sehingga "1.683" (1.683 kaki persegi) terbaca kira-kira seribu kali terlalu kecil.
+- **15 pasang jenis keluhan hanya berbeda huruf besar-kecilnya**, sehingga memunculkan kemunculan bersama yang palsu.
+- **Nama pemilik perumahan terjangkau mengandung spasi berlebih**, sehingga pencocokan kepemilikan gagal.
+
+Data yang hilang ditangani menurut mekanismenya, bukan secara refleks: kolom ID bangunan (BBL, 11,66% hilang) bersifat MNAR/MAR, karena keluhan soal jalan memang tidak punya bangunan. Kolom itu juga yang menentukan unit analisis, jadi menghapus barisnya adalah langkah yang benar; imputasi tidak akan bermakna.
+
+## Temuan 1: Sindrom Perawatan Interior
+
+Enam jenis keluhan, yaitu **Heat/Hot Water, Unsanitary Condition, Plumbing, Paint/Plaster, Water Leak, dan Door/Window**, terus mendominasi kombinasi yang paling sering muncul. Sebarannya punya ekor yang mencolok: **bangunan dengan keenam keluhan (19.624) lebih banyak daripada yang punya empat (11.267) atau lima (10.639)**. Penelantaran datang sepaket, bukan satu masalah demi satu masalah.
+
+Kelima belas pasangan di antara enam item ini punya rata-rata **lift 8,48** (bootstrap 95% CI [7,44; 9,55], 10.000 resample), dengan pasangan terkuat (Paint/Plaster dan Door/Window) di 12,40.
+
+Satu catatan kejujuran yang tetap masuk ke laporan akhir: aturan dengan *lift tertinggi* di seluruh dataset bukanlah sindrom ini, melainkan klaster layanan makanan komersial (Food Establishment / Food Poisoning, lift 22 sampai 33). Sindrom ini menonjol karena frekuensinya dan validasinya yang teruji, bukan karena lift tertinggi. Melaporkan perbedaan ini dengan tepat lebih penting daripada cerita yang lebih rapi.
+
+## Temuan 2: Validasi yang Lolos dari Sirkularitas
+
+Validasi intinya memakai **desain dosis-respons di dua jendela waktu**:
+
+<div>
+  <table>
+    <thead>
+      <tr>
+        <th>Kelompok ukuran bangunan</th>
+        <th>Jendela bersamaan</th>
+        <th>Jendela sebelumnya (2015-2019)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>2-4 unit</td>
+        <td>46x</td>
+        <td>22x</td>
+      </tr>
+      <tr>
+        <td>5-10 unit</td>
+        <td>19x</td>
+        <td>12x</td>
+      </tr>
+      <tr>
+        <td>11-25 unit</td>
+        <td>28x</td>
+        <td>18x</td>
+      </tr>
+      <tr>
+        <td>26+ unit</td>
+        <td>82x</td>
+        <td>44x</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+Tingkat pelanggaran per unit hunian naik **secara monoton** seiring kelengkapan sindrom *di setiap kelompok ukuran*, jadi ukuran bangunan tidak bisa menjelaskannya. Polanya juga **bertahan di jendela sebelumnya**, ketika pelanggaran terjadi lebih dulu daripada keluhan dan karena itu tidak mungkin sekadar gema administratifnya. Sindrom ini menandai penelantaran yang nyata dan menahun.
+
+## Temuan yang Saya Batalkan
+
+Di jendela bersamaan, kelas pelanggaran berbahaya tampak naik drastis (lebih dari 200 kali) seiring kelengkapan sindrom: klaim "spesifisitas keparahan" yang layak jadi judul. Tetapi di jendela sebelumnya yang independen, semua kelas keparahan naik sama rata (sekitar 14 sampai 17 kali). Spesifisitas itu hanya ada di tempat sirkularitas bisa menciptakannya, sehingga **klaim itu ditolak dan didokumentasikan sebagai temuan yang ditolak**. Pembatalan yang disengaja ini adalah bagian proyek yang paling saya banggakan.
+
+## Temuan 3: Siapa Pemilik Penelantaran
+
+Kurva konsentrasi kepemilikan bangunan bersindrom nyaris berimpit dengan garis dasar kepemilikan umum (selisih pada 5% teratas: +0,85 poin persentase). Penelantaran **tersebar secara struktural**, bukan ulah segelintir pemilik nakal, meskipun ada 85 pemilik yang menelantarkan seluruh portofolionya. Namun bebannya **menumpuk di stok perumahan terjangkau (HDFC)**: prevalensi sindrom 16 sampai 27 poin persentase lebih tinggi daripada kepemilikan swasta pada ukuran bangunan yang sama, dan tetap bertahan setelah dikontrol ukuran maupun di jendela sebelumnya. Arah sebab-akibatnya sengaja dibiarkan terbuka (kekurangan dana, atau bangunan bermasalah yang dialihkan menjadi HDFC), jadi klaimnya berhenti di "lokasi beban", bukan kausalitas.
+
+## Temuan 4: Tiga Tipologi Lingkungan yang Bertahan
+
+K-means pada komposisi kode pos di ruang deviasi menghasilkan tiga tipe bergradasi: **campuran-komersial (Manhattan)**, **hunian-interior (Bronx)**, yang menjadi wajah spasial sindrom ini dengan median konsentrasi sindrom 20,3% dibanding 1,5 sampai 6,7% di tempat lain, dan **kendaraan/luar ruang (Queens dan Staten Island)**. Karakternya sangat bertahan: **84,2% kode pos tidak pernah berganti tipe selama enam tahun**. Pergeseran komposisi keluhan **tidak berkorelasi signifikan dengan perubahan sosial-ekonomi** (semua |ρ| Spearman < 0,18 di 12 pengujian). Ini hasil nol yang bisa dipertanggungjawabkan, dan ia menutup tafsir mudah tentang "sinyal gentrifikasi".
+
+Pemilihan modelnya jujur: k=2 sebenarnya memaksimalkan silhouette (0,2661 dibanding 0,2167), tetapi menggabungkan tipe yang berbeda secara domain. k=3 dipilih demi keterbacaan dan dicatat demikian, dengan stabilitas yang diperiksa pada 20 seed (simpangan baku silhouette 0,0001).
+
+## Anatomi Waktu
+
+Cap waktu keluhan memperlihatkan dua cara akumulasi: **43% bangunan bersindrom melaporkan dua jenis keluhan atau lebih pada hari yang sama** (kerusakan diam-diam, lalu satu pemicu melepaskan semuanya), sementara yang lain menumpuk selama bertahun-tahun (20,8% mencapai empat item dalam sebulan; 47,6% butuh lebih dari setahun; median 332 hari). Keluhan terkait air cenderung dilaporkan lebih dulu; Paint/Plaster adalah indikator yang tertinggal (rasio laporan pertama 0,33 sampai 0,44). Ini urutan pelaporan, bukan sebab-akibat fisik.
+
+## Pelajaran Utama
+
+- **Validasi dua jendela adalah pola umum** untuk dataset apa pun yang variabel hasilnya secara administratif berada di hilir sinyal masukannya.
+- **Stratifikasi dan tingkat gabungan per unit** bisa mengendalikan variabel pengganggu secara meyakinkan ketika regresi berada di luar cakupan.
+- **Menolak temuan yang tampak paling bagus** ketika ia gagal di pengujian independen lebih berharga daripada temuan itu sendiri, karena membuat setiap klaim yang tersisa layak dipercaya.
+- **Polars, bukan pandas**, membuat iterasi pada 21 juta baris terasa interaktif, bukan menyiksa; seluruh pipeline berjalan di laptop.
+- **Hasil nol tetaplah hasil**: temuan korelasi nol dengan ACS adalah salah satu klaim paling kokoh di laporan.
+
+---
+
+**Mata kuliah**: Data Science, Universitas Hasanuddin, 2026 · **Laporan**: laporan akademik 47 halaman (format FTUH 2023) dengan kriteria keberhasilan yang ditetapkan di muka, audit variabel pengganggu, dan catatan eksperimen yang ditolak
