@@ -61,3 +61,44 @@ Minor findings a review raised and the build did not act on. Each is a candidate
 - Task 3: note: e2e hover/resolve assertions in tests/e2e/figure.spec.ts are marked fixme until Task 5 puts a resolving figure on the page. Unit tests cover the photo layer with a fixture manifest.
 - Task 3: note: tests/e2e/shell.spec.ts was written before the implementation but first run after it (the build type-checks test files, so a red e2e run needs the components to exist). Its 360px assertion did go red and found a real overflow: Geist Pixel is proportional, not monospaced; the wordmark is now sized from measured widths.
 - Task 4: note: the dithered portrait files (public/dither/portrait-*.png) and their generator remain but nothing references them. Keep or remove is raised with the owner at the checkpoint (possible use in the About section).
+
+## Phase 2b (2026-11-28): rulings
+
+- Setup: Ruling: experience, about and leadership were built and committed as one pass with one full verification, each still test-first — cost if wrong: a coarser commit to bisect.
+- Task 4: Ruling: the contact form's fields are disabled until the page is interactive, so a browser can never submit a message into a URL on its own; a `noscript` note points to email — cost if wrong: a visitor on a very slow connection waits a moment before typing.
+- Task 4: Ruling: messages are marked with a small pixel square (`components/sheet/marker.tsx`), with no error red and no side stripe — cost if wrong: errors read quieter than a red would; the words and the heavier field border still carry them.
+- Task 4: Ruling: the rate limiter is in memory, which on a serverless host is per instance; a platform firewall rule is the real bound (listed below) — cost if wrong: a determined sender can exceed 5 messages in 10 minutes across instances.
+- Task 5: Ruling: the wipe logic lives in `lib/theme/transition.ts`, and its mask tiles are built from the Bayer matrix and set on `<html>` only while a wipe runs — cost if wrong: a strict `style-src`/`img-src` policy without `data:` would block the masks and the theme would change with no wipe.
+- Task 6: Ruling: figures are complete at rest and without JavaScript, play once as they scroll into view and replay on hover or focus (finish review, fix 1). This replaces "hidden until hovered" from phase 2a — cost if wrong: one CSS block and `components/figure/played-figure.tsx`.
+- Task 6: Ruling: FIG. 02, 03 and 04 each carry a second, narrow drawing (304 units) for phones, at one unit per pixel (finish review, fix 3) — cost if wrong: two layouts to keep in step when a figure changes.
+- Task 6: Ruling: the hero figure stays closed at rest only from 64rem with a hovering pointer; from 40rem its names sit beside the plates, and on a phone they are one ruled column — cost if wrong: one media query.
+- Task 6: Ruling: the finish reviewer's "ceiling" ideas (zone marks, revision cells, dimension lines, a legend for the dot densities) are not built — the owner asked that the bitmap look not be overdone — cost if wrong: the sheet reads plainer than a full drawing sheet would.
+- Final: Ruling: the outdated CV PDF (code review I1) is a release gate, not a code fix. `public/cv/Ikrar-Gempur-Tirani-CV.pdf` still says GPA 3.91 and "UniAI"; the corrected source is `cv/Ikrar-Gempur-Tirani-CV.tex` and no TeX is installed here. The Download CV action is kept — cost if wrong: if the branch is deployed before the owner replaces the file, the hero serves a CV that contradicts the page.
+- Final: Ruling: the ICONNET sales case study keeps "February to June 2026" (code review I4). The private repository's commits run from 2026-02-25 to 2026-06-22, while the experience row ends the internship in April 2026 as the CV does. Only the owner knows which is right — cost if wrong: a reader sees two end dates one click apart until he answers.
+- Final: Ruling: code review M16 was re-graded Important and fixed: the Cirebon Kuring case study said "June 2025 – March 2026" and "10 months"; the owner confirmed January 2026, so it now says January 2026 and 8 months.
+- Final: Ruling: "I spent five years in design" (code review I3) was removed from the bio in both languages: no source states it. The sentence now says he worked in design and led creative teams — cost if wrong: one true number left out until he confirms it.
+- Final: Ruling on what the code reviewer declined to judge: visual craft is the finish review's; transfer and LCP budgets, Indonesian copy by a native reader, security headers, the locale switch dropping the hash and old Tailwind classes in older MDX all belong to phases 3 to 5 as planned; team sizes at other organisations ("team of six") are not the Pokja AI team structure the owner asked to leave out.
+
+## Phase 2b: for the owner
+
+1. Replace `public/cv/Ikrar-Gempur-Tirani-CV.pdf` with a PDF compiled from `cv/Ikrar-Gempur-Tirani-CV.tex` before this branch is deployed.
+2. ICONNET: did the internship end in April 2026 (CV) or did the sales dashboard work run to June 2026 (repository)?
+3. Design: how many years, if he wants a number in the bio.
+4. Delete `public/images/foto-ikrar.jpg` and `foto-ikrar-pixelated.PNG`? They are unreferenced here but still served, and still on the live About page.
+5. Read the seven new case studies for facts, roles and durations; the ICONNET sales one draws on a private repository.
+6. Add a platform rate rule for `POST /api/contact` (Vercel Firewall) as the real bound on message volume.
+
+## Phase 2b: deferred minor findings (whole-branch code review)
+
+- Contact API: take the client address from `x-vercel-forwarded-for` or `x-real-ip` rather than the first `x-forwarded-for` hop, and note the assumption; requests with no address share the key `unknown`.
+- Contact API: the honeypot is named `website`, which identity autofill can fill; a hit is answered as sent and nothing is logged. Rename it to something with no autofill meaning and count drops.
+- Contact API: an oversized body is reported as three invalid fields; `request.text()` still reads a body that lies about its length.
+- Contact API: the name filter lets U+0085, U+2028/2029 and bidi controls through (cosmetic: mail goes through a JSON API); a non-ASCII email address gets the generic message.
+- Contact API: a new mail client is built per request; the parameter `accepted` shadows a Map of the same name in `lib/contact/rate-limit.ts`.
+- Contact form: no timeout on the request, so a hung connection leaves "Sending…"; the submit button is `disabled` while sending (some browsers drop focus; `aria-disabled` keeps it); the rate-limit message ignores `Retry-After`; if JavaScript is enabled but fails to load the form stays disabled with no note.
+- Theme: `transition.ready` has no handler, so a skipped transition may log an AbortError in the console.
+- Figures: the hero hint says "Hover" though focus works too; the hero group is a tab stop with no action.
+- Markup: `<time dateTime={role.start}>` wraps a whole date range in `role-row.tsx` and `leadership.tsx`.
+- Content: `data/experience.ts` says "the university's first national informatics competition"; the CV says "inaugural national-level" and the design case study says first by the department.
+- Housekeeping: `allowImportingTsExtensions` in `tsconfig.json` and a `.gitignore` comment still refer to the deleted dither script; `type Locale` is redefined in four data files; `selected-work.tsx` repeats the `Section` markup (it now has its own top padding, so a prop on `Section` would remove the copy).
+- Budget: the contact form brings zod into the client bundle; measure it against the 600 KB budget in phase 5.
