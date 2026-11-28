@@ -1,0 +1,28 @@
+{
+  "meta": {
+    "title": "Ikrar Gempur Tirani — AI Engineer",
+    "description": "AI engineer building retrieval systems, NLP models and the products around them. Informatics Engineering, Hasanuddin University."
+  },
+  "nav": {
+    "label": "Main",
+    "skip": "Skip to content",
+    "work": "Work",
+    "about": "About",
+    "contact": "Contact"
+  },
+  "locale": {
+    "switchTo": "Baca dalam bahasa Indonesia"
+  },
+  "theme": {
+    "toLight": "Switch to light theme",
+    "toDark": "Switch to dark theme"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "This page doesn't exist or has moved.",
+    "home": "Go to the home page"
+  },
+  "fallback": {
+    "notice": "This case study isn't translated yet. You're reading the English version."
+  }
+}

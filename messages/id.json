@@ -1,0 +1,28 @@
+{
+  "meta": {
+    "title": "Ikrar Gempur Tirani — AI Engineer",
+    "description": "AI engineer yang membangun sistem retrieval, model NLP, dan produk di sekitarnya. Teknik Informatika, Universitas Hasanuddin."
+  },
+  "nav": {
+    "label": "Utama",
+    "skip": "Lompat ke konten",
+    "work": "Karya",
+    "about": "Tentang",
+    "contact": "Kontak"
+  },
+  "locale": {
+    "switchTo": "Read in English"
+  },
+  "theme": {
+    "toLight": "Ganti ke tema terang",
+    "toDark": "Ganti ke tema gelap"
+  },
+  "notFound": {
+    "title": "Halaman tidak ditemukan",
+    "body": "Halaman ini tidak ada atau sudah dipindahkan.",
+    "home": "Ke halaman utama"
+  },
+  "fallback": {
+    "notice": "Studi kasus ini belum diterjemahkan. Anda sedang membaca versi bahasa Inggris."
+  }
+}
