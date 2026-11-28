@@ -28,7 +28,7 @@ const entry = (slug: string, extra: Partial<WorkEntry> = {}): WorkEntry => ({
 const featured = ['pokja-ai-rag-assistant', 'sulo', 'nyc-311-data-mining'].map((slug) =>
   entry(slug, { blurb: `Blurb for ${slug}.` }),
 )
-const listed = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'].map((slug) => entry(slug))
+const listed = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'].map((slug) => entry(slug))
 
 function renderWork() {
   render(
@@ -73,6 +73,20 @@ describe('SelectedWork', () => {
     }
   })
 
+  it('draws every figure in code: the section has no raster image', () => {
+    const section = renderWork()
+    expect(section.querySelectorAll('img, picture')).toHaveLength(0)
+    expect(section.querySelectorAll('figure')).toHaveLength(3)
+  })
+
+  it('lets hovering anywhere in an entry play its figure', () => {
+    const section = renderWork()
+    for (const article of within(section).getAllByRole('article')) {
+      expect(article).toHaveAttribute('data-figure-scope')
+      expect(article.querySelector('[data-step]')).not.toBeNull()
+    }
+  })
+
   it('draws the first figure instead of showing a screenshot that does not exist', () => {
     const section = renderWork()
     const first = within(section).getAllByRole('article')[0]
@@ -81,10 +95,10 @@ describe('SelectedWork', () => {
     expect(steps.map((step) => step.textContent)).toEqual(en.work.figures.pipeline.steps.map((s, i) => `${i + 1}${s}`))
   })
 
-  it('lists the other nine as rows that are links', () => {
+  it('lists the other ten as rows that are links', () => {
     const section = renderWork()
     const rows = within(within(section).getByRole('list', { name: en.work.moreLabel })).getAllByRole('listitem')
-    expect(rows).toHaveLength(9)
+    expect(rows).toHaveLength(10)
     rows.forEach((row, index) => {
       expect(within(row).getByRole('link')).toHaveAttribute('href', listed[index].href)
       expect(row).toHaveTextContent(listed[index].name)

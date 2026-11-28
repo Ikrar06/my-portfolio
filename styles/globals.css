@@ -305,98 +305,35 @@
 }
 
 /*
- * Dithered figures (components/figure/dither-figure.tsx).
+ * Drawn figures (components/figure/*-figure.tsx).
  *
- * The box is a whole multiple of the bitmap: --dither-unit is the size of one
- * fine pixel, so every dither pixel lands on whole screen pixels. `lit` draws
- * the bright areas and shows on the dark theme; `ink` draws the dark areas and
- * shows on the light theme.
+ * A part marked data-step appears at that step: step n after n held beats,
+ * with no fade, like a display refreshing. The sequence runs when the entry
+ * around the figure (data-figure-scope) or the figure itself is hovered or
+ * holds keyboard focus. Where nothing can hover, every part is simply shown.
  */
 @layer components {
-  .dither-stack {
-    position: relative;
-    width: calc(var(--dither-w) * var(--dither-unit, 1px));
-    height: calc(var(--dither-h) * var(--dither-unit, 1px));
-    max-width: none;
-  }
-
-  .dither-stack > img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    max-width: none;
-  }
-
-  .dither-stack > [data-layer='coarse'],
-  .dither-stack > [data-layer='fine'] {
-    image-rendering: pixelated;
-  }
-
-  .dither-stack > [data-layer='photo'] {
-    opacity: 0;
-    object-fit: cover;
-  }
-
-  .dither-stack > [data-polarity='ink'],
-  .light .dither-stack > [data-polarity='lit'] {
-    display: none;
-  }
-
-  .light .dither-stack > [data-polarity='ink'] {
-    display: block;
-  }
-
-  /*
-   * Entrance, once, for a figure in the first viewport: it arrives as the
-   * coarse dither and settles into the fine one. Two held states, no easing,
-   * like a display refreshing. Without it (and with reduced motion) the fine
-   * dither is simply there.
-   */
-  .dither-stack > [data-layer='coarse'] {
-    opacity: 0;
-  }
-
-  .dither-stack[data-enter] > [data-layer='coarse'] {
-    animation: dither-enter-coarse 520ms linear both;
-  }
-
-  .dither-stack[data-enter] > [data-layer='fine'] {
-    animation: dither-enter-fine 520ms linear both;
-  }
-
-  /*
-   * Resolve: on hover where a pointer can hover, and on keyboard focus
-   * anywhere, the fine dither gives way to the photograph after one held
-   * beat. A parent marked data-resolve-scope resolves the figures inside it.
-   */
-  .dither-figure[data-resolve] [data-layer='photo'] {
-    transition: opacity 0s linear 0s;
+  /* A label drawn over lines keeps a margin of ground around its letters. */
+  .figure-label {
+    paint-order: stroke;
+    stroke: var(--bg);
+    stroke-width: 5px;
+    stroke-linejoin: round;
   }
 
   @media (hover: hover) {
-    .dither-figure[data-resolve]:hover [data-layer='photo'],
-    [data-resolve-scope]:hover .dither-figure[data-resolve] [data-layer='photo'] {
+    .drawn-figure [data-step] {
+      opacity: 0;
+      transition: opacity 0s linear 0s;
+    }
+
+    .drawn-figure:hover [data-step],
+    [data-figure-scope]:hover .drawn-figure [data-step],
+    [data-figure-scope]:focus-within .drawn-figure [data-step] {
       opacity: 1;
-      transition-delay: 90ms;
+      transition-delay: calc(var(--step) * 110ms);
     }
   }
-
-  .dither-figure[data-resolve]:focus-within [data-layer='photo'],
-  [data-resolve-scope]:focus-within .dither-figure[data-resolve] [data-layer='photo'] {
-    opacity: 1;
-    transition-delay: 90ms;
-  }
-}
-
-@keyframes dither-enter-coarse {
-  0%, 60% { opacity: 1; }
-  60.1%, 100% { opacity: 0; }
-}
-
-@keyframes dither-enter-fine {
-  0%, 60% { opacity: 0; }
-  60.1%, 100% { opacity: 1; }
 }
 
 /*

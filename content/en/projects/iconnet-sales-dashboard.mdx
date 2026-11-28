@@ -1,0 +1,41 @@
+---
+title: "ICONNET Sales Dashboard: iCRM Pipeline and Customer Map"
+slug: "iconnet-sales-dashboard"
+year: 2026
+month: 3
+role: "Full Stack Developer Intern"
+tools: ["Next.js 15", "TypeScript", "Tailwind CSS", "TanStack Table", "Express.js", "PostgreSQL 16", "Python", "pandas", "Leaflet", "PMTiles", "Docker"]
+skills: ["Data Pipelines", "Full-Stack Development", "Database Design", "Geospatial Visualisation", "Team Collaboration"]
+tags: ["nextjs", "express", "postgresql", "data-pipeline", "internship"]
+category: "Internal Business Dashboard"
+duration: "February to June 2026"
+team: "4-person Intern Team"
+client: "PLN Icon Plus (ICONNET), SBU Sulawesi & IBT"
+summary: "An internal dashboard for ICONNET sales data: six separate iCRM exports are uploaded, joined and enriched by a Python pipeline, and shown as a filterable customer list, per-customer journeys and a self-hosted map of customers across Sulawesi."
+challenges: "Sales data came out of the iCRM system as six separate files in two formats, and seeing one customer's full journey meant joining them by hand."
+solutions: "A Python pipeline that cleans, joins and enriches the six files and upserts the result into PostgreSQL, behind an Express API and a Next.js dashboard with a customer table, upload history, dictionaries and a map."
+impact: "One upload turns six exports into a single customer view, with every upload logged by rows added, updated and failed. Shown here with dummy data only."
+featured: false
+---
+
+## The problem
+
+ICONNET's sales data is exported from the iCRM system as six files: open opportunities, paid opportunities, completed installations, sales partners, the customer list and a validation file. Four are tab-separated text in UTF-16 and two are CSV. No single file tells you where a customer stands, so following one customer from opportunity to installation meant joining the files by hand.
+
+This was the second internal system I worked on at PLN Icon Plus, alongside the [finance dashboard](/project/iconnet-opex-dashboard), in a team of four interns.
+
+## The approach
+
+**A pipeline, not a spreadsheet.** The six files are uploaded separately. A Python pipeline (pandas) cleans each one and joins them on the application ID: the customer list is the base, installations, sales partners and validation are joined to it, and opportunities are joined so that a customer who exists only as an opportunity still appears. The result is upserted into PostgreSQL, so uploading newer exports updates customers instead of duplicating them.
+
+**Enrichment from dictionaries.** Promotion names are mapped to categories, promotion and product together to a revenue figure, and regencies to province and service area. The reference data covers the 81 regencies and cities and 1,028 districts of Sulawesi's six provinces, and the dictionaries can be edited in the dashboard.
+
+**A dashboard on top.** A customer table with filters, sorting and pagination; a detail page with each customer's journey as a timeline; an upload history that records rows added, updated and failed for every upload; and a map of customers across Sulawesi, grouped by service area, province, regency, district or village.
+
+**A map that needs no outside service.** The map is drawn with Leaflet from a PMTiles file of Sulawesi hosted with the application, so it works on an internal network.
+
+**Exports that do not run out of memory.** Customer exports are streamed row by row as CSV with a row range and a cap of 50,000 rows, instead of building a spreadsheet in memory.
+
+## The result
+
+Six exports become one customer view in a single upload, and every upload leaves a record of what it changed. The system is internal to PLN Icon Plus, so no real data is shown here; the repository includes a generator for dummy iCRM files.

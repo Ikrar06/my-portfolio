@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { useTranslations } from 'next-intl'
+import { DotPattern } from '@/components/figure/dot-pattern'
 
 /**
  * Figure zero: an AI system drawn as a stack of plates, from the data at the
@@ -30,25 +31,10 @@ const CLOSED_STEP = 14
 const MIDDLE = (LAYERS.length - 1) / 2
 const LABEL_GAP = 20
 
-const BAYER_4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
-const DOT = 2
-
 const centreY = (index: number) => PLATE.halfHeight + index * OPEN_STEP
 /** How far a plate sits from its open position while the figure is closed. */
 const restOffset = (index: number) => (MIDDLE - index) * (OPEN_STEP - CLOSED_STEP)
 const points = (pairs: ReadonlyArray<readonly [number, number]>) => pairs.map(([x, y]) => `${x},${y}`).join(' ')
-
-function DotPattern({ id, density }: { id: string; density: number }) {
-  return (
-    <pattern id={id} width={DOT * 4} height={DOT * 4} patternUnits="userSpaceOnUse">
-      {BAYER_4.map((threshold, cell) =>
-        threshold < density ? (
-          <rect key={cell} x={(cell % 4) * DOT} y={Math.floor(cell / 4) * DOT} width={DOT} height={DOT} className="fill-fg" />
-        ) : null,
-      )}
-    </pattern>
-  )
-}
 
 function Plate({ layer, index }: { layer: Layer; index: number }) {
   const isModel = layer === 'model'

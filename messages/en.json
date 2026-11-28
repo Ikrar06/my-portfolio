@@ -88,12 +88,19 @@
         ]
       },
       "sulo": {
-        "alt": "Sulo's dashboard on a laptop, next to its phone app",
-        "caption": "Laptop and phone, sample data"
+        "alt": "A diagram: one shared core connected to three apps, a browser extension, an Android app and an iPhone app",
+        "caption": "One core, three apps",
+        "core": "Shared core",
+        "apps": [
+          "Browser extension",
+          "Android",
+          "iPhone"
+        ]
       },
       "nyc": {
-        "alt": "A heatmap of how often complaint types occur together in the same building",
-        "caption": "Lift between complaint types"
+        "alt": "A diagram: six complaint types joined to each other, with the pair Paint/Plaster and Door/Window marked as the strongest link at lift 12.4",
+        "caption": "Six complaint types that occur together",
+        "strongest": "lift 12.4"
       }
     }
   }

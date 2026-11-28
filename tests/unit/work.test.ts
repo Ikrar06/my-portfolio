@@ -11,10 +11,10 @@ describe('selected work', () => {
     expect(FEATURED).toHaveLength(3)
   })
 
-  it('lists nine more, in the planned order', async () => {
+  it('lists ten more, in the planned order', async () => {
     const { listed } = await getSelectedWork('en')
     expect(listed.map((p) => p.slug)).toEqual([...LISTED])
-    expect(LISTED).toHaveLength(9)
+    expect(LISTED).toHaveLength(10)
   })
 
   it('shows range beyond retrieval: vision, reinforcement learning, data mining and products', () => {
@@ -22,6 +22,11 @@ describe('selected work', () => {
     for (const slug of ['dehazing-dcp-from-scratch', 'self-driving-car-rl', 'nyc-311-data-mining', 'sulo']) {
       expect(all).toContain(slug)
     }
+  })
+
+  it('lists both ICONNET systems', () => {
+    expect(LISTED).toContain('iconnet-opex-dashboard')
+    expect(LISTED).toContain('iconnet-sales-dashboard')
   })
 
   it('never lists a project twice', () => {
@@ -86,7 +91,7 @@ describe('selected work with broken content', () => {
   it('loads when every project is present', async () => {
     const { featured, listed } = await getSelectedWork('en', root)
     expect(featured).toHaveLength(3)
-    expect(listed).toHaveLength(9)
+    expect(listed).toHaveLength(10)
   })
 
   it('names the project that is missing', async () => {

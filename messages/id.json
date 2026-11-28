@@ -88,12 +88,19 @@
         ]
       },
       "sulo": {
-        "alt": "Dashboard Sulo di laptop, di samping aplikasi ponselnya",
-        "caption": "Laptop dan ponsel, data contoh"
+        "alt": "Diagram: satu inti bersama yang terhubung ke tiga aplikasi, yaitu ekstensi browser, aplikasi Android, dan aplikasi iPhone",
+        "caption": "Satu inti, tiga aplikasi",
+        "core": "Inti bersama",
+        "apps": [
+          "Ekstensi browser",
+          "Android",
+          "iPhone"
+        ]
       },
       "nyc": {
-        "alt": "Heatmap seberapa sering jenis keluhan muncul bersama di gedung yang sama",
-        "caption": "Lift antarjenis keluhan"
+        "alt": "Diagram: enam jenis keluhan yang saling terhubung, dengan pasangan Paint/Plaster dan Door/Window ditandai sebagai hubungan terkuat pada lift 12,4",
+        "caption": "Enam jenis keluhan yang muncul bersama",
+        "strongest": "lift 12,4"
       }
     }
   }

@@ -4,20 +4,20 @@ import { Link } from '@/i18n/navigation'
 
 type WorkEntryProps = {
   work: Work
-  /** The entry's figure: a dithered image or a drawing. */
+  /** The entry's figure, drawn in code. */
   figure: React.ReactNode
 }
 
 /**
  * One featured project: its figure beside its name, what kind of work it is,
  * a short description, its strongest fact and the way in. Hovering or
- * focusing anywhere in the entry resolves a dithered figure.
+ * focusing anywhere in the entry plays its figure's sequence.
  */
 export function WorkEntry({ work, figure }: WorkEntryProps) {
   const t = useTranslations('work')
 
   return (
-    <article data-resolve-scope className="grid gap-x-10 gap-y-6 border-t border-line py-10 lg:grid-cols-12 lg:py-14">
+    <article data-figure-scope className="grid gap-x-10 gap-y-6 border-t border-line py-10 lg:grid-cols-12 lg:py-14">
       <div className="lg:col-span-7">{figure}</div>
       <div className="flex flex-col lg:col-span-5">
         <h3 className="text-title text-balance">

@@ -10,7 +10,6 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "dither": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/dither.mts",
     "icons": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/icons.mts"
   },
   "dependencies": {

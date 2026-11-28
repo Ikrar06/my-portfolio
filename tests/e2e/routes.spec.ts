@@ -10,7 +10,7 @@ const section = (kind: 'projects' | 'design') => (kind === 'projects' ? 'project
 test.describe('case studies', () => {
   test('answers every case-study URL in both languages', async ({ request }) => {
     const index = await loadProjectIndex()
-    expect(index).toHaveLength(21)
+    expect(index).toHaveLength(22)
     for (const entry of index) {
       for (const prefix of ['', '/id']) {
         const url = `${prefix}/${section(entry.kind)}/${entry.slug}`
@@ -102,10 +102,10 @@ test.describe('without JavaScript', () => {
       await page.waitForTimeout(800)
       const state = await page.locator('body').evaluate((body) => ({
         background: getComputedStyle(body).backgroundColor,
-        // Hidden on purpose: decorative layers (the photograph behind a dither),
-        // and the hero figure's labels, which appear on hover or focus and
-        // need no JavaScript to do so.
-        hidden: [...body.querySelectorAll('main *:not([aria-hidden="true"]):not([data-layer-label])')].filter((el) => {
+        // Hidden on purpose, and shown on hover or focus without JavaScript:
+        // the hero figure's labels, and the parts of a drawn figure that
+        // appear step by step.
+        hidden: [...body.querySelectorAll('main *:not([aria-hidden="true"]):not([data-layer-label]):not([data-step])')].filter((el) => {
           const style = getComputedStyle(el)
           return style.opacity === '0' || style.visibility === 'hidden'
         }).length,

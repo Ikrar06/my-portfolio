@@ -27,7 +27,7 @@ describe('sitemap', () => {
 
   it('has exactly one entry per page and language', async () => {
     const urls = (await sitemap()).map((entry) => entry.url)
-    expect(urls).toHaveLength((1 + 2 + 21) * 2)
+    expect(urls).toHaveLength((1 + 2 + 22) * 2)
     expect(new Set(urls).size).toBe(urls.length)
   })
 

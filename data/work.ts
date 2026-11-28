@@ -145,6 +145,15 @@ const LISTED_WORK: readonly Selection[] = [
     },
   },
   {
+    slug: 'iconnet-sales-dashboard',
+    name: { en: 'ICONNET sales dashboard', id: 'Dashboard penjualan ICONNET' },
+    kind: { en: 'Full stack · PLN Icon Plus', id: 'Full stack · PLN Icon Plus' },
+    fact: {
+      en: 'Six iCRM exports joined by a Python pipeline into one customer view, with a self-hosted map of Sulawesi.',
+      id: 'Enam ekspor iCRM digabung pipeline Python menjadi satu tampilan pelanggan, dengan peta Sulawesi yang di-host sendiri.',
+    },
+  },
+  {
     slug: 'cirebon-kuring-cafe',
     name: { en: 'Cirebon Kuring Cafe', id: 'Cirebon Kuring Cafe' },
     kind: { en: 'Full stack · client work', id: 'Full stack · proyek klien' },
