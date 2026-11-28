@@ -24,5 +24,9 @@
   },
   "fallback": {
     "notice": "Studi kasus ini belum diterjemahkan. Anda sedang membaca versi bahasa Inggris."
+  },
+  "pages": {
+    "projectIndex": "Semua karya",
+    "designIndex": "Arsip desain"
   }
 }

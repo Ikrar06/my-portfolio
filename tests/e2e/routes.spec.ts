@@ -1,0 +1,126 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test } from '@playwright/test'
+import en from '../../messages/en.json'
+import id from '../../messages/id.json'
+import { loadProjectIndex } from '../../lib/content/paths'
+
+const CASE_STUDY = '/project/nyc-311-data-mining'
+const section = (kind: 'projects' | 'design') => (kind === 'projects' ? 'project' : 'design')
+
+test.describe('case studies', () => {
+  test('answers every case-study URL in both languages', async ({ request }) => {
+    const index = await loadProjectIndex()
+    expect(index).toHaveLength(15)
+    for (const entry of index) {
+      for (const prefix of ['', '/id']) {
+        const url = `${prefix}/${section(entry.kind)}/${entry.slug}`
+        const response = await request.get(url)
+        expect(response.status(), url).toBe(200)
+        expect(await response.text(), url).toMatch(/<h1[\s>]/)
+      }
+    }
+  })
+
+  test('shows the title as the page heading', async ({ page }) => {
+    await page.goto(CASE_STUDY)
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('NYC 311')
+  })
+
+  test('redirects file-name aliases to the canonical slug', async ({ request }) => {
+    for (const prefix of ['', '/id']) {
+      const response = await request.get(`${prefix}/project/nyc311`, { maxRedirects: 0 })
+      expect(response.status()).toBe(308)
+      expect(response.headers().location).toBe(`${prefix}${CASE_STUDY}`)
+    }
+  })
+
+  test('marks untranslated case studies', async ({ page }) => {
+    const response = await page.goto(`/id${CASE_STUDY}`)
+    expect(response?.status()).toBe(200)
+    await expect(page.getByText(id.fallback.notice)).toBeVisible()
+    await expect(page.locator('article')).toHaveAttribute('lang', 'en')
+  })
+
+  test('shows no translation notice on the English original', async ({ page }) => {
+    await page.goto(CASE_STUDY)
+    await expect(page.getByText(en.fallback.notice)).toHaveCount(0)
+  })
+
+  for (const [prefix, messages] of [['', en], ['/id', id]] as const) {
+    test(`shows a localized 404 for an unknown slug under "${prefix}"`, async ({ page }) => {
+      const response = await page.goto(`${prefix}/project/nope`)
+      expect(response?.status()).toBe(404)
+      await expect(page.getByRole('heading', { name: messages.notFound.title })).toBeVisible()
+    })
+  }
+})
+
+test.describe('retired pages', () => {
+  for (const [from, to] of [
+    ['/about', '/#about'],
+    ['/contact', '/#contact'],
+    ['/shots', '/design'],
+    ['/id/about', '/id#about'],
+    ['/id/contact', '/id#contact'],
+    ['/id/shots', '/id/design'],
+  ]) {
+    test(`redirects ${from} to ${to}`, async ({ page, baseURL }) => {
+      await page.goto(from)
+      expect(page.url()).toBe(`${baseURL}${to}`)
+    })
+  }
+
+  test('redirects permanently', async ({ request }) => {
+    const response = await request.get('/about', { maxRedirects: 0 })
+    expect(response.status()).toBe(308)
+  })
+
+  test('keeps the query string', async ({ page, baseURL }) => {
+    await page.goto('/about?ref=cv')
+    expect(page.url()).toBe(`${baseURL}/?ref=cv#about`)
+  })
+
+  test('tolerates a trailing slash', async ({ page, baseURL }) => {
+    await page.goto('/shots/')
+    expect(page.url()).toBe(`${baseURL}/design`)
+  })
+})
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
+
+  for (const url of ['/', CASE_STUDY]) {
+    test(`${url} is readable and dark`, async ({ page }) => {
+      await page.goto(url)
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      const state = await page.locator('body').evaluate((body) => ({
+        background: getComputedStyle(body).backgroundColor,
+        hidden: [...body.querySelectorAll('main *')].filter((el) => {
+          const style = getComputedStyle(el)
+          return style.opacity === '0' || style.visibility === 'hidden'
+        }).length,
+      }))
+      expect(state).toEqual({ background: 'rgb(10, 10, 10)', hidden: 0 })
+    })
+  }
+})
+
+test.describe('keyboard and assistive technology', () => {
+  test('lets a keyboard user skip the nav', async ({ page, browserName }, testInfo) => {
+    test.skip(testInfo.project.name === 'mobile', 'no hardware keyboard on the phone profile')
+    expect(browserName).toBe('chromium')
+    await page.goto('/')
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('link', { name: en.nav.skip })).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(page.locator('#content')).toBeFocused()
+  })
+
+  for (const url of ['/', '/id', '/project', '/id/project', '/design', CASE_STUDY, `/id${CASE_STUDY}`]) {
+    test(`${url} has no serious accessibility violations`, async ({ page }) => {
+      await page.goto(url)
+      const { violations } = await new AxeBuilder({ page }).analyze()
+      expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([])
+    })
+  }
+})

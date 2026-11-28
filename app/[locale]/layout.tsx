@@ -5,6 +5,9 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import { fontVariables } from '@/app/fonts'
+import { Footer } from '@/components/site/footer'
+import { Nav } from '@/components/site/nav'
+import { SkipLink } from '@/components/site/skip-link'
 import { ThemeProvider } from '@/components/theme/theme-provider'
 import { routing } from '@/i18n/routing'
 import '../../styles/globals.css'
@@ -35,7 +38,14 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
     <html lang={locale} className={fontVariables} suppressHydrationWarning>
       <body>
         <ThemeProvider>
-          <NextIntlClientProvider>{children}</NextIntlClientProvider>
+          <NextIntlClientProvider>
+            <SkipLink />
+            <Nav />
+            <main id="content" tabIndex={-1} className="outline-none">
+              {children}
+            </main>
+            <Footer />
+          </NextIntlClientProvider>
         </ThemeProvider>
         <Analytics />
         <SpeedInsights />

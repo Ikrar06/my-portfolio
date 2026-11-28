@@ -24,5 +24,9 @@
   },
   "fallback": {
     "notice": "This case study isn't translated yet. You're reading the English version."
+  },
+  "pages": {
+    "projectIndex": "All work",
+    "designIndex": "Design archive"
   }
 }

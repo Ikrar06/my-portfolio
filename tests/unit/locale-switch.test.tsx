@@ -7,10 +7,11 @@ import id from '@/messages/id.json'
 import { LocaleSwitch } from '@/components/locale-switch'
 
 const nextPathname = vi.hoisted(() => ({ value: '/' }))
+const nextRouter = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }))
 
 vi.mock('next/navigation', () => ({
   usePathname: () => nextPathname.value,
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }),
+  useRouter: () => nextRouter,
   useParams: () => ({}),
   useSearchParams: () => new URLSearchParams(),
   redirect: vi.fn(),
@@ -37,7 +38,7 @@ describe('LocaleSwitch', () => {
 
   it('links an Indonesian page to its English twin', () => {
     const link = renderSwitch('id', '/id/project/x')
-    expect(link.getAttribute('href')).toMatch(/^(\/en)?\/project\/x$/)
+    expect(link).toHaveAttribute('href', '/en/project/x')
     expect(link).toHaveAttribute('hreflang', 'en')
   })
 
@@ -48,5 +49,19 @@ describe('LocaleSwitch', () => {
 
   it('marks its text as the target language', () => {
     expect(renderSwitch('id', '/id')).toHaveAttribute('lang', 'en')
+  })
+
+  it('links the English home page to /id without a trailing slash', () => {
+    expect(renderSwitch('en', '/')).toHaveAttribute('href', '/id')
+  })
+
+  it('links the Indonesian home page to /en without a trailing slash', () => {
+    expect(renderSwitch('id', '/id')).toHaveAttribute('href', '/en')
+  })
+
+  it('is a plain anchor, so the browser makes a full request', () => {
+    const link = renderSwitch('en', '/project/x')
+    expect(link.tagName).toBe('A')
+    expect(nextRouter.prefetch).not.toHaveBeenCalled()
   })
 })
