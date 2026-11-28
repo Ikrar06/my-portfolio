@@ -16,7 +16,7 @@ web
 
 The personal portfolio of Ikrar Gempur Tirani at ikrar.dev. It shows who he is, what he has shipped, and how he works, and it routes a visitor from one landing page to a detailed case study, the CV, or contact.
 
-Success: a recruiter for an AI role understands within 30 seconds that Ikrar builds production retrieval and LLM systems and ships the products around them, and takes one of three actions: opens a case study, downloads the CV, or writes to him.
+Success: a recruiter for an AI role understands within 30 seconds that Ikrar is an AI/ML engineer who takes work from data and training to a deployed product, and takes one of three actions: opens a case study, downloads the CV, or writes to him.
 
 ## Positioning
 
@@ -57,9 +57,9 @@ An AI engineer whose strongest field is NLP, and who covers the whole path from 
 
 ## Evidence on Hand
 
-- Portrait: `public/images/foto-ikrar.jpg`.
+- Portrait: none is published, by the owner's choice. `public/images/foto-ikrar.jpg` is an old file nothing on this branch references; whether to delete it is his call.
 - CV: `public/cv/Ikrar-Gempur-Tirani-CV.pdf` (outdated; the corrected source is `cv/Ikrar-Gempur-Tirani-CV.tex`).
-- 9 engineering case studies and 6 design case studies in `content/en/`, with covers under `public/images/` for most. Reports: `public/reports/`.
+- 16 engineering case studies and 6 design case studies in `content/en/`, with covers under `public/images/` for most. Reports: `public/reports/`.
 - Real figures, each tied to a project: 21.3M NYC 311 records mined; 86.67% accuracy on 10,686 financial headlines; 92.61% intent accuracy for the Puskesmas chatbot; 530 fake and 1,200 genuine reviews in the trust simulation; Instagram growth of 46% and 1M+ views as GDGoC Head of Creative Media.
 - Public repositories at github.com/Ikrar06, including Sulo (public product images in its repository), Smartfarm Tonasa (live demo), self-driving car RL, agent-hub, dehazing.
 - **Absent, do not fabricate:** screenshots for Cirebon Kuring Cafe and the ICONNET dashboard (the owner will send them); any screenshot of the Pokja AI assistant; testimonials; client logos; a load-test result (500 concurrent users is a target, not a result).

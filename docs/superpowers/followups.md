@@ -104,3 +104,16 @@ Minor findings a review raised and the build did not act on. Each is a candidate
 - Budget: the contact form brings zod into the client bundle; measure it against the 600 KB budget in phase 5.
 - Figures: in the narrow FIG. 03 the "lift 12.4" label's ground halo cuts a small notch in the blue link it names (the wide drawing has the same condition); moving the label a few units left clears it. Noted by the finish reviewer's verdict pass, which ended in "ship".
 - Copy: the Indonesian figure label was "Bulan rekor", a literal rendering the owner did not recognise; it is now "Rekor bulanan". All Indonesian copy needs a native read in phase 4.
+
+## Phase 2b: where the build departs from its own system (found while writing DESIGN.md)
+
+DESIGN.md records the build as it is. These are left for the phase 5 quality pass; none changes what a visitor can do.
+
+- `components/sheet/action.tsx` has `transition-colors duration-100`, the only eased motion in the build; the motion grammar is held steps.
+- The strongest link in FIG. 03 is drawn in `--accent` at 3px; text and thin strokes are meant to use `--accent-ink`.
+- FIG. 03's lines are anti-aliased (diagonals between nodes); only its nodes are crisp.
+- The theme toggle's icon is a round half-disc, unlike the pixel-grid mark, arrow and markers.
+- `text-[0.9375rem]` appears in fourteen places without a token of its own.
+- An invalid form field doubles its border with an inset `box-shadow`; it is a second pixel of border, not elevation.
+- The North Star line and the colour names in DESIGN.md come from the direction contract and have not been put to the owner.
+

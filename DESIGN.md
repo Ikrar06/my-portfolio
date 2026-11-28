@@ -1,0 +1,313 @@
+---
+name: Ikrar Gempur Tirani
+description: One engineer's drawing sheet. A framed field, a title block and numbered figures drawn in code.
+colors:
+  bg: "#0A0A0A"
+  surface: "#141414"
+  line: "#2A2A2A"
+  fg: "#EDEDEA"
+  muted: "#A3A39E"
+  subtle: "#8A8A85"
+  accent: "#2B59FF"
+  accent-ink: "#86A5FF"
+  on-accent: "#FFFFFF"
+  bg-light: "#F6F5F0"
+  surface-light: "#ECEBE5"
+  line-light: "#D5D4CD"
+  fg-light: "#0B0B0C"
+  muted-light: "#55554F"
+  subtle-light: "#64645E"
+  accent-light: "#2B59FF"
+  accent-ink-light: "#1D3FD6"
+  on-accent-light: "#FFFFFF"
+typography:
+  display:
+    fontFamily: "Geist Sans, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(2.5rem, 4.45vw, 4rem)"
+    fontWeight: 500
+    lineHeight: 0.98
+    letterSpacing: "-0.035em"
+  title:
+    fontFamily: "Geist Sans, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(1.75rem, 3.2vw, 2.75rem)"
+    fontWeight: 500
+    lineHeight: 1.08
+    letterSpacing: "-0.025em"
+  heading:
+    fontFamily: "Geist Sans, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1.375rem"
+    fontWeight: 500
+    lineHeight: 1.25
+    letterSpacing: "-0.015em"
+  lead:
+    fontFamily: "Geist Sans, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(1.0625rem, 1.3vw, 1.25rem)"
+    lineHeight: 1.5
+  body:
+    fontFamily: "Geist Sans, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1rem"
+    lineHeight: 1.6
+  data:
+    fontFamily: "Geist Mono, ui-monospace, SFMono-Regular, Menlo, monospace"
+    fontSize: "0.8125rem"
+    lineHeight: 1.4
+    letterSpacing: "0.02em"
+    fontFeature: "tnum"
+  label:
+    fontFamily: "Geist Mono, ui-monospace, SFMono-Regular, Menlo, monospace"
+    fontSize: "0.75rem"
+    fontWeight: 500
+    lineHeight: 1.3
+    letterSpacing: "0.06em"
+    fontFeature: "tnum"
+  figure:
+    fontFamily: "Geist Pixel Square, Geist Mono, ui-monospace, monospace"
+    fontSize: "0.75rem"
+    fontWeight: 500
+    lineHeight: 1
+    letterSpacing: "0.04em"
+    fontFeature: "tnum"
+rounded:
+  none: "0px"
+spacing:
+  gutter: "1.5rem"
+  gutter-wide: "2.5rem"
+  column-gap: "2.5rem"
+  section: "5rem"
+  section-wide: "7rem"
+  control: "2.75rem"
+components:
+  action-primary:
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.on-accent}"
+    typography: "{typography.label}"
+    rounded: "{rounded.none}"
+    padding: "0 1.25rem"
+    height: "{spacing.control}"
+  action-primary-hover:
+    backgroundColor: "{colors.fg}"
+    textColor: "{colors.bg}"
+  action-secondary:
+    backgroundColor: "transparent"
+    textColor: "{colors.fg}"
+    typography: "{typography.label}"
+    rounded: "{rounded.none}"
+    padding: "0 1.25rem"
+    height: "{spacing.control}"
+  action-secondary-hover:
+    backgroundColor: "{colors.fg}"
+    textColor: "{colors.bg}"
+  field:
+    backgroundColor: "transparent"
+    textColor: "{colors.fg}"
+    typography: "{typography.body}"
+    rounded: "{rounded.none}"
+    padding: "0.625rem 0.75rem"
+    height: "{spacing.control}"
+  work-row:
+    backgroundColor: "transparent"
+    textColor: "{colors.fg}"
+    rounded: "{rounded.none}"
+    padding: "1rem 0.75rem"
+  work-row-hover:
+    backgroundColor: "{colors.fg}"
+    textColor: "{colors.bg}"
+  title-block-cell:
+    backgroundColor: "transparent"
+    textColor: "{colors.fg}"
+    rounded: "{rounded.none}"
+    padding: "1rem"
+  marker-problem:
+    backgroundColor: "{colors.fg}"
+    textColor: "{colors.bg}"
+    rounded: "{rounded.none}"
+    size: "1rem"
+  marker-done:
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.on-accent}"
+    rounded: "{rounded.none}"
+    size: "1rem"
+  skip-link:
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.on-accent}"
+    rounded: "{rounded.none}"
+    padding: "0.75rem 1rem"
+---
+
+# Design System: Ikrar Gempur Tirani
+
+## Overview
+
+**Creative North Star: "One Engineer's Drawing Sheet"**
+
+The site is a single technical sheet for one person. The first viewport is a framed field with a registration tick at each corner, a statement set large on the left, a numbered figure on the right and a ruled title block along the bottom edge. Everything below continues the sheet: ruled rows, numbered figures beside the projects they describe, labels in small monospace capitals. It is ink on paper, and the dark theme is the same sheet inverted.
+
+The bitmap look is an accent, held to four places: figures drawn in code, the pixel face on figure numbers and the footer wordmark, the small square message markers, and the theme change. Tone in a figure comes from ordered 4x4 Bayer dot patterns in the ink colour, never from a dithered photograph. Motion follows one grammar: parts appear in held steps, like a display refreshing, and nothing eases.
+
+The density is that of a drawing sheet, not a dashboard: one column of sections inside an 80rem field, generous vertical space between sections, tight ruled rows inside them. Proof is never pulled out into its own band; every number sits beside the project that earned it.
+
+**Key Characteristics:**
+- A framed sheet with corner ticks and a title block opens the page.
+- Square corners, 1px hairline rules, flat surfaces.
+- Two themes of equal standing: ink on paper, and the same sheet inverted.
+- One blue, used as a fill.
+- Figures drawn in code at one unit per pixel, shaded with Bayer dots.
+- Held steps for every motion, all of it off under reduced motion.
+- Geist Sans for statements, Geist Mono for labels and data, Geist Pixel for figure numbers and the wordmark.
+
+## Colors
+
+Two neutral grounds, near black and warm paper, with one blue. Dark is the base in the stylesheet and `.light` on the root overrides it; neither is the lesser theme, and every pairing is tested for WCAG AA in both.
+
+### Primary
+- **Sheet Blue** (`accent`, same value in both themes): a fill only. The primary action, the model plate in FIG. 00, the "done" marker, the single accent pixel in the site mark, the small squares that mark the result in a figure, the skip link, the text selection and the caret.
+- **Blue Ink** (`accent-ink`, lighter on the dark ground, deeper on paper): the accent as text and thin strokes. The focus outline, the Model label in FIG. 00, the highlighted value inside a figure, a featured project name on hover, the email underline on hover.
+- **On Blue** (`on-accent`): text and glyphs on the blue fill.
+
+### Neutral
+- **Ground** (`bg`): the sheet. Near black in dark, warm paper in light.
+- **Raised Ground** (`surface`): a quiet second ground. Used for code blocks in long-form text and the submit button while it is sending.
+- **Hairline** (`line`): rules, the frame, cell borders, resting link underlines. Decorative.
+- **Ink** (`fg`): statements, values, strokes in figures, the inverted hover ground.
+- **Soft Ink** (`muted`): supporting sentences, captions, data lines.
+- **Faint Ink** (`subtle`): labels, the second tone of the hero statement, corner ticks, field borders, leader lines, the faint links in a figure.
+
+### Named Rules
+**The Fill And Ink Rule.** `accent` is never text and never a hairline. Anything written or thinly stroked in blue uses `accent-ink`, which changes per theme to keep its contrast.
+
+**The Decorative Line Rule.** `line` is exempt from contrast and carries no meaning alone. Anything a person must see to operate a control, a field border or a tick, uses `subtle` or stronger.
+
+**The Inversion Rule.** Emphasis by state is ink for paper: a hovered or focused row, and a hovered action, swap `fg` and `bg`. No tint, no third colour.
+
+## Typography
+
+**Display Font:** Geist Sans (with ui-sans-serif, system-ui, sans-serif)
+**Body Font:** Geist Sans
+**Label/Mono Font:** Geist Mono (with ui-monospace, SFMono-Regular, Menlo, monospace)
+**Accent Font:** Geist Pixel Square (falls back to Geist Mono)
+
+**Character:** Statements are tight, medium weight and large; data is small, monospaced and tabular. The pixel face appears in two places and nowhere else.
+
+### Hierarchy
+- **Display** (500, fluid up to 4rem, 0.98, -0.035em): the hero statement only. Set in two tones, `fg` then `subtle`, and balanced.
+- **Title** (500, fluid up to 2.75rem, 1.08, -0.025em): section headings and featured project names.
+- **Heading** (500, 1.375rem, 1.25, -0.015em): role titles, row names in the work list, the form legend.
+- **Lead** (regular, fluid up to 1.25rem, 1.5): the sentence under a statement and the first paragraph of a section. Kept to 46 to 52ch.
+- **Body** (regular, 1rem, 1.6): running text, in `muted` for supporting copy and `fg` for the fact that matters. Kept to 52 to 58ch.
+- **Data** (regular, 0.8125rem, 0.02em, Geist Mono, sentence case): dates, kinds, captions, addresses, the language switch.
+- **Label** (500, 0.75rem, 0.06em, Geist Mono, uppercase): the term above a value in the title block and definition lists, and the text of an action.
+- **Figure** (500, 0.75rem, 0.04em, Geist Pixel Square): figure numbers ("FIG. 02") and the step numbers inside FIG. 01.
+
+Two sizes sit outside the tokens. A compact body size (0.9375rem) is used for navigation, the footer, title-block values, field labels and notices. Text inside a drawing is Geist Mono at 11px or 13px in drawing units. The footer wordmark and the contact email are sized from their container, not from the scale.
+
+### Named Rules
+**The Three Faces Rule.** Geist Sans states, Geist Mono labels and measures, Geist Pixel numbers the figures and signs the footer. The pixel face is never used for a heading, a sentence or a control.
+
+**The Bare Heading Rule.** A heading stands alone: no label above it, no section number beside it. Uppercase mono labels belong to values, not to headings.
+
+**The Four Rem Rule.** No statement is set larger than the display size. The footer wordmark, which fills its field in the pixel face, is the one mark that is larger, and it is a signature, not a heading.
+
+## Layout
+
+One centred field, 80rem at most, with a 1.5rem gutter that becomes 2.5rem from 48rem up. Sections stack in one column, each opened by its heading over a hairline, with 5rem above it (7rem from 48rem up).
+
+From 64rem up a section's content sits on twelve columns with a 2.5rem gap. A figure takes seven and its text five; a role row is three, four, five; about is six and six; contact is seven and five. Below 64rem everything is one column in reading order. The hero is the exception: the statement takes the free width and FIG. 00 keeps its own drawn width beside it.
+
+Rows are ruled, not boxed: a hairline above each, 1rem to 2rem of padding, baseline-aligned columns. The work list is one line of name, kind, fact, year and arrow from 64rem up, and name with year, then kind, then fact below it. The title block is five cells across from 64rem up and two across below, with a rule between every pair of cells.
+
+Every control is at least 2.75rem tall. Breakpoints in use: 40rem, 48rem, 64rem. The layout is checked down to 360px.
+
+## Elevation & Depth
+
+Flat. There are no shadows, no gradients, no blur, no translucency and no glow. Nothing floats above the sheet. Depth is said three ways only: a hairline rule between things, a second ground (`surface`) for the rare inset, and the Bayer dot density of a face in a figure, lighter on top and denser below.
+
+### Named Rules
+**The Flat Sheet Rule.** A surface is separated by a rule or by tone, never lifted. If something seems to need a shadow, it needs a rule.
+
+## Shapes
+
+Every corner is square (0px): actions, fields, frames, figure fields, markers, the site mark. Borders are 1px hairlines on all sides or on one edge as a rule between rows; a rule is never thickened into a coloured stripe on one side of a block.
+
+The recurring forms are the frame (a hairline rectangle with an 8px open square tick centred on each corner), the ruled cell, and the pixel square: 8px squares as step indicators in figures, 12px and 32px accent squares as the highlighted part, a 16px square for a marker. Glyphs that belong to the system, the arrow, the mark and the marker signs, are drawn on a pixel grid with aliased edges.
+
+## Components
+
+### Actions
+Flat, square, labelled in mono capitals. They read as stamped, not pressed.
+- **Shape:** square corners (0px), 1px border, at least 2.75rem tall, 1.25rem side padding.
+- **Primary:** blue fill and blue border with white label text. One per group; in the hero it is "View work".
+- **Secondary:** transparent with an ink border and ink text.
+- **Hover:** both invert to an ink ground with ground-coloured text.
+- **Focus:** a 2px `accent-ink` outline, offset 2px, as on every focusable thing.
+- **Sending:** the submit button drops to `surface` with a `line` border and `muted` text.
+
+### Text Links
+An ink-coloured word with a hairline underline in `line`, offset 0.3em, that darkens to `fg` on hover. Inside a 2.75rem tall target. A link that leads into a case study ends with the pixel arrow.
+
+### Frame And Title Block
+- **Frame:** a 1px `line` border with a registration tick at each corner: an 8px square, 1px `subtle` border, filled with the ground so it interrupts the frame.
+- **Title block:** a ruled row of cells along the frame's bottom edge. Each cell is a mono uppercase label in `subtle` over a compact value in `fg`.
+
+### Rows
+- **Work row:** the whole row is the link. At rest, name in heading size, the rest in `muted`. On hover or focus the row inverts, ink for paper, with no transition.
+- **Role row:** period in mono data, title with organisation, then a summary. Not interactive as a whole.
+- **Definition row:** a mono uppercase term in `subtle` beside or above its value, ruled above and below.
+
+### Inputs / Fields
+- **Style:** transparent ground, 1px `subtle` border, square, body text, label above in compact medium weight.
+- **Focus:** the shared 2px `accent-ink` outline.
+- **Error:** the border becomes `fg` and doubles to 2px inward; the message sits below with a "problem" marker. Colour alone never carries the error.
+
+### Markers
+A 16px square with a sign drawn in 2-unit pixels, placed before a message. "Problem" is an ink square with an exclamation mark in the ground colour; "done" is a blue square with a white tick. The words beside it carry the meaning; the marker is hidden from assistive technology. This is the only way a message is marked.
+
+### Navigation
+A single ruled bar: the site mark and name on the left, three section links in `muted` that turn `fg` on hover, then the language switch and the theme switch in mono data. Below 40rem the section links move to their own ruled line under the name. Focus outlines sit inside the bar.
+
+### Figures
+The signature component. A figure is a drawing, then a caption line: its number in the pixel face, then a mono caption in `muted`.
+- **Drawn in code.** SVG or ruled HTML at one drawing unit per screen pixel. Drawings made of horizontals and verticals are aliased; a drawing with diagonals keeps aliased nodes on anti-aliased lines.
+- **Tone.** 4x4 Bayer dot patterns, 2px dots, in the ink colour, at a density of n sixteenths. No opacity, no gradient, no raster.
+- **Field.** A drawn figure sits centred in a 1px `line` field that spans its column.
+- **Two layouts.** Each drawn figure has a wide drawing (576 units) and a narrow one (304 units, for a 360px phone); CSS shows the one that fits. FIG. 00 is a single 320 by 500 drawing that scales down, with its labels on leader lines from 40rem up and in a ruled list below it on a phone. FIG. 01 is a column of ruled cells and reflows as text.
+- **Accent.** At most one blue part per figure, the thing the figure is about.
+- **Motion.** Parts marked with a step appear at that step, 110ms apart, with no fade. A figure plays once when 35% of it has scrolled into view, and replays when its entry is hovered or a link in it is focused. A figure already on screen at load, and every figure without JavaScript, is simply complete. FIG. 00 rests closed on a wide screen with a hovering pointer and opens in six held steps over 420ms on hover or focus, its labels arriving when it has opened; on a touch screen or a narrow window it is shown open.
+
+### Theme Change
+The new theme wipes in over the old through eight Bayer steps in 320ms, held, on a 6rem tile, so the page changes in the same ordered pattern the figures are shaded with. Where the browser has no view transitions the theme changes at once.
+
+### Footer Wordmark
+The name in Geist Pixel Square capitals, sized to fill the field: three stacked words below 40rem, one line above. Decorative; the name is given as text beside it.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** treat both themes as the design. Check every new surface in dark and light, in English and Indonesian.
+- **Do** use `accent` (#2B59FF) as a fill and `accent-ink` for any blue text or thin stroke.
+- **Do** draw anything a person needs to operate a control in `subtle` or stronger; keep `line` for rules and decoration.
+- **Do** keep every corner square and every rule 1px.
+- **Do** separate with a hairline or a change of ground, and show state by inverting ink and paper.
+- **Do** draw figures in code at one unit per pixel, shade them with 4x4 Bayer dots in the ink colour, and give a drawn figure a 576-unit and a 304-unit layout.
+- **Do** number every figure in the pixel face and caption it in mono.
+- **Do** move in held steps: `steps()` or zero-duration changes on a delay, 110ms per step in a figure.
+- **Do** make every moving thing complete and still under `prefers-reduced-motion`, and complete without JavaScript.
+- **Do** mark a message with the pixel-square marker and say the meaning in words beside it.
+- **Do** keep targets at least 2.75rem tall and the focus outline visible: 2px `accent-ink`, offset 2px.
+- **Do** write in the first person, plainly and specifically, with each number beside the project that earned it.
+- **Do** keep the hero hook plain: "Building AI that works outside the notebook. From data and training to deployment."
+
+### Don't:
+- **Don't** use shadows, gradients, glass, blur or glow.
+- **Don't** round a corner.
+- **Don't** put a coloured stripe down one side of a block or a message.
+- **Don't** publish a photograph of the owner, and don't dither a raster image; the bitmap look comes from drawing, not from filtering.
+- **Don't** ease, fade, drift or bounce anything.
+- **Don't** set text in `accent`, or draw a hairline in it.
+- **Don't** put a label above a heading, number the sections, or build tiles of big numbers.
+- **Don't** set a statement larger than 4rem.
+- **Don't** use Geist Pixel for anything but figure numbers and the footer wordmark.
+- **Don't** spread the bitmap look beyond figures, pixel-face labels, markers and the theme change.
+- **Don't** add a second accent colour.
+- **Don't** name a single field in the hero hook, add a joke to it, or present the owner as a RAG engineer only.
+- **Don't** write the product name "UniAI"; say "the RAG assistant at Pokja AI, LTDKA Universitas Hasanuddin".
+- **Don't** fake a screenshot, a testimonial or a result; a target is called a target.

@@ -1,0 +1,586 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-28T13:45:28+00:00",
+  "title": "Design System: Ikrar Gempur Tirani",
+  "extensions": {
+    "colorMeta": {
+      "bg": {
+        "role": "neutral",
+        "displayName": "Ground (dark theme)",
+        "canonical": "#0A0A0A",
+        "oklch": "oklch(14.5% 0.000 90)",
+        "theme": "dark",
+        "cssVariable": "--bg",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Raised Ground (dark theme)",
+        "canonical": "#141414",
+        "oklch": "oklch(19.1% 0.000 90)",
+        "theme": "dark",
+        "cssVariable": "--surface",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline (dark theme)",
+        "canonical": "#2A2A2A",
+        "oklch": "oklch(28.5% 0.000 90)",
+        "theme": "dark",
+        "cssVariable": "--line",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "fg": {
+        "role": "neutral",
+        "displayName": "Ink (dark theme)",
+        "canonical": "#EDEDEA",
+        "oklch": "oklch(94.5% 0.004 106)",
+        "theme": "dark",
+        "cssVariable": "--fg",
+        "tonalRamp": [
+          "oklch(15% 0.002 106)",
+          "oklch(26% 0.003 106)",
+          "oklch(38% 0.003 106)",
+          "oklch(49% 0.004 106)",
+          "oklch(61% 0.004 106)",
+          "oklch(72% 0.003 106)",
+          "oklch(84% 0.003 106)",
+          "oklch(95% 0.002 106)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Soft Ink (dark theme)",
+        "canonical": "#A3A39E",
+        "oklch": "oklch(71.4% 0.007 107)",
+        "theme": "dark",
+        "cssVariable": "--muted",
+        "tonalRamp": [
+          "oklch(15% 0.004 107)",
+          "oklch(26% 0.005 107)",
+          "oklch(38% 0.006 107)",
+          "oklch(49% 0.007 107)",
+          "oklch(61% 0.007 107)",
+          "oklch(72% 0.006 107)",
+          "oklch(84% 0.005 107)",
+          "oklch(95% 0.004 107)"
+        ]
+      },
+      "subtle": {
+        "role": "neutral",
+        "displayName": "Faint Ink (dark theme)",
+        "canonical": "#8A8A85",
+        "oklch": "oklch(63.2% 0.007 107)",
+        "theme": "dark",
+        "cssVariable": "--subtle",
+        "tonalRamp": [
+          "oklch(15% 0.004 107)",
+          "oklch(26% 0.005 107)",
+          "oklch(38% 0.006 107)",
+          "oklch(49% 0.007 107)",
+          "oklch(61% 0.007 107)",
+          "oklch(72% 0.006 107)",
+          "oklch(84% 0.005 107)",
+          "oklch(95% 0.004 107)"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Sheet Blue (dark theme)",
+        "canonical": "#2B59FF",
+        "oklch": "oklch(54.7% 0.250 266)",
+        "theme": "dark",
+        "cssVariable": "--accent",
+        "tonalRamp": [
+          "oklch(15% 0.141 266)",
+          "oklch(26% 0.172 266)",
+          "oklch(38% 0.203 266)",
+          "oklch(49% 0.234 266)",
+          "oklch(61% 0.234 266)",
+          "oklch(72% 0.203 266)",
+          "oklch(84% 0.172 266)",
+          "oklch(95% 0.141 266)"
+        ]
+      },
+      "accent-ink": {
+        "role": "primary",
+        "displayName": "Blue Ink (dark theme)",
+        "canonical": "#86A5FF",
+        "oklch": "oklch(73.6% 0.135 269)",
+        "theme": "dark",
+        "cssVariable": "--accent-ink",
+        "tonalRamp": [
+          "oklch(15% 0.076 269)",
+          "oklch(26% 0.093 269)",
+          "oklch(38% 0.110 269)",
+          "oklch(49% 0.127 269)",
+          "oklch(61% 0.127 269)",
+          "oklch(72% 0.110 269)",
+          "oklch(84% 0.093 269)",
+          "oklch(95% 0.076 269)"
+        ]
+      },
+      "on-accent": {
+        "role": "primary",
+        "displayName": "On Blue (dark theme)",
+        "canonical": "#FFFFFF",
+        "oklch": "oklch(100.0% 0.000 90)",
+        "theme": "dark",
+        "cssVariable": "--on-accent",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "bg-light": {
+        "role": "neutral",
+        "displayName": "Ground (light theme)",
+        "canonical": "#F6F5F0",
+        "oklch": "oklch(97.0% 0.007 97)",
+        "theme": "light",
+        "cssVariable": "--bg",
+        "tonalRamp": [
+          "oklch(15% 0.004 97)",
+          "oklch(26% 0.005 97)",
+          "oklch(38% 0.005 97)",
+          "oklch(49% 0.006 97)",
+          "oklch(61% 0.006 97)",
+          "oklch(72% 0.005 97)",
+          "oklch(84% 0.005 97)",
+          "oklch(95% 0.004 97)"
+        ]
+      },
+      "surface-light": {
+        "role": "neutral",
+        "displayName": "Raised Ground (light theme)",
+        "canonical": "#ECEBE5",
+        "oklch": "oklch(93.9% 0.008 99)",
+        "theme": "light",
+        "cssVariable": "--surface",
+        "tonalRamp": [
+          "oklch(15% 0.005 99)",
+          "oklch(26% 0.006 99)",
+          "oklch(38% 0.007 99)",
+          "oklch(49% 0.008 99)",
+          "oklch(61% 0.008 99)",
+          "oklch(72% 0.007 99)",
+          "oklch(84% 0.006 99)",
+          "oklch(95% 0.005 99)"
+        ]
+      },
+      "line-light": {
+        "role": "neutral",
+        "displayName": "Hairline (light theme)",
+        "canonical": "#D5D4CD",
+        "oklch": "oklch(86.9% 0.010 100)",
+        "theme": "light",
+        "cssVariable": "--line",
+        "tonalRamp": [
+          "oklch(15% 0.005 100)",
+          "oklch(26% 0.007 100)",
+          "oklch(38% 0.008 100)",
+          "oklch(49% 0.009 100)",
+          "oklch(61% 0.009 100)",
+          "oklch(72% 0.008 100)",
+          "oklch(84% 0.007 100)",
+          "oklch(95% 0.005 100)"
+        ]
+      },
+      "fg-light": {
+        "role": "neutral",
+        "displayName": "Ink (light theme)",
+        "canonical": "#0B0B0C",
+        "oklch": "oklch(15.0% 0.002 286)",
+        "theme": "light",
+        "cssVariable": "--fg",
+        "tonalRamp": [
+          "oklch(15% 0.001 286)",
+          "oklch(26% 0.001 286)",
+          "oklch(38% 0.002 286)",
+          "oklch(49% 0.002 286)",
+          "oklch(61% 0.002 286)",
+          "oklch(72% 0.002 286)",
+          "oklch(84% 0.001 286)",
+          "oklch(95% 0.001 286)"
+        ]
+      },
+      "muted-light": {
+        "role": "neutral",
+        "displayName": "Soft Ink (light theme)",
+        "canonical": "#55554F",
+        "oklch": "oklch(44.8% 0.010 107)",
+        "theme": "light",
+        "cssVariable": "--muted",
+        "tonalRamp": [
+          "oklch(15% 0.005 107)",
+          "oklch(26% 0.007 107)",
+          "oklch(38% 0.008 107)",
+          "oklch(49% 0.009 107)",
+          "oklch(61% 0.009 107)",
+          "oklch(72% 0.008 107)",
+          "oklch(84% 0.007 107)",
+          "oklch(95% 0.005 107)"
+        ]
+      },
+      "subtle-light": {
+        "role": "neutral",
+        "displayName": "Faint Ink (light theme)",
+        "canonical": "#64645E",
+        "oklch": "oklch(50.1% 0.009 107)",
+        "theme": "light",
+        "cssVariable": "--subtle",
+        "tonalRamp": [
+          "oklch(15% 0.005 107)",
+          "oklch(26% 0.006 107)",
+          "oklch(38% 0.008 107)",
+          "oklch(49% 0.009 107)",
+          "oklch(61% 0.009 107)",
+          "oklch(72% 0.008 107)",
+          "oklch(84% 0.006 107)",
+          "oklch(95% 0.005 107)"
+        ]
+      },
+      "accent-light": {
+        "role": "primary",
+        "displayName": "Sheet Blue (light theme)",
+        "canonical": "#2B59FF",
+        "oklch": "oklch(54.7% 0.250 266)",
+        "theme": "light",
+        "cssVariable": "--accent",
+        "tonalRamp": [
+          "oklch(15% 0.141 266)",
+          "oklch(26% 0.172 266)",
+          "oklch(38% 0.203 266)",
+          "oklch(49% 0.234 266)",
+          "oklch(61% 0.234 266)",
+          "oklch(72% 0.203 266)",
+          "oklch(84% 0.172 266)",
+          "oklch(95% 0.141 266)"
+        ]
+      },
+      "accent-ink-light": {
+        "role": "primary",
+        "displayName": "Blue Ink (light theme)",
+        "canonical": "#1D3FD6",
+        "oklch": "oklch(46.1% 0.231 266)",
+        "theme": "light",
+        "cssVariable": "--accent-ink",
+        "tonalRamp": [
+          "oklch(15% 0.130 266)",
+          "oklch(26% 0.159 266)",
+          "oklch(38% 0.188 266)",
+          "oklch(49% 0.217 266)",
+          "oklch(61% 0.217 266)",
+          "oklch(72% 0.188 266)",
+          "oklch(84% 0.159 266)",
+          "oklch(95% 0.130 266)"
+        ]
+      },
+      "on-accent-light": {
+        "role": "primary",
+        "displayName": "On Blue (light theme)",
+        "canonical": "#FFFFFF",
+        "oklch": "oklch(100.0% 0.000 90)",
+        "theme": "light",
+        "cssVariable": "--on-accent",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The hero statement only, in two tones."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section headings and featured project names."
+      },
+      "heading": {
+        "displayName": "Heading",
+        "purpose": "Role titles, work-row names, the form legend."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "The sentence under a statement and a section's first paragraph."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text, 52 to 58ch."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "Geist Mono, sentence case: dates, kinds, captions, addresses."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Geist Mono uppercase: the term above a value, and the text of an action."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Geist Pixel Square: figure numbers and step numbers inside a figure."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "figure-step",
+        "value": "opacity 0s linear calc(var(--step) * 110ms)",
+        "purpose": "A part of a drawn figure appears at its step, 110ms apart, with no fade. Plays once at 35% in view; replays on hover or focus of the entry."
+      },
+      {
+        "name": "hero-open",
+        "value": "transform 420ms steps(6, end)",
+        "purpose": "The plates of FIG. 00 come apart in six held steps on hover or focus (wide screens with a hovering pointer); labels appear after 420ms."
+      },
+      {
+        "name": "theme-wipe",
+        "value": "pixel-wipe 320ms step-end both",
+        "purpose": "The new theme wipes in through eight 4x4 Bayer mask steps on a 6rem tile."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "@media (prefers-reduced-motion: reduce)",
+        "purpose": "All of the above is off: figures are complete, FIG. 00 changes at once, the theme changes with no transition."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "40rem"
+      },
+      {
+        "name": "md",
+        "value": "48rem"
+      },
+      {
+        "name": "lg",
+        "value": "64rem"
+      }
+    ],
+    "themes": {
+      "base": "dark",
+      "override": ".light on <html>",
+      "note": "Two themes of equal standing. Unsuffixed colour tokens are the dark values; -light tokens are the values of the same CSS variable under .light."
+    },
+    "figures": {
+      "unit": "1 drawing unit per screen pixel",
+      "wideWidth": 576,
+      "narrowWidth": 304,
+      "dot": "2px",
+      "tone": "4x4 Bayer matrix, density n/16",
+      "bayer": [
+        0,
+        8,
+        2,
+        10,
+        12,
+        4,
+        14,
+        6,
+        3,
+        11,
+        1,
+        9,
+        15,
+        7,
+        13,
+        5
+      ]
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Action",
+      "kind": "button",
+      "refersTo": "action-primary",
+      "description": "The one blue fill in a group of actions; inverts to ink on hover.",
+      "html": "<a href=\"#\" class=\"ds-action-primary\">View work</a>",
+      "css": ".ds-action-primary { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: 0.5rem; padding: 0 1.25rem; border: 1px solid; border-radius: 0; font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.75rem; font-weight: 500; line-height: 1.3; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; cursor: pointer; border-color: var(--accent); background: var(--accent); color: var(--on-accent); } .ds-action-primary:hover { border-color: var(--fg); background: var(--fg); color: var(--bg); } .ds-action-primary:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Action",
+      "kind": "button",
+      "refersTo": "action-secondary",
+      "description": "An ink outline beside the primary action, or alone at the end of a section.",
+      "html": "<a href=\"#\" class=\"ds-action-secondary\">Download CV (PDF)</a>",
+      "css": ".ds-action-secondary { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: 0.5rem; padding: 0 1.25rem; border: 1px solid; border-radius: 0; font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.75rem; font-weight: 500; line-height: 1.3; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; cursor: pointer; border-color: var(--fg); background: transparent; color: var(--fg); } .ds-action-secondary:hover { background: var(--fg); color: var(--bg); } .ds-action-secondary:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }"
+    },
+    {
+      "name": "Field With Error",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "A square field with its label above; an error doubles the border in ink and adds a marked message.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-field-label\" for=\"ds-name\">Your name</label><input id=\"ds-name\" class=\"ds-field-control\" type=\"text\" aria-invalid=\"true\"><p class=\"ds-notice\"><svg class=\"ds-marker ds-marker-problem\" viewBox=\"0 0 16 16\" aria-hidden=\"true\" shape-rendering=\"crispEdges\"><rect x=\"7\" y=\"3\" width=\"2\" height=\"6\"/><rect x=\"7\" y=\"11\" width=\"2\" height=\"2\"/></svg><span>Enter your name, at least 2 characters.</span></p></div>",
+      "css": ".ds-field { font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif; color: var(--fg); max-width: 22rem; } .ds-field-label { display: block; font-size: 0.9375rem; font-weight: 500; } .ds-field-control { display: block; width: 100%; min-height: 2.75rem; margin-top: 0.5rem; padding: 0.625rem 0.75rem; border: 1px solid var(--subtle); border-radius: 0; background: transparent; color: var(--fg); font: inherit; font-size: 1rem; } .ds-field-control[aria-invalid='true'] { border-color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); } .ds-field-control:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; } .ds-notice { display: flex; align-items: flex-start; gap: 0.5rem; margin: 0.5rem 0 0; font-size: 0.9375rem; } .ds-marker { width: 1rem; height: 1rem; flex-shrink: 0; margin-top: 0.2em; } .ds-marker-problem { background: var(--fg); fill: var(--bg); }"
+    },
+    {
+      "name": "Markers",
+      "kind": "custom",
+      "refersTo": "marker-done",
+      "description": "The pixel square that marks a message as a problem or as done; the words carry the meaning.",
+      "html": "<p class=\"ds-msg\"><svg class=\"ds-mk ds-mk-problem\" viewBox=\"0 0 16 16\" aria-hidden=\"true\" shape-rendering=\"crispEdges\"><rect x=\"7\" y=\"3\" width=\"2\" height=\"6\"/><rect x=\"7\" y=\"11\" width=\"2\" height=\"2\"/></svg><span>The form could not send your message.</span></p><p class=\"ds-msg\"><svg class=\"ds-mk ds-mk-done\" viewBox=\"0 0 16 16\" aria-hidden=\"true\" shape-rendering=\"crispEdges\"><rect x=\"3\" y=\"8\" width=\"2\" height=\"2\"/><rect x=\"5\" y=\"10\" width=\"2\" height=\"2\"/><rect x=\"7\" y=\"8\" width=\"2\" height=\"2\"/><rect x=\"9\" y=\"6\" width=\"2\" height=\"2\"/><rect x=\"11\" y=\"4\" width=\"2\" height=\"2\"/></svg><span>Message sent.</span></p>",
+      "css": ".ds-msg { display: flex; align-items: flex-start; gap: 0.5rem; margin: 0 0 0.75rem; font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif; font-size: 0.9375rem; color: var(--fg); } .ds-mk { width: 1rem; height: 1rem; flex-shrink: 0; margin-top: 0.2em; } .ds-mk-problem { background: var(--fg); fill: var(--bg); } .ds-mk-done { background: var(--accent); fill: var(--on-accent); }"
+    },
+    {
+      "name": "Frame And Title Block",
+      "kind": "card",
+      "refersTo": "title-block-cell",
+      "description": "The sheet: a hairline frame with a registration tick at each corner and ruled cells along its bottom edge.",
+      "html": "<div class=\"ds-frame\"><span class=\"ds-tick ds-tick-tl\"></span><span class=\"ds-tick ds-tick-tr\"></span><span class=\"ds-tick ds-tick-bl\"></span><span class=\"ds-tick ds-tick-br\"></span><p class=\"ds-frame-statement\">Building AI that works outside the notebook.</p><dl class=\"ds-title-block\"><div><dt>Role</dt><dd>AI Engineer</dd></div><div><dt>Based in</dt><dd>Makassar, Indonesia</dd></div></dl></div>",
+      "css": ".ds-frame { position: relative; border: 1px solid var(--line); color: var(--fg); font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif; } .ds-tick { position: absolute; width: 0.5rem; height: 0.5rem; border: 1px solid var(--subtle); background: var(--bg); } .ds-tick-tl { top: 0; left: 0; translate: -50% -50%; } .ds-tick-tr { top: 0; right: 0; translate: 50% -50%; } .ds-tick-bl { bottom: 0; left: 0; translate: -50% 50%; } .ds-tick-br { bottom: 0; right: 0; translate: 50% 50%; } .ds-frame-statement { margin: 0; padding: 1.75rem 1.25rem 1.25rem; font-size: 1.75rem; font-weight: 500; line-height: 1.08; letter-spacing: -0.025em; } .ds-title-block { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; border-top: 1px solid var(--line); } .ds-title-block > div { padding: 1rem 1.25rem; } .ds-title-block > div + div { border-left: 1px solid var(--line); } .ds-title-block dt { font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.75rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--subtle); } .ds-title-block dd { margin: 0.375rem 0 0; font-size: 0.9375rem; line-height: 1.375; }"
+    },
+    {
+      "name": "Work Row",
+      "kind": "custom",
+      "refersTo": "work-row",
+      "description": "One line of the indexed work list; the whole row is the link and inverts, ink for paper, on hover or focus.",
+      "html": "<a href=\"#\" class=\"ds-work-row\"><span class=\"ds-work-row-name\">Smartfarm Tonasa</span><span class=\"ds-work-row-kind\">IoT and ML · greenhouse</span><span class=\"ds-work-row-year\">2026</span><svg viewBox=\"0 0 12 12\" aria-hidden=\"true\" shape-rendering=\"crispEdges\" class=\"ds-arrow\"><path d=\"M0 5h8V3h1v1h1v1h1v2h-1v1H9v1H8V7H0z\"/></svg></a>",
+      "css": ".ds-work-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 3rem 1rem; align-items: baseline; gap: 0.25rem 1.5rem; padding: 1rem 0.75rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--fg); text-decoration: none; font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif; } .ds-work-row-name { font-size: 1.375rem; font-weight: 500; line-height: 1.25; letter-spacing: -0.015em; } .ds-work-row-kind, .ds-work-row-year { font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8125rem; letter-spacing: 0.02em; color: var(--muted); font-variant-numeric: tabular-nums; } .ds-arrow { width: 0.75rem; height: 0.75rem; fill: currentColor; } .ds-work-row:hover, .ds-work-row:focus-visible { background: var(--fg); color: var(--bg); } .ds-work-row:hover .ds-work-row-kind, .ds-work-row:hover .ds-work-row-year, .ds-work-row:focus-visible .ds-work-row-kind, .ds-work-row:focus-visible .ds-work-row-year { color: var(--bg); } .ds-work-row:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Link",
+      "kind": "custom",
+      "description": "An ink word on a hairline underline that darkens on hover; a way into a case study ends with the pixel arrow.",
+      "html": "<a href=\"#\" class=\"ds-link\">Read the case study <svg viewBox=\"0 0 12 12\" aria-hidden=\"true\" shape-rendering=\"crispEdges\" class=\"ds-arrow\"><path d=\"M0 5h8V3h1v1h1v1h1v2h-1v1H9v1H8V7H0z\"/></svg></a>",
+      "css": ".ds-link { display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.5rem; color: var(--fg); font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif; font-size: 1rem; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 0.3em; } .ds-link:hover { text-decoration-color: var(--fg); } .ds-link:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; } .ds-arrow { width: 0.75rem; height: 0.75rem; fill: currentColor; }"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "description": "A ruled bar: the pixel mark and name, section links in soft ink, then language and theme in mono.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\" class=\"ds-nav-home\"><svg viewBox=\"0 0 16 16\" aria-hidden=\"true\" shape-rendering=\"crispEdges\" class=\"ds-nav-mark\"><rect width=\"16\" height=\"16\" fill=\"var(--fg)\"/><path d=\"M4 3h8v2h-3v6h3v2H4v-2h3V5H4z\" fill=\"var(--bg)\"/><rect x=\"12\" y=\"1\" width=\"3\" height=\"3\" fill=\"var(--accent)\"/></svg>Ikrar Gempur Tirani</a><a href=\"#\" class=\"ds-nav-link\">Work</a><a href=\"#\" class=\"ds-nav-link\">About</a><a href=\"#\" class=\"ds-nav-link\">Contact</a><a href=\"#\" class=\"ds-nav-locale\">ID</a></nav>",
+      "css": ".ds-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem; border-bottom: 1px solid var(--line); font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif; font-size: 0.9375rem; } .ds-nav a { display: inline-flex; min-height: 2.75rem; align-items: center; text-decoration: none; } .ds-nav-home { gap: 0.75rem; margin-right: auto; font-weight: 500; color: var(--fg); } .ds-nav-mark { width: 1.25rem; height: 1.25rem; } .ds-nav-link { padding: 0 1rem; color: var(--muted); } .ds-nav-locale { min-width: 2.75rem; justify-content: center; color: var(--muted); font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8125rem; letter-spacing: 0.02em; } .ds-nav-link:hover, .ds-nav-locale:hover { color: var(--fg); } .ds-nav a:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; }"
+    },
+    {
+      "name": "Figure",
+      "kind": "custom",
+      "description": "A drawing in a hairline field, shaded with 4x4 Bayer dots, with one blue part, numbered in the pixel face and captioned in mono.",
+      "html": "<figure class=\"ds-figure\"><div class=\"ds-figure-field\"><svg width=\"160\" height=\"96\" viewBox=\"0 0 160 96\" shape-rendering=\"crispEdges\" role=\"img\" aria-label=\"A shaded core with one accent square\"><defs><pattern id=\"ds-dots\" width=\"8\" height=\"8\" patternUnits=\"userSpaceOnUse\"><rect x=\"0\" y=\"0\" width=\"2\" height=\"2\" fill=\"var(--fg)\"/><rect x=\"4\" y=\"0\" width=\"2\" height=\"2\" fill=\"var(--fg)\"/><rect x=\"2\" y=\"2\" width=\"2\" height=\"2\" fill=\"var(--fg)\"/><rect x=\"6\" y=\"2\" width=\"2\" height=\"2\" fill=\"var(--fg)\"/><rect x=\"0\" y=\"4\" width=\"2\" height=\"2\" fill=\"var(--fg)\"/><rect x=\"4\" y=\"4\" width=\"2\" height=\"2\" fill=\"var(--fg)\"/><rect x=\"2\" y=\"6\" width=\"2\" height=\"2\" fill=\"var(--fg)\"/><rect x=\"6\" y=\"6\" width=\"2\" height=\"2\" fill=\"var(--fg)\"/></pattern></defs><rect x=\"40.5\" y=\"8.5\" width=\"80\" height=\"80\" fill=\"var(--bg)\" stroke=\"var(--fg)\"/><rect x=\"40\" y=\"8\" width=\"80\" height=\"80\" fill=\"url(#ds-dots)\"/><rect x=\"64\" y=\"32\" width=\"32\" height=\"32\" fill=\"var(--accent)\"/></svg></div><figcaption class=\"ds-figure-caption\"><span class=\"ds-figure-number\">FIG. 02</span><span class=\"ds-figure-text\">One core, three apps</span></figcaption></figure>",
+      "css": ".ds-figure { margin: 0; } .ds-figure-field { display: flex; justify-content: center; border: 1px solid var(--line); padding: 1rem 0; } .ds-figure-caption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; margin-top: 0.75rem; } .ds-figure-number { font-family: var(--font-geist-pixel-square), var(--font-geist-mono), ui-monospace, monospace; font-size: 0.75rem; font-weight: 500; line-height: 1; letter-spacing: 0.04em; color: var(--fg); } .ds-figure-text { font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8125rem; letter-spacing: 0.02em; color: var(--muted); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "One Engineer's Drawing Sheet",
+    "overview": "The site is a single technical sheet for one person. The first viewport is a framed field with a registration tick at each corner, a statement set large on the left, a numbered figure on the right and a ruled title block along the bottom edge. Everything below continues the sheet: ruled rows, numbered figures beside the projects they describe, labels in small monospace capitals. It is ink on paper, and the dark theme is the same sheet inverted.\n\nThe bitmap look is an accent, held to four places: figures drawn in code, the pixel face on figure numbers and the footer wordmark, the small square message markers, and the theme change. Tone in a figure comes from ordered 4x4 Bayer dot patterns in the ink colour, never from a dithered photograph. Motion follows one grammar: parts appear in held steps, like a display refreshing, and nothing eases.\n\nThe density is that of a drawing sheet, not a dashboard: one column of sections inside an 80rem field, generous vertical space between sections, tight ruled rows inside them. Proof is never pulled out into its own band; every number sits beside the project that earned it.",
+    "keyCharacteristics": [
+      "A framed sheet with corner ticks and a title block opens the page.",
+      "Square corners, 1px hairline rules, flat surfaces.",
+      "Two themes of equal standing: ink on paper, and the same sheet inverted.",
+      "One blue, used as a fill.",
+      "Figures drawn in code at one unit per pixel, shaded with Bayer dots.",
+      "Held steps for every motion, all of it off under reduced motion.",
+      "Geist Sans for statements, Geist Mono for labels and data, Geist Pixel for figure numbers and the wordmark."
+    ],
+    "rules": [
+      {
+        "name": "The Fill And Ink Rule",
+        "body": "`accent` is never text and never a hairline. Anything written or thinly stroked in blue uses `accent-ink`, which changes per theme to keep its contrast.",
+        "section": "colors"
+      },
+      {
+        "name": "The Decorative Line Rule",
+        "body": "`line` is exempt from contrast and carries no meaning alone. Anything a person must see to operate a control, a field border or a tick, uses `subtle` or stronger.",
+        "section": "colors"
+      },
+      {
+        "name": "The Inversion Rule",
+        "body": "Emphasis by state is ink for paper: a hovered or focused row, and a hovered action, swap `fg` and `bg`. No tint, no third colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Three Faces Rule",
+        "body": "Geist Sans states, Geist Mono labels and measures, Geist Pixel numbers the figures and signs the footer. The pixel face is never used for a heading, a sentence or a control.",
+        "section": "typography"
+      },
+      {
+        "name": "The Bare Heading Rule",
+        "body": "A heading stands alone: no label above it, no section number beside it. Uppercase mono labels belong to values, not to headings.",
+        "section": "typography"
+      },
+      {
+        "name": "The Four Rem Rule",
+        "body": "No statement is set larger than the display size. The footer wordmark, which fills its field in the pixel face, is the one mark that is larger, and it is a signature, not a heading.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Sheet Rule",
+        "body": "A surface is separated by a rule or by tone, never lifted. If something seems to need a shadow, it needs a rule.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do treat both themes as the design. Check every new surface in dark and light, in English and Indonesian.",
+      "Do use `accent` (#2B59FF) as a fill and `accent-ink` for any blue text or thin stroke.",
+      "Do draw anything a person needs to operate a control in `subtle` or stronger; keep `line` for rules and decoration.",
+      "Do keep every corner square and every rule 1px.",
+      "Do separate with a hairline or a change of ground, and show state by inverting ink and paper.",
+      "Do draw figures in code at one unit per pixel, shade them with 4x4 Bayer dots in the ink colour, and give a drawn figure a 576-unit and a 304-unit layout.",
+      "Do number every figure in the pixel face and caption it in mono.",
+      "Do move in held steps: `steps()` or zero-duration changes on a delay, 110ms per step in a figure.",
+      "Do make every moving thing complete and still under `prefers-reduced-motion`, and complete without JavaScript.",
+      "Do mark a message with the pixel-square marker and say the meaning in words beside it.",
+      "Do keep targets at least 2.75rem tall and the focus outline visible: 2px `accent-ink`, offset 2px.",
+      "Do write in the first person, plainly and specifically, with each number beside the project that earned it.",
+      "Do keep the hero hook plain: \"Building AI that works outside the notebook. From data and training to deployment.\""
+    ],
+    "donts": [
+      "Don't use shadows, gradients, glass, blur or glow.",
+      "Don't round a corner.",
+      "Don't put a coloured stripe down one side of a block or a message.",
+      "Don't publish a photograph of the owner, and don't dither a raster image; the bitmap look comes from drawing, not from filtering.",
+      "Don't ease, fade, drift or bounce anything.",
+      "Don't set text in `accent`, or draw a hairline in it.",
+      "Don't put a label above a heading, number the sections, or build tiles of big numbers.",
+      "Don't set a statement larger than 4rem.",
+      "Don't use Geist Pixel for anything but figure numbers and the footer wordmark.",
+      "Don't spread the bitmap look beyond figures, pixel-face labels, markers and the theme change.",
+      "Don't add a second accent colour.",
+      "Don't name a single field in the hero hook, add a joke to it, or present the owner as a RAG engineer only.",
+      "Don't write the product name \"UniAI\"; say \"the RAG assistant at Pokja AI, LTDKA Universitas Hasanuddin\".",
+      "Don't fake a screenshot, a testimonial or a result; a target is called a target."
+    ]
+  }
+}
