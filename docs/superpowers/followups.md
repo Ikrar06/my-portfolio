@@ -163,3 +163,11 @@ DESIGN.md records the build as it is. These are left for the phase 5 quality pas
 - One change of substance, not just language: the Saung study said the name means "house"; the Indonesian text says "pondok", which is what the word means. The English source still says "house".
 - Not done: a read by the owner or another native speaker. He was asked to read two studies before the rest were translated and replied "okee lanjutt"; that is a go-ahead, not a review.
 - Not done in phase 4: deepening the case studies. Their content is as it was; only the language was added.
+
+## Scroll motion pass (2026-11-29, the owner's "masih kurang wow ... tidak ada animasi scroll")
+
+- Ruling: five scroll-driven effects were added with CSS scroll-driven animations (`animation-timeline`), no JavaScript and no library: figures and images resolve through the Bayer tiles, section rules are drawn, work rows arrive one at a time, FIG. 00 comes apart as the hero scrolls away, and a scale with a stepping marker sits beside the sheet from 90rem — cost if wrong: one block in styles/globals.css to tune or remove.
+- Ruling: browsers without scroll-driven animations (Firefox at the time of writing) get the page whole, with the earlier time-based motion only. No JavaScript fallback was written — cost if wrong: those visitors see less motion, never a broken page.
+- Ruling: the rows of the work list are at zero opacity until they scroll in. It is CSS alone, so it holds without JavaScript, but a row below the fold is not painted until reached — cost if wrong: a full-page screenshot or print taken without scrolling shows those rows blank.
+- Not done: a review of this motion by a fresh reviewer; no measurement of scroll performance on a low-end phone; the owner has not seen it yet.
+

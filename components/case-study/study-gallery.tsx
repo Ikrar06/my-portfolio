@@ -20,6 +20,7 @@ function GallerySection({ gallery }: { gallery: Gallery }) {
         {gallery.images.map((image, index) => (
           <li key={image.src} className="mb-4 break-inside-avoid">
             <Image
+                  data-resolve
               src={image.src}
               alt={t('imageAlt', { gallery: name, n: index + 1, total: gallery.images.length })}
               width={image.width}

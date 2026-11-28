@@ -7,7 +7,8 @@ const plotted = (page: Page) =>
   page.locator('[data-plot]').evaluateAll((parts) =>
     parts.map((part) => {
       const style = getComputedStyle(part)
-      return { beat: Number(part.getAttribute('data-plot')), name: style.animationName, delay: parseFloat(style.animationDelay), opacity: style.opacity }
+      // A plate of the system figure also carries a second, scroll-driven animation; the entrance is the first.
+      return { beat: Number(part.getAttribute('data-plot')), name: style.animationName.split(',')[0].trim(), delay: parseFloat(style.animationDelay), opacity: style.opacity }
     }),
   )
 

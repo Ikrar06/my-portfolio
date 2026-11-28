@@ -409,6 +409,31 @@
         "name": "done-check",
         "value": "plot-in 1ms linear calc(var(--cell) * 45ms + 60ms) both",
         "purpose": "The check in the done marker is drawn cell by cell, 45ms apart, when a message has been sent."
+      },
+      {
+        "name": "dither-in",
+        "value": "dither-in step-end both; animation-timeline: view(); animation-range: entry 0% cover 32%",
+        "purpose": "A figure or image marked data-resolve arrives through eight Bayer mask tiles (0.5rem tile) as it scrolls into view."
+      },
+      {
+        "name": "draw-rule",
+        "value": "draw-rule steps(12, end) both; animation-timeline: view()",
+        "purpose": "The rule under a section heading is drawn from the left as the section arrives."
+      },
+      {
+        "name": "row-in",
+        "value": "row-in step-end both; animation-timeline: view()",
+        "purpose": "A row of the work list appears in one step as it scrolls in."
+      },
+      {
+        "name": "plates-open",
+        "value": "plates-open steps(6, end) both; animation-timeline: scroll(root); range 0 to 26rem",
+        "purpose": "FIG. 00 comes apart as the hero scrolls away (wide screens with a hovering pointer); hover and focus still open it at rest."
+      },
+      {
+        "name": "scale-marker",
+        "value": "scale-marker steps(32, end) both; animation-timeline: scroll(root)",
+        "purpose": "From 90rem a blue marker steps down a scale at the left edge of the sheet with the reading position."
       }
     ],
     "breakpoints": [

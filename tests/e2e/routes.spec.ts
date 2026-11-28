@@ -119,10 +119,11 @@ test.describe('without JavaScript', () => {
       await page.waitForTimeout(800)
       const state = await page.locator('body').evaluate((body) => ({
         background: getComputedStyle(body).backgroundColor,
-        // Hidden on purpose, and shown on hover or focus without JavaScript:
-        // the hero figure's labels, and the parts of a drawn figure that
-        // appear step by step.
-        hidden: [...body.querySelectorAll('main *:not([aria-hidden="true"]):not([data-layer-label]):not([data-step])')].filter((el) => {
+        // Hidden on purpose, and shown without JavaScript: the hero figure's
+        // labels (on hover, focus or scroll), the parts of a drawn figure that
+        // appear step by step, and the rows of the work list, which CSS brings
+        // in as they scroll into view.
+        hidden: [...body.querySelectorAll('main *:not([aria-hidden="true"]):not([data-layer-label]):not([data-step]):not(.work-row)')].filter((el) => {
           const style = getComputedStyle(el)
           return style.opacity === '0' || style.visibility === 'hidden'
         }).length,

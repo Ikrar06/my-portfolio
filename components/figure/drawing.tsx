@@ -41,5 +41,9 @@ export function Drawing({ layout, width, height, label, crisp = false, children 
 
 /** The ruled field a drawing sits in. It spans the column; the drawing keeps its own size, centred. */
 export function Sheet({ children }: { children: React.ReactNode }) {
-  return <div className="flex justify-center border border-line">{children}</div>
+  return (
+    <div data-resolve className="flex justify-center border border-line">
+      {children}
+    </div>
+  )
 }

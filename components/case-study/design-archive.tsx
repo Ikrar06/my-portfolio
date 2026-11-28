@@ -29,6 +29,7 @@ export function DesignArchive({ title, lead, archive }: DesignArchiveProps) {
             <Link href={`/design/${study.slug}`} lang={study.locale} className="group block">
               {study.cover ? (
                 <Image
+                  data-resolve
                   src={study.cover.src}
                   alt=""
                   width={study.cover.width}
@@ -56,6 +57,7 @@ export function DesignArchive({ title, lead, archive }: DesignArchiveProps) {
             {archive.shots.map((shot) => (
               <li key={shot.image.src} lang={shot.locale} className="mb-8 break-inside-avoid">
                 <Image
+                  data-resolve
                   src={shot.image.src}
                   alt={t('shotAlt', { title: shot.title })}
                   width={shot.image.width}

@@ -32,7 +32,7 @@ export function StudyCover({ cover, alt }: StudyCoverProps) {
   if (!cover) return null
 
   return (
-    <div data-cover className={`mt-10 border border-line ${groundClass(cover)}`}>
+    <div data-cover data-resolve className={`mt-10 border border-line ${groundClass(cover)}`}>
       <Image src={cover.src} alt={alt} width={cover.width} height={cover.height} preload sizes="(min-width: 80rem) 75rem, 100vw" className="h-auto w-full" />
     </div>
   )
