@@ -49,17 +49,17 @@
         "name": "Serving",
         "detail": "vLLM, Docker, Nginx, GPU"
       },
-      "safety": {
-        "name": "Evaluasi dan keamanan",
-        "detail": "Uji data terpisah, F1, Llama Guard"
+      "evaluation": {
+        "name": "Evaluasi",
+        "detail": "Uji data terpisah, F1, analisis error"
       },
       "model": {
         "name": "Model",
-        "detail": "PyTorch, Hugging Face, fine-tuning"
+        "detail": "Transformer, LLM, ML klasik"
       },
-      "retrieval": {
-        "name": "Retrieval",
-        "detail": "Embedding, Qdrant, reranking"
+      "training": {
+        "name": "Training",
+        "detail": "PyTorch, Hugging Face, fine-tuning"
       },
       "data": {
         "name": "Data",

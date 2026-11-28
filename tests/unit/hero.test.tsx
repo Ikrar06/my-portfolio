@@ -64,7 +64,7 @@ describe('Hero', () => {
     renderHero()
     const layers = within(screen.getByRole('list', { name: en.hero.layersLabel })).getAllByRole('listitem')
     expect(layers).toHaveLength(6)
-    const names = ['product', 'serving', 'safety', 'model', 'retrieval', 'data'] as const
+    const names = ['product', 'serving', 'evaluation', 'model', 'training', 'data'] as const
     names.forEach((key, index) => {
       expect(layers[index]).toHaveTextContent(en.hero.layers[key].name)
       expect(layers[index]).toHaveTextContent(en.hero.layers[key].detail)
@@ -74,6 +74,12 @@ describe('Hero', () => {
   it('does not pin him to one field in the statement', () => {
     renderHero()
     expect(screen.getByRole('heading', { level: 1 }).textContent).not.toMatch(/\b(NLP|RAG|retrieval)\b/i)
+  })
+
+  it('shows the general machine-learning lifecycle, not one kind of system', () => {
+    renderHero()
+    const list = screen.getByRole('list', { name: en.hero.layersLabel })
+    expect(list.textContent).not.toMatch(/retrieval|RAG|Qdrant|rerank|Llama Guard/i)
   })
 
   it('lets a keyboard reach the figure and describes it', () => {

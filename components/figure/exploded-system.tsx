@@ -12,11 +12,11 @@ import { useTranslations } from 'next-intl'
  * is CSS only (styles/globals.css); on a touch screen it is simply shown open.
  */
 
-const LAYERS = ['product', 'serving', 'safety', 'model', 'retrieval', 'data'] as const
+const LAYERS = ['product', 'serving', 'evaluation', 'model', 'training', 'data'] as const
 type Layer = (typeof LAYERS)[number]
 
 /** Dots inked out of 16 on each plate's top face: lighter on top, denser below. */
-const DENSITY: Record<Layer, number> = { product: 2, serving: 4, safety: 6, model: 0, retrieval: 9, data: 12 }
+const DENSITY: Record<Layer, number> = { product: 2, serving: 4, evaluation: 6, model: 0, training: 9, data: 12 }
 
 const WIDTH = 320
 const HEIGHT = 560
