@@ -2,6 +2,7 @@
 
 import { useTheme } from 'next-themes'
 import { useTranslations } from 'next-intl'
+import { changeTheme } from '@/lib/theme/transition'
 import { useHydrated } from '@/lib/use-hydrated'
 
 /**
@@ -23,7 +24,7 @@ export function ThemeToggle() {
       type="button"
       disabled={!isKnown}
       aria-label={next === 'light' ? t('toLight') : t('toDark')}
-      onClick={() => setTheme(next)}
+      onClick={() => changeTheme(next, setTheme)}
       className="inline-flex size-11 items-center justify-center text-muted hover:text-fg disabled:text-subtle"
     >
       <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4" fill="currentColor">

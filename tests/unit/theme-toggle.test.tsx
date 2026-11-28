@@ -52,4 +52,22 @@ describe('ThemeToggle', () => {
     await userEvent.click(button)
     expect(theme.setTheme).not.toHaveBeenCalled()
   })
+
+  it('wipes the page when the browser can', async () => {
+    theme.resolvedTheme = 'dark'
+    const starter = vi.fn((update: () => void) => {
+      update()
+      return { finished: Promise.resolve() }
+    })
+    Object.defineProperty(document, 'startViewTransition', { configurable: true, writable: true, value: starter })
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: false, media: query }))
+    try {
+      await userEvent.click(renderToggle())
+      expect(starter).toHaveBeenCalledOnce()
+      expect(theme.setTheme).toHaveBeenCalledExactlyOnceWith('light')
+    } finally {
+      Reflect.deleteProperty(document, 'startViewTransition')
+      vi.unstubAllGlobals()
+    }
+  })
 })

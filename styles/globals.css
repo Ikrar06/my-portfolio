@@ -379,6 +379,40 @@
   --tw-prose-td-borders: var(--line);
 }
 
+/*
+ * Changing the theme wipes the new one in over the old in coarse pixels, in
+ * held steps like every other motion here. lib/theme/transition.ts marks
+ * <html> and supplies one mask per step while the wipe runs; it starts no
+ * transition at all for a person who asked for less motion.
+ */
+html[data-theme-wipe]::view-transition-group(root) {
+  animation: none;
+}
+
+html[data-theme-wipe]::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html[data-theme-wipe]::view-transition-new(root) {
+  animation: pixel-wipe 320ms step-end both;
+  mix-blend-mode: normal;
+  mask-repeat: repeat;
+  mask-size: 6rem 6rem;
+}
+
+@keyframes pixel-wipe {
+  0% { mask-image: var(--wipe-1); }
+  12.5% { mask-image: var(--wipe-2); }
+  25% { mask-image: var(--wipe-3); }
+  37.5% { mask-image: var(--wipe-4); }
+  50% { mask-image: var(--wipe-5); }
+  62.5% { mask-image: var(--wipe-6); }
+  75% { mask-image: var(--wipe-7); }
+  87.5% { mask-image: var(--wipe-8); }
+  100% { mask-image: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
