@@ -97,6 +97,9 @@ test.describe('without JavaScript', () => {
     test(`${url} is readable and dark`, async ({ page }) => {
       await page.goto(url)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      // The hero figure's CSS entrance (coarse dither, then fine) runs without
+      // JavaScript too; judge the page once it has settled.
+      await page.waitForTimeout(800)
       const state = await page.locator('body').evaluate((body) => ({
         background: getComputedStyle(body).backgroundColor,
         // Decorative layers (the photograph behind a dither) are hidden on purpose.
