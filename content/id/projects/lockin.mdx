@@ -1,0 +1,102 @@
+---
+title: "LockIn: Pengelola Kata Sandi"
+slug: "lockin-password-manager"
+year: 2025
+month: 1
+role: "Full Stack Developer & Desainer UI/UX"
+tools: ["Figma", "VS Code", "Firebase Console", "Adobe Illustrator"]
+skills: ["Web Security", "Cryptography", "JavaScript", "UI/UX Design", "Firebase", "Icon Design"]
+tags: ["security", "password-manager", "web"]
+category: "Aplikasi Keamanan Web"
+duration: "4 bulan"
+team: "Tim berlima"
+client: "Proyek akademik, mata kuliah Keamanan Digital"
+summary: "Pengelola kata sandi zero-knowledge: setiap rahasia dienkripsi di browser dengan AES-256-GCM dan PBKDF2 (lebih dari 100.000 iterasi), sehingga server hanya pernah menyimpan data yang tidak terbaca."
+challenges: "Pengelola kata sandi konvensional meminta pengguna memercayai penyedianya; satu pembobolan server bisa membuka semua kredensial yang tersimpan."
+solutions: "Menurunkan kunci enkripsi dan kunci verifikasi yang terpisah di sisi klien dengan PBKDF2, mengenkripsi brankas dengan AES-256-GCM melalui Web Crypto API, dan membatasi Firebase hanya untuk menyimpan ciphertext."
+impact: "Tidak ada kata sandi yang terpapar di sisi server (terverifikasi dalam pengujian), enkripsi di bawah satu detik di empat browser utama, dan kemudahan pakai yang diuji dengan 12 peserta."
+cover: "/images/lockin/cover.png"
+final:
+  - "/images/lockin/cover.png"
+  - "/images/lockin/login.png"
+  - "/images/lockin/profile.png"
+  - "/images/lockin/bank.png"
+  - "/images/lockin/inputbank.png"
+  - "/images/lockin/dashboard.png"
+  - "/images/lockin/generator.png"
+  - "/images/lockin/support.png"
+applications:
+  - "/images/lockin/bank.png"
+  - "/images/lockin/dashboard.png"
+explorations:
+  - "/images/lockin/exploration/login.png"
+  - "/images/lockin/exploration/signin.png"
+  - "/images/lockin/exploration/bank.png"
+  - "/images/lockin/exploration/dashboard.png"
+  - "/images/lockin/exploration/generator.png"
+metrics:
+  - "Tidak ada kata sandi yang terpapar di sisi server"
+  - "Implementasi enkripsi AES-256-GCM"
+  - "Kriptografi 100% di sisi klien"
+  - "Berjalan di berbagai browser"
+  - "Arsitektur zero-knowledge terverifikasi"
+credits:
+  - "Dokumentasi Web Crypto API dari MDN"
+  - "Firebase dari Google"
+  - "Praktik keamanan terbaik dari OWASP"
+  - "Ikon dan ilustrasi dirancang sendiri"
+  - "Kolaborasi tim dan pengembangan backend"
+  - "Bimbingan akademik dari dosen mata kuliah Keamanan Digital"
+liveUrl: "https://lock-in-vert.vercel.app/"
+githubUrl: "https://github.com/Ikrar06/LockIn"
+featured: true
+---
+
+## Gambaran Proyek
+
+**LockIn** adalah pengelola kata sandi berbasis web dengan **arsitektur zero-knowledge**: seluruh enkripsi dan dekripsi terjadi di browser, sehingga server tidak pernah melihat kata sandi utama maupun data asli pengguna. Proyek ini dikerjakan untuk mata kuliah Keamanan Digital oleh tim berlima, dan saya memimpin pengembangan full-stack sekaligus desain visualnya.
+
+## Model Keamanan
+
+Pengelola kata sandi tradisional menuntut kepercayaan kepada penyedia yang menyimpan rahasia di server. LockIn menghapus kebutuhan itu:
+
+- **Penurunan kunci**: kata sandi utama tidak pernah meninggalkan browser; PBKDF2 dengan salt unik per pengguna menurunkan kunci enkripsi dan kunci verifikasi yang terpisah.
+- **Enkripsi di sisi klien**: semua data sensitif dienkripsi dengan AES-256-GCM (Web Crypto API) sebelum dikirim; kunci hanya ada di memori selama sesi berlangsung.
+- **Penyimpanan di server**: backend hanya menyimpan data terenkripsi yang tidak bisa dibaca dan mengautentikasi lewat kunci verifikasi, sehingga pembobolan server tidak membocorkan apa pun yang terbaca.
+
+## Arsitektur
+
+- **Autentikasi**: pendaftaran menghasilkan salt dan kunci verifikasi; login mengautentikasi dengan kunci verifikasi, tidak pernah dengan kata sandi utama. Logout menghapus semua materi kriptografi dari memori.
+- **Alur data**: kata sandi utama, penurunan kunci, enkripsi lokal, panggilan API, lalu penyimpanan data terenkripsi. Saat diambil, dekripsi sepenuhnya terjadi di sisi klien.
+- **Frontend**: JavaScript murni agar kriptografinya terkendali penuh, primitif Web Crypto API, ditambah CSP dan sanitasi input untuk mencegah XSS.
+- **Backend**: Firebase (Firestore untuk data terenkripsi, Storage untuk unggahan, Auth untuk sesi berbasis token) tanpa kemampuan dekripsi di sisi server.
+
+## Fitur Utama
+
+- **Brankas terenkripsi**: CRUD penuh untuk kredensial, masing-masing dienkripsi di sisi klien sebelum disimpan.
+- **Pembuat kata sandi**: pembuatan yang aman secara kriptografis dengan umpan balik entropi dan penanganan clipboard yang aman.
+- **Dashboard keamanan**: analisis kekuatan kata sandi dan skor keamanan hasil perhitungan.
+- **Penghapusan darurat**: penghancuran brankas dengan konfirmasi berlapis dan pembatalan kunci.
+- **Pengelolaan profil**: mengganti kata sandi utama memicu penurunan kunci ulang dan enkripsi ulang brankas.
+
+## Peran dan Karya Desain Saya
+
+Selain kriptografi sisi klien dan integrasi Firebase, saya merancang seluruh antarmuka dan satu set ikon bertema keamanan (lebih dari lima) di Adobe Illustrator, dengan palet warna yang menumbuhkan rasa percaya, kontras tinggi untuk aksesibilitas, dan tata letak responsif yang konsisten di berbagai browser.
+
+## Hasil
+
+- Enkripsi 100% di sisi klien; tidak ada kata sandi yang terpapar di sisi server (terverifikasi dalam pengujian).
+- AES-256-GCM dengan penurunan kunci PBKDF2 (lebih dari 100.000 iterasi).
+- Enkripsi dan dekripsi di bawah satu detik untuk brankas berukuran wajar; berjalan di Chrome, Firefox, Safari, dan Edge tanpa mengorbankan keamanan.
+- Uji kemudahan pakai dengan 12 peserta menegaskan bahwa model zero-knowledge tetap mudah dipahami.
+
+## Pelajaran Utama
+
+- Kriptografi sisi klien sepenuhnya layak untuk aplikasi web tanpa mengorbankan pengalaman pengguna.
+- Memisahkan kunci enkripsi dari kunci verifikasi adalah hal yang memungkinkan autentikasi zero-knowledge yang sebenarnya.
+- Kompatibilitas browser menuntut deteksi fitur Web Crypto yang cermat, dan kunci di memori harus dihapus dengan sengaja.
+- Edukasi pengguna tentang model keamanannya sama pentingnya dengan kriptografinya sendiri.
+
+---
+
+**Aplikasi**: [lock-in-vert.vercel.app](https://lock-in-vert.vercel.app/) · **Sumber**: [GitHub](https://github.com/Ikrar06/LockIn)

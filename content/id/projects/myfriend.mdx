@@ -1,0 +1,136 @@
+---
+title: "MyFriends: Aplikasi SOS Darurat dan Pengelola Kontak"
+slug: "myfriends-emergency-sos-app"
+year: 2025
+month: 12
+role: "Full Stack Mobile Developer"
+tools: ["Flutter", "Firebase Auth", "Cloud Firestore", "Firebase Cloud Messaging", "Firebase Storage", "Provider", "Geolocator", "Local Notifications"]
+skills: ["Mobile Development", "State Management", "Real-time Database", "Push Notifications", "Location Services", "Background Processing"]
+tags: ["flutter", "firebase", "emergency-app"]
+category: "Aplikasi Mobile Darurat"
+duration: "2 bulan"
+team: "Tim bertiga"
+client: "Proyek akademik, mata kuliah Pemrograman Mobile"
+summary: "Aplikasi SOS Flutter yang mengirim lokasi realtime ke kontak tepercaya dan terus membunyikan peringatan menembus Do Not Disturb, mode Doze, dan aplikasi yang sudah dimatikan, lewat sistem notifikasi tiga lapis."
+challenges: "Peringatan darurat tidak berguna bila ponsel penerimanya disenyapkan, tertidur di mode hemat baterai, atau aplikasinya tertutup, padahal justru saat itulah notifikasi push biasa gagal."
+solutions: "Menggabungkan timer alarm di latar depan, isolate latar belakang FCM, dan 60 alarm tepat waktu yang dijadwalkan sistem operasi, dengan pembatalan yang membongkar ketiga lapis sekaligus."
+impact: "Peringatan sampai di setiap keadaan ponsel yang diuji, lokasi terlampir dalam 2 sampai 4 detik di luar ruangan, dan foto kontak dikompresi sekitar 98% sebelum diunggah."
+cover: "/images/myfriends/cover.png"
+githubUrl: "https://github.com/Ikrar06/MyFriends-app"
+metrics:
+  - "Sistem notifikasi 3 lapis: timer latar depan + isolate latar belakang + 60 alarm tepat waktu terjadwal"
+  - "Notifikasi sampai di 100% pengujian (menembus mode Do Not Disturb)"
+  - "Berbagi lokasi GPS realtime dengan integrasi Google Maps"
+  - "Pencocokan kontak darurat berbasis email antarpengguna Firebase"
+  - "Stream Firestore realtime untuk kontak, grup, dan pesan SOS"
+  - "Widget geser-untuk-kirim buatan sendiri dengan ambang gestur 80%"
+  - "Kompresi gambar (512x512, kualitas 75%) sebelum diunggah ke Firebase Storage"
+  - "Ekspor CSV dengan dialog berbagi bawaan sistem"
+featured: true
+final:
+  - "/images/myfriends/1.png"
+  - "/images/myfriends/2.png"
+  - "/images/myfriends/3.png"
+  - "/images/myfriends/4.png"
+  - "/images/myfriends/5.png"
+  - "/images/myfriends/6.png"
+  - "/images/myfriends/7.png"
+  - "/images/myfriends/8.png"
+---
+
+## Gambaran Proyek
+
+**MyFriends** adalah aplikasi mobile SOS darurat (Flutter + Firebase) yang seketika memberi tahu kontak tepercaya beserta lokasi realtime pengguna. Ciri utamanya adalah **sistem notifikasi berlapis** yang menjamin peringatan yang keras dan terus-menerus, bahkan ketika ponsel penerima dalam mode Do Not Disturb, mode hemat baterai, atau aplikasinya sudah dimatikan sepenuhnya.
+
+## Sistem Notifikasi Tiga Lapis
+
+Menyampaikan peringatan darurat di setiap keadaan ponsel membutuhkan tiga mekanisme yang berdiri sendiri:
+
+1. **Timer latar depan**: `Timer.periodic` memicu notifikasi di alarm stream setiap 3 detik selama aplikasi aktif. Ia memakai `AudioAttributesUsage.alarm` untuk menembus Do Not Disturb, notifikasi yang menetap (tidak bisa ditepis), dan pola getar khusus.
+2. **Isolate latar belakang**: handler tingkat atas beranotasi `@pragma('vm:entry-point')` yang dibangunkan FCM bahkan ketika aplikasi sudah dimatikan. Ia menginisialisasi ulang Firebase di isolate baru dan, yang terpenting, memeriksa jenis pesan lebih dulu sehingga payload `sos_cancelled` menghentikan peringatan, bukan memunculkan yang baru.
+3. **Alarm tepat waktu terjadwal**: cadangan yang menjamin. Saat SOS dipicu, 60 notifikasi dijadwalkan lebih dulu dengan jarak 3 detik (total 3 menit) lewat `AndroidScheduleMode.exactAllowWhileIdle`, yang membangunkan perangkat dari mode Doze. Karena terdaftar di sistem operasi sendiri, alarm ini tetap berbunyi walau proses aplikasinya dimatikan atau jaringan terputus.
+
+**Pembatalan** harus membongkar ketiga lapis: memperbarui status di Firestore, mengirim pemberitahuan FCM `sos_cancelled`, membatalkan timer latar depan dan latar belakang, membatalkan ke-60 ID terjadwal (100000 sampai 100060), dan menghapus notifikasi utama (ID 99999).
+
+## Manajemen State
+
+Aplikasi ini memakai **Provider dengan ProxyProvider**: `AuthProvider` berdiri sendiri, sedangkan provider Contact, Group, dan SOS otomatis menerima ID pengguna yang aktif setiap kali status autentikasi berubah. Cara ini meneruskan konteks pengguna dengan rapi, mencegah galat null-reference dan bocornya data antarpengguna, dan membuat logout sederhana (ID pengguna menjadi null dan semua provider dikosongkan).
+
+## Lokasi Realtime
+
+Alur empat langkah mengambil posisi terbaik sebelum mengirim: pemeriksaan layanan, penanganan izin (ditolak / ditolak selamanya / diizinkan), permintaan GPS akurasi tinggi (batas waktu 10 detik), lalu pembuatan tautan Google Maps. Akurasi nyatanya berkisar dari 8 sampai 12 meter di luar ruangan (2 sampai 4 detik) hingga 30 sampai 50 meter jauh di dalam ruangan. Batas waktu 10 detik mengutamakan kecepatan: posisi kasar dari jaringan lebih baik daripada menunggu tanpa akhir untuk kunci GPS yang sempurna.
+
+## Pencocokan Kontak Darurat
+
+Kontak disimpan bersama alamat email, dan pencocokan SOS mencari koleksi `users` di Firestore berdasarkan email untuk mendapatkan ID pengguna Firebase dan token FCM (tanpa menyertakan pengirim). Email dipakai, bukan nomor telepon, karena email adalah pengenal utama Firebase Auth, formatnya tidak ambigu, dan tetap sama walau perangkat atau nomor berganti. Keterbatasannya: kontak juga harus terdaftar sebagai pengguna aplikasi.
+
+## Widget Geser-untuk-Kirim
+
+Untuk mencegah pemicuan tak sengaja sekaligus tetap mudah dijangkau saat genting, aktivasinya memakai gestur geser buatan sendiri dengan ambang seret 80%, dilengkapi animasi berdenyut saat diam, gradasi yang makin pekat, kembali ke posisi awal bila dilepas terlalu dini, dan getaran konfirmasi saat berhasil.
+
+## Optimasi Foto
+
+Foto kontak dikompresi di sisi klien sebelum diunggah: diubah ukurannya menjadi 512x512 dan dikodekan sebagai JPEG berkualitas 75%, sehingga berkas asli 8 MB menjadi sekitar 100 KB (berkurang kira-kira 98%). Foto lalu disimpan di jalur Firebase Storage milik tiap pengguna, dengan URL unduhannya dirujuk di Firestore.
+
+## Hasil Pengujian
+
+<div>
+  <table>
+    <thead>
+      <tr>
+        <th>Skenario</th>
+        <th>Hasil</th>
+        <th>Catatan</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Aplikasi di latar depan</td>
+        <td>Lolos</td>
+        <td>Lapis 1 + 3</td>
+      </tr>
+      <tr>
+        <td>Aplikasi di latar belakang</td>
+        <td>Lolos</td>
+        <td>Lapis 3 menjamin</td>
+      </tr>
+      <tr>
+        <td>Aplikasi dimatikan</td>
+        <td>Lolos</td>
+        <td>Lapis 2 + 3</td>
+      </tr>
+      <tr>
+        <td>Do Not Disturb</td>
+        <td>Lolos</td>
+        <td>Alarm stream menembusnya</td>
+      </tr>
+      <tr>
+        <td>Ponsel terkunci</td>
+        <td>Lolos</td>
+        <td>Full-screen intent</td>
+      </tr>
+      <tr>
+        <td>Penghemat baterai</td>
+        <td>Lolos</td>
+        <td>exactAllowWhileIdle</td>
+      </tr>
+      <tr>
+        <td>Jaringan mati</td>
+        <td>Sebagian</td>
+        <td>Alarm terjadwal tetap berjalan</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+## Pelajaran Utama
+
+- Optimasi baterai Android membuat alarm tepat waktu menjadi satu-satunya jaminan yang andal untuk pengiriman di latar belakang.
+- Mencakup semua keadaan (latar depan, latar belakang, dimatikan) membutuhkan mekanisme yang terpisah dan saling menggandakan.
+- `AudioAttributesUsage.alarm` adalah hal yang memungkinkan peringatan darurat menembus Do Not Disturb.
+- ProxyProvider menjaga aplikasi multi-provider aman dari galat null ketika status autentikasi berubah.
+- Selalu kompresi gambar sebelum diunggah; email adalah pengenal lintas perangkat yang lebih stabil daripada nomor telepon.
+
+---
+
+**Repositori**: [MyFriends App](https://github.com/Ikrar06/MyFriends-app) · **Stack**: Flutter 3.27, Firebase (Auth, Firestore, Storage, FCM), Provider, Geolocator · **Mata kuliah**: Pemrograman Mobile, Universitas Hasanuddin, 2025

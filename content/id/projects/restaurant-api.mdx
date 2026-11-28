@@ -1,0 +1,202 @@
+---
+title: "Sistem Manajemen Restoran: Backend API"
+slug: "restaurant-management-system-api"
+year: 2025
+month: 12
+role: "Backend Developer"
+tools: ["Node.js", "Express.js", "Prisma ORM", "SQLite", "PostgreSQL", "JWT", "Zod", "bcrypt", "Helmet", "AWS EC2"]
+skills: ["REST API Design", "Database Design", "Authentication & Authorization", "Role-Based Access Control", "Input Validation", "Security Best Practices", "Cloud Deployment"]
+tags: ["nodejs", "rest-api", "aws"]
+category: "Backend API & Infrastruktur Cloud"
+duration: "1 minggu"
+team: "Developer tunggal"
+client: "Proyek akademik, mata kuliah Pemrograman Web"
+summary: "REST API untuk operasional restoran dengan lebih dari 30 endpoint, RBAC tiga peran, JWT dua token, dan alur pesanan enam status, di-deploy di AWS EC2 di belakang Nginx."
+challenges: "Data restoran mencampur pelanggan, staf, dan admin dengan izin yang sangat berbeda, sementara pesanan dan harga harus tetap akurat secara historis ketika menu berubah."
+solutions: "Merancang tujuh model Prisma ternormalisasi dengan snapshot harga, middleware autentikasi dan kepemilikan yang bisa dirangkai, validasi Zod di setiap masukan, dan state machine pesanan yang ditegakkan server."
+impact: "Lebih dari 30 endpoint yang aman dengan query berindeks di bawah 50 ms, pembatasan laju di rute sensitif, dan deployment publik yang stabil di AWS EC2."
+cover: "/images/restaurant-api/cover1.png"
+githubUrl: "https://github.com/Ikrar06/restaurant-api"
+liveUrl: "http://44.216.9.251/"
+metrics:
+  - "7 model database ternormalisasi dengan 14 kolom berindeks untuk optimasi query"
+  - "Lebih dari 30 endpoint REST dengan otorisasi berbasis peran (CUSTOMER, STAFF, ADMIN)"
+  - "JWT dua token: access token 15 menit + refresh token 7 hari"
+  - "Validasi skema Zod di semua masukan dengan lebih dari 20 aturan khusus"
+  - "State machine alur pesanan 6 status (PENDING → COMPLETED/CANCELLED)"
+  - "Pembatasan laju di endpoint penting: 5 sampai 10 permintaan per 15 menit"
+  - "Di-deploy di AWS EC2 t2.micro dengan Elastic IP (44.216.9.251)"
+  - "Status meja diperbarui otomatis mengikuti siklus hidup pesanan"
+featured: true
+---
+
+## Gambaran Proyek
+
+Backend RESTful untuk operasional restoran, mencakup autentikasi, penjelajahan menu, pemrosesan pesanan, pengelolaan meja, dan ulasan, dengan kontrol akses berbasis peran yang terperinci untuk 3 peran dan lebih dari 30 endpoint. Di-deploy di **AWS EC2** dengan Elastic IP agar alamatnya stabil.
+
+## Stack
+
+Node.js 20 + Express 5, Prisma ORM (SQLite saat pengembangan, PostgreSQL di produksi), autentikasi JWT dua token, bcrypt (10 putaran), validasi Zod, Helmet, daftar putih CORS, express-rate-limit, dan kompresi gzip. Empat belas indeks yang dipilih dengan cermat menjaga query tetap cepat.
+
+## Desain Database
+
+Tujuh entitas ternormalisasi: Users, Categories, MenuItems, Tables, Orders, OrderItems, dan Reviews. Dua pola menjadi intinya:
+
+- **Snapshot harga**: saat pesanan dibuat, harga menu saat itu disalin ke `OrderItem.price` sehingga total historis tetap akurat walau harga menu berubah kemudian.
+- **Strategi cascade**: CASCADE bila anak adalah bagian tak terpisahkan (Order ke OrderItem, ulasan), RESTRICT untuk melindungi data yang dirujuk (pengguna atau item yang punya riwayat tidak bisa dihapus), dan SET NULL untuk meja sehingga pesanan tetap ada walau mejanya dihapus.
+
+## Autentikasi dan Otorisasi
+
+**JWT dua token** menyeimbangkan keamanan dan kenyamanan: access token 15 menit (hanya di memori) mengotorisasi permintaan, sedangkan refresh token 7 hari menerbitkan access token baru tanpa login ulang. Hasilnya stateless, bisa dicabut, dan paparannya kecil.
+
+**Kontrol akses berbasis peran** mencakup lebih dari 30 endpoint untuk tiga peran:
+
+<div>
+  <table>
+    <thead>
+      <tr>
+        <th>Peran</th>
+        <th>Izin</th>
+        <th>Batasan</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>CUSTOMER</td>
+        <td>
+          Membuat pesanan<br/>
+          Melihat pesanan sendiri<br/>
+          Membatalkan pesanan PENDING<br/>
+          Menulis ulasan (untuk pesanan yang selesai)<br/>
+          Mengubah/menghapus ulasan sendiri
+        </td>
+        <td>
+          Tidak bisa melihat pesanan pengguna lain<br/>
+          Tidak bisa mengubah menu/kategori/meja<br/>
+          Tidak bisa mengubah status pesanan selain membatalkan
+        </td>
+      </tr>
+      <tr>
+        <td>STAFF</td>
+        <td>
+          Semua izin CUSTOMER<br/>
+          Melihat semua pesanan<br/>
+          Memperbarui status pesanan (mengikuti alur)<br/>
+          Membatalkan pesanan di tahap mana pun<br/>
+          Membuat/memperbarui item menu<br/>
+          Memperbarui status meja
+        </td>
+        <td>
+          Tidak bisa menghapus item menu<br/>
+          Tidak bisa menghapus kategori/meja<br/>
+          Tidak bisa menghapus pesanan<br/>
+          Tidak bisa menghapus ulasan pengguna lain
+        </td>
+      </tr>
+      <tr>
+        <td>ADMIN</td>
+        <td>
+          Semua izin STAFF<br/>
+          CRUD penuh untuk kategori<br/>
+          Menghapus item menu<br/>
+          CRUD penuh untuk meja<br/>
+          Menghapus pesanan yang dibatalkan<br/>
+          Menghapus ulasan mana pun<br/>
+          Melihat statistik seluruh sistem
+        </td>
+        <td>
+          Hanya bisa menghapus pesanan berstatus CANCELLED<br/>
+          (kebijakan retensi data)
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+Otorisasi ditegakkan oleh middleware yang bisa dirangkai: `authenticateToken`, lalu `requireRole([...])`, lalu pemeriksaan kepemilikan, sehingga query CUSTOMER otomatis dibatasi pada `userId` miliknya sendiri.
+
+## Alur Pesanan
+
+Pesanan mengikuti state machine yang ketat; melompati status ditolak, dan status akhir menentukan status meja:
+
+```
+PENDING → CONFIRMED → PREPARING → READY → COMPLETED
+    ↓
+CANCELLED
+```
+
+<div>
+  <table>
+    <thead>
+      <tr>
+        <th>Status saat ini</th>
+        <th>Transisi yang diizinkan</th>
+        <th>Siapa yang boleh</th>
+        <th>Efek samping</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>PENDING</td>
+        <td>CONFIRMED, CANCELLED</td>
+        <td>STAFF/ADMIN (konfirmasi), CUSTOMER (batal)</td>
+        <td>Jika DINE_IN: status meja menjadi OCCUPIED</td>
+      </tr>
+      <tr>
+        <td>CONFIRMED</td>
+        <td>PREPARING, CANCELLED</td>
+        <td>STAFF/ADMIN</td>
+        <td>Tidak ada</td>
+      </tr>
+      <tr>
+        <td>PREPARING</td>
+        <td>READY, CANCELLED</td>
+        <td>STAFF/ADMIN</td>
+        <td>Tidak ada</td>
+      </tr>
+      <tr>
+        <td>READY</td>
+        <td>COMPLETED, CANCELLED</td>
+        <td>STAFF/ADMIN</td>
+        <td>Tidak ada</td>
+      </tr>
+      <tr>
+        <td>COMPLETED</td>
+        <td>Tidak ada (status akhir)</td>
+        <td>-</td>
+        <td>Status meja menjadi AVAILABLE, izin mengulas terbuka</td>
+      </tr>
+      <tr>
+        <td>CANCELLED</td>
+        <td>Tidak ada (status akhir)</td>
+        <td>-</td>
+        <td>Status meja menjadi AVAILABLE</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+Pembuatan pesanan memvalidasi ketersediaan item, batas jumlah (1 sampai 20), dan jenis pesanan (DINE_IN membutuhkan meja yang tersedia; TAKEAWAY/DELIVERY tidak boleh menyebutkan meja). Sistem membuat nomor `ORD-YYYYMMDD-XXXX`, menyimpan snapshot harga, dan menjumlahkan total secara atomik.
+
+## Query, Meja, dan Ulasan
+
+- **Penyaringan**: setiap endpoint koleksi mendukung paginasi (`page`, `limit` sampai 100), pencarian teks `search`, `sortBy`/`order`, ditambah filter sesuai sumber dayanya (kategori, rentang harga, ketersediaan, status, rentang tanggal), dan mengembalikan metadata paginasi.
+- **Status meja**: diperbarui otomatis dari peristiwa siklus hidup pesanan. Pesanan DINE_IN membuat meja OCCUPIED; selesainya atau batalnya pesanan aktif terakhir mengembalikannya ke AVAILABLE; staf bisa menetapkan RESERVED secara manual.
+- **Ulasan**: hanya yang terverifikasi. Pengguna bisa mengulas sebuah item hanya setelah punya pesanan COMPLETED yang memuatnya, dengan batasan unik `(userId, menuItemId)` yang mencegah duplikat.
+
+## Keamanan dan Deployment
+
+Zod memvalidasi setiap body permintaan (format email, kekuatan kata sandi, nilai enum, rentang angka, batas panjang, dan aturan khusus). Helmet memasang header keamanan, CORS memakai daftar putih origin, dan endpoint penting dibatasi lajunya (login dan ulasan 5 per 15 menit, pesanan 10 per 15 menit). bcrypt meng-hash kata sandi dengan perbandingan waktu-konstan.
+
+Di-deploy di AWS EC2 t2.micro (Ubuntu 22.04) dengan Elastic IP statis (44.216.9.251), pengelolaan proses dengan PM2, dan Nginx sebagai reverse proxy. Query berindeks tetap di bawah 50 ms bahkan saat datanya besar; login sengaja lebih lambat karena hashing bcrypt.
+
+## Pelajaran Utama
+
+- Pola snapshot harga wajib untuk catatan keuangan yang tidak berubah dan akurat secara historis.
+- JWT dua token memberi access token berumur pendek tanpa autentikasi ulang terus-menerus.
+- Pembatasan menurut peran harus eksplisit: selalu saring query CUSTOMER dengan `userId` untuk mencegah kebocoran data.
+- State machine di sisi server mencegah transisi bisnis yang tidak sah; indeks yang tepat mencegah kinerja merosot.
+
+---
+
+**Repositori**: [restaurant-api](https://github.com/Ikrar06/restaurant-api) · **API**: [44.216.9.251/api](http://44.216.9.251/api) · **Mata kuliah**: Pemrograman Web, Universitas Hasanuddin, 2025
