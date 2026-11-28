@@ -47,3 +47,6 @@ next-env.d.ts
 # testing
 /playwright-report
 /test-results
+
+# personal source photographs (the repository is public); see scripts/dither.mts
+/assets/

@@ -6,7 +6,8 @@ type Bitmap = { width: number; height: number; ink: string; lit: string }
 type Rendered = {
   coarse: Bitmap
   fine: Bitmap
-  photo: { src: string; width: number; height: number }
+  /** Absent when the source chose not to publish its photograph. */
+  photo?: { src: string; width: number; height: number }
 }
 
 type DitherFigureProps = {
@@ -17,7 +18,10 @@ type DitherFigureProps = {
   /** Figure number, for example "FIG. 00". */
   number?: string
   caption?: string
-  /** Whether the dither resolves to the photograph on hover or focus. */
+  /**
+   * Whether the dither resolves to the photograph on hover or focus. Has no
+   * effect on an image that was rendered without a photograph.
+   */
   resolve?: boolean
   /**
    * Arrive as a coarse dither that settles into the fine one. For an image in
@@ -54,9 +58,10 @@ export function DitherFigure({
 
   const box = { '--dither-w': String(image.fine.width), '--dither-h': String(image.fine.height) } as CSSProperties
   const loading = enter ? 'eager' : 'lazy'
+  const photo = resolve ? image.photo : undefined
 
   return (
-    <figure className={['dither-figure', className].filter(Boolean).join(' ')} data-resolve={resolve ? '' : undefined}>
+    <figure className={['dither-figure', className].filter(Boolean).join(' ')} data-resolve={photo ? '' : undefined}>
       <div className="dither-stack" data-dither-stack data-enter={enter ? '' : undefined} style={box}>
         {POLARITIES.map((polarity) => (
           <Image
@@ -87,16 +92,16 @@ export function DitherFigure({
               />
             ))
           : null}
-        {resolve ? (
+        {photo ? (
           <Image
-            src={image.photo.src}
+            src={photo.src}
             alt=""
             aria-hidden="true"
-            width={image.photo.width}
-            height={image.photo.height}
-            sizes="(min-width: 768px) 460px, 230px"
+            width={photo.width}
+            height={photo.height}
             data-layer="photo"
             loading="lazy"
+            unoptimized
           />
         ) : null}
       </div>

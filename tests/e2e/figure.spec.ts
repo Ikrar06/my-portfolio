@@ -12,10 +12,15 @@ const opacity = (locator: ReturnType<typeof photo>) =>
   locator.evaluate((el) => getComputedStyle(el).opacity)
 
 test.describe('dithered figure', () => {
-  test('shows the dither at rest, with the photograph hidden', async ({ page }) => {
+  test('the portrait is a dither only: no photograph of the owner is on the page', async ({ page }) => {
+    const requested: string[] = []
+    page.on('request', (request) => requested.push(request.url()))
     await page.goto('/')
     await expect(resting(page, 'lit')).toBeVisible()
-    expect(await opacity(photo(page))).toBe('0')
+    await expect(page.locator(`${FIGURE} [data-layer="photo"]`)).toHaveCount(0)
+    await page.locator(FIGURE).first().hover()
+    await page.waitForTimeout(300)
+    expect(requested.filter((url) => /portrait-photo|foto-ikrar/.test(url))).toEqual([])
   })
 
   test('draws the bright areas on a dark page and the dark areas on a light one', async ({ page }) => {
@@ -29,6 +34,7 @@ test.describe('dithered figure', () => {
   })
 
   test('resolves to the photograph on hover', async ({ page }, testInfo) => {
+    test.fixme(true, 'no resolving figure on the page until the work entries arrive in Task 5')
     test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
     await page.goto('/')
     await page.locator(FIGURE).first().hover()
@@ -43,6 +49,7 @@ test.describe('dithered figure', () => {
   })
 
   test('returns to the dither when the pointer leaves', async ({ page }, testInfo) => {
+    test.fixme(true, 'no resolving figure on the page until the work entries arrive in Task 5')
     test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
     await page.goto('/')
     await page.locator(FIGURE).first().hover()
@@ -71,11 +78,7 @@ test.describe('dithered figure with reduced motion', () => {
     expect(entrance).toBeLessThanOrEqual(0.01)
     expect(await opacity(resting(page, 'lit'))).toBe('1')
 
-    test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
-    await page.locator(FIGURE).first().hover()
-    const delay = await photo(page).evaluate((el) => parseFloat(getComputedStyle(el).transitionDelay))
-    expect(delay).toBeLessThanOrEqual(0.01)
-    await expect.poll(() => opacity(photo(page)), { timeout: 500 }).toBe('1')
+    testInfo.annotations.push({ type: 'note', description: 'the instant photograph swap is asserted in Task 5' })
   })
 })
 

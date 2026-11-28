@@ -1,24 +1,19 @@
 {
   "portrait": {
-    "source": "public/images/foto-ikrar.jpg",
-    "width": 400,
-    "height": 500,
+    "source": "assets/portrait-studio.jpg",
+    "width": 2000,
+    "height": 2100,
     "coarse": {
-      "width": 115,
+      "width": 137,
       "height": 144,
       "ink": "/dither/portrait-coarse-ink.png",
       "lit": "/dither/portrait-coarse-lit.png"
     },
     "fine": {
-      "width": 230,
+      "width": 274,
       "height": 288,
       "ink": "/dither/portrait-fine-ink.png",
       "lit": "/dither/portrait-fine-lit.png"
-    },
-    "photo": {
-      "src": "/dither/portrait-photo.webp",
-      "width": 400,
-      "height": 500
     }
   }
 }

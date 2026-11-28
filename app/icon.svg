@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <style>
+    .ground { fill: #0A0A0A }
+    .glyph { fill: #EDEDEA }
+    @media (prefers-color-scheme: light) {
+      .ground { fill: #0B0B0C }
+      .glyph { fill: #F6F5F0 }
+    }
+  </style>
+  <rect class="ground" width="16" height="16" />
+  <path class="glyph" d="M4 3h8v2h-3v6h3v2H4v-2h3V5H4z" />
+  <rect x="12" y="1" width="3" height="3" fill="#C6F54A" />
+</svg>

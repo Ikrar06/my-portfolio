@@ -5,7 +5,6 @@ const PERSON = {
   '@type': 'Person',
   name: SITE_NAME,
   url: SITE_URL,
-  image: `${SITE_URL}/images/foto-ikrar.jpg`,
   jobTitle: 'AI Engineer',
   alumniOf: {
     '@type': 'CollegeOrUniversity',

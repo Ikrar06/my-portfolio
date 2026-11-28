@@ -21,7 +21,12 @@ export function LocaleSwitch() {
   const href = `/${target}${pathname === '/' ? '' : pathname}`
 
   return (
-    <a href={href} hrefLang={target} lang={target}>
+    <a
+      href={href}
+      hrefLang={target}
+      lang={target}
+      className="inline-flex min-h-11 min-w-11 items-center justify-center hover:text-fg"
+    >
       {target.toUpperCase()}
       <span className="sr-only">, {t('switchTo')}</span>
     </a>

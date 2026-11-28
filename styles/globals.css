@@ -53,6 +53,8 @@
 @layer base {
   html {
     color-scheme: dark;
+    caret-color: var(--accent);
+    scrollbar-color: var(--subtle) var(--bg);
   }
 
   html.light {
@@ -63,6 +65,15 @@
     @apply bg-bg text-fg font-sans antialiased;
   }
 
+  a {
+    text-underline-offset: 0.2em;
+  }
+
+  .font-mono,
+  .font-pixel {
+    font-variant-numeric: tabular-nums;
+  }
+
   ::selection {
     background-color: var(--accent);
     color: var(--on-accent);
@@ -71,6 +82,39 @@
   :focus-visible {
     outline: 2px solid var(--accent-ink);
     outline-offset: 2px;
+  }
+}
+
+/*
+ * The footer wordmark fills the width of its field. Geist Pixel Square is
+ * proportional; measured in the browser, "GEMPUR" (the longest word) is
+ * 3.99em wide and "IKRAR GEMPUR TIRANI" with normal spaces is 10.45em. The
+ * font size is the field width divided by those, less a hair for rounding.
+ */
+@layer components {
+  .wordmark-field {
+    container-type: inline-size;
+  }
+
+  .wordmark {
+    display: flex;
+    flex-direction: column;
+    font-size: calc(100cqw / 4.02);
+    line-height: 0.86;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  @media (min-width: 40rem) {
+    .wordmark {
+      display: block;
+      font-size: calc(100cqw / 10.5);
+      line-height: 1;
+    }
+
+    .wordmark > span + span::before {
+      content: ' ';
+    }
   }
 }
 

@@ -5,8 +5,13 @@
  *
  * For every source it writes, at two grids, an `ink` bitmap (dark areas drawn,
  * for the light theme) and a `lit` bitmap (bright areas drawn, for the dark
- * theme), plus the cropped photograph the dither resolves to. Colours come
- * from styles/tokens.css. The output is deterministic and committed.
+ * theme), plus, unless a source opts out, the photograph the dither resolves
+ * to. Colours come from styles/tokens.css. The output is deterministic and
+ * committed.
+ *
+ * Sources under assets/ are not in the repository (it is public and they are
+ * personal photographs). Their rendered dithers are, so the site builds
+ * without them; re-rendering needs the originals back in assets/.
  */
 import fs from 'node:fs/promises'
 import path from 'node:path'
@@ -21,21 +26,33 @@ type Source = {
   crop?: Crop
   /** Remove a plain light background connected to the image edges. */
   removeBackground?: boolean
+  /**
+   * A subject mask the same size as the photograph: white for the subject,
+   * black for the background. Made with scripts/subject-mask.swift. Use it
+   * when the subject is as light as the background.
+   */
+  mask?: string
+  /**
+   * Also publish the photograph, for the dither to resolve to. Off for the
+   * portrait: the owner prefers not to show his face, so only the dither ships.
+   */
+  photo?: boolean
 }
 
 const SOURCES: readonly Source[] = [
   {
     name: 'portrait',
-    file: 'public/images/foto-ikrar.jpg',
-    crop: { left: 160, top: 235, width: 400, height: 500 },
-    removeBackground: true,
+    file: 'assets/portrait-studio.jpg',
+    mask: 'assets/portrait-studio.mask.png',
+    crop: { left: 0, top: 700, width: 2000, height: 2100 },
+    photo: false,
   },
 ]
 
 /** Long side of the coarse grid, in dither pixels. The fine grid is twice that. */
 const GRIDS = { coarse: 144 } as const
 const POLARITIES = ['ink', 'lit'] as const
-const PHOTO_LONG_SIDE = 960
+const PHOTO_LONG_SIDE = 1152
 const OUT_DIR = 'public/dither'
 const MANIFEST = 'lib/design/dither-manifest.json'
 
@@ -59,9 +76,27 @@ function fitLongSide(size: Size, longSide: number): Size {
   return { width: Math.round(size.width * scale), height: Math.round(size.height * scale) }
 }
 
-function cropped(source: Source) {
-  const image = sharp(source.file).rotate()
+function cropped(source: Source, file = source.file) {
+  const image = sharp(file).rotate()
   return source.crop ? image.extract(source.crop) : image
+}
+
+const MASK_THRESHOLD = 128
+/** Share of full range the lightest tone may reach: 0.9 leaves about one dot in eight. */
+const TONE_CEILING = 0.9
+
+/** Which pixels are background: from the mask, from the edges, or none. */
+async function readBackground(source: Source, planes: { luma: Uint8Array; chroma: Uint8Array }, size: Size) {
+  if (source.mask) {
+    const mask = await cropped(source, source.mask)
+      .resize(size.width, size.height, { kernel: 'lanczos3', fit: 'fill' })
+      .greyscale()
+      .raw()
+      .toBuffer()
+    return Uint8Array.from({ length: size.width * size.height }, (_, i) => (mask[i] < MASK_THRESHOLD ? 1 : 0))
+  }
+  if (source.removeBackground) return edgeBackground({ ...planes, ...size })
+  return new Uint8Array(size.width * size.height)
 }
 
 async function readPlanes(source: Source, { width, height }: Size) {
@@ -103,15 +138,16 @@ async function writeBitmap(file: string, bits: Uint8Array, { width, height }: Si
 }
 
 async function renderGrid(source: Source, grid: string, size: Size, colours: Record<Polarity, Rgb>) {
-  const { luma, chroma } = await readPlanes(source, size)
-  const background = source.removeBackground
-    ? edgeBackground({ luma, chroma, ...size })
-    : new Uint8Array(size.width * size.height)
-  const tones = normalise(luma, background)
-  const inverted = Uint8Array.from(tones, (value) => 255 - value)
+  const planes = await readPlanes(source, size)
+  const background = await readBackground(source, planes, size)
+  const tones = normalise(planes.luma, background)
+  // Keep the lightest tone just short of empty, so a white shirt on paper (or
+  // black hair on a dark page) still carries a faint stipple and keeps its shape.
+  const ink = Uint8Array.from(tones, (value) => Math.round(value * TONE_CEILING))
+  const lit = Uint8Array.from(tones, (value) => Math.round((255 - value) * TONE_CEILING))
   const drawn: Record<Polarity, Uint8Array> = {
-    ink: orderedDither(tones, size.width, size.height),
-    lit: orderedDither(inverted, size.width, size.height),
+    ink: orderedDither(ink, size.width, size.height),
+    lit: orderedDither(lit, size.width, size.height),
   }
 
   const files: Partial<Record<Polarity, string>> = {}
@@ -122,6 +158,29 @@ async function renderGrid(source: Source, grid: string, size: Size, colours: Rec
     files[polarity] = `/dither/${name}`
   }
   return { ...size, ...files }
+}
+
+/**
+ * The photograph the dither resolves to. With a subject mask it is cut out,
+ * so the person appears on the page itself instead of inside a white box.
+ */
+async function renderPhoto(source: Source, size: Size, file: string) {
+  const photo = cropped(source).resize(size.width, size.height)
+  if (!source.mask) {
+    await photo.webp({ quality: 82 }).toFile(file)
+    return
+  }
+  const alpha = await cropped(source, source.mask)
+    .resize(size.width, size.height)
+    .greyscale()
+    .blur(0.6)
+    .raw()
+    .toBuffer()
+  await photo
+    .removeAlpha()
+    .joinChannel(alpha, { raw: { width: size.width, height: size.height, channels: 1 } })
+    .webp({ quality: 84, alphaQuality: 90 })
+    .toFile(file)
 }
 
 async function renderSource(source: Source, colours: Record<Polarity, Rgb>) {
@@ -137,13 +196,11 @@ async function renderSource(source: Source, colours: Record<Polarity, Rgb>) {
     fine: await renderGrid(source, 'fine', fine, colours),
   }
 
+  if (source.photo === false) return { source: source.file, ...full, ...grids }
+
   const photoSize = fitLongSide(full, Math.min(PHOTO_LONG_SIDE, Math.max(full.width, full.height)))
   const photoName = `${source.name}-photo.webp`
-  await cropped(source)
-    .resize(photoSize.width, photoSize.height)
-    .webp({ quality: 82 })
-    .toFile(path.join(OUT_DIR, photoName))
-
+  await renderPhoto(source, photoSize, path.join(OUT_DIR, photoName))
   return { source: source.file, ...full, ...grids, photo: { src: `/dither/${photoName}`, ...photoSize } }
 }
 
