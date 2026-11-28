@@ -193,6 +193,19 @@
  * steps with no easing. On a touch screen or a narrow window it is simply open. Labels sit beside their plates on a
  * wide screen and in a plain list below the drawing on a narrow one.
  */
+/* Registered as numbers so they can be transitioned and animated. */
+@property --open-hover {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --open-scroll {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
 @layer components {
   .exploded {
     display: flex;
@@ -207,9 +220,6 @@
     height: auto;
   }
 
-  .exploded [data-plate] {
-    transition: transform 420ms steps(6, end);
-  }
 
   /* On a phone: one ruled column in the order of the stack, name then what it is. */
   .exploded-labels > li {
@@ -287,31 +297,40 @@
    * leave most of its field empty, so there it stays open, as on a touch screen.
    */
   @media (hover: hover) and (min-width: 64rem) {
-    .exploded [data-plate] {
-      transform: translateY(calc(var(--rest) * 1px));
+    /*
+     * How far the figure is open, from 0 to 1, comes from two sources: the
+     * pointer or keyboard focus (--open-hover, which glides) and the scroll
+     * position (--open-scroll, see "Scroll-driven motion"). The larger wins.
+     * Opening under the pointer is the one eased motion on the site, by the
+     * owner's choice: it should come apart smoothly, not jump.
+     */
+    .exploded {
+      --open-hover: 0;
+      --open-scroll: 0;
+      --open: max(var(--open-hover), var(--open-scroll));
+      transition: --open-hover 620ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .exploded:hover [data-plate],
-    .exploded:focus [data-plate] {
-      transform: translateY(0);
+    .exploded:hover,
+    .exploded:focus {
+      --open-hover: 1;
+    }
+
+    .exploded [data-plate] {
+      transform: translateY(calc(var(--rest) * (1 - var(--open)) * 1px));
     }
 
     .exploded-hint {
       display: inline;
     }
 
+    /* The names appear over the last third of the opening. */
     .exploded-labels > li {
-      opacity: 0;
-      transition: opacity 0s linear 0s;
-    }
-
-    .exploded:hover .exploded-labels > li,
-    .exploded:focus .exploded-labels > li {
-      opacity: 1;
-      transition-delay: 420ms;
+      opacity: calc((var(--open) - 0.66) * 3);
     }
   }
 }
+
 
 /*
  * A row of the indexed work list. On a phone: name and year on the first
@@ -736,18 +755,9 @@ html[data-theme-wipe]::view-transition-new(root) {
     }
 
     @media (hover: hover) and (min-width: 64rem) {
-      /* The plates keep their entrance on page open, then follow the scroll; under the pointer the hover rule takes over. */
-      .exploded:not(:hover):not(:focus) [data-plate] {
-        animation:
-          plot-in 1ms linear calc(var(--plot) * 70ms) both,
-          plates-open steps(6, end) both;
-        animation-timeline: auto, scroll(root);
-        animation-range-start: normal, 0px;
-        animation-range-end: normal, 26rem;
-      }
-
-      .exploded:not(:hover):not(:focus) .exploded-labels > li {
-        animation: row-in step-end both;
+      /* The system figure comes apart as the hero scrolls away, and closes on the way back. */
+      .exploded {
+        animation: open-on-scroll linear both;
         animation-timeline: scroll(root);
         animation-range: 0px 26rem;
       }
@@ -813,9 +823,9 @@ html[data-theme-wipe]::view-transition-new(root) {
   to { opacity: 1; }
 }
 
-@keyframes plates-open {
-  from { transform: translateY(calc(var(--rest) * 1px)); }
-  to { transform: translateY(0); }
+@keyframes open-on-scroll {
+  from { --open-scroll: 0; }
+  to { --open-scroll: 1; }
 }
 
 @keyframes scale-marker {

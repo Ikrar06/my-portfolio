@@ -44,10 +44,41 @@ test.describe('the system figure, with a mouse', () => {
     await expect.poll(() => labelOpacity(page), { timeout: 2000 }).toBe('1')
   })
 
-  test('moves in held steps, not a glide', async ({ page }) => {
+  // The owner's ruling (2026-11-29): under the pointer the figure opens smoothly; it must not jump open.
+  test('opens smoothly under the pointer: it passes through positions in between', async ({ page }) => {
     await page.goto('/')
-    const timing = await page.locator('.exploded [data-plate="product"]').evaluate((el) => getComputedStyle(el).transitionTimingFunction)
-    expect(timing).toMatch(/^steps\(/)
+    const closed = await spread(page)
+    await figure(page).hover()
+    const seen: number[] = []
+    for (let frame = 0; frame < 40; frame += 1) {
+      seen.push(Math.round(await spread(page)))
+      await page.waitForTimeout(16)
+    }
+    const between = new Set(seen.filter((value) => value > closed + 10 && value < -10))
+    expect(between.size, `positions seen: ${[...new Set(seen)].join(', ')}`).toBeGreaterThanOrEqual(4)
+    await expect.poll(() => spread(page), { timeout: 2000 }).toBe(0)
+  })
+
+  test('closes smoothly again when the pointer leaves', async ({ page }) => {
+    await page.goto('/')
+    const closed = await spread(page)
+    await figure(page).hover()
+    await expect.poll(() => spread(page), { timeout: 2000 }).toBe(0)
+    await page.mouse.move(2, 2)
+    const seen: number[] = []
+    for (let frame = 0; frame < 40; frame += 1) {
+      seen.push(Math.round(await spread(page)))
+      await page.waitForTimeout(16)
+    }
+    expect(new Set(seen.filter((value) => value > closed + 10 && value < -10)).size).toBeGreaterThanOrEqual(3)
+    await expect.poll(() => spread(page), { timeout: 2000 }).toBe(closed)
+  })
+
+  test('the names come in with the last of the opening, not before the plates have parted', async ({ page }) => {
+    await page.goto('/')
+    await figure(page).hover()
+    await expect.poll(() => labelOpacity(page), { timeout: 2000 }).toBe('1')
+    expect(await spread(page)).toBe(0)
   })
 })
 
@@ -57,8 +88,11 @@ test.describe('the system figure, with reduced motion', () => {
   test('opens at once', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
     await page.goto('/')
-    const duration = await page.locator('.exploded [data-plate="product"]').evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration))
+    const duration = await page.locator('.exploded').evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration))
     expect(duration).toBeLessThanOrEqual(0.01)
+    await figure(page).hover()
+    await page.waitForTimeout(80)
+    expect(await spread(page)).toBe(0)
   })
 })
 
