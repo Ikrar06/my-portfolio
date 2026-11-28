@@ -125,7 +125,7 @@ export function getExperience(locale: Locale): { engineering: readonly Role[]; l
 const YEAR_MONTH = /^(\d{4})-(0[1-9]|1[0-2])$/
 const LOCALE_TAG: Record<Locale, string> = { en: 'en-US', id: 'id-ID' }
 
-function formatMonth(value: string, locale: Locale): string {
+export function formatMonth(value: string, locale: Locale): string {
   const match = YEAR_MONTH.exec(value)
   if (!match) throw new RangeError(`Expected a date as YYYY-MM, received "${value}"`)
   const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, 1))

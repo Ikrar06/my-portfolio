@@ -19,7 +19,7 @@ export function TitleBlock({ facts, label, plotFrom }: TitleBlockProps) {
       {facts.map((fact, index) => (
         <div key={fact.id} data-fact={fact.id} className="border-line px-4 py-4 md:px-5" {...plot(plotFrom + index)}>
           <dt className="font-mono text-label uppercase text-subtle">{fact.label}</dt>
-          <dd className="mt-1.5 text-[0.9375rem] leading-snug text-fg text-pretty">{fact.value}</dd>
+          <dd className="mt-1.5 text-small leading-snug text-fg text-pretty">{fact.value}</dd>
         </div>
       ))}
     </dl>

@@ -38,7 +38,7 @@
     "factsLabel": "At a glance",
     "figureLabel": "An AI system taken apart into its six layers",
     "figureCaption": "An AI system, layer by layer",
-    "figureHint": "Hover to take it apart",
+    "figureHint": "Hover or scroll to take it apart",
     "layersLabel": "Layers, top to bottom",
     "layers": {
       "product": {

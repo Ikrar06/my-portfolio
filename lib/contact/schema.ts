@@ -10,7 +10,7 @@ export const LIMITS = { nameMin: 2, nameMax: 80, emailMax: 254, messageMin: 10, 
 const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f]/
 
 /**
- * A message from the contact form. `website` is a honeypot: a field people do
+ * A message from the contact form. `trap` is a honeypot: a field people do
  * not see, which only automated senders fill in.
  */
 export const contactSchema = z.object({
@@ -22,7 +22,7 @@ export const contactSchema = z.object({
     .refine((value) => !CONTROL_CHARACTERS.test(value)),
   email: z.string().trim().max(LIMITS.emailMax).pipe(z.email()),
   message: z.string().trim().min(LIMITS.messageMin).max(LIMITS.messageMax),
-  website: z.string().max(200).default(''),
+  trap: z.string().max(200).default(''),
 })
 
 export type ContactMessage = z.infer<typeof contactSchema>

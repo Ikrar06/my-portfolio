@@ -76,14 +76,14 @@ describe('ContactForm', () => {
       name: 'Ada Lovelace',
       email: 'ada@example.com',
       message: 'Hello, I would like to talk about a role.',
-      website: '',
+      trap: '',
     })
     expect(screen.getByLabelText(t.message)).toHaveValue('')
   })
 
   it('keeps the honeypot away from people: unlabelled for assistive technology and out of the tab order', () => {
     const { container } = (renderForm(reply({ success: true })), { container: document.body })
-    const trap = container.querySelector('input[name="website"]') as HTMLInputElement
+    const trap = container.querySelector('input[name="contact_extra"]') as HTMLInputElement
     expect(trap).toHaveAttribute('tabindex', '-1')
     expect(trap).toHaveAttribute('autocomplete', 'off')
     expect(trap.closest('[aria-hidden="true"]')).not.toBeNull()
@@ -148,6 +148,25 @@ describe('ContactForm', () => {
   it('is open for writing once the page is interactive', () => {
     renderForm(reply({ success: true }))
     expect(screen.getByRole('group', { name: t.legend })).toBeEnabled()
+  })
+})
+
+describe('ContactForm, on a connection that hangs', () => {
+  it('gives the request a time limit, so "Sending" cannot last for ever', async () => {
+    const fetchMock = reply({ success: true })
+    const user = renderForm(fetchMock)
+    await fillValid(user)
+    await user.click(screen.getByRole('button', { name: t.send }))
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledOnce())
+    expect(fetchMock.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal)
+  })
+
+  it('names the trap field so that a browser filling in an address book entry leaves it alone', () => {
+    renderForm(reply({ success: true }))
+    const trap = document.querySelector('input[name="contact_extra"]') as HTMLInputElement
+    expect(trap).not.toBeNull()
+    expect(document.querySelector('input[name="website"]')).toBeNull()
+    expect(trap.closest('label')?.textContent).not.toMatch(/website|url|company|phone|address/i)
   })
 })
 

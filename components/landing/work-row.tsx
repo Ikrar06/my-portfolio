@@ -17,7 +17,7 @@ export function WorkRow({ work }: { work: Work }) {
         <span className="work-row-kind font-mono text-data text-muted group-hover:text-bg group-focus-visible:text-bg">
           {work.kind}
         </span>
-        <span className="work-row-fact text-[0.9375rem] text-muted text-pretty group-hover:text-bg group-focus-visible:text-bg">
+        <span className="work-row-fact text-small text-muted text-pretty group-hover:text-bg group-focus-visible:text-bg">
           {work.fact}
         </span>
         <span className="work-row-year font-mono text-data text-muted group-hover:text-bg group-focus-visible:text-bg">

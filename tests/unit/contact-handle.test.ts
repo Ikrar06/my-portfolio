@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { handleContact, type ContactDeps } from '@/lib/contact/handle'
 import { createRateLimiter } from '@/lib/contact/rate-limit'
 
-const valid = { name: 'Ada Lovelace', email: 'ada@example.com', message: 'Hello, I would like to talk about a role.', website: '' }
+const valid = { name: 'Ada Lovelace', email: 'ada@example.com', message: 'Hello, I would like to talk about a role.', trap: '' }
 
 const post = (body: unknown, headers: Record<string, string> = {}) =>
   new Request('https://ikrar.dev/api/contact', {
@@ -46,7 +46,7 @@ describe('handleContact', () => {
 
   it('pretends to accept a message that fills the honeypot, and sends nothing', async () => {
     const d = deps()
-    const response = await handleContact(post({ ...valid, website: 'https://spam.example' }), d)
+    const response = await handleContact(post({ ...valid, trap: 'https://spam.example' }), d)
     expect(response.status).toBe(200)
     expect(await response.json()).toEqual({ success: true })
     expect(d.send).not.toHaveBeenCalled()
@@ -161,3 +161,41 @@ describe('handleContact, asked from somewhere else', () => {
     expect(response.status).toBe(200)
   })
 })
+
+describe('handleContact, telling senders apart', () => {
+  const twice = async (first: Record<string, string>, second: Record<string, string>) => {
+    const d = deps({ limiter: createRateLimiter({ limit: 1, windowMs: 600_000 }) })
+    await handleContact(post(valid, first), d)
+    return (await handleContact(post(valid, second), d)).status
+  }
+
+  it('trusts the address the platform vouches for over one a client can write itself', async () => {
+    const status = await twice(
+      { 'x-vercel-forwarded-for': '198.51.100.9', 'x-forwarded-for': '203.0.113.1' },
+      { 'x-vercel-forwarded-for': '198.51.100.9', 'x-forwarded-for': '203.0.113.2' },
+    )
+    expect(status).toBe(429)
+  })
+
+  it('falls back to the proxy\'s own header, then to the first forwarded hop', async () => {
+    expect(await twice({ 'x-real-ip': '198.51.100.9', 'x-forwarded-for': '203.0.113.1' }, { 'x-real-ip': '198.51.100.9', 'x-forwarded-for': '203.0.113.2' })).toBe(429)
+    expect(await twice({ 'x-forwarded-for': '203.0.113.1, 10.0.0.1' }, { 'x-forwarded-for': '203.0.113.1, 10.0.0.2' })).toBe(429)
+    expect(await twice({ 'x-forwarded-for': '203.0.113.1' }, { 'x-forwarded-for': '203.0.113.2' })).toBe(200)
+  })
+})
+
+describe('handleContact, when the trap is sprung', () => {
+  it('records that a message was dropped, without recording anything the sender wrote', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const d = deps()
+    const response = await handleContact(post({ ...valid, trap: 'https://spam.example' }), d)
+    expect(response.status).toBe(200)
+    expect(d.send).not.toHaveBeenCalled()
+    expect(warn).toHaveBeenCalledOnce()
+    const logged = warn.mock.calls[0].join(' ')
+    expect(logged).toMatch(/dropped/i)
+    for (const secret of [valid.name, valid.email, valid.message, 'spam.example']) expect(logged).not.toContain(secret)
+    warn.mockRestore()
+  })
+})
+

@@ -41,7 +41,7 @@ export function StudyPoints({ meta, stacked = false }: StudySummaryProps) {
             <dt lang={pageLocale} className="font-mono text-label uppercase text-subtle">
               {t(id)}
             </dt>
-            <dd className="mt-3 max-w-[48ch] text-[0.9375rem] text-fg text-pretty">{text}</dd>
+            <dd className="mt-3 max-w-[48ch] text-small text-fg text-pretty">{text}</dd>
           </div>
         ))}
       </dl>
@@ -71,7 +71,7 @@ export function StudyStack({ meta }: { meta: ProjectMeta }) {
         </div>
       ) : null}
       {links.length > 0 ? (
-        <ul aria-label={t('links.label')} lang={pageLocale} className="flex flex-col text-[0.9375rem]">
+        <ul aria-label={t('links.label')} lang={pageLocale} className="flex flex-col text-small">
           {links.map((link) => (
             <li key={link.id}>
               <a

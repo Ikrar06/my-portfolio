@@ -49,7 +49,7 @@ export function Contact() {
         <div data-reveal className="lg:col-span-5">
           <ContactForm />
           <noscript>
-            <p className="mt-6 flex max-w-[52ch] items-start gap-2 text-[0.9375rem] text-fg">
+            <p className="mt-6 flex max-w-[52ch] items-start gap-2 text-small text-fg">
               <Marker kind="problem" />
               <span>{t('noscript')}</span>
             </p>

@@ -131,4 +131,21 @@ describe('changeTheme', () => {
     await vi.waitFor(() => expect(root()).not.toHaveAttribute('data-theme-wipe'))
     expect(setTheme.mock.calls).toEqual([['light'], ['dark']])
   })
+
+  it('leaves no unhandled rejection behind when the browser skips a transition', async () => {
+    stubMotion(false)
+    const unhandled: unknown[] = []
+    const onUnhandled = (reason: unknown) => unhandled.push(reason)
+    process.on('unhandledRejection', onUnhandled)
+    stubViewTransitions(((update: () => void) => {
+      update()
+      const skipped = () => Promise.reject(new DOMException('Transition was skipped', 'AbortError'))
+      return { finished: skipped(), ready: skipped() }
+    }) as never)
+    changeTheme('light', vi.fn())
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    process.off('unhandledRejection', onUnhandled)
+    expect(unhandled).toEqual([])
+  })
 })
+

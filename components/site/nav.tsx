@@ -17,11 +17,11 @@ export function Nav() {
         aria-label={t('label')}
         className="mx-auto flex max-w-[80rem] flex-wrap items-center gap-x-2 px-6 md:px-10"
       >
-        <Link href="/" className="mr-auto inline-flex min-h-11 items-center gap-3 py-2.5 text-[0.9375rem] font-medium">
+        <Link href="/" className="mr-auto inline-flex min-h-11 items-center gap-3 py-2.5 text-small font-medium">
           <Mark className="size-5 shrink-0" />
           {NAME}
         </Link>
-        <ul className="order-last flex w-full items-center gap-1 border-t border-line text-[0.9375rem] text-muted sm:order-none sm:w-auto sm:border-t-0">
+        <ul className="order-last flex w-full items-center gap-1 border-t border-line text-small text-muted sm:order-none sm:w-auto sm:border-t-0">
           {SECTIONS.map((section) => (
             <li key={section}>
               <Link

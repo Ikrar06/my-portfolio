@@ -1,8 +1,9 @@
+import { Period } from '@/components/landing/period'
 import { useLocale, useTranslations } from 'next-intl'
 import { GrowthFigure } from '@/components/figure/growth-figure'
 import { Section } from '@/components/landing/section'
 import { Action } from '@/components/sheet/action'
-import { formatPeriod, type Role } from '@/data/experience'
+import type { Role } from '@/data/experience'
 import type { Locale } from '@/i18n/routing'
 import { localizedPath } from '@/lib/seo'
 
@@ -24,11 +25,11 @@ export function Leadership({ roles }: { roles: readonly Role[] }) {
             {roles.map((role) => (
               <li key={role.id} data-reveal className="border-t border-line py-5">
                 <h3 className="text-heading text-balance">{role.title}</h3>
-                <p className="mt-1 text-[0.9375rem] text-muted">{role.organisation}</p>
+                <p className="mt-1 text-small text-muted">{role.organisation}</p>
                 <p className="mt-1 font-mono text-data text-subtle">
-                  <time dateTime={role.start}>{formatPeriod(role, locale, tExperience('present'))}</time>
+                  <Period role={role} locale={locale} present={tExperience('present')} />
                 </p>
-                <p className="mt-3 max-w-[52ch] text-[0.9375rem] text-muted text-pretty">{role.summary}</p>
+                <p className="mt-3 max-w-[52ch] text-small text-muted text-pretty">{role.summary}</p>
               </li>
             ))}
           </ul>

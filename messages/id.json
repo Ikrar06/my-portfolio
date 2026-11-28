@@ -38,7 +38,7 @@
     "factsLabel": "Sekilas",
     "figureLabel": "Sebuah sistem AI, dibongkar menjadi enam lapisannya",
     "figureCaption": "Sebuah sistem AI, lapis demi lapis",
-    "figureHint": "Arahkan kursor untuk membongkarnya",
+    "figureHint": "Arahkan kursor atau gulir untuk membongkarnya",
     "layersLabel": "Lapisan, dari atas ke bawah",
     "layers": {
       "product": {

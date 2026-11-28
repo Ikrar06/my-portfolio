@@ -67,10 +67,10 @@ export function DesignArchive({ title, lead, archive }: DesignArchiveProps) {
                   className={`h-auto w-full border border-line ${groundClass(shot.image)}`}
                 />
                 <p className="mt-3 flex items-baseline justify-between gap-4">
-                  <span className="text-[0.9375rem] font-medium text-fg">{shot.title}</span>
+                  <span className="text-small font-medium text-fg">{shot.title}</span>
                   <span className="font-mono text-data text-muted">{shot.year}</span>
                 </p>
-                {shot.caption ? <p className="mt-1 text-[0.9375rem] text-muted text-pretty">{shot.caption}</p> : null}
+                {shot.caption ? <p className="mt-1 text-small text-muted text-pretty">{shot.caption}</p> : null}
               </li>
             ))}
           </ul>

@@ -107,6 +107,17 @@ describe('Leadership', () => {
   })
 })
 
+describe('the period of a role', () => {
+  it('marks the start and the end as two dates a machine can read, and "present" as words', () => {
+    wrap(<Experience roles={getExperience('en').engineering} />)
+    const [current, ended] = screen.getAllByRole('listitem').filter((item) => item.querySelector('time'))
+    expect([...current.querySelectorAll('time')].map((time) => time.getAttribute('datetime'))).toEqual(['2026-02'])
+    expect(current).toHaveTextContent('Feb 2026 – Present')
+    expect([...ended.querySelectorAll('time')].map((time) => time.getAttribute('datetime'))).toEqual(['2026-02', '2026-04'])
+    expect(ended).toHaveTextContent('Feb 2026 – Apr 2026')
+  })
+})
+
 describe('GrowthFigure', () => {
   const LAYOUTS = ['wide', 'narrow'] as const
   const drawing = (container: HTMLElement, layout: (typeof LAYOUTS)[number]) =>

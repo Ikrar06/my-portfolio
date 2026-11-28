@@ -14,12 +14,15 @@ const CONTROL =
   'mt-2 block w-full border border-subtle bg-transparent px-3 py-2.5 text-body text-fg aria-[invalid=true]:border-fg aria-[invalid=true]:shadow-[inset_0_0_0_1px_var(--fg)]'
 
 /** A marker and one or two lines of text beside it. */
-const NOTICE = 'flex max-w-[52ch] items-start gap-2 text-[0.9375rem] text-fg'
+const NOTICE = 'flex max-w-[52ch] items-start gap-2 text-small text-fg'
+
+/** The hidden field's name: nothing an address book or a password manager would think to fill. */
+const TRAP_FIELD = 'contact_extra'
 
 const readValues = (form: HTMLFormElement): ContactValues => {
   const data = new FormData(form)
-  const text = (name: keyof ContactValues) => String(data.get(name) ?? '')
-  return { name: text('name'), email: text('email'), message: text('message'), website: text('website') }
+  const text = (name: keyof ContactValues) => String(data.get(name === 'trap' ? TRAP_FIELD : name) ?? '')
+  return { name: text('name'), email: text('email'), message: text('message'), trap: text('trap') }
 }
 
 const focusField = (form: HTMLFormElement, field: ContactField) => {
@@ -41,7 +44,7 @@ function Field({ field, label, error, children }: FieldProps) {
 
   return (
     <div>
-      <label htmlFor={id} className="block text-[0.9375rem] font-medium text-fg">
+      <label htmlFor={id} className="block text-small font-medium text-fg">
         {label}
       </label>
       {children({ id, name: field, 'aria-invalid': error !== null, 'aria-describedby': error ? errorId : undefined })}
@@ -110,8 +113,8 @@ export function ContactForm() {
         {/* A trap for automated senders: people never see, reach or hear this field. */}
         <div aria-hidden="true" className="absolute left-[-9999px] size-px overflow-hidden">
           <label>
-            Website
-            <input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
+            Leave this empty
+            <input type="text" name={TRAP_FIELD} tabIndex={-1} autoComplete="off" defaultValue="" />
           </label>
         </div>
         <div className="flex flex-col items-start">

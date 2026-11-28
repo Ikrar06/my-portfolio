@@ -32,7 +32,7 @@ test.describe('contact', () => {
       const form = await fill(page, messages.contact.form)
       await form.getByRole('button', { name: messages.contact.form.send }).click()
       await expect(form.getByRole('status')).toHaveText(messages.contact.form.sent)
-      expect(bodies).toEqual([{ ...VALID, website: '' }])
+      expect(bodies).toEqual([{ ...VALID, trap: '' }])
       await expect(form.getByLabel(messages.contact.form.message)).toHaveValue('')
     })
 

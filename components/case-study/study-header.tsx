@@ -37,7 +37,7 @@ export function StudyHeader({ meta }: { meta: ProjectMeta }) {
           {facts.map((fact) => (
             <div key={fact} data-fact={fact} className="study-fact border-l border-t border-line px-4 py-4 md:px-5">
               <dt className="font-mono text-label uppercase text-subtle">{t(fact)}</dt>
-              <dd lang={meta.locale} className="mt-1.5 text-[0.9375rem] leading-snug text-fg text-pretty">
+              <dd lang={meta.locale} className="mt-1.5 text-small leading-snug text-fg text-pretty">
                 {values[fact]}
               </dd>
             </div>

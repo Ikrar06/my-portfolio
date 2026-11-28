@@ -1,6 +1,9 @@
 import { contactReplySchema, type ContactField } from './schema'
 
-export type ContactValues = { name: string; email: string; message: string; website: string }
+export type ContactValues = { name: string; email: string; message: string; trap: string }
+
+/** Long enough for a slow connection, short enough that "Sending" does not last for ever. */
+const TIME_LIMIT_MS = 15_000
 
 export type ContactOutcome =
   | { kind: 'sent' }
@@ -22,6 +25,7 @@ export async function sendContact(values: ContactValues): Promise<ContactOutcome
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(values),
+      signal: AbortSignal.timeout(TIME_LIMIT_MS),
     })
     payload = await response.json()
   } catch {

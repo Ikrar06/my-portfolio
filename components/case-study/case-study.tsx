@@ -34,14 +34,14 @@ export function CaseStudy({ study, section }: CaseStudyProps) {
       <p lang={pageLocale}>
         <Link
           href={`/${section}`}
-          className="group inline-flex min-h-11 items-center gap-2 text-[0.9375rem] text-fg underline decoration-line underline-offset-[0.3em] hover:decoration-fg"
+          className="group inline-flex min-h-11 items-center gap-2 text-small text-fg underline decoration-line underline-offset-[0.3em] hover:decoration-fg"
         >
           <BackArrow />
           {t(`back.${section}`)}
         </Link>
       </p>
       {meta.isFallback ? (
-        <p role="note" lang={pageLocale} className="mb-4 border border-line px-4 py-3 text-[0.9375rem] text-muted">
+        <p role="note" lang={pageLocale} className="mb-4 border border-line px-4 py-3 text-small text-muted">
           {tFallback('notice')}
         </p>
       ) : null}
@@ -71,7 +71,7 @@ export function CaseStudy({ study, section }: CaseStudyProps) {
             <ol lang={meta.locale} className="mt-2 border-t border-line">
               {headings.map((heading) => (
                 <li key={heading.id} className="border-b border-line">
-                  <a href={`#${heading.id}`} className="flex min-h-11 items-center py-2 text-[0.9375rem] text-muted hover:text-fg">
+                  <a href={`#${heading.id}`} className="flex min-h-11 items-center py-2 text-small text-muted hover:text-fg">
                     {heading.text}
                   </a>
                 </li>

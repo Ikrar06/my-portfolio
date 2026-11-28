@@ -24,7 +24,7 @@ export function PipelineFigure({ number }: PipelineFigureProps) {
           {layers.map((layer, index) => (
             <li key={layer} className="relative flex items-baseline gap-4 border-b border-line px-4 py-3">
               <span className="w-4 font-pixel text-figure text-subtle">{index + 1}</span>
-              <span className="text-[0.9375rem] text-fg">{layer}</span>
+              <span className="text-small text-fg">{layer}</span>
               <span {...step(index + 1)} aria-hidden="true" className="absolute right-4 top-1/2 size-2 -translate-y-1/2 bg-fg" />
             </li>
           ))}

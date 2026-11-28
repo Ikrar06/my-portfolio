@@ -68,6 +68,8 @@ export function changeTheme(next: ThemeName, setTheme: (theme: ThemeName) => voi
     const done = () => cleanUp(root, id)
     // A skipped transition rejects; the theme has changed either way.
     transition.finished.then(done, done)
+    // `ready` rejects too when a transition is skipped; it needs no action, only an answer.
+    transition.ready?.then(undefined, () => {})
   } catch {
     // The browser would not start a transition (a hidden tab, for one): change the theme plainly.
     cleanUp(root, id)

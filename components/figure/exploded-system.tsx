@@ -99,7 +99,7 @@ export function ExplodedSystem() {
                 data-layer-label={layer}
                 style={{ '--y': centreY(index), '--lead': WIDTH - edge + LABEL_GAP } as CSSProperties}
               >
-                <span className={`layer-name text-[0.9375rem] font-medium leading-tight ${isModel ? 'text-accent-ink' : 'text-fg'}`}>
+                <span className={`layer-name text-small font-medium leading-tight ${isModel ? 'text-accent-ink' : 'text-fg'}`}>
                   {t(`layers.${layer}.name`)}
                 </span>
                 <span className="layer-detail font-mono text-data text-muted">{t(`layers.${layer}.detail`)}</span>

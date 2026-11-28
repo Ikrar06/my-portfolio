@@ -25,7 +25,7 @@ export function About({ bio, skills }: AboutProps) {
           {skills.map((group) => (
             <div key={group.id} data-reveal className="grid gap-x-6 gap-y-1 border-b border-line py-3 first:border-t sm:grid-cols-[11rem_minmax(0,1fr)]">
               <dt className="font-mono text-label uppercase text-subtle sm:pt-0.5">{group.label}</dt>
-              <dd className="text-[0.9375rem] text-fg">{group.items.join(', ')}</dd>
+              <dd className="text-small text-fg">{group.items.join(', ')}</dd>
             </div>
           ))}
         </dl>

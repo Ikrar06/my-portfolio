@@ -17,7 +17,7 @@ export function Footer() {
             ))}
           </p>
         </Played>
-        <div className="mt-10 flex flex-col gap-x-8 gap-y-1 border-t border-line py-4 text-[0.9375rem] text-muted sm:flex-row sm:items-center">
+        <div className="mt-10 flex flex-col gap-x-8 gap-y-1 border-t border-line py-4 text-small text-muted sm:flex-row sm:items-center">
           <p className="mr-auto py-2.5">
             © {new Date().getFullYear()} {NAME}
           </p>

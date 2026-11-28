@@ -17,7 +17,9 @@ const json = (body: ContactReply, status: number, headers?: Record<string, strin
 
 /** The address a request came from, as the hosting platform reports it. */
 function clientKey(request: Request): string {
-  const forwarded = request.headers.get('x-forwarded-for')
+  // The platform's own header cannot be written by the sender; the generic one can, so it is the last resort.
+  const vouched = request.headers.get('x-vercel-forwarded-for') ?? request.headers.get('x-real-ip')
+  const forwarded = vouched ?? request.headers.get('x-forwarded-for')
   return forwarded?.split(',')[0]?.trim() || 'unknown'
 }
 
@@ -70,7 +72,11 @@ export async function handleContact(request: Request, deps: ContactDeps): Promis
 
   const message = contactSchema.parse(body)
   // A filled honeypot is an automated sender. Answer as if it worked, so it learns nothing.
-  if (message.website !== '') return json({ success: true }, 200)
+  if (message.trap !== '') {
+    // Counted, so a real person caught by the trap would show up in the logs; nothing they wrote is recorded.
+    console.warn('[contact] A message was dropped: the hidden field was filled in.')
+    return json({ success: true }, 200)
+  }
 
   const limit = deps.limiter.check(clientKey(request))
   if (!limit.allowed) {

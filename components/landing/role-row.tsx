@@ -1,5 +1,6 @@
+import { Period } from '@/components/landing/period'
 import { useLocale, useTranslations } from 'next-intl'
-import { formatPeriod, type Role } from '@/data/experience'
+import type { Role } from '@/data/experience'
 import { Link } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 
@@ -11,11 +12,11 @@ export function RoleRow({ role }: { role: Role }) {
   return (
     <li data-reveal className="grid gap-x-10 gap-y-3 border-t border-line py-8 lg:grid-cols-12">
       <p className="font-mono text-data text-muted lg:col-span-3">
-        <time dateTime={role.start}>{formatPeriod(role, locale, t('present'))}</time>
+        <Period role={role} locale={locale} present={t('present')} />
       </p>
       <div className="lg:col-span-4">
         <h3 className="text-heading text-balance">{role.title}</h3>
-        <p className="mt-1 text-[0.9375rem] text-muted">{role.organisation}</p>
+        <p className="mt-1 text-small text-muted">{role.organisation}</p>
         {role.note ? <p className="mt-1 font-mono text-data text-subtle">{role.note}</p> : null}
       </div>
       <div className="lg:col-span-5">

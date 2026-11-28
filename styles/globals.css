@@ -37,6 +37,7 @@
   --text-lead--line-height: 1.5;
   --text-body: 1rem;
   --text-body--line-height: 1.6;
+  --text-small: 0.9375rem;
   --text-data: 0.8125rem;
   --text-data--line-height: 1.4;
   --text-data--letter-spacing: 0.02em;
@@ -410,6 +411,16 @@
       opacity: 1;
     }
   }
+}
+
+/* Running text is set on the site's own scale: body leading, and section headings at the heading size. */
+.prose {
+  line-height: var(--text-body--line-height);
+}
+
+.prose :where(h1, h2) {
+  font-size: var(--text-heading);
+  line-height: var(--text-heading--line-height);
 }
 
 /* Headings in running text keep the weight the rest of the site uses; the plugin's default is heavier. */

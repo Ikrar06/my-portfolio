@@ -27,7 +27,7 @@ export function ProjectList({ title, lead, projects }: ProjectListProps) {
             >
               <span className="study-row-name text-heading text-balance">{project.title}</span>
               <span className="study-row-kind font-mono text-data text-muted group-hover:text-bg group-focus-visible:text-bg">{project.category}</span>
-              <span className="study-row-summary text-[0.9375rem] text-muted text-pretty group-hover:text-bg group-focus-visible:text-bg">
+              <span className="study-row-summary text-small text-muted text-pretty group-hover:text-bg group-focus-visible:text-bg">
                 {project.summary}
               </span>
               <span className="study-row-year font-mono text-data text-muted group-hover:text-bg group-focus-visible:text-bg">{project.year}</span>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { contactSchema, invalidFields } from '@/lib/contact/schema'
 
-const valid = { name: 'Ada Lovelace', email: 'ada@example.com', message: 'Hello, I would like to talk about a role.', website: '' }
+const valid = { name: 'Ada Lovelace', email: 'ada@example.com', message: 'Hello, I would like to talk about a role.', trap: '' }
 
 describe('contactSchema', () => {
   it('accepts a complete message and trims it', () => {
@@ -12,7 +12,7 @@ describe('contactSchema', () => {
 
   it('treats a missing honeypot as empty', () => {
     const withoutTrap = { name: valid.name, email: valid.email, message: valid.message }
-    expect(contactSchema.parse(withoutTrap).website).toBe('')
+    expect(contactSchema.parse(withoutTrap).trap).toBe('')
   })
 
   it.each([
@@ -29,7 +29,7 @@ describe('contactSchema', () => {
   })
 
   it('reports every bad field at once, in form order', () => {
-    expect(invalidFields({ name: '', email: '', message: '', website: '' })).toEqual(['name', 'email', 'message'])
+    expect(invalidFields({ name: '', email: '', message: '', trap: '' })).toEqual(['name', 'email', 'message'])
   })
 
   it('reports nothing for a valid message', () => {
