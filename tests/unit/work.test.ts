@@ -1,0 +1,101 @@
+import fs from 'node:fs/promises'
+import os from 'node:os'
+import path from 'node:path'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { FEATURED, getSelectedWork, LISTED, WorkSelectionError } from '@/data/work'
+
+describe('selected work', () => {
+  it('features three projects, in the planned order', async () => {
+    const { featured } = await getSelectedWork('en')
+    expect(featured.map((p) => p.slug)).toEqual(['pokja-ai-rag-assistant', 'sulo', 'nyc-311-data-mining'])
+    expect(FEATURED).toHaveLength(3)
+  })
+
+  it('lists nine more, in the planned order', async () => {
+    const { listed } = await getSelectedWork('en')
+    expect(listed.map((p) => p.slug)).toEqual([...LISTED])
+    expect(LISTED).toHaveLength(9)
+  })
+
+  it('shows range beyond retrieval: vision, reinforcement learning, data mining and products', () => {
+    const all = [...FEATURED, ...LISTED]
+    for (const slug of ['dehazing-dcp-from-scratch', 'self-driving-car-rl', 'nyc-311-data-mining', 'sulo']) {
+      expect(all).toContain(slug)
+    }
+  })
+
+  it('never lists a project twice', () => {
+    const all = [...FEATURED, ...LISTED]
+    expect(new Set(all).size).toBe(all.length)
+  })
+
+  it.each(['en', 'id'] as const)('gives every project a name, a kind and one short fact in %s', async (locale) => {
+    const { featured, listed } = await getSelectedWork(locale)
+    for (const project of [...featured, ...listed]) {
+      expect(project.name.trim(), project.slug).not.toBe('')
+      expect(project.kind.trim(), project.slug).not.toBe('')
+      expect(project.fact.length, project.slug).toBeGreaterThan(20)
+      expect(project.fact.length, project.slug).toBeLessThanOrEqual(160)
+      expect(project.fact, project.slug).toMatch(/\.$/)
+    }
+  })
+
+  it.each(['en', 'id'] as const)('gives the three featured projects a longer description in %s', async (locale) => {
+    const { featured } = await getSelectedWork(locale)
+    for (const project of featured) expect(project.blurb?.length ?? 0, project.slug).toBeGreaterThan(80)
+  })
+
+  it('translates the facts rather than repeating the English', async () => {
+    const english = await getSelectedWork('en')
+    const indonesian = await getSelectedWork('id')
+    const facts = (work: typeof english) => [...work.featured, ...work.listed].map((p) => p.fact)
+    expect(facts(indonesian).filter((fact, i) => fact === facts(english)[i])).toEqual([])
+  })
+
+  it('links each project to its case study and carries its year', async () => {
+    const { featured, listed } = await getSelectedWork('en')
+    for (const project of [...featured, ...listed]) {
+      expect(project.href).toBe(`/project/${project.slug}`)
+      expect(project.year).toBeGreaterThanOrEqual(2025)
+    }
+  })
+
+  it('keeps every line free of the forbidden names', async () => {
+    for (const locale of ['en', 'id'] as const) {
+      const { featured, listed } = await getSelectedWork(locale)
+      expect(JSON.stringify([...featured, ...listed])).not.toMatch(/uniai|team 2|tim 2/i)
+    }
+  })
+})
+
+describe('selected work with broken content', () => {
+  const doc = (slug: string) => `---\ntitle: "T ${slug}"\nslug: "${slug}"\nsummary: "S"\nyear: 2026\n---\nBody\n`
+  let root: string
+
+  beforeAll(async () => {
+    root = await fs.mkdtemp(path.join(os.tmpdir(), 'work-'))
+    for (const dir of ['en/projects', 'en/design', 'en/shots']) await fs.mkdir(path.join(root, dir), { recursive: true })
+    const slugs = [...FEATURED, ...LISTED]
+    await Promise.all(slugs.map((slug) => fs.writeFile(path.join(root, 'en/projects', `${slug}.mdx`), doc(slug))))
+  })
+
+  afterAll(async () => {
+    await fs.rm(root, { recursive: true, force: true })
+  })
+
+  it('loads when every project is present', async () => {
+    const { featured, listed } = await getSelectedWork('en', root)
+    expect(featured).toHaveLength(3)
+    expect(listed).toHaveLength(9)
+  })
+
+  it('names the project that is missing', async () => {
+    const file = path.join(root, 'en/projects/sulo.mdx')
+    const saved = await fs.readFile(file, 'utf8')
+    await fs.rm(file)
+    await expect(getSelectedWork('en', root)).rejects.toThrow(WorkSelectionError)
+    await expect(getSelectedWork('en', root)).rejects.toThrow(/sulo/)
+    await fs.writeFile(file, saved)
+  })
+
+})

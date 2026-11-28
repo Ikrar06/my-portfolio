@@ -33,6 +33,11 @@ type Source = {
    */
   mask?: string
   /**
+   * Draw the same areas on the dark theme as on the light one. For charts:
+   * a strong value should stay the dense one, not flip like a photograph.
+   */
+  sameOnDark?: boolean
+  /**
    * Also publish the photograph, for the dither to resolve to. Off for the
    * portrait: the owner prefers not to show his face, so only the dither ships.
    */
@@ -46,6 +51,17 @@ const SOURCES: readonly Source[] = [
     mask: 'assets/portrait-studio.mask.png',
     crop: { left: 0, top: 700, width: 2000, height: 2100 },
     photo: false,
+  },
+  // Product image from the Sulo repository (docs-publik/hero-light.png). Its
+  // transparent surround is the background.
+  { name: 'sulo', file: 'public/images/sulo/hero.png' },
+  // Figure 9 of the NYC 311 report: the lift heatmap, cropped to the upper
+  // rows of the matrix, where the six core complaint types sit.
+  {
+    name: 'nyc-311',
+    file: 'public/images/nyc311/lift-heatmap.png',
+    crop: { left: 1150, top: 470, width: 1900, height: 1190 },
+    sameOnDark: true,
   },
 ]
 
@@ -96,7 +112,18 @@ async function readBackground(source: Source, planes: { luma: Uint8Array; chroma
     return Uint8Array.from({ length: size.width * size.height }, (_, i) => (mask[i] < MASK_THRESHOLD ? 1 : 0))
   }
   if (source.removeBackground) return edgeBackground({ ...planes, ...size })
-  return new Uint8Array(size.width * size.height)
+  return readTransparency(source, size)
+}
+
+/** Transparent pixels of the source are background; an opaque image has none. */
+async function readTransparency(source: Source, size: Size): Promise<Uint8Array> {
+  const alpha = await cropped(source)
+    .ensureAlpha()
+    .extractChannel('alpha')
+    .resize(size.width, size.height, { kernel: 'lanczos3', fit: 'fill' })
+    .raw()
+    .toBuffer()
+  return Uint8Array.from({ length: size.width * size.height }, (_, i) => (alpha[i] < MASK_THRESHOLD ? 1 : 0))
 }
 
 async function readPlanes(source: Source, { width, height }: Size) {
@@ -144,7 +171,7 @@ async function renderGrid(source: Source, grid: string, size: Size, colours: Rec
   // Keep the lightest tone just short of empty, so a white shirt on paper (or
   // black hair on a dark page) still carries a faint stipple and keeps its shape.
   const ink = Uint8Array.from(tones, (value) => Math.round(value * TONE_CEILING))
-  const lit = Uint8Array.from(tones, (value) => Math.round((255 - value) * TONE_CEILING))
+  const lit = source.sameOnDark ? ink : Uint8Array.from(tones, (value) => Math.round((255 - value) * TONE_CEILING))
   const drawn: Record<Polarity, Uint8Array> = {
     ink: orderedDither(ink, size.width, size.height),
     lit: orderedDither(lit, size.width, size.height),

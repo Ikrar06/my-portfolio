@@ -1,0 +1,39 @@
+---
+title: "Academic RAG Assistant at Pokja AI, LTDKA"
+slug: "pokja-ai-rag-assistant"
+year: 2026
+month: 2
+role: "AI Engineer Intern, RAG core"
+tools: ["Python", "FastAPI", "Qdrant", "Redis", "vLLM", "Qwen3-Embedding-0.6B", "BGE Reranker", "Qwen3-VL-8B-Instruct", "Llama Guard", "IndoBERT", "PyMuPDF", "Tesseract", "Nginx", "Docker"]
+skills: ["Retrieval-Augmented Generation", "LLM Serving", "Document Ingestion", "Safety and Routing", "Load Testing"]
+tags: ["rag", "llm", "serving"]
+category: "LLM System"
+duration: "February 2026 to present"
+team: "Internship"
+client: "Pokja AI, LTDKA Universitas Hasanuddin"
+summary: "The data and retrieval core of Hasanuddin University's institutional academic assistant: three-tier OCR ingestion, dense retrieval with reranking, a six-layer safety and routing pipeline, and a vision-language model served with vLLM on one GPU."
+challenges: "University knowledge lives in heterogeneous PDFs, many of them scanned, and an institutional assistant has to answer from those documents safely and at the scale of a whole campus."
+solutions: "A retrieval pipeline built on Qwen3 embeddings, a BGE reranker and Qdrant, with Redis semantic caching, a three-tier OCR ingestion strategy, six layers of safety and routing, and Qwen3-VL-8B served through vLLM behind FastAPI and Nginx."
+impact: "In development. Load testing is aimed at 500 concurrent users; that figure is a target, not yet a result."
+featured: true
+---
+
+## The problem
+
+Students and staff ask an academic assistant about rules, schedules and procedures that are written down in university documents. Those documents are PDFs of very different quality: some are clean text, many are scans. An assistant for an institution also cannot answer everything it is asked, and what it does answer has to come from the documents, not from the model's memory.
+
+## The approach
+
+**Ingestion.** Documents go through a three-tier OCR strategy. PyMuPDF reads PDFs that already carry text. Tesseract handles scanned pages. Pages that defeat both fall back to a vision-language model (Qwen3-VL). The aim is a clean retrieval corpus from sources that were never written to be machine-read.
+
+**Retrieval.** Queries and passages are embedded with Qwen3-Embedding-0.6B and stored in Qdrant. A BGE reranker reorders the candidates before generation. Redis keeps a semantic cache, so a question that has effectively been asked before does not pay for retrieval and inference again.
+
+**Safety and routing.** Every request passes six layers: a keyword filter, Llama Guard moderation, an IndoBERT intent classifier, a handler for private API requests, the RAG pipeline itself, and an output filter.
+
+**Serving.** Qwen3-VL-8B-Instruct is served with vLLM behind FastAPI and Nginx on a single NVIDIA L40S. Serving parameters such as GPU memory utilisation and batching are tuned against load tests.
+
+## Status
+
+The system is in development. Load testing is working toward 500 concurrent users. That number is the target the tests are aimed at, not a measured result.
+
+Screens of the assistant are not shown here: it is an internal system of the university.

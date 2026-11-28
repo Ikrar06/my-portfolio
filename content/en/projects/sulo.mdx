@@ -1,0 +1,42 @@
+---
+title: "Sulo: a Study Companion for Unhas Students"
+slug: "sulo"
+year: 2026
+month: 11
+role: "Designer and developer"
+tools: ["TypeScript", "React", "Tailwind CSS", "Zod", "Vitest", "WXT (Manifest V3)", "Capacitor", "Kotlin", "Swift"]
+skills: ["Product Design", "Browser Extensions", "Mobile Development", "Privacy by Design", "Shared Core Architecture"]
+tags: ["product", "browser-extension", "android", "ios"]
+category: "Product"
+duration: "November 2026 to present"
+team: "Independent project"
+client: "Students of Universitas Hasanuddin"
+summary: "An unofficial study companion that puts tasks, deadlines and attendance from the campus learning system next to the academic calendar, as a browser extension, an Android app and an iPhone app. It only reads, never asks for a password, and keeps everything on the device."
+challenges: "Coursework is spread across many course pages, deadlines are easy to miss, and any tool that touches a student's academic account has to earn trust."
+solutions: "One shared TypeScript core for the campus-system client, sync, tasks, reminders and calendar, used by a Manifest V3 extension and by Capacitor apps with native Kotlin and Swift for sign-in and session storage."
+impact: "Released as version 1.0.0 on 25 November 2026 and 1.1.0 on 28 November 2026, at sulo.ikrar.dev."
+cover: "/images/sulo/hero.png"
+liveUrl: "https://sulo.ikrar.dev"
+githubUrl: "https://github.com/Ikrar06/sulo"
+featured: true
+---
+
+## The problem
+
+At Universitas Hasanuddin, tasks and attendance live in SIKOLA, the campus learning system, one course page at a time. Seeing everything that is due means opening every course. The academic calendar is somewhere else again. Deadlines get missed because nothing shows them together.
+
+Sulo is an independent project. It is not an official Unhas app. The name means "torch" in Buginese and Makassarese.
+
+## The approach
+
+**It reads what you could read yourself.** In the browser, Sulo uses the session your browser already has with SIKOLA. On a phone you sign in on SIKOLA's own page inside the app; Sulo keeps the session, never the password. It cannot submit work, fill in attendance or change anything.
+
+**Everything stays on the device.** There is no Sulo server, no analytics and no ads. On Android the session is encrypted with a key held in the Android Keystore; on iPhone it is kept in the Keychain. Grades stay hidden until you choose to show them.
+
+**One core, three apps.** The SIKOLA client, sync, tasks, reminders, calendar and every piece of text live in a shared package with no browser or DOM APIs. The extension (WXT, Manifest V3) and the phone apps (Capacitor, with native Kotlin and Swift for the login screen and session store) are built on it.
+
+**Rules the code holds itself to.** Every request goes through one client with an allowlist of read-only calls. Every response from SIKOLA is validated with Zod, and a response that does not fit is reported as a reading problem, never shown as an empty list. No real student data is in the repository: fixtures are written by hand and a leak scan runs before every commit.
+
+## The result
+
+Tasks from every course appear in one list, grouped as overdue, today and tomorrow, this week and later. Reminders arrive before a due date at a time you pick, with quiet hours on from the start. Attendance is shown per course and per session, and the academic calendar sits next to your own deadlines. The interface is in Indonesian and English, light and dark.

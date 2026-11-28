@@ -66,5 +66,35 @@
         "detail": "Polars, Pandas, pipeline OCR"
       }
     }
+  },
+  "work": {
+    "title": "Karya pilihan",
+    "moreLabel": "Karya lainnya",
+    "readCaseStudy": "Baca studi kasusnya",
+    "allWork": "Lihat semua karya",
+    "figures": {
+      "pipeline": {
+        "caption": "Enam lapis di antara pertanyaan dan jawabannya",
+        "label": "Enam lapis yang dilewati setiap permintaan, berurutan",
+        "question": "Pertanyaan",
+        "answer": "Jawaban",
+        "steps": [
+          "Filter kata kunci",
+          "Moderasi Llama Guard",
+          "Klasifikasi intent IndoBERT",
+          "Penanganan API privat",
+          "Pipeline RAG",
+          "Filter keluaran"
+        ]
+      },
+      "sulo": {
+        "alt": "Dashboard Sulo di laptop, di samping aplikasi ponselnya",
+        "caption": "Laptop dan ponsel, data contoh"
+      },
+      "nyc": {
+        "alt": "Heatmap seberapa sering jenis keluhan muncul bersama di gedung yang sama",
+        "caption": "Lift antarjenis keluhan"
+      }
+    }
   }
 }

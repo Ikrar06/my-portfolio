@@ -13,10 +13,10 @@ import {
 import { getAllShots } from '@/lib/shots'
 
 describe('content loaders', () => {
-  it('loads the 9 engineering projects with unique slugs', async () => {
+  it('loads the 15 engineering projects with unique slugs', async () => {
     const projects = await getCodingProjects('en')
-    expect(projects).toHaveLength(9)
-    expect(new Set(projects.map((p) => p.slug)).size).toBe(9)
+    expect(projects).toHaveLength(15)
+    expect(new Set(projects.map((p) => p.slug)).size).toBe(15)
     expect(projects.every((p) => p.projectType === 'coding')).toBe(true)
   })
 
@@ -58,8 +58,8 @@ describe('project ordering', () => {
     expect(await getAllProjects('en', { limit: 3 })).toHaveLength(3)
   })
 
-  it('returns all 15 projects without a limit', async () => {
-    expect(await getAllProjects('en')).toHaveLength(15)
+  it('returns all 21 projects without a limit', async () => {
+    expect(await getAllProjects('en')).toHaveLength(21)
   })
 
   it('does not reorder the list it was given', async () => {
@@ -100,9 +100,9 @@ describe('getProjectBySlug', () => {
 })
 
 describe('getProjectSlugs', () => {
-  it('lists 15 unique slugs', async () => {
+  it('lists 21 unique slugs', async () => {
     const slugs = await getProjectSlugs()
-    expect(new Set(slugs).size).toBe(15)
+    expect(new Set(slugs).size).toBe(21)
   })
 })
 
@@ -120,7 +120,7 @@ describe('shots', () => {
 describe('locale fallback', () => {
   it('falls back to English for every Indonesian project today', async () => {
     const projects = await getCodingProjects('id')
-    expect(projects).toHaveLength(9)
+    expect(projects).toHaveLength(15)
     expect(projects.every((p) => p.isFallback && p.locale === 'en')).toBe(true)
   })
 

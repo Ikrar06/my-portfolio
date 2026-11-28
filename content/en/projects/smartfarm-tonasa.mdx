@@ -1,0 +1,42 @@
+---
+title: "Smartfarm Tonasa: Monitoring and Recommendations for a Hydroponic Greenhouse"
+slug: "smartfarm-tonasa"
+year: 2026
+month: 9
+role: "Developer"
+tools: ["Python", "React", "TypeScript", "Supabase", "PostgreSQL", "ESP32", "TDS sensor", "Web Push", "pytest"]
+skills: ["IoT", "Anomaly Detection", "Forecasting", "Explainable Recommendations", "Progressive Web Apps"]
+tags: ["iot", "machine-learning", "pwa"]
+category: "IoT and Machine Learning"
+duration: "July to September 2026"
+team: "Community service programme (KKN), Universitas Hasanuddin"
+client: "PT Semen Tonasa melon greenhouse"
+summary: "An IoT and ML system for a hydroponic melon greenhouse: a TDS sensor reads nutrient concentration, and a Python worker turns the readings into recommendations that state their reasons, delivered through a web app with push notifications."
+challenges: "The greenhouse was poorly maintained and nutrients were managed without data. The soil nearby is dry and alkaline, which is why hydroponics was chosen in the first place."
+solutions: "A sensor node writes to Supabase; a scheduled Python worker computes adaptive thresholds, detects anomalies and forecasts refills; a React PWA shows the state and pushes alerts."
+impact: "Three of four planned levels were delivered: monitoring, alerts, and recommendations with reasons. Automatic action was deliberately left out as too risky for the installation."
+liveUrl: "https://smartfarm-tonasa.vercel.app"
+githubUrl: "https://github.com/Ikrar06/smartfarm-tonasa"
+---
+
+## The problem
+
+The hydroponic greenhouse was in poor condition and its nutrient solution was managed by feel. A dashboard full of numbers would not have helped the people running it. They needed to be told what to do, and why.
+
+## The approach
+
+A TDS sensor on an ESP32 reads the concentration of the nutrient solution at intervals and writes it to Supabase. A Python worker runs on a schedule and does three things:
+
+- **Adaptive thresholds.** The healthy range is learned from this installation's own data, per growth phase. A "stress" label from the manager sets a safe floor.
+- **Anomaly detection.** A stuck sensor, a dead node, or a jump with no logged cause.
+- **Forecasting.** When the solution will need refilling, with an uncertainty range from walk-forward backtesting.
+
+Every recommendation carries its reason in concrete numbers. With less than 14 days of data the system says so: it falls back to thresholds from the literature and marks them as temporary.
+
+## The result
+
+The project set out four levels and delivered three: the installation can be monitored in a web app, it raises alerts for stale data and anomalies by Web Push, and it gives recommendations with reasons. The fourth level, acting automatically, was not taken, because the risk to the installation was too high.
+
+A recommendation is advice, not an order. The manager makes the final call, and the system records how often its advice matches their decisions.
+
+A separate simulator reproduces the tank's behaviour and writes to the same database, so the whole loop can be demonstrated without the hardware.

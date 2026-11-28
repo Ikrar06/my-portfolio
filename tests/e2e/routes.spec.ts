@@ -10,7 +10,7 @@ const section = (kind: 'projects' | 'design') => (kind === 'projects' ? 'project
 test.describe('case studies', () => {
   test('answers every case-study URL in both languages', async ({ request }) => {
     const index = await loadProjectIndex()
-    expect(index).toHaveLength(15)
+    expect(index).toHaveLength(21)
     for (const entry of index) {
       for (const prefix of ['', '/id']) {
         const url = `${prefix}/${section(entry.kind)}/${entry.slug}`

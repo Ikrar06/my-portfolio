@@ -66,5 +66,35 @@
         "detail": "Polars, Pandas, OCR pipelines"
       }
     }
+  },
+  "work": {
+    "title": "Selected work",
+    "moreLabel": "More work",
+    "readCaseStudy": "Read the case study",
+    "allWork": "See all work",
+    "figures": {
+      "pipeline": {
+        "caption": "Six layers between a question and its answer",
+        "label": "The six layers every request passes, in order",
+        "question": "Question",
+        "answer": "Answer",
+        "steps": [
+          "Keyword filter",
+          "Llama Guard moderation",
+          "IndoBERT intent classifier",
+          "Private API handler",
+          "RAG pipeline",
+          "Output filter"
+        ]
+      },
+      "sulo": {
+        "alt": "Sulo's dashboard on a laptop, next to its phone app",
+        "caption": "Laptop and phone, sample data"
+      },
+      "nyc": {
+        "alt": "A heatmap of how often complaint types occur together in the same building",
+        "caption": "Lift between complaint types"
+      }
+    }
   }
 }

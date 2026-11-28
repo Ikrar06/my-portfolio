@@ -1,0 +1,196 @@
+/**
+ * The work shown on the landing page: which projects, in what order, and the
+ * one line each is introduced with. The lines live here, in both languages,
+ * so the landing page reads fully in the visitor's language even while a case
+ * study itself is still untranslated.
+ */
+import { getCodingProjects } from '@/lib/projects'
+
+type Locale = 'en' | 'id'
+type Localized = Record<Locale, string>
+
+type Selection = {
+  slug: string
+  name: Localized
+  /** What kind of work it is, and for whom or at what scale. */
+  kind: Localized
+  /** One sentence that carries the project's strongest fact. */
+  fact: Localized
+  /** A longer description, for the three featured projects. */
+  blurb?: Localized
+}
+
+export type WorkEntry = {
+  slug: string
+  href: string
+  year: number
+  name: string
+  kind: string
+  fact: string
+  blurb?: string
+}
+
+/** A project named here has no case study in the content directory. */
+export class WorkSelectionError extends Error {
+  constructor(slug: string) {
+    super(`The landing page selects "${slug}", but content/en/projects has no case study with that slug.`)
+    this.name = 'WorkSelectionError'
+  }
+}
+
+const FEATURED_WORK: readonly Selection[] = [
+  {
+    slug: 'pokja-ai-rag-assistant',
+    name: { en: 'University academic assistant', id: 'Asisten akademik kampus' },
+    kind: { en: 'LLM system · Pokja AI, LTDKA Unhas', id: 'Sistem LLM · Pokja AI, LTDKA Unhas' },
+    blurb: {
+      en: "The retrieval core of Hasanuddin University's academic assistant: document ingestion with three tiers of OCR, dense retrieval with reranking, and a vision-language model served on a single GPU.",
+      id: 'Inti retrieval asisten akademik Universitas Hasanuddin: ingesti dokumen dengan tiga tingkat OCR, dense retrieval dengan reranking, dan model vision-language yang disajikan di satu GPU.',
+    },
+    fact: {
+      en: 'A six-layer safety and routing pipeline sits in front of every answer.',
+      id: 'Pipeline keamanan dan routing enam lapis berdiri di depan setiap jawaban.',
+    },
+  },
+  {
+    slug: 'sulo',
+    name: { en: 'Sulo', id: 'Sulo' },
+    kind: { en: 'Product · extension, Android, iPhone', id: 'Produk · ekstensi, Android, iPhone' },
+    blurb: {
+      en: 'A study companion for Hasanuddin University students. It puts tasks, deadlines and attendance from the campus learning system next to the academic calendar, and reminds you before things are due.',
+      id: 'Teman belajar untuk mahasiswa Universitas Hasanuddin. Tugas, tenggat, dan presensi dari sistem pembelajaran kampus tampil di samping kalender akademik, lengkap dengan pengingat sebelum jatuh tempo.',
+    },
+    fact: {
+      en: 'One shared core runs all three apps, and student data never leaves the device.',
+      id: 'Satu inti bersama menjalankan ketiga aplikasi, dan data mahasiswa tidak pernah meninggalkan perangkat.',
+    },
+  },
+  {
+    slug: 'nyc-311-data-mining',
+    name: { en: 'NYC 311 pattern mining', id: 'Penambangan pola NYC 311' },
+    kind: { en: 'Data mining · 21.3M records', id: 'Data mining · 21,3 juta data' },
+    blurb: {
+      en: 'Association mining and clustering on six years of New York City service requests, checked against independent housing inspection records so the findings are not just an echo of the complaints.',
+      id: 'Association mining dan clustering pada enam tahun laporan layanan Kota New York, diuji dengan data inspeksi perumahan independen agar temuannya bukan sekadar gema dari laporan itu sendiri.',
+    },
+    fact: {
+      en: 'Buildings with the full six-complaint pattern had 12 to 44 times more verified violations.',
+      id: 'Gedung dengan pola enam keluhan lengkap punya 12 hingga 44 kali lebih banyak pelanggaran terverifikasi.',
+    },
+  },
+]
+
+const LISTED_WORK: readonly Selection[] = [
+  {
+    slug: 'smartfarm-tonasa',
+    name: { en: 'Smartfarm Tonasa', id: 'Smartfarm Tonasa' },
+    kind: { en: 'IoT and ML · greenhouse', id: 'IoT dan ML · greenhouse' },
+    fact: {
+      en: 'Sensor readings become recommendations that state their reasons.',
+      id: 'Bacaan sensor diubah menjadi rekomendasi yang menyertakan alasannya.',
+    },
+  },
+  {
+    slug: 'absa-financial-news',
+    name: { en: 'Financial news sentiment', id: 'Sentimen berita keuangan' },
+    kind: { en: 'NLP · fine-tuning', id: 'NLP · fine-tuning' },
+    fact: {
+      en: 'RoBERTa fine-tuned to 86.67% accuracy on 10,686 headlines, with leakage-free splits.',
+      id: 'RoBERTa di-fine-tune hingga akurasi 86,67% pada 10.686 judul berita, dengan pembagian data bebas kebocoran.',
+    },
+  },
+  {
+    slug: 'ecommerce-trust-simulation',
+    name: { en: 'E-commerce trust simulation', id: 'Simulasi kepercayaan e-commerce' },
+    kind: { en: 'LLM agents · simulation', id: 'Agen LLM · simulasi' },
+    fact: {
+      en: '530 fake reviews lifted conversion of weak products by 54 to 72 points.',
+      id: '530 ulasan palsu menaikkan konversi produk lemah sebesar 54 hingga 72 poin.',
+    },
+  },
+  {
+    slug: 'chatbot-pustu',
+    name: { en: 'Medical anamnesis chatbot', id: 'Chatbot anamnesis medis' },
+    kind: { en: 'NLP · healthcare', id: 'NLP · kesehatan' },
+    fact: {
+      en: '92.61% intent accuracy across 14 classes of Indonesian patient language.',
+      id: 'Akurasi intent 92,61% pada 14 kelas bahasa pasien Indonesia.',
+    },
+  },
+  {
+    slug: 'self-driving-car-rl',
+    name: { en: 'Self-driving car, DQN and PPO', id: 'Mobil otonom, DQN dan PPO' },
+    kind: { en: 'Reinforcement learning', id: 'Reinforcement learning' },
+    fact: {
+      en: 'Two agents learn side by side from seven distance sensors, on tracks you draw yourself.',
+      id: 'Dua agen belajar berdampingan dari tujuh sensor jarak, di lintasan yang bisa digambar sendiri.',
+    },
+  },
+  {
+    slug: 'dehazing-dcp-from-scratch',
+    name: { en: 'Image dehazing from scratch', id: 'Dehazing citra dari nol' },
+    kind: { en: 'Computer vision', id: 'Computer vision' },
+    fact: {
+      en: 'Dark Channel Prior and a guided filter in NumPy alone, with an honest list of where it fails.',
+      id: 'Dark Channel Prior dan guided filter hanya dengan NumPy, lengkap dengan daftar jujur kegagalannya.',
+    },
+  },
+  {
+    slug: 'iconnet-opex-dashboard',
+    name: { en: 'ICONNET finance dashboard', id: 'Dashboard keuangan ICONNET' },
+    kind: { en: 'Full stack · PLN Icon Plus', id: 'Full stack · PLN Icon Plus' },
+    fact: {
+      en: 'Four finance workflows moved out of spreadsheets, and every penetration-test finding fixed before rollout.',
+      id: 'Empat alur kerja keuangan pindah dari spreadsheet, dan semua temuan uji penetrasi diperbaiki sebelum rilis.',
+    },
+  },
+  {
+    slug: 'cirebon-kuring-cafe',
+    name: { en: 'Cirebon Kuring Cafe', id: 'Cirebon Kuring Cafe' },
+    kind: { en: 'Full stack · client work', id: 'Full stack · proyek klien' },
+    fact: {
+      en: 'Four apps on one backend: QR ordering, staff tablet, employee portal and owner dashboard.',
+      id: 'Empat aplikasi di satu backend: pemesanan QR, tablet staf, portal karyawan, dan dashboard pemilik.',
+    },
+  },
+  {
+    slug: 'agent-hub',
+    name: { en: 'agent-hub', id: 'agent-hub' },
+    kind: { en: 'Developer tool · local LLMs', id: 'Alat developer · LLM lokal' },
+    fact: {
+      en: 'A local multi-agent coding pipeline with gates a person must approve.',
+      id: 'Pipeline coding multi-agen lokal dengan gerbang yang harus disetujui manusia.',
+    },
+  },
+]
+
+export const FEATURED: readonly string[] = FEATURED_WORK.map((work) => work.slug)
+export const LISTED: readonly string[] = LISTED_WORK.map((work) => work.slug)
+
+/**
+ * The landing page's work, in the visitor's language. Throws when a selected
+ * project has no case study, so a typo fails the build instead of a link.
+ */
+export async function getSelectedWork(
+  locale: Locale,
+  root?: string,
+): Promise<{ featured: WorkEntry[]; listed: WorkEntry[] }> {
+  const projects = await getCodingProjects(locale, {}, root)
+  const yearOf = new Map(projects.map((project) => [project.slug, project.year]))
+
+  const toEntry = (work: Selection): WorkEntry => {
+    const year = yearOf.get(work.slug)
+    if (year === undefined) throw new WorkSelectionError(work.slug)
+    return {
+      slug: work.slug,
+      href: `/project/${work.slug}`,
+      year,
+      name: work.name[locale],
+      kind: work.kind[locale],
+      fact: work.fact[locale],
+      blurb: work.blurb?.[locale],
+    }
+  }
+
+  return { featured: FEATURED_WORK.map(toEntry), listed: LISTED_WORK.map(toEntry) }
+}

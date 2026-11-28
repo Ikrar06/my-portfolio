@@ -269,6 +269,39 @@
 }
 
 /*
+ * A row of the indexed work list. On a phone: name and year on the first
+ * line, then the kind, then the fact. On a wide screen: one ruled line of
+ * name, kind, fact, year and arrow.
+ */
+@layer components {
+  .work-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'name year'
+      'kind kind'
+      'fact fact';
+  }
+
+  .work-row-name { grid-area: name; }
+  .work-row-kind { grid-area: kind; }
+  .work-row-fact { grid-area: fact; }
+  .work-row-year { grid-area: year; }
+  .work-row-arrow { display: none; }
+
+  @media (min-width: 64rem) {
+    .work-row {
+      grid-template-columns: minmax(0, 15rem) minmax(0, 15rem) minmax(0, 1fr) 3rem 1rem;
+      grid-template-areas: 'name kind fact year arrow';
+    }
+
+    .work-row-arrow {
+      display: block;
+      grid-area: arrow;
+    }
+  }
+}
+
+/*
  * Dithered figures (components/figure/dither-figure.tsx).
  *
  * The box is a whole multiple of the bitmap: --dither-unit is the size of one
