@@ -125,5 +125,28 @@
       "change": "+46%",
       "record": "Bulan rekor: 515 ribu tayangan"
     }
+  },
+  "contact": {
+    "title": "Kontak",
+    "lead": "Saya terbuka untuk kerja penuh waktu di bidang AI/ML, magang, proyek freelance, dan kolaborasi riset. Email adalah cara tercepat menghubungi saya.",
+    "emailLabel": "Email",
+    "elsewhere": "Di tempat lain",
+    "noscript": "Form ini membutuhkan JavaScript. Silakan kirim email saja.",
+    "form": {
+      "legend": "Atau tulis pesan di sini",
+      "name": "Nama Anda",
+      "email": "Alamat email Anda",
+      "message": "Pesan Anda",
+      "send": "Kirim pesan",
+      "sending": "Mengirim…",
+      "errors": {
+        "name": "Isi nama Anda, minimal 2 karakter.",
+        "email": "Isi alamat email, misalnya nama@contoh.com.",
+        "message": "Tulis pesan minimal 10 karakter."
+      },
+      "sent": "Pesan terkirim. Saya akan membalas ke alamat yang Anda berikan.",
+      "rateLimited": "Terlalu banyak pesan dari koneksi ini. Coba lagi beberapa menit lagi, atau kirim email langsung.",
+      "unavailable": "Form tidak dapat mengirim pesan Anda. Silakan kirim email langsung."
+    }
   }
 }

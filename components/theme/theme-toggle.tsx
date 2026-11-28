@@ -1,15 +1,8 @@
 'use client'
 
-import { useSyncExternalStore } from 'react'
 import { useTheme } from 'next-themes'
 import { useTranslations } from 'next-intl'
-
-const subscribeToNothing = () => () => {}
-
-/** False on the server and during hydration, true afterwards. */
-function useHydrated(): boolean {
-  return useSyncExternalStore(subscribeToNothing, () => true, () => false)
-}
+import { useHydrated } from '@/lib/use-hydrated'
 
 /**
  * Switches between the light and dark themes. Until the active theme is known

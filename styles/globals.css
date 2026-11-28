@@ -92,6 +92,26 @@
  * font size is the field width divided by those, less a hair for rounding.
  */
 @layer components {
+  /*
+   * The email address is the largest thing in the contact section. It is set
+   * to fill its column on a phone and stops growing at title size.
+   */
+  .contact-field {
+    container-type: inline-size;
+  }
+
+  .contact-email {
+    display: inline-block;
+    max-width: 100%;
+    font-size: clamp(1.125rem, 7.2cqi, 2.5rem);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+  }
+
   .wordmark-field {
     container-type: inline-size;
   }

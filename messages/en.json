@@ -125,5 +125,28 @@
       "change": "+46%",
       "record": "Record month: 515K views"
     }
+  },
+  "contact": {
+    "title": "Contact",
+    "lead": "I'm open to full-time AI/ML roles, internships, freelance projects and research collaborations. Email is the fastest way to reach me.",
+    "emailLabel": "Email",
+    "elsewhere": "Elsewhere",
+    "noscript": "The form needs JavaScript. Please email me instead.",
+    "form": {
+      "legend": "Or write to me here",
+      "name": "Your name",
+      "email": "Your email address",
+      "message": "Your message",
+      "send": "Send message",
+      "sending": "Sending…",
+      "errors": {
+        "name": "Enter your name, at least 2 characters.",
+        "email": "Enter an email address, like name@example.com.",
+        "message": "Write a message of at least 10 characters."
+      },
+      "sent": "Message sent. I'll reply to the address you gave.",
+      "rateLimited": "Too many messages from this connection. Try again in a few minutes, or email me directly.",
+      "unavailable": "The form could not send your message. Please email me directly instead."
+    }
   }
 }

@@ -12,7 +12,7 @@ test.describe('landing sections', () => {
   for (const [path, messages] of [['/', en], ['/id', id]] as const) {
     test(`${path} names every section in its own language`, async ({ page }) => {
       await page.goto(path)
-      for (const title of [messages.work.title, messages.experience.title, messages.about.title, messages.leadership.title]) {
+      for (const title of [messages.work.title, messages.experience.title, messages.about.title, messages.leadership.title, messages.contact.title]) {
         await expect(page.getByRole('heading', { level: 2, name: title, exact: true })).toBeVisible()
       }
     })
