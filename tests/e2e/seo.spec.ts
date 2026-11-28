@@ -2,21 +2,54 @@ import { expect, test } from '@playwright/test'
 
 const CASE_STUDY = '/project/nyc-311-data-mining'
 
-const hrefOf = (page: import('@playwright/test').Page, selector: string) =>
-  page.locator(selector).getAttribute('href')
+/** The pathname an absolute link points at, whatever origin the build was given. */
+const pathOf = async (page: import('@playwright/test').Page, selector: string) =>
+  new URL((await page.locator(selector).getAttribute('href')) ?? '').pathname
 
 test.describe('metadata', () => {
   test('a case study names its translations and its canonical address', async ({ page }) => {
     await page.goto(CASE_STUDY)
-    expect(await hrefOf(page, 'link[rel="alternate"][hreflang="en"]')).toMatch(/[^/]\/project\/nyc-311-data-mining$/)
-    expect(await hrefOf(page, 'link[rel="alternate"][hreflang="id"]')).toMatch(/\/id\/project\/nyc-311-data-mining$/)
-    expect(await hrefOf(page, 'link[rel="alternate"][hreflang="x-default"]')).not.toMatch(/\/id\//)
-    expect(await hrefOf(page, 'link[rel="canonical"]')).not.toMatch(/\/id\//)
+    expect(await pathOf(page, 'link[rel="alternate"][hreflang="en"]')).toBe(CASE_STUDY)
+    expect(await pathOf(page, 'link[rel="alternate"][hreflang="id"]')).toBe(`/id${CASE_STUDY}`)
+    expect(await pathOf(page, 'link[rel="alternate"][hreflang="x-default"]')).toBe(CASE_STUDY)
+    expect(await pathOf(page, 'link[rel="canonical"]')).toBe(CASE_STUDY)
   })
 
   test('the Indonesian page is its own canonical address', async ({ page }) => {
     await page.goto(`/id${CASE_STUDY}`)
-    expect(await hrefOf(page, 'link[rel="canonical"]')).toMatch(/\/id\/project\/nyc-311-data-mining$/)
+    expect(await pathOf(page, 'link[rel="canonical"]')).toBe(`/id${CASE_STUDY}`)
+  })
+
+  for (const pathname of ['/', '/id', '/project', '/id/project', '/design', '/id/design', CASE_STUDY]) {
+    test(`${pathname} is its own canonical and social address`, async ({ page }) => {
+      await page.goto(pathname)
+      expect(await pathOf(page, 'link[rel="canonical"]')).toBe(pathname)
+      const ogUrl = await page.locator('meta[property="og:url"]').getAttribute('content')
+      expect(new URL(ogUrl ?? '').pathname).toBe(pathname)
+      await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute('content', 'Ikrar Gempur Tirani')
+    })
+  }
+
+  test('an index page has its own social title', async ({ page }) => {
+    await page.goto('/project')
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'All work')
+  })
+
+  test('the page links a favicon that exists', async ({ page, request }) => {
+    await page.goto('/')
+    const href = await page.locator('link[rel="icon"]').first().getAttribute('href')
+    expect(href).toBeTruthy()
+    expect((await request.get(href ?? '')).status()).toBe(200)
+  })
+
+  test('the social image the page names can be fetched', async ({ page, request }) => {
+    for (const pathname of ['/', '/id']) {
+      await page.goto(pathname)
+      const image = await page.locator('meta[property="og:image"]').getAttribute('content')
+      const response = await request.get(new URL(image ?? '').pathname + new URL(image ?? '').search)
+      expect(response.status(), image ?? '').toBe(200)
+      expect(response.headers()['content-type']).toContain('image/png')
+    }
   })
 
   test('a case study uses its own title and summary', async ({ page }) => {
@@ -55,16 +88,11 @@ test.describe('crawler files', () => {
     expect(xml).not.toMatch(/\/(about|contact|shots)<\/loc>/)
   })
 
-  test('robots points at the sitemap', async ({ request }) => {
+  test('robots is generated from the site address and names the sitemap', async ({ request }) => {
     const text = await (await request.get('/robots.txt')).text()
-    expect(text).toMatch(/Sitemap: .+\/sitemap\.xml/)
+    expect(text).toMatch(/Sitemap: https?:\/\/[^\s]+\/sitemap\.xml/)
+    expect(text).toMatch(/Host: /)
+    expect(text).not.toMatch(/Crawl-delay/)
   })
 
-  for (const prefix of ['', '/id']) {
-    test(`social image renders under "${prefix}"`, async ({ request }) => {
-      const response = await request.get(`${prefix}/opengraph-image`)
-      expect(response.status()).toBe(200)
-      expect(response.headers()['content-type']).toContain('image/png')
-    })
-  }
 })

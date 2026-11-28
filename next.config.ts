@@ -33,6 +33,10 @@ async function fileNameAliasRedirects(): Promise<Redirect[]> {
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  experimental: {
+    // One static 404 document for unmatched addresses; see app/global-not-found.tsx.
+    globalNotFound: true,
+  },
   async redirects() {
     return [...retiredPageRedirects(), ...(await fileNameAliasRedirects())]
   },

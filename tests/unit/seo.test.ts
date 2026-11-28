@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { alternatesFor, localizedPath, SITE_URL } from '@/lib/seo'
+import { alternatesFor, localizedPath, pageMetadata, SITE_URL } from '@/lib/seo'
 
 describe('SITE_URL', () => {
   it('defaults to the production address without a trailing slash', () => {
@@ -44,5 +44,34 @@ describe('alternatesFor', () => {
       id: 'https://ikrar.dev/id',
       'x-default': 'https://ikrar.dev/',
     })
+  })
+})
+
+describe('pageMetadata', () => {
+  const meta = pageMetadata({ locale: 'id', pathname: '/project', title: 'Semua karya', description: 'Deskripsi' })
+
+  it('makes the page its own canonical address', () => {
+    expect(meta.alternates?.canonical).toBe('https://ikrar.dev/id/project')
+  })
+
+  it('describes the page itself to social previews, not the home page', () => {
+    expect(meta.openGraph).toMatchObject({
+      url: 'https://ikrar.dev/id/project',
+      title: 'Semua karya',
+      description: 'Deskripsi',
+      siteName: 'Ikrar Gempur Tirani',
+      locale: 'id_ID',
+      type: 'website',
+    })
+  })
+
+  it('marks case studies as articles', () => {
+    const article = pageMetadata({ locale: 'en', pathname: '/project/x', title: 'X', description: 'D', type: 'article' })
+    expect(article.openGraph).toMatchObject({ type: 'article', url: 'https://ikrar.dev/project/x', locale: 'en_US' })
+  })
+
+  it('sets the title and description', () => {
+    expect(meta.title).toBe('Semua karya')
+    expect(meta.description).toBe('Deskripsi')
   })
 })

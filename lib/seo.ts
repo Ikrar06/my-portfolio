@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { locales, type Locale } from '@/i18n/routing'
 
 const DEFAULT_SITE_URL = 'https://ikrar.dev'
@@ -37,5 +38,37 @@ export function alternatesFor(pathname: string, locale: Locale = DEFAULT_LOCALE)
   return {
     canonical: absolute(locale),
     languages: { ...languages, 'x-default': absolute(DEFAULT_LOCALE) },
+  }
+}
+
+export type PageMetadataInput = {
+  locale: Locale
+  /** Address of the page without a language prefix, for example `/project/x`. */
+  pathname: string
+  title: string
+  description: string
+  type?: 'website' | 'article'
+}
+
+/**
+ * Metadata every page owes: its own canonical address, its translations, and
+ * a social preview that describes this page rather than the home page.
+ */
+export function pageMetadata({ locale, pathname, title, description, type = 'website' }: PageMetadataInput): Metadata {
+  const alternates = alternatesFor(pathname, locale)
+
+  return {
+    title,
+    description,
+    alternates,
+    openGraph: {
+      type,
+      siteName: SITE_NAME,
+      locale: OG_LOCALE[locale],
+      title,
+      description,
+      url: alternates.canonical,
+    },
+    twitter: { card: 'summary_large_image', title, description },
   }
 }

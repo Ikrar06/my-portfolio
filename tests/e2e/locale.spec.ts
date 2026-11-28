@@ -24,10 +24,10 @@ test.describe('locale routing', () => {
     await expect(page.getByRole('heading', { name: en.notFound.title })).toBeVisible()
   })
 
-  test('does not serve English under a wrongly cased prefix', async ({ page }) => {
-    const response = await page.goto('/ID')
-    const landedOnIndonesian = /\/id$/.test(page.url())
-    expect(landedOnIndonesian || response?.status() === 404).toBe(true)
+  test('corrects a wrongly cased prefix instead of serving English', async ({ page }) => {
+    await page.goto('/ID')
+    await expect(page).toHaveURL(/\/id$/)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'id')
   })
 
   test('switches language and stays on the same page', async ({ page }) => {

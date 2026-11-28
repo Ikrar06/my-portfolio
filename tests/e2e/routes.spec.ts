@@ -38,6 +38,7 @@ test.describe('case studies', () => {
     const response = await page.goto(`/id${CASE_STUDY}`)
     expect(response?.status()).toBe(200)
     await expect(page.getByText(id.fallback.notice)).toBeVisible()
+    await expect(page.getByText(id.fallback.notice)).toHaveAttribute('lang', 'id')
     await expect(page.locator('article')).toHaveAttribute('lang', 'en')
   })
 
@@ -46,11 +47,14 @@ test.describe('case studies', () => {
     await expect(page.getByText(en.fallback.notice)).toHaveCount(0)
   })
 
-  for (const [prefix, messages] of [['', en], ['/id', id]] as const) {
-    test(`shows a localized 404 for an unknown slug under "${prefix}"`, async ({ page }) => {
-      const response = await page.goto(`${prefix}/project/nope`)
+  for (const url of ['/project/nope', '/id/project/nope', '/design/nyc-311-data-mining', '/nowhere/at/all']) {
+    test(`answers ${url} with a 404 page in both languages`, async ({ page }) => {
+      const response = await page.goto(url)
       expect(response?.status()).toBe(404)
-      await expect(page.getByRole('heading', { name: messages.notFound.title })).toBeVisible()
+      await expect(page.getByRole('heading', { name: en.notFound.title })).toBeVisible()
+      await expect(page.getByText(id.notFound.title)).toBeVisible()
+      await expect(page.getByRole('link', { name: en.notFound.home })).toHaveAttribute('href', '/')
+      await expect(page.getByRole('link', { name: id.notFound.home })).toHaveAttribute('href', '/id')
     })
   }
 })
@@ -89,7 +93,7 @@ test.describe('retired pages', () => {
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
 
-  for (const url of ['/', CASE_STUDY]) {
+  for (const url of ['/', CASE_STUDY, '/id/project/nope', '/fr']) {
     test(`${url} is readable and dark`, async ({ page }) => {
       await page.goto(url)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()

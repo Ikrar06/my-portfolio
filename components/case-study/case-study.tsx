@@ -1,4 +1,4 @@
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import type { ProjectMeta } from '@/lib/projects'
 
 type CaseStudyProps = {
@@ -9,15 +9,17 @@ type CaseStudyProps = {
 /**
  * A case study as plain, readable text. `lang` follows the language of the
  * text that was loaded, so an untranslated study is announced as English even
- * on an Indonesian page.
+ * on an Indonesian page. The notice about that is in the page's language, so
+ * it carries the page's `lang`.
  */
 export function CaseStudy({ meta, children }: CaseStudyProps) {
   const t = useTranslations('fallback')
+  const pageLocale = useLocale()
 
   return (
     <article lang={meta.locale} className="mx-auto max-w-3xl px-6 py-12">
       {meta.isFallback ? (
-        <p role="note" className="mb-8 border border-line px-4 py-3 text-sm text-muted">
+        <p role="note" lang={pageLocale} className="mb-8 border border-line px-4 py-3 text-sm text-muted">
           {t('notice')}
         </p>
       ) : null}

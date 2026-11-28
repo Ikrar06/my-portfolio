@@ -22,6 +22,14 @@ export class ContentSlugMismatchError extends Error {
   }
 }
 
+/** A translated file has no English original, so it would never be shown. */
+export class ContentOrphanError extends Error {
+  constructor(file: string) {
+    super(`${file} has no English original with the same file name, so it would never be shown. Rename it to match, or add the English file.`)
+    this.name = 'ContentOrphanError'
+  }
+}
+
 /** A content file is missing frontmatter the site cannot work without. */
 export class ContentFrontmatterError extends Error {
   constructor(file: string, missing: string) {
@@ -61,10 +69,43 @@ export function contentLabel(locale: Locale, kind: ContentKind, file: string): s
   return `${locale}/${kind}/${file}`
 }
 
-/** File names of one kind of content, taken from English and sorted. */
+const isMdx = (name: string) => name.toLowerCase().endsWith('.mdx')
+
+/** Names of the MDX files in a directory, or none when the directory is absent. */
+async function readMdxNames(dir: string): Promise<string[]> {
+  try {
+    return (await fs.readdir(dir)).filter(isMdx)
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return []
+    throw error
+  }
+}
+
+/** Language directories other than English that exist under the content root. */
+async function listTranslationLocales(root?: string): Promise<string[]> {
+  const entries = await fs.readdir(contentPath(root), { withFileTypes: true })
+  return entries.filter((entry) => entry.isDirectory() && entry.name !== SOURCE_LOCALE).map((entry) => entry.name)
+}
+
+/** Throws for the first translated file that has no English original. */
+async function assertNoOrphans(kind: ContentKind, sources: readonly string[], root?: string): Promise<void> {
+  for (const locale of await listTranslationLocales(root)) {
+    const translated = await readMdxNames(contentPath(root, locale, kind))
+    const orphan = translated.find((name) => !sources.includes(name))
+    if (orphan) throw new ContentOrphanError(`${locale}/${kind}/${orphan}`)
+  }
+}
+
+/**
+ * File names of one kind of content, taken from English and sorted. A
+ * translation whose name matches no English file fails here, because nothing
+ * would ever load it.
+ */
 export async function listContentFiles(kind: ContentKind, root?: string): Promise<string[]> {
   const entries = await fs.readdir(contentPath(root, SOURCE_LOCALE, kind))
-  return entries.filter((name) => name.toLowerCase().endsWith('.mdx')).sort()
+  const sources = entries.filter(isMdx).sort()
+  await assertNoOrphans(kind, sources, root)
+  return sources
 }
 
 /**

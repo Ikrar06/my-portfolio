@@ -11,8 +11,11 @@ import { SkipLink } from '@/components/site/skip-link'
 import { ThemeProvider } from '@/components/theme/theme-provider'
 import { StructuredData } from '@/components/structured-data'
 import { routing } from '@/i18n/routing'
-import { alternatesFor, OG_LOCALE, SITE_NAME, SITE_URL } from '@/lib/seo'
+import { SITE_NAME, SITE_URL } from '@/lib/seo'
 import '../../styles/globals.css'
+
+/** Only the two site languages exist; anything else is a 404 at the routing level. */
+export const dynamicParams = false
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }))
@@ -27,16 +30,6 @@ export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Pr
     title: { default: t('title'), template: `%s — ${SITE_NAME}` },
     description: t('description'),
     metadataBase: new URL(SITE_URL),
-    alternates: alternatesFor('/', locale),
-    openGraph: {
-      type: 'website',
-      siteName: SITE_NAME,
-      locale: OG_LOCALE[locale],
-      title: t('title'),
-      description: t('description'),
-      url: alternatesFor('/', locale).canonical,
-    },
-    twitter: { card: 'summary_large_image', title: t('title'), description: t('description') },
     verification: { google: 'YMGy-xLqu4sGFHbgPyxg3CJAN1bpomnZX0X4wCUAWT8' },
   }
 }

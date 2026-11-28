@@ -5,7 +5,10 @@ import { CaseStudy } from '@/components/case-study/case-study'
 import { locales, type Locale } from '@/i18n/routing'
 import { loadProjectIndex } from '@/lib/content/paths'
 import { getProjectBySlug } from '@/lib/projects'
-import { alternatesFor, OG_LOCALE } from '@/lib/seo'
+import { pageMetadata } from '@/lib/seo'
+
+/** Unknown slugs are a 404 at the routing level, not an on-demand render. */
+export const dynamicParams = false
 
 export async function generateStaticParams() {
   const index = await loadProjectIndex()
@@ -19,14 +22,13 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/project/
   const project = await getProjectBySlug(locale, slug)
   if (!project || project.meta.projectType !== 'coding') return {}
 
-  const { title, summary } = project.meta
-  const alternates = alternatesFor(`/project/${project.meta.slug}`, locale)
-  return {
-    title,
-    description: summary,
-    alternates,
-    openGraph: { type: 'article', title, description: summary, url: alternates.canonical, locale: OG_LOCALE[locale] },
-  }
+  return pageMetadata({
+    locale,
+    pathname: `/project/${project.meta.slug}`,
+    title: project.meta.title,
+    description: project.meta.summary,
+    type: 'article',
+  })
 }
 
 export default async function CaseStudyPage({ params }: PageProps<'/[locale]/project/[slug]'>) {

@@ -3,6 +3,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import {
+  ContentOrphanError,
   getFileNameAliases,
   listContentFiles,
   loadProjectIndex,
@@ -91,5 +92,20 @@ describe('getFileNameAliases', () => {
     const aliases = await getFileNameAliases()
     expect(aliases).toContainEqual({ kind: 'projects', alias: 'nyc311', slug: 'nyc-311-data-mining' })
     expect(aliases.every((a) => a.alias !== a.slug)).toBe(true)
+  })
+})
+
+describe('orphan translations', () => {
+  it('fails loudly for a translation with no English original', async () => {
+    const orphan = path.join(root, 'id/projects/misnamed.mdx')
+    await fs.writeFile(orphan, doc('misnamed'))
+    await expect(loadProjectIndex(root)).rejects.toThrow(ContentOrphanError)
+    await expect(loadProjectIndex(root)).rejects.toThrow(/id\/projects\/misnamed\.mdx/)
+    await expect(listContentFiles('projects', root)).rejects.toThrow(ContentOrphanError)
+    await fs.rm(orphan)
+  })
+
+  it('accepts translations that match an English file', async () => {
+    await expect(listContentFiles('projects', root)).resolves.toEqual(['a.mdx', 'b.mdx'])
   })
 })
