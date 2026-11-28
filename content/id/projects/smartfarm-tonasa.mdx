@@ -1,0 +1,42 @@
+---
+title: "Smartfarm Tonasa: Pemantauan dan Rekomendasi untuk Greenhouse Hidroponik"
+slug: "smartfarm-tonasa"
+year: 2026
+month: 9
+role: "Developer"
+tools: ["Python", "React", "TypeScript", "Supabase", "PostgreSQL", "ESP32", "TDS sensor", "Web Push", "pytest"]
+skills: ["IoT", "Anomaly Detection", "Forecasting", "Explainable Recommendations", "Progressive Web Apps"]
+tags: ["iot", "machine-learning", "pwa"]
+category: "IoT dan Machine Learning"
+duration: "Juli sampai September 2026"
+team: "Program KKN Universitas Hasanuddin"
+client: "Greenhouse melon PT Semen Tonasa"
+summary: "Sistem IoT dan ML untuk greenhouse melon hidroponik: sensor TDS membaca kepekatan nutrisi, lalu worker Python mengubah bacaan itu menjadi rekomendasi yang menyebutkan alasannya, disampaikan lewat aplikasi web dengan notifikasi push."
+challenges: "Greenhouse kurang terawat dan nutrisi dikelola tanpa data. Tanah di sekitarnya kering dan basa, dan itulah alasan hidroponik dipilih sejak awal."
+solutions: "Node sensor menulis ke Supabase; worker Python terjadwal menghitung ambang adaptif, mendeteksi anomali, dan memperkirakan waktu isi ulang; PWA React menampilkan kondisinya dan mengirim peringatan."
+impact: "Tiga dari empat tingkat yang direncanakan terwujud: pemantauan, peringatan, dan rekomendasi beserta alasannya. Tindakan otomatis sengaja tidak dibuat karena terlalu berisiko bagi instalasi."
+liveUrl: "https://smartfarm-tonasa.vercel.app"
+githubUrl: "https://github.com/Ikrar06/smartfarm-tonasa"
+---
+
+## Masalahnya
+
+Greenhouse hidroponik itu dalam kondisi kurang baik dan larutan nutrisinya dikelola berdasarkan perkiraan. Dasbor penuh angka tidak akan membantu orang yang mengurusnya. Mereka perlu diberi tahu apa yang harus dilakukan, dan mengapa.
+
+## Pendekatannya
+
+Sensor TDS pada ESP32 membaca kepekatan larutan nutrisi secara berkala dan menulisnya ke Supabase. Worker Python berjalan sesuai jadwal dan mengerjakan tiga hal:
+
+- **Ambang adaptif.** Rentang sehat dipelajari dari data instalasi ini sendiri, per fase tumbuh. Label "stres" dari pengelola menetapkan batas bawah yang aman.
+- **Deteksi anomali.** Sensor yang macet, node yang mati, atau lonjakan tanpa sebab yang tercatat.
+- **Prakiraan.** Kapan larutan perlu diisi ulang, dengan rentang ketidakpastian dari backtesting walk-forward.
+
+Setiap rekomendasi membawa alasannya dalam angka yang konkret. Bila datanya kurang dari 14 hari, sistem mengatakannya terus terang: ia memakai ambang dari literatur dan menandainya sebagai sementara.
+
+## Hasilnya
+
+Proyek ini menetapkan empat tingkat dan mewujudkan tiga: instalasi bisa dipantau lewat aplikasi web, sistem mengirim peringatan untuk data yang basi dan anomali lewat Web Push, dan memberi rekomendasi beserta alasannya. Tingkat keempat, bertindak secara otomatis, tidak diambil karena risikonya bagi instalasi terlalu besar.
+
+Rekomendasi adalah saran, bukan perintah. Keputusan akhir ada di tangan pengelola, dan sistem mencatat seberapa sering sarannya sejalan dengan keputusan mereka.
+
+Sebuah simulator terpisah meniru perilaku tangki dan menulis ke database yang sama, sehingga seluruh alurnya bisa didemonstrasikan tanpa perangkat keras.

@@ -1,0 +1,44 @@
+---
+title: "Dehazing Citra dengan Dark Channel Prior, dari Nol"
+slug: "dehazing-dcp-from-scratch"
+year: 2026
+month: 6
+role: "Developer"
+tools: ["Python", "NumPy", "Jupyter Notebook", "Matplotlib"]
+skills: ["Computer Vision", "Image Restoration", "Algorithm Implementation", "Evaluation"]
+tags: ["computer-vision", "image-processing", "from-scratch"]
+category: "Computer Vision"
+duration: "Proyek akhir mata kuliah Computer Vision"
+team: "Individu"
+client: "Proyek akademik, mata kuliah Computer Vision"
+summary: "Dehazing satu citra dengan Dark Channel Prior, ditulis hanya dengan NumPy tanpa OpenCV, SciPy, maupun scikit-image, dibandingkan dengan baseline CLAHE, disertai analisis tentang di mana metodenya gagal."
+challenges: "Menghilangkan kabut berarti memperkirakan dua hal yang tidak diketahui, yaitu peta transmisi dan cahaya atmosfer, dari satu citra saja."
+solutions: "Implementasi dari nol untuk dark channel, estimasi cahaya atmosfer, estimasi transmisi, dan guided filter berbasis integral image, divalidasi pada kabut sintetis yang punya ground truth dan pada foto berkabut sungguhan."
+impact: "Pada kabut sintetis, Dark Channel Prior mengungguli baseline CLAHE di PSNR maupun SSIM pada seluruh rentang intensitas kabut yang diuji. Pada foto sungguhan, metode ini memulihkan pemandangan kota dan menghasilkan artefak pada pemandangan dengan langit yang luas."
+githubUrl: "https://github.com/Ikrar06/dehazing-dcp-from-scratch"
+---
+
+## Masalahnya
+
+Citra berkabut dimodelkan sebagai `I(x) = J(x) t(x) + A (1 - t(x))`: pemandangan `J` yang dilemahkan oleh transmisi `t`, ditambah cahaya atmosfer `A`. Dehazing membalik persamaan itu, yang berarti memperkirakan `t` dan `A` hanya dari citra berkabutnya.
+
+Dark Channel Prior adalah pengamatan tentang citra luar ruang yang bebas kabut: di hampir setiap petak lokal, setidaknya ada satu piksel yang sangat gelap di setidaknya satu kanal warna. Kabut melanggar aturan itu secara sistematis, dan besarnya pelanggaran menunjukkan seberapa tebal kabutnya.
+
+## Pendekatannya
+
+Semuanya ditulis dengan NumPy, tanpa OpenCV, SciPy, maupun scikit-image: dark channel, estimasi cahaya atmosfer, peta transmisi, dan guided filter untuk menghaluskannya. Guided filter memakai rata-rata kotak yang dihitung dari integral image, sehingga ongkosnya tidak bertambah seiring radius filter.
+
+Metodenya diuji dengan dua cara. Kabut sintetis ditambahkan ke citra jernih, sehingga PSNR dan SSIM bisa diukur terhadap ground truth. Foto berkabut sungguhan tidak punya ground truth, jadi rata-rata gradien dipakai sebagai petunjuk detail yang pulih. Contrast-limited adaptive histogram equalisation (CLAHE) menjadi baseline-nya.
+
+## Hasilnya
+
+Pada kabut sintetis, Dark Channel Prior lebih baik daripada CLAHE di PSNR maupun SSIM, dan tetap unggul pada intensitas kabut dari 0,8 sampai 2,5. Ukuran petak sekitar 15 bekerja paling baik: petak yang lebih kecil memberi estimasi yang berderau dan yang lebih besar menimbulkan halo di sekitar objek.
+
+Pada foto sungguhan hasilnya beragam. Pemandangan kota pulih detailnya dengan sedikit artefak. Lapangan dengan langit yang luas tidak: langit yang terang melanggar prior ini, dan hasilnya memperlihatkan itu.
+
+## Keterbatasan
+
+- Langit dan objek putih yang besar melanggar prior dan menimbulkan artefak.
+- Ukuran petak, omega, batas bawah transmisi, dan radius guided filter ditetapkan dengan tangan dan sangat berpengaruh.
+- Rata-rata gradien hanyalah petunjuk: artefak bisa menaikkannya tanpa memperbaiki citra.
+- Kabut sintetisnya memakai model kedalaman vertikal sederhana, yang tidak diikuti kabut sungguhan.

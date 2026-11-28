@@ -35,7 +35,8 @@ test.describe('case studies', () => {
   })
 
   test('marks untranslated case studies', async ({ page }) => {
-    const response = await page.goto(`/id${CASE_STUDY}`)
+    // A study that has no Indonesian text yet; the translated ones are covered in study.spec.ts.
+    const response = await page.goto('/id/project/chatbot-pustu')
     expect(response?.status()).toBe(200)
     await expect(page.getByText(id.fallback.notice)).toBeVisible()
     await expect(page.getByText(id.fallback.notice)).toHaveAttribute('lang', 'id')

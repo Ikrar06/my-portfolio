@@ -1,0 +1,37 @@
+---
+title: "agent-hub: Pipeline Coding Multi-Agen Lokal"
+slug: "agent-hub"
+year: 2026
+month: 10
+role: "Developer"
+tools: ["Node.js", "JavaScript", "OpenCode", "llama.cpp", "Git worktrees", "VS Code Extension API"]
+skills: ["Developer Tooling", "Agent Orchestration", "Local LLM Inference", "CLI Design"]
+tags: ["developer-tools", "agents", "local-llm"]
+category: "Alat Developer"
+duration: "Oktober 2026"
+team: "Proyek pribadi"
+client: "Proyek pribadi"
+summary: "Toolkit command-line lintas platform yang menjalankan pipeline coding multi-agen dengan model lokal (OpenCode dan llama.cpp) di repositori mana pun, dilengkapi panel VS Code dan monitor web yang memperlihatkan apa yang sedang dikerjakan para agen."
+challenges: "Agen coding yang berjalan di mesin sendiri butuh struktur: tahapan, isolasi dari working tree Anda, cara untuk menghentikannya, dan catatan tentang apa yang sudah dikerjakan."
+solutions: "Pipeline dengan tahapan tetap, masing-masing berjalan di Git worktree yang terisolasi, dengan dua jenis gerbang yang menunggu keputusan manusia, kunci dan antrean untuk run yang bersamaan, serta monitor lokal."
+impact: "Unit test dan satu run end-to-end tiruan untuk seluruh pipeline lolos di macOS. Verifikasi di Windows dengan model sungguhan masih tertunda saat tulisan ini dibuat."
+githubUrl: "https://github.com/Ikrar06/agent-hub"
+---
+
+## Masalahnya
+
+Model lokal bisa menulis kode, tetapi satu percakapan panjang bukan cara yang baik untuk menjalankannya. Pekerjaan butuh tahapan. Ia tidak boleh menyentuh file yang sedang Anda sunting. Anda harus bisa melihat apa yang sedang ia kerjakan, dan ia harus berhenti lalu bertanya ketika ragu.
+
+## Pendekatannya
+
+`agent run "<prompt>"` memulai pipeline dengan tahapan tetap: intake, perencanaan, coding, pengujian, perbaikan, review, dokumentasi, dan pull request. Modelnya disajikan secara lokal dengan llama.cpp, dan OpenCode menggerakkan agennya.
+
+- **Isolasi.** Setiap run bekerja di Git worktree-nya sendiri, sehingga agen tidak pernah menyunting working tree Anda kecuali Anda meminta operasi di tempat.
+- **Gerbang.** Sebuah run bisa berhenti dalam salah satu dari dua keadaan, menunggu di gerbang atau terblokir, sampai ada orang yang menanggapi. Run yang berhenti bisa dilanjutkan.
+- **Kunci dan antrean.** Run di repositori yang sama tidak saling bertabrakan.
+- **Transparansi.** Monitor web di mesin lokal menampilkan setiap run, tahapannya, dan lini masanya. Panel samping VS Code menampilkan daftar yang sama dan menyediakan kotak prompt, tombol berhenti, dan lanjut.
+- **Perintah doctor.** `agent doctor` memeriksa apakah Git, Node, OpenCode, dan server model sudah tersedia sebelum apa pun dimulai.
+
+## Status
+
+Di macOS unit test lolos, begitu pula satu run end-to-end tiruan yang mencakup setiap tahapan, kedua gerbang, pelanjutan run, isolasi worktree, operasi di tempat, kunci dan antrean, serta skenario gagal dan macet. Verifikasi di PC Windows dengan model sungguhan masih tertunda saat tulisan ini dibuat.

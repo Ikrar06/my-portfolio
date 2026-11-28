@@ -1,0 +1,37 @@
+---
+title: "Mobil Otonom dengan Deep Reinforcement Learning: DQN dan PPO"
+slug: "self-driving-car-rl"
+year: 2026
+month: 1
+role: "Developer"
+tools: ["Python", "PyTorch", "Pygame", "TensorBoard"]
+skills: ["Reinforcement Learning", "DQN", "PPO", "Simulation", "Performance Optimisation"]
+tags: ["reinforcement-learning", "pytorch", "simulation"]
+category: "Reinforcement Learning"
+duration: "Desember 2025 sampai Januari 2026"
+team: "Proyek pribadi"
+client: "Proyek pribadi"
+summary: "Simulator balap tempat agen DQN dan agen PPO belajar mengemudi dari tujuh sensor jarak berbasis ray-cast, dilatih berdampingan di layar terbelah, pada lintasan yang digambar di editor bawaan."
+challenges: "Membandingkan dua algoritma reinforcement learning secara adil membutuhkan mobil yang sama, lintasan yang sama, sensor yang sama, dan cara untuk menyaksikan keduanya belajar."
+solutions: "Model fisika buatan sendiri dengan kemudi yang halus, sembilan aksi diskret, tujuh sensor jarak, dan trainer pembanding yang menjalankan kedua agen sekaligus."
+impact: "Kedua agen bisa dilatih, dievaluasi pada lintasan yang belum pernah mereka lihat, dan dibandingkan dari tingkat keberhasilan, reward, dan waktu putaran."
+githubUrl: "https://github.com/Ikrar06/self-driving-car-rl"
+---
+
+## Masalahnya
+
+DQN dan PPO belajar dengan cara yang berbeda: yang satu off-policy dan berbasis nilai, yang lain on-policy dan actor-critic. Membaca tentang perbedaannya tidak sama dengan menyaksikannya. Proyek ini menempatkan keduanya di mobil yang sama pada lintasan yang sama.
+
+## Pendekatannya
+
+**Mobilnya.** Kemudi memakai kecepatan sudut dengan redaman, bukan langsung berpindah arah. Agen memilih satu dari sembilan aksi: kiri, lurus, atau kanan, masing-masing dengan kecepatan lambat, normal, atau cepat. Jadi ia harus belajar mengatur kecepatan dan mengerem, bukan hanya membelok.
+
+**Sensornya.** Tujuh sinar dipancarkan dari mobil pada sudut minus 90 sampai plus 90 derajat. Masing-masing mengembalikan jarak ke dinding yang sudah dinormalisasi, dan vektor itulah masukan jaringannya.
+
+**Agennya.** DQN memakai experience replay dengan buffer 20.000 langkah, Double DQN untuk estimasi nilai yang stabil, dan eksplorasi epsilon-greedy dari 1,0 turun ke 0,1. PPO memakai generalised advantage estimation (lambda 0,95), clipped surrogate loss (epsilon 0,2), dan bonus entropi.
+
+**Pembuat lintasan.** Lintasan digambar di editor visual dengan snap ke grid, zoom, dan geser, lalu dihaluskan dengan algoritma Chaikin. Cache di tiga tingkat menjaga pelatihan tetap responsif pada lintasan berisi sekitar 40.000 titik.
+
+## Hasilnya
+
+Trainer pembanding menjalankan kedua agen sekaligus di layar terbelah. Skrip evaluasi terpisah menguji model yang sudah dilatih, termasuk pada lintasan yang tidak dipakai saat pelatihan, dan melaporkan tingkat keberhasilan, rata-rata reward, waktu putaran, dan jumlah langkah per episode.

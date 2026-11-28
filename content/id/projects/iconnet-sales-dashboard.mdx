@@ -1,0 +1,41 @@
+---
+title: "Dashboard Sales ICONNET: Pipeline iCRM dan Peta Pelanggan"
+slug: "iconnet-sales-dashboard"
+year: 2026
+month: 3
+role: "Full Stack Developer Intern"
+tools: ["Next.js 15", "TypeScript", "Tailwind CSS", "TanStack Table", "Express.js", "PostgreSQL 16", "Python", "pandas", "Leaflet", "PMTiles", "Docker"]
+skills: ["Data Pipelines", "Full-Stack Development", "Database Design", "Geospatial Visualisation", "Team Collaboration"]
+tags: ["nextjs", "express", "postgresql", "data-pipeline", "internship"]
+category: "Dashboard Bisnis Internal"
+duration: "Februari sampai April 2026"
+team: "Tim magang berempat"
+client: "PLN Icon Plus (ICONNET), SBU Sulawesi & IBT"
+summary: "Dashboard internal untuk data sales ICONNET: enam ekspor iCRM yang terpisah diunggah, digabungkan, dan diperkaya oleh pipeline Python, lalu ditampilkan sebagai daftar pelanggan yang bisa difilter, perjalanan tiap pelanggan, dan peta pelanggan se-Sulawesi yang di-host sendiri."
+challenges: "Data sales keluar dari sistem iCRM sebagai enam file terpisah dalam dua format, dan untuk melihat perjalanan lengkap satu pelanggan, file-file itu harus digabungkan dengan tangan."
+solutions: "Pipeline Python yang membersihkan, menggabungkan, dan memperkaya keenam file lalu meng-upsert hasilnya ke PostgreSQL, di belakang API Express dan dashboard Next.js dengan tabel pelanggan, riwayat unggahan, kamus, dan peta."
+impact: "Satu kali unggah mengubah enam ekspor menjadi satu tampilan pelanggan, dan setiap unggahan tercatat jumlah baris yang ditambah, diperbarui, dan gagal. Di sini hanya ditampilkan dengan data dummy."
+featured: false
+---
+
+## Masalahnya
+
+Data sales ICONNET diekspor dari sistem iCRM sebagai enam file: opportunity yang masih terbuka, opportunity yang sudah dibayar, instalasi yang selesai, mitra sales, daftar pelanggan, dan satu file validasi. Empat di antaranya teks dengan pemisah tab dalam UTF-16 dan dua lainnya CSV. Tidak ada satu file pun yang menunjukkan posisi seorang pelanggan, sehingga untuk mengikuti satu pelanggan dari opportunity sampai instalasi, file-file itu harus digabungkan dengan tangan.
+
+Ini sistem internal kedua yang saya kerjakan di PLN Icon Plus, di samping [dashboard keuangan](/project/iconnet-opex-dashboard), dalam tim berisi empat peserta magang.
+
+## Pendekatannya
+
+**Pipeline, bukan spreadsheet.** Keenam file diunggah terpisah. Pipeline Python (pandas) membersihkan masing-masing dan menggabungkannya berdasarkan ID aplikasi: daftar pelanggan menjadi dasarnya; instalasi, mitra sales, dan validasi digabungkan ke situ; dan opportunity digabungkan sedemikian rupa sehingga pelanggan yang baru ada sebagai opportunity tetap muncul. Hasilnya di-upsert ke PostgreSQL, jadi mengunggah ekspor yang lebih baru memperbarui pelanggan, bukan menggandakannya.
+
+**Pengayaan dari kamus.** Nama promo dipetakan ke kategori, promo dan produk bersama-sama ke angka pendapatan, dan kabupaten ke provinsi serta area layanan. Data rujukannya mencakup 81 kabupaten dan kota serta 1.028 kecamatan di enam provinsi Sulawesi, dan kamusnya bisa disunting dari dashboard.
+
+**Dashboard di atasnya.** Tabel pelanggan dengan filter, pengurutan, dan paginasi; halaman detail yang menampilkan perjalanan tiap pelanggan sebagai lini masa; riwayat unggahan yang mencatat baris yang ditambah, diperbarui, dan gagal untuk setiap unggahan; dan peta pelanggan se-Sulawesi yang dikelompokkan menurut area layanan, provinsi, kabupaten, kecamatan, atau desa.
+
+**Peta yang tidak butuh layanan luar.** Peta digambar dengan Leaflet dari file PMTiles Sulawesi yang di-host bersama aplikasinya, sehingga tetap berjalan di jaringan internal.
+
+**Ekspor yang tidak kehabisan memori.** Ekspor pelanggan dialirkan baris demi baris sebagai CSV dengan rentang baris dan batas 50.000 baris, alih-alih menyusun spreadsheet di memori.
+
+## Hasilnya
+
+Enam ekspor menjadi satu tampilan pelanggan dalam satu kali unggah, dan setiap unggahan meninggalkan catatan tentang apa yang diubahnya. Sistem ini internal milik PLN Icon Plus, jadi tidak ada data asli yang ditampilkan di sini; repositorinya menyertakan generator file iCRM dummy.
