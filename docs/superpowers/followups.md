@@ -132,3 +132,25 @@ DESIGN.md records the build as it is. These are left for the phase 5 quality pas
 - Not yet done: a review of the motion by a fresh reviewer; LCP has not been measured with the entrance in place (phase 5).
 
 - Owner, after seeing the motion pass: "masih kurang wow sih animasinya, tidak ada animasi scroll, tapi isokey kerja nanti saja" — the motion is not yet impressive enough and he wants scroll animation. Deferred by him, not dropped: plan a scroll-driven pass (still in held steps) after phase 3, and treat "restraint" as less binding for motion than for the bitmap look.
+
+## Phase 3 (2026-11-28): rulings
+
+- Setup: Ruling: a study without images shows no cover and no gallery; there is no placeholder (this overrides spec 5.5's "neutral dithered placeholder") — phase 2a ruled out dithered rasters and nothing may be faked — cost if wrong: studies still waiting for screenshots open with text only.
+- Task 2: Ruling: the scroll-spy that marks the current section in the table of contents is not built; the contents are plain links that stay in view on a laptop — the owner asked for scroll animation as a later pass, and the two belong together — cost if wrong: a reader of a long study does not see where they are in the list.
+- Task 2: Ruling: a `#` heading in a study's body is a section of the page, listed in the contents like a `##` — the page already has its one top-level heading — cost if wrong: none visible.
+- Final: Ruling: the styling attributes in the seven older study bodies were removed from the content (markup only, no wording changed) rather than neutralised at render time — a unit test now forbids them, so the template alone sets a study in both themes — cost if wrong: a table that relied on a layout class reads as a plain table.
+- Final: Ruling: an image file that exists but cannot be read as an image now fails the build; only a file that is not there is skipped. An image path must match the file's exact letter case, as the server requires — cost if wrong: a corrupt screenshot stops a deploy until it is replaced, which is the point.
+- Final: Ruling: transparent artwork is given a ground chosen from its own tone (dark behind light work, light behind dark), the same in both themes — the Founding Father logo vanished on the light theme — cost if wrong: a piece meant to sit on the page colour gets a tile behind it.
+
+## Phase 3: deferred minor findings (whole-phase code review)
+
+- `study-summary.tsx`: a `liveUrl` written without `https://` becomes a relative link; validate link fields when content is loaded.
+- `lib/mdx.ts` defaults a missing category to "Uncategorized" and a missing year to the current year, and the template now shows both as facts. No study lacks either today.
+- On an `/id` page that falls back to English, some template text inside `lang="en"` is Indonesian (the summary's accessible name, generated alt text, the drawn figures' labels), and previous/next assume the neighbours share the study's language.
+- A table in running text is `display: block` so it can scroll; a scrolling wrapper would keep table semantics in every screen reader.
+- `sharp` is a devDependency but is imported by `lib/content/images.ts`; a build with dev dependencies omitted would fail (Vercel's default install is unaffected).
+- Tests: no assertion that the last study has no "next"; "newest first" is checked against the loader's own output; one test wraps its assertions in `if`; no synthetic long-title or twenty-tool case at 360px.
+- Each study page compiles its MDX twice (metadata and page) and reads every sibling's frontmatter; harmless at 44 pages.
+- Only the first image of a single piece is shown in the archive; every piece has one today.
+- The fact block's rules are uneven when the last row is not full (the rule above the second row spans only its cells).
+- `text-[0.9375rem]` still has no token (now used on the detail pages too).
