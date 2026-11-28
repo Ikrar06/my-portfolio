@@ -74,15 +74,18 @@ describe('DesignArchive', () => {
     expect(within(shots).getByText(archive.shots[0].title)).toBeInTheDocument()
   })
 
-  it('marks untranslated titles and captions as English on the Indonesian archive', async () => {
+  it('marks each title and caption on the Indonesian archive with the language it is written in', async () => {
     const archive = await loadDesignArchive('id')
     render(
       <NextIntlClientProvider locale="id" messages={id}>
         <DesignArchive title={id.pages.designIndex} lead={id.index.designLead} archive={archive} />
       </NextIntlClientProvider>,
     )
-    for (const link of within(screen.getByRole('list', { name: id.index.studies })).getAllByRole('link')) expect(link).toHaveAttribute('lang', 'en')
-    for (const piece of within(screen.getByRole('list', { name: id.index.shots })).getAllByRole('listitem')) expect(piece).toHaveAttribute('lang', 'en')
+    const links = within(screen.getByRole('list', { name: id.index.studies })).getAllByRole('link')
+    links.forEach((link, index) => expect(link).toHaveAttribute('lang', archive.studies[index].locale))
+    const pieces = within(screen.getByRole('list', { name: id.index.shots })).getAllByRole('listitem')
+    pieces.forEach((piece, index) => expect(piece).toHaveAttribute('lang', archive.shots[index].locale))
+    // Whatever has no Indonesian text yet is English, never unmarked.
+    for (const item of [...archive.studies, ...archive.shots]) expect(['id', 'en']).toContain(item.locale)
   })
 })
-
