@@ -9,7 +9,9 @@ import { Footer } from '@/components/site/footer'
 import { Nav } from '@/components/site/nav'
 import { SkipLink } from '@/components/site/skip-link'
 import { ThemeProvider } from '@/components/theme/theme-provider'
+import { StructuredData } from '@/components/structured-data'
 import { routing } from '@/i18n/routing'
+import { alternatesFor, OG_LOCALE, SITE_NAME, SITE_URL } from '@/lib/seo'
 import '../../styles/globals.css'
 
 export function generateStaticParams() {
@@ -22,9 +24,19 @@ export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Pr
   const t = await getTranslations({ locale, namespace: 'meta' })
 
   return {
-    title: t('title'),
+    title: { default: t('title'), template: `%s — ${SITE_NAME}` },
     description: t('description'),
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'),
+    metadataBase: new URL(SITE_URL),
+    alternates: alternatesFor('/', locale),
+    openGraph: {
+      type: 'website',
+      siteName: SITE_NAME,
+      locale: OG_LOCALE[locale],
+      title: t('title'),
+      description: t('description'),
+      url: alternatesFor('/', locale).canonical,
+    },
+    twitter: { card: 'summary_large_image', title: t('title'), description: t('description') },
     verification: { google: 'YMGy-xLqu4sGFHbgPyxg3CJAN1bpomnZX0X4wCUAWT8' },
   }
 }
@@ -47,6 +59,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
             <Footer />
           </NextIntlClientProvider>
         </ThemeProvider>
+        <StructuredData />
         <Analytics />
         <SpeedInsights />
       </body>

@@ -1,0 +1,41 @@
+import { locales, type Locale } from '@/i18n/routing'
+
+const DEFAULT_SITE_URL = 'https://ikrar.dev'
+const DEFAULT_LOCALE: Locale = 'en'
+
+/** Public address of the site, without a trailing slash. */
+export const SITE_URL: string = (process.env.NEXT_PUBLIC_SITE_URL ?? DEFAULT_SITE_URL).replace(/\/+$/, '')
+
+export const SITE_NAME = 'Ikrar Gempur Tirani'
+
+/** Open Graph locale codes for each site language. */
+export const OG_LOCALE: Record<Locale, string> = { en: 'en_US', id: 'id_ID' }
+
+export type Alternates = {
+  canonical: string
+  languages: Record<Locale | 'x-default', string>
+}
+
+function assertPathname(pathname: string): void {
+  if (!pathname.startsWith('/') || pathname.startsWith('//')) {
+    throw new RangeError(`Expected a pathname starting with "/", received "${pathname}"`)
+  }
+}
+
+/** The address of a page in a language. English has no prefix. */
+export function localizedPath(locale: Locale, pathname: string): string {
+  assertPathname(pathname)
+  if (locale === DEFAULT_LOCALE) return pathname
+  return pathname === '/' ? `/${locale}` : `/${locale}${pathname}`
+}
+
+/** Canonical and per-language addresses for a page, as absolute URLs. */
+export function alternatesFor(pathname: string, locale: Locale = DEFAULT_LOCALE): Alternates {
+  const absolute = (target: Locale) => `${SITE_URL}${localizedPath(target, pathname)}`
+  const languages = Object.fromEntries(locales.map((target) => [target, absolute(target)])) as Record<Locale, string>
+
+  return {
+    canonical: absolute(locale),
+    languages: { ...languages, 'x-default': absolute(DEFAULT_LOCALE) },
+  }
+}

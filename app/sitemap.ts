@@ -1,37 +1,30 @@
-// app/sitemap.ts
 import type { MetadataRoute } from 'next'
-import { getCodingProjects, getDesignProjects } from '@/lib/projects'
+import { locales } from '@/i18n/routing'
+import { loadProjectIndex } from '@/lib/content/paths'
+import { alternatesFor } from '@/lib/seo'
 
+const SECTION = { projects: 'project', design: 'design' } as const
+
+type PageEntry = { pathname: string; changeFrequency: 'weekly' | 'monthly'; priority: number }
+
+/** Every page once per language, each pointing at its translations. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
-
-  const staticRoutes: MetadataRoute.Sitemap = [
-    { url: `${base}/`, lastModified: new Date(), changeFrequency: 'weekly', priority: 1 },
-    { url: `${base}/about`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.7 },
-    { url: `${base}/contact`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.7 },
-    { url: `${base}/project`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.8 },
-    { url: `${base}/design`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.8 },
-    { url: `${base}/shots`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.7 },
+  const index = await loadProjectIndex()
+  const pages: PageEntry[] = [
+    { pathname: '/', changeFrequency: 'weekly', priority: 1 },
+    { pathname: '/project', changeFrequency: 'weekly', priority: 0.8 },
+    { pathname: '/design', changeFrequency: 'monthly', priority: 0.6 },
+    ...index.map((entry) => ({
+      pathname: `/${SECTION[entry.kind]}/${entry.slug}`,
+      changeFrequency: 'monthly' as const,
+      priority: 0.7,
+    })),
   ]
 
-  const [codingProjects, designProjects] = await Promise.all([
-    getCodingProjects('en'),
-    getDesignProjects('en')
-  ])
-
-  const codingRoutes: MetadataRoute.Sitemap = codingProjects.map((project) => ({
-    url: `${base}/project/${project.slug}`,
-    lastModified: new Date(),
-    changeFrequency: 'monthly',
-    priority: 0.8,
-  }))
-
-  const designRoutes: MetadataRoute.Sitemap = designProjects.map((project) => ({
-    url: `${base}/design/${project.slug}`,
-    lastModified: new Date(),
-    changeFrequency: 'monthly',
-    priority: 0.8,
-  }))
-
-  return [...staticRoutes, ...codingRoutes, ...designRoutes]
+  return pages.flatMap(({ pathname, changeFrequency, priority }) =>
+    locales.map((locale) => {
+      const { canonical, languages } = alternatesFor(pathname, locale)
+      return { url: canonical, changeFrequency, priority, alternates: { languages } }
+    }),
+  )
 }
