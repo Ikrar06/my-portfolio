@@ -149,5 +149,58 @@
       "rateLimited": "Too many messages from this connection. Try again in a few minutes, or email me directly.",
       "unavailable": "The form could not send your message. Please email me directly instead."
     }
+  },
+  "study": {
+    "back": {
+      "project": "All work",
+      "design": "Design archive"
+    },
+    "facts": {
+      "label": "About this work",
+      "year": "Year",
+      "kind": "Kind",
+      "role": "Role",
+      "duration": "Duration",
+      "team": "With",
+      "client": "For"
+    },
+    "summary": {
+      "label": "In short",
+      "problem": "Problem",
+      "approach": "Approach",
+      "result": "Result"
+    },
+    "stack": "Built with",
+    "links": {
+      "label": "Links",
+      "live": "Open the live site",
+      "repo": "View the code",
+      "report": "Read the report",
+      "behance": "View on Behance",
+      "dribbble": "View on Dribbble"
+    },
+    "toc": "On this page",
+    "coverAlt": "{title}: cover image",
+    "imageAlt": "{gallery}, image {n} of {total}",
+    "galleries": {
+      "final": "Final designs",
+      "applications": "In use",
+      "explorations": "Explorations",
+      "brandMaterials": "Brand materials",
+      "campaigns": "Campaigns",
+      "socialPosts": "Social posts",
+      "socialMediaSections": "Social media",
+      "eventMaterials": "Event materials",
+      "eventPromotion": "Promotion",
+      "eventDocumentation": "Documentation"
+    },
+    "metrics": "In numbers",
+    "credits": "Credits",
+    "testimonial": "What they said",
+    "foot": {
+      "label": "More work",
+      "previous": "Previous",
+      "next": "Next"
+    }
   }
 }

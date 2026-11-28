@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { setRequestLocale } from 'next-intl/server'
 import { CaseStudy } from '@/components/case-study/case-study'
 import { locales, type Locale } from '@/i18n/routing'
+import { loadStudy } from '@/lib/content/study'
 import { loadProjectIndex } from '@/lib/content/paths'
 import { getProjectBySlug } from '@/lib/projects'
 import { pageMetadata } from '@/lib/seo'
@@ -36,9 +37,9 @@ export default async function CaseStudyPage({ params }: PageProps<'/[locale]/pro
   const locale = rawLocale as Locale
   setRequestLocale(locale)
 
-  const project = await getProjectBySlug(locale, slug)
-  // A slug from the other section (a design slug under /project) is not this page's.
-  if (!project || project.meta.projectType !== 'coding') notFound()
+  // A slug from the other section is not this page's.
+  const study = await loadStudy(locale, slug, 'project')
+  if (!study) notFound()
 
-  return <CaseStudy meta={project.meta}>{project.content}</CaseStudy>
+  return <CaseStudy study={study} section="project" />
 }

@@ -149,5 +149,58 @@
       "rateLimited": "Terlalu banyak pesan dari koneksi ini. Coba lagi beberapa menit lagi, atau kirim email langsung.",
       "unavailable": "Form tidak dapat mengirim pesan Anda. Silakan kirim email langsung."
     }
+  },
+  "study": {
+    "back": {
+      "project": "Semua karya",
+      "design": "Arsip desain"
+    },
+    "facts": {
+      "label": "Tentang karya ini",
+      "year": "Tahun",
+      "kind": "Jenis",
+      "role": "Peran",
+      "duration": "Durasi",
+      "team": "Bersama",
+      "client": "Untuk"
+    },
+    "summary": {
+      "label": "Ringkasan",
+      "problem": "Masalah",
+      "approach": "Pendekatan",
+      "result": "Hasil"
+    },
+    "stack": "Dibangun dengan",
+    "links": {
+      "label": "Tautan",
+      "live": "Buka situsnya",
+      "repo": "Lihat kodenya",
+      "report": "Baca laporannya",
+      "behance": "Lihat di Behance",
+      "dribbble": "Lihat di Dribbble"
+    },
+    "toc": "Di halaman ini",
+    "coverAlt": "{title}: gambar sampul",
+    "imageAlt": "{gallery}, gambar {n} dari {total}",
+    "galleries": {
+      "final": "Desain akhir",
+      "applications": "Penerapan",
+      "explorations": "Eksplorasi",
+      "brandMaterials": "Materi merek",
+      "campaigns": "Kampanye",
+      "socialPosts": "Unggahan media sosial",
+      "socialMediaSections": "Media sosial",
+      "eventMaterials": "Materi acara",
+      "eventPromotion": "Promosi",
+      "eventDocumentation": "Dokumentasi"
+    },
+    "metrics": "Dalam angka",
+    "credits": "Kredit",
+    "testimonial": "Kata mereka",
+    "foot": {
+      "label": "Karya lain",
+      "previous": "Sebelumnya",
+      "next": "Berikutnya"
+    }
   }
 }

@@ -393,6 +393,28 @@
   }
 }
 
+/* Headings in running text keep the weight the rest of the site uses; the plugin's default is heavier. */
+.prose :where(h2, h3, h4) {
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+/* A wide table or a long line of code scrolls inside the text column instead of widening the page. */
+.prose :where(pre, table) {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.prose {
+  overflow-wrap: break-word;
+}
+
+/* The facts of a case study: as many ruled cells in a row as fit, each at least 10rem wide. */
+.study-facts {
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+}
+
 /*
  * Long-form text from MDX: map the typography plugin onto the tokens.
  * Unlayered on purpose, so it wins over the plugin's own .prose colours.

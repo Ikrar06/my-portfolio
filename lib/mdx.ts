@@ -1,5 +1,7 @@
 import fs from 'node:fs/promises'
 import { compileMDX } from 'next-mdx-remote/rsc'
+import { createElement } from 'react'
+import { extractHeadings, slugify, type Heading } from './content/headings'
 import type { Locale } from '@/i18n/routing'
 import {
   ContentFrontmatterError,
@@ -350,7 +352,7 @@ export async function getProjectBySlug(
   locale: Locale,
   slug: string,
   root?: string,
-): Promise<Compiled<ProjectMeta> | null> {
+): Promise<(Compiled<ProjectMeta> & { headings: Heading[] }) | null> {
   const index = await loadProjectIndex(root)
   const entry =
     index.find((candidate) => candidate.slug === slug) ??
@@ -359,8 +361,39 @@ export async function getProjectBySlug(
 
   const project = await loadProject(locale, entry, root)
   const source = await fs.readFile(project.path, 'utf8')
-  const { content } = await compileMDX({ source, options: { parseFrontmatter: true } })
-  return { meta: project.meta, content }
+  const headings = extractHeadings(source)
+  const { content } = await compileMDX({
+    source,
+    options: { parseFrontmatter: true },
+    // The page already has its one top-level heading: a `#` in the body is a section of it.
+    components: { h1: (props: React.ComponentProps<'h2'>) => createElement('h2', props), h2: sectionHeading(headings) },
+  })
+  return { meta: project.meta, content, headings }
+}
+
+/** The text a React node renders, for matching a heading to its table-of-contents entry. */
+function textOf(node: React.ReactNode): string {
+  if (typeof node === 'string' || typeof node === 'number') return String(node)
+  if (Array.isArray(node)) return node.map(textOf).join('')
+  if (node !== null && typeof node === 'object' && 'props' in node) {
+    return textOf((node as React.ReactElement<{ children?: React.ReactNode }>).props.children)
+  }
+  return ''
+}
+
+/**
+ * The level-2 heading of a case study's body. Each takes the id the table of
+ * contents links to: headings are matched by their text, in order, so two
+ * with the same words still get their own ids.
+ */
+function sectionHeading(headings: readonly Heading[]) {
+  const pending = [...headings]
+  return function SectionHeading({ children, ...props }: React.ComponentProps<'h2'>) {
+    const text = textOf(children).replace(/\s+/g, ' ').trim()
+    const at = pending.findIndex((heading) => heading.text === text)
+    const id = at === -1 ? slugify(text) : pending.splice(at, 1)[0].id
+    return createElement('h2', { ...props, id, className: 'scroll-mt-24' }, children)
+  }
 }
 
 function isShot(fm: Partial<ShotFrontmatter>): fm is ShotFrontmatter {

@@ -1,0 +1,166 @@
+// @vitest-environment jsdom
+import { render, screen, within } from '@testing-library/react'
+import { NextIntlClientProvider } from 'next-intl'
+import { describe, expect, it, vi } from 'vitest'
+import en from '@/messages/en.json'
+import id from '@/messages/id.json'
+import { CaseStudy } from '@/components/case-study/case-study'
+import { loadStudy, type StudySection } from '@/lib/content/study'
+
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/',
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }),
+  useParams: () => ({}),
+  useSearchParams: () => new URLSearchParams(),
+  redirect: vi.fn(),
+  permanentRedirect: vi.fn(),
+}))
+
+async function renderStudy(slug: string, section: StudySection = 'project', locale: 'en' | 'id' = 'en') {
+  const study = await loadStudy(locale, slug, section)
+  if (!study) throw new Error(`No study ${slug}`)
+  const view = render(
+    <NextIntlClientProvider locale={locale} messages={locale === 'en' ? en : id}>
+      <CaseStudy study={study} section={section} />
+    </NextIntlClientProvider>,
+  )
+  return { study, ...view }
+}
+
+const t = en.study
+
+describe('CaseStudy', () => {
+  it('opens with the title as the one top-level heading and the summary under it, with no label above', async () => {
+    const { study, container } = await renderStudy('sulo')
+    const headings = screen.getAllByRole('heading', { level: 1 })
+    expect(headings).toHaveLength(1)
+    expect(headings[0]).toHaveTextContent(study.meta.title)
+    expect(screen.getByText(study.meta.summary)).toBeInTheDocument()
+    expect(headings[0].previousElementSibling).toBeNull()
+    expect(container.querySelector('article')).toHaveAttribute('lang', 'en')
+  })
+
+  it('leads back to the index of its section', async () => {
+    await renderStudy('sulo')
+    expect(screen.getByRole('link', { name: t.back.project })).toHaveAttribute('href', '/project')
+  })
+
+  it('shows a fact only when the study states it', async () => {
+    const { study } = await renderStudy('sulo')
+    const facts = screen.getByRole('group', { name: t.facts.label })
+    const terms = within(facts).getAllByRole('term').map((term) => term.textContent)
+    expect(terms).toEqual([t.facts.year, t.facts.kind, t.facts.role, t.facts.duration, t.facts.team, t.facts.client])
+    expect(within(facts).getByText(String(study.meta.year))).toBeInTheDocument()
+    for (const definition of within(facts).getAllByRole('definition')) expect(definition.textContent?.trim()).not.toBe('')
+  })
+
+  it('states the problem, the approach and the result side by side, each only if written', async () => {
+    const { study } = await renderStudy('sulo')
+    const summary = screen.getByRole('region', { name: t.summary.label })
+    expect(within(summary).getByRole('heading', { name: t.summary.problem })).toBeInTheDocument()
+    expect(within(summary).getByText(study.meta.challenges)).toBeInTheDocument()
+    expect(within(summary).getByText(study.meta.solutions)).toBeInTheDocument()
+    expect(within(summary).getByText(study.meta.impact)).toBeInTheDocument()
+  })
+
+  it('lists what it was built with', async () => {
+    const { study } = await renderStudy('sulo')
+    const stack = screen.getByRole('list', { name: t.stack })
+    expect(within(stack).getAllByRole('listitem').map((item) => item.textContent)).toEqual(study.meta.tools)
+  })
+
+  it('links to the live site and the code when the study has them, in a new tab', async () => {
+    const { study } = await renderStudy('sulo')
+    const links = screen.getByRole('list', { name: t.links.label })
+    const repo = within(links).getByRole('link', { name: t.links.repo })
+    expect(repo).toHaveAttribute('href', study.meta.githubUrl)
+    expect(repo).toHaveAttribute('target', '_blank')
+    expect(repo).toHaveAttribute('rel', 'noopener noreferrer')
+    expect(within(links).getByRole('link', { name: t.links.live })).toHaveAttribute('href', study.meta.liveUrl)
+  })
+
+  it.each(['pokja-ai-rag-assistant', 'iconnet-opex-dashboard', 'iconnet-sales-dashboard'])('offers no link for %s, whose code is private', async (slug) => {
+    const { container } = await renderStudy(slug)
+    expect(screen.queryByRole('list', { name: t.links.label })).toBeNull()
+    expect(container.innerHTML).not.toMatch(/github\.com\/(Yanxe01\/dashboard-iconnet|Ikrar06\/iconnet-sales)/)
+  })
+
+  it('has a table of contents that points at the sections of the body', async () => {
+    const { study, container } = await renderStudy('sulo')
+    const toc = screen.getByRole('navigation', { name: t.toc })
+    const links = within(toc).getAllByRole('link')
+    expect(links.map((link) => link.textContent)).toEqual(study.headings.map((heading) => heading.text))
+    for (const link of links) expect(container.querySelector(link.getAttribute('href') ?? '')).not.toBeNull()
+  })
+
+  it('shows the drawn figure for a featured study and the cover image for one that has a cover', async () => {
+    const featured = await renderStudy('pokja-ai-rag-assistant')
+    expect(featured.container.querySelector('figure.drawn-figure')).not.toBeNull()
+    featured.unmount()
+    const withCover = await renderStudy('chatbot-pustu')
+    const cover = withCover.container.querySelector('[data-cover] img') as HTMLImageElement
+    expect(cover).toHaveAttribute('alt', t.coverAlt.replace('{title}', withCover.study.meta.title))
+    expect(Number(cover.getAttribute('width'))).toBeGreaterThan(0)
+    expect(Number(cover.getAttribute('height'))).toBeGreaterThan(0)
+  })
+
+  it('shows neither figure nor cover nor gallery for a study with no images yet, and nothing broken', async () => {
+    const { container } = await renderStudy('cirebon-kuring-cafe')
+    expect(container.querySelector('[data-cover]')).toBeNull()
+    expect(container.querySelector('[data-gallery]')).toBeNull()
+    expect(container.querySelectorAll('img')).toHaveLength(0)
+  })
+
+  it('shows the galleries of a design study, each named, every image described and sized', async () => {
+    const { study, container } = await renderStudy('gdgoc', 'design')
+    const galleries = [...container.querySelectorAll('[data-gallery]')]
+    expect(galleries).toHaveLength(study.galleries.length)
+    expect(galleries.length).toBeGreaterThan(0)
+    for (const gallery of galleries) {
+      expect(within(gallery as HTMLElement).getByRole('heading', { level: 2 })).not.toBeEmptyDOMElement()
+      for (const image of gallery.querySelectorAll('img')) {
+        expect(image.getAttribute('alt')).toMatch(/\S/)
+        expect(Number(image.getAttribute('width'))).toBeGreaterThan(0)
+        expect(image).toHaveAttribute('loading', 'lazy')
+      }
+    }
+    expect(screen.getByRole('link', { name: t.back.design })).toHaveAttribute('href', '/design')
+  })
+
+  it('shows no quotation for a study whose testimonial was left empty', async () => {
+    const { container } = await renderStudy('gdgoc', 'design')
+    expect(container.querySelector('blockquote')).toBeNull()
+    expect(screen.queryByRole('heading', { name: t.testimonial })).toBeNull()
+  })
+
+  it('quotes a testimonial with who said it, when a study has one', async () => {
+    const study = await loadStudy('en', 'gdgoc', 'design')
+    const quoted = { ...study!, meta: { ...study!.meta, testimonial: { quote: 'It did what we asked.', author: 'A. Client', role: 'Lead', company: '' } } }
+    const { container } = render(
+      <NextIntlClientProvider locale="en" messages={en}>
+        <CaseStudy study={quoted} section="design" />
+      </NextIntlClientProvider>,
+    )
+    expect(container.querySelector('blockquote')).toHaveTextContent('It did what we asked.')
+    expect(container.querySelector('blockquote + figcaption')).toHaveTextContent('A. Client, Lead')
+  })
+
+  it('ends with the studies on either side', async () => {
+    const { study } = await renderStudy('sulo')
+    const foot = screen.getByRole('navigation', { name: t.foot.label })
+    if (study.previous) expect(within(foot).getByRole('link', { name: new RegExp(study.previous.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) })).toHaveAttribute('href', `/project/${study.previous.slug}`)
+    if (study.next) expect(within(foot).getByRole('link', { name: new RegExp(study.next.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) })).toHaveAttribute('href', `/project/${study.next.slug}`)
+    expect(study.previous ?? study.next).not.toBeNull()
+  })
+
+  it('on an Indonesian page keeps an untranslated study marked as English, with the notice and labels in Indonesian', async () => {
+    const { container } = await renderStudy('sulo', 'project', 'id')
+    expect(container.querySelector('article')).toHaveAttribute('lang', 'en')
+    const note = screen.getByRole('note')
+    expect(note).toHaveTextContent(id.fallback.notice)
+    expect(note).toHaveAttribute('lang', 'id')
+    const facts = screen.getByRole('group', { name: id.study.facts.label })
+    expect(facts.closest('[lang="id"]')).not.toBeNull()
+    expect(screen.getByRole('link', { name: id.study.back.project })).toHaveAttribute('href', '/id/project')
+  })
+})
