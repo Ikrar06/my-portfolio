@@ -1,0 +1,42 @@
+---
+title: "Sulo: Teman Belajar untuk Mahasiswa Unhas"
+slug: "sulo"
+year: 2026
+month: 11
+role: "Desainer dan developer"
+tools: ["TypeScript", "React", "Tailwind CSS", "Zod", "Vitest", "WXT (Manifest V3)", "Capacitor", "Kotlin", "Swift"]
+skills: ["Product Design", "Browser Extensions", "Mobile Development", "Privacy by Design", "Shared Core Architecture"]
+tags: ["product", "browser-extension", "android", "ios"]
+category: "Produk"
+duration: "November 2026 sampai sekarang"
+team: "Proyek mandiri"
+client: "Mahasiswa Universitas Hasanuddin"
+summary: "Teman belajar tidak resmi yang menyandingkan tugas, tenggat, dan kehadiran dari sistem pembelajaran kampus dengan kalender akademik, dalam bentuk ekstensi browser, aplikasi Android, dan aplikasi iPhone. Sulo hanya membaca, tidak pernah meminta kata sandi, dan menyimpan semuanya di perangkat."
+challenges: "Tugas kuliah tersebar di banyak halaman mata kuliah, tenggat mudah terlewat, dan alat apa pun yang menyentuh akun akademik mahasiswa harus layak dipercaya."
+solutions: "Satu inti TypeScript bersama untuk klien sistem kampus, sinkronisasi, tugas, pengingat, dan kalender, dipakai oleh ekstensi Manifest V3 dan aplikasi Capacitor dengan Kotlin dan Swift native untuk login dan penyimpanan sesi."
+impact: "Dirilis sebagai versi 1.0.0 pada 25 November 2026 dan 1.1.0 pada 28 November 2026, di sulo.ikrar.dev."
+cover: "/images/sulo/hero.png"
+liveUrl: "https://sulo.ikrar.dev"
+githubUrl: "https://github.com/Ikrar06/sulo"
+featured: true
+---
+
+## Masalahnya
+
+Di Universitas Hasanuddin, tugas dan kehadiran tercatat di SIKOLA, sistem pembelajaran kampus, terpisah di halaman tiap mata kuliah. Untuk melihat semua yang harus dikumpulkan, setiap mata kuliah harus dibuka satu per satu. Kalender akademik ada di tempat lain lagi. Tenggat terlewat karena tidak ada yang menampilkan semuanya sekaligus.
+
+Sulo adalah proyek mandiri, bukan aplikasi resmi Unhas. Namanya berarti "obor" dalam bahasa Bugis dan Makassar.
+
+## Pendekatannya
+
+**Sulo membaca apa yang bisa Anda baca sendiri.** Di browser, Sulo memakai sesi yang sudah dimiliki browser Anda dengan SIKOLA. Di ponsel, Anda masuk lewat halaman SIKOLA sendiri di dalam aplikasi; Sulo menyimpan sesinya, tidak pernah kata sandinya. Sulo tidak bisa mengumpulkan tugas, mengisi kehadiran, atau mengubah apa pun.
+
+**Semuanya tetap di perangkat.** Tidak ada server Sulo, tidak ada analitik, dan tidak ada iklan. Di Android, sesi dienkripsi dengan kunci yang disimpan di Android Keystore; di iPhone, sesi disimpan di Keychain. Nilai tetap tersembunyi sampai Anda memilih untuk menampilkannya.
+
+**Satu inti, tiga aplikasi.** Klien SIKOLA, sinkronisasi, tugas, pengingat, kalender, dan seluruh teks berada dalam satu paket bersama yang tidak memakai API browser maupun DOM. Ekstensi (WXT, Manifest V3) dan aplikasi ponsel (Capacitor, dengan Kotlin dan Swift native untuk layar login dan penyimpanan sesi) dibangun di atasnya.
+
+**Aturan yang dipegang kodenya sendiri.** Setiap permintaan melewati satu klien dengan daftar izin yang hanya berisi panggilan baca. Setiap respons dari SIKOLA divalidasi dengan Zod, dan respons yang tidak sesuai dilaporkan sebagai masalah pembacaan, tidak pernah ditampilkan sebagai daftar kosong. Tidak ada data mahasiswa asli di repositori: data uji ditulis tangan dan pemindaian kebocoran berjalan sebelum setiap commit.
+
+## Hasilnya
+
+Tugas dari semua mata kuliah muncul dalam satu daftar, dikelompokkan menjadi terlambat, hari ini dan besok, minggu ini, dan nanti. Pengingat datang sebelum tenggat pada jam yang Anda pilih, dengan jam tenang yang aktif sejak awal. Kehadiran ditampilkan per mata kuliah dan per pertemuan, dan kalender akademik berdampingan dengan tenggat Anda sendiri. Antarmukanya tersedia dalam bahasa Indonesia dan Inggris, terang dan gelap.

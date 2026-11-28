@@ -177,11 +177,19 @@ test.describe('case studies', () => {
   })
 
   test('on the Indonesian site an untranslated study says so in Indonesian and labels itself in Indonesian', async ({ page }) => {
-    await page.goto('/id/project/sulo')
+    await page.goto('/id/project/chatbot-pustu')
     await expect(page.getByRole('note')).toHaveText(id.fallback.notice)
     await expect(page.getByRole('link', { name: id.study.back.project })).toHaveAttribute('href', '/id/project')
     await expect(page.getByRole('group', { name: id.study.facts.label })).toBeVisible()
     await expect(page.locator('article')).toHaveAttribute('lang', 'en')
+  })
+
+  test('a translated study reads in Indonesian on the Indonesian site, with no notice', async ({ page }) => {
+    await page.goto('/id/project/sulo')
+    await expect(page.getByRole('note')).toHaveCount(0)
+    await expect(page.locator('article')).toHaveAttribute('lang', 'id')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sulo: Teman Belajar untuk Mahasiswa Unhas')
+    await expect(page.getByRole('navigation', { name: id.study.toc }).getByRole('link')).toHaveText(['Masalahnya', 'Pendekatannya', 'Hasilnya'])
   })
 
   test('the previous and next links lead to studies that exist', async ({ page, request }) => {

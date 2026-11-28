@@ -182,7 +182,7 @@ describe('CaseStudy', () => {
   })
 
   it('on an Indonesian page keeps an untranslated study marked as English, with the notice and labels in Indonesian', async () => {
-    const { container } = await renderStudy('sulo', 'project', 'id')
+    const { container } = await renderStudy('chatbot-pustu', 'project', 'id')
     expect(container.querySelector('article')).toHaveAttribute('lang', 'en')
     const note = screen.getByRole('note')
     expect(note).toHaveTextContent(id.fallback.notice)
@@ -191,4 +191,13 @@ describe('CaseStudy', () => {
     expect(facts.closest('[lang="id"]')).not.toBeNull()
     expect(screen.getByRole('link', { name: id.study.back.project })).toHaveAttribute('href', '/id/project')
   })
+
+  it('shows a translated study in Indonesian from top to bottom, with no notice', async () => {
+    const { study, container } = await renderStudy('sulo', 'project', 'id')
+    expect(container.querySelector('article')).toHaveAttribute('lang', 'id')
+    expect(screen.queryByRole('note')).toBeNull()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Sulo: Teman Belajar untuk Mahasiswa Unhas')
+    expect(study.headings.map((heading) => heading.text)).toEqual(['Masalahnya', 'Pendekatannya', 'Hasilnya'])
+  })
 })
+

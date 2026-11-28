@@ -118,10 +118,29 @@ describe('shots', () => {
 })
 
 describe('locale fallback', () => {
-  it('falls back to English for every Indonesian project today', async () => {
+  it('serves an Indonesian study where one is written and falls back to English everywhere else', async () => {
+    const fs = await import('node:fs')
+    const translated = fs.readdirSync('content/id/projects').filter((file) => file.endsWith('.mdx'))
     const projects = await getCodingProjects('id')
     expect(projects).toHaveLength(16)
-    expect(projects.every((p) => p.isFallback && p.locale === 'en')).toBe(true)
+    for (const project of projects) {
+      const isTranslated = translated.includes(project.file)
+      expect(project.locale, project.slug).toBe(isTranslated ? 'id' : 'en')
+      expect(project.isFallback, project.slug).toBe(!isTranslated)
+    }
+    expect(translated.length).toBeGreaterThanOrEqual(2)
+  })
+
+  it('keeps the slug, year, tools and links of a study the same in both languages', async () => {
+    const [english, indonesian] = await Promise.all([getCodingProjects('en'), getCodingProjects('id')])
+    for (const project of indonesian.filter((candidate) => !candidate.isFallback)) {
+      const source = english.find((candidate) => candidate.file === project.file)
+      expect(source, project.file).toBeDefined()
+      for (const field of ['slug', 'year', 'month', 'tools', 'cover', 'liveUrl', 'githubUrl', 'reportUrl', 'featured'] as const) {
+        expect(project[field], `${project.file}: ${field}`).toEqual(source![field])
+      }
+      expect(project.title, project.file).not.toBe(source!.title)
+    }
   })
 
   it('marks English content as not a fallback', async () => {
