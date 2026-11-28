@@ -1,0 +1,81 @@
+---
+title: "Analisis Sentimen Berbasis Aspek pada Berita Keuangan"
+slug: "absa-financial-news"
+year: 2025
+month: 11
+role: "NLP Engineer & Peneliti Deep Learning"
+tools: ["Python", "PyTorch", "Hugging Face Transformers", "RoBERTa", "Scikit-learn", "Pandas", "NumPy", "Matplotlib", "Seaborn", "CUDA", "Jupyter Notebook", "Git"]
+skills: ["Natural Language Processing", "Aspect-Based Sentiment Analysis", "Deep Learning", "Transformer Models", "Fine-tuning", "Class Imbalance Handling", "GPU Optimization"]
+tags: ["nlp", "sentiment-analysis", "deep-learning"]
+category: "Natural Language Processing"
+duration: "2 bulan"
+team: "Tim bertiga"
+client: "Proyek akademik, mata kuliah Natural Language Processing"
+summary: "Fine-tuning RoBERTa-base untuk sentimen tingkat entitas pada 10.686 judul berita keuangan, mencapai akurasi 86,67% dan recall 100% pada sentimen negatif dengan pembagian data berbasis judul yang bebas kebocoran."
+challenges: "Satu judul berita sering membawa sentimen berlawanan terhadap perusahaan yang berbeda, labelnya sangat condong ke netral, dan pembagian data per baris yang naif membocorkan judul antara data latih dan data uji."
+solutions: "Merumuskan tugasnya sebagai klasifikasi yang dikondisikan pada entitas, membagi data berdasarkan judul unik untuk mencegah kebocoran, dan melakukan fine-tuning RoBERTa-base dengan weighted loss, label smoothing, dan early stopping pada F1-macro."
+impact: "Akurasi 86,67% dan F1-macro 93% dengan rata-rata keyakinan 96,25%, semua judul negatif tertangkap, dan inferensi di bawah 50 ms pada GPU."
+cover: "/images/absa/cover.png"
+final: []
+metrics:
+  - "Akurasi 86,67% pada data uji"
+  - "Rata-rata keyakinan prediksi 96,25%"
+  - "14.409 pasangan aspek-sentimen diolah"
+  - "RoBERTa-base dengan 125 juta parameter di-fine-tune"
+  - "Akurasi 100% pada deteksi sentimen negatif"
+credits:
+  - "Dataset SEntFiN v1.1"
+  - "Pustaka Hugging Face Transformers"
+  - "Framework deep learning PyTorch"
+  - "NVIDIA CUDA untuk akselerasi GPU"
+githubUrl: "https://github.com/Ikrar06/aspect-based-financial-sentiment"
+featured: true
+---
+
+## Gambaran Proyek
+
+Proyek ini melakukan fine-tuning **RoBERTa-base** untuk **Aspect-Based Sentiment Analysis (ABSA)** pada judul berita keuangan (SEntFiN v1.1). Berbeda dari sentimen tingkat dokumen, ABSA menilai sentimen terhadap tiap entitas dalam satu judul. Jadi "Gold shines on seasonal demand; Silver dull" menghasilkan Gold: positif, Silver: negatif. Model mencapai **akurasi 86,67%** dengan **rata-rata keyakinan 96,25%**, dan **akurasi 100% pada sentimen negatif**, kelas yang paling penting untuk pemantauan risiko keuangan.
+
+## Dataset
+
+SEntFiN v1.1 menyediakan 10.686 judul berita dengan anotasi tingkat entitas (14.409 pasangan aspek-sentimen, kira-kira 1,35 entitas per judul). Panjang judul rata-rata 24 token, sehingga panjang maksimum 40 token mencakup lebih dari 99% data. Sebaran kelasnya sangat condong ke netral, sehingga diperlukan weighted loss dan evaluasi dengan F1-macro, bukan akurasi mentah.
+
+## Metodologi
+
+**Pembagian data anti-kebocoran.** Karena satu judul bisa memuat beberapa entitas dengan sentimen berbeda, pembagian dilakukan pada judul unik (80/20) sehingga tidak ada judul yang muncul di data latih sekaligus data uji. Hasilnya 8.548 judul latih (11.493 pasangan) dan 2.138 judul uji (2.916 pasangan). Judul dengan banyak entitas kemudian dipecah menjadi satu sampel latih per entitas.
+
+**Model.** RoBERTa-base (125 juta parameter, di-fine-tune seluruhnya) dengan format masukan `[CLS] entitas [SEP] kalimat [SEP]` dan kepala klasifikasi 3 kelas (negatif / netral / positif).
+
+**Regularisasi.** Untuk mencegah overfitting pada dataset yang kecil dan tidak seimbang: weighted cross-entropy (negatif 1,26, netral 0,87, positif 0,95), label smoothing (0,05), dropout (0,3), L2 weight decay (0,01), dan gradient clipping (1,0).
+
+**Pelatihan.** AdamW (lr 2e-5) dengan warmup dan linear decay, batch size 128, sampai 15 epoch, early stopping (patience 5 pada F1-macro validasi).
+
+## Hasil
+
+**Data uji (2.916 sampel):** akurasi 86,67%, F1-macro 93%, rata-rata keyakinan 96,25%.
+
+Per kelas:
+- **Negatif: akurasi 100%** (keyakinan di atas 98%), yang paling menentukan untuk pemantauan risiko.
+- **Positif: 80%**; satu-satunya yang meleset adalah pengumuman rekrutmen TCS yang terbaca netral.
+- **Netral: 80%**; satu-satunya yang meleset adalah "Asian Paints maintains market share" yang terbaca positif.
+
+Semua kesalahan berada di perbatasan netral/positif (kalimat bergaya pengumuman dan "maintains"); tidak ada yang tertukar antara positif dan negatif. Semua prediksi punya keyakinan di atas 90%, sehingga penyaringan dengan ambang keyakinan layak dipakai di produksi.
+
+## Catatan Deployment
+
+Dilatih dalam waktu kurang dari 45 menit di RTX 3060 (VRAM sekitar 8 GB). Model yang sudah dikemas (sekitar 500 MB, termasuk tokenizer dan peta label) menjalankan inferensi di bawah 50 ms pada GPU, dan mendukung pelacakan sentimen tingkat entitas, peringatan risiko sentimen negatif, serta agregasi tingkat sektor.
+
+## Pelajaran Utama
+
+- Pembagian berbasis judul wajib untuk ABSA; pembagian per baris membocorkan konteks entitas dan menggelembungkan metrik.
+- Weighted loss dan F1-macro tidak bisa ditawar untuk data yang tidak seimbang; metrik per kelas memperlihatkan apa yang disembunyikan akurasi.
+- Pra-pelatihan RoBERTa yang umum sudah cukup untuk kinerja yang kuat di domain keuangan; tidak perlu pra-pelatihan khusus keuangan.
+- Deteksi sentimen negatif yang sempurna ditambah keyakinan yang tinggi membuat model ini cocok untuk pemantauan risiko keuangan.
+
+## Pengembangan Selanjutnya
+
+Memperluas cakupan dari judul berbahasa Inggris pasar India ke sumber global dan multibahasa, menambahkan pembagian data berdasarkan waktu untuk analisis tren, dan mengevaluasi model khusus keuangan (FinBERT) dengan interpretabilitas berbasis attention.
+
+---
+
+**Sumber**: [aspect-based-financial-sentiment](https://github.com/Ikrar06/aspect-based-financial-sentiment) · **Mata kuliah**: Natural Language Processing, Universitas Hasanuddin, 2025

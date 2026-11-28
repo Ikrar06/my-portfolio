@@ -1,0 +1,195 @@
+---
+title: "Simulasi Kepercayaan E-Commerce dengan Agen Bertenaga LLM"
+slug: "ecommerce-trust-simulation"
+year: 2025
+month: 11
+role: "Simulation Engineer & Data Scientist"
+tools: ["Python", "MESA Framework", "Llama 3.1 8B", "Ollama", "Pandas", "NumPy", "SciPy", "Matplotlib", "Seaborn", "Git"]
+skills: ["Agent-Based Modeling", "Large Language Models", "Statistical Analysis", "Prompt Engineering", "Data Visualization", "Scientific Computing"]
+tags: ["agent-based-modeling", "llm", "statistical-analysis"]
+category: "Simulasi & Pemodelan"
+duration: "2 minggu"
+team: "Tim bertiga"
+teamMembers: ["Ikrar Gempur Tirani", "Muhammad Irgi Abayl Marzuku", "Ahnaf Fauzan Zaki"]
+client: "Proyek akademik, mata kuliah Simulasi dan Pemodelan"
+summary: "Simulasi berbasis agen dengan 7.730 agen bertenaga Llama 3.1 yang menunjukkan bahwa kampanye ulasan palsu menaikkan konversi produk berkualitas rendah sebesar 54 sampai 72 poin persentase (Chi-Square 121 sampai 177, p < 0,0001)."
+challenges: "Dampak nyata ulasan palsu yang terkoordinasi terhadap keputusan membeli sulit diukur secara etis, dan agen berbasis aturan tidak bisa membaca atau menulis ulasan seperti manusia."
+solutions: "Membangun pasar di MESA dengan 1.200 pengulas asli, 530 pengulas palsu, dan 6.000 pembeli dalam tiga persona; setiap ulasan dan keputusan membeli dihasilkan oleh model Llama 3.1 8B lokal melalui Ollama."
+impact: "Produk berkualitas rendah yang disasar naik dari konversi 0% menjadi 54 sampai 72%; bahkan pembeli yang skeptis bergeser +40 poin. Menjalankan LLM secara lokal menghapus biaya API sepenuhnya."
+cover: "/images/abm/cover.png"
+final: []
+metrics:
+  - "7.730 agen otonom (1.200 pengulas asli + 530 pengulas palsu + 6.000 pembeli)"
+  - "1.730 ulasan buatan LLM (1.200 asli + 530 palsu)"
+  - "Kenaikan tingkat konversi +54 sampai 72 poin pada produk yang disasar"
+  - "Chi-Square = 121,30 sampai 177,35, signifikan secara statistik dengan p kurang dari 0,0001"
+  - "Biaya API nol berkat Llama 3.1 8B yang dijalankan lokal"
+credits:
+  - "MESA Framework untuk pemodelan berbasis agen"
+  - "Ollama untuk inferensi LLM lokal"
+  - "Llama 3.1 8B dari Meta AI"
+  - "SciPy untuk uji statistik"
+githubUrl: "https://github.com/Ikrar06/fake-review-abm-llm"
+reportUrl: "/reports/ecommerce-trust-simulation-report.pdf"
+featured: true
+---
+
+## Gambaran Proyek
+
+Studi pemodelan berbasis agen (ABM) yang mensimulasikan pasar e-commerce dengan **7.730 agen otonom** untuk mengukur bagaimana kampanye ulasan palsu yang terkoordinasi memanipulasi kepercayaan dan konversi pembeli. Dibangun dengan **framework MESA** dan **Llama 3.1 8B** lokal (melalui Ollama) agar perilaku mengulas dan membeli terasa realistis, ini adalah proyek akhir mata kuliah Simulasi dan Pemodelan di Universitas Hasanuddin.
+
+### Pertanyaan Penelitian
+
+- **RQ1**: seberapa besar kampanye ulasan palsu menaikkan konversi produk berkualitas rendah?
+- **RQ2**: persona pembeli mana (Impulsive, Careful, Skeptical) yang paling rentan?
+
+### Temuan Utama
+
+<div>
+  <table>
+    <thead>
+      <tr>
+        <th>Pertanyaan penelitian</th>
+        <th>Hasil utama</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>RQ1: BudgetBeats (kualitas rendah)</td>
+        <td>Konversi 0% menjadi 54% (+54 poin, Chi-Square = 121,30, p kurang dari 0,0001)</td>
+      </tr>
+      <tr>
+        <td>RQ1: ClearSound (rendah-menengah)</td>
+        <td>Konversi 0% menjadi 72% (+72 poin, Chi-Square = 177,35, p kurang dari 0,0001)</td>
+      </tr>
+      <tr>
+        <td>RQ2: paling rentan</td>
+        <td>Careful: +95 poin, Impulsive: +92,5 poin</td>
+      </tr>
+      <tr>
+        <td>RQ2: paling tahan</td>
+        <td>Skeptical: +40,44 poin (2,3 kali lebih tahan)</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+## Arsitektur Simulasi
+
+Dibangun di atas MESA dengan 5 produk headphone (tingkat kualitas dari 4,25 sampai 9,25 dari 10), penjadwal aktivasi acak, dan pengumpulan data di setiap iterasi. Dua produk berkualitas rendah, BudgetBeats (4,25/10) dan ClearSound (5,25/10), disasar oleh ulasan palsu; tiga produk yang lebih baik menjadi kontrol.
+
+**Populasi agen (7.730):**
+
+- **1.200 pengulas asli** dengan kepribadian kritis, seimbang, dan lunak
+- **530 pengulas palsu**: gelombang serbuan terkoordinasi (80 ulasan) lalu pemeliharaan (450 ulasan)
+- **6.000 pembeli**: Impulsive (membaca 3 ulasan), Careful (10), Skeptical (15)
+
+## Integrasi LLM
+
+Llama 3.1 8B berjalan lokal melalui Ollama dengan context window dinamis (2.048 sampai 8.192 token) dan temperature sesuai peran (0,3 untuk pembeli, 0,6 untuk pengulas asli, 0,7 untuk pengulas palsu), dengan **biaya API nol**. Prompt pengulas asli memperhitungkan kualitas produk dan kepribadian; prompt pengulas palsu selalu memberi 5 bintang dengan pembuka yang bervariasi agar polanya tidak mudah terdeteksi; prompt pembeli memuat logika keputusan sesuai persona.
+
+## Desain Eksperimen
+
+Serangan mengikuti lini masa **serbuan lalu pemeliharaan**: kondisi dasar (iterasi 1 sampai 3, hanya ulasan asli), serbuan (4 sampai 5, 160 ulasan palsu), lalu pemeliharaan adaptif (6 sampai 20) yang menyesuaikan jumlah ulasan palsu untuk mempertahankan rating (agresif / sedang / normal). Ulasan, transaksi, dan metrik per produk diekspor ke CSV di setiap iterasi untuk dianalisis secara terpisah.
+
+## RQ1: Dampak Ulasan Palsu
+
+Uji Chi-Square pada dua produk yang disasar:
+
+<div>
+  <table>
+    <thead>
+      <tr>
+        <th>Produk</th>
+        <th>Konversi dasar</th>
+        <th>Konversi saat serangan</th>
+        <th>Kenaikan</th>
+        <th>Chi-Square</th>
+        <th>p-value</th>
+        <th>Cramér's V</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>BudgetBeats</td>
+        <td>0,00%</td>
+        <td>54,17%</td>
+        <td>+54,17 poin</td>
+        <td>121,30</td>
+        <td>kurang dari 0,0001</td>
+        <td>0,636</td>
+      </tr>
+      <tr>
+        <td>ClearSound</td>
+        <td>0,00%</td>
+        <td>71,67%</td>
+        <td>+71,67 poin</td>
+        <td>177,35</td>
+        <td>kurang dari 0,0001</td>
+        <td>0,769</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+Kedua hasil sangat signifikan (p di bawah 0,0001) dengan ukuran efek yang besar (Cramér's V di atas 0,6). Produk kontrol hanya bergeser +3 sampai 4 poin karena variasi alami, yang menegaskan bahwa lonjakan itu disebabkan oleh kampanye, bukan derau.
+
+## RQ2: Kerentanan Persona
+
+<div>
+  <table>
+    <thead>
+      <tr>
+        <th>Peringkat</th>
+        <th>Persona</th>
+        <th>Dasar</th>
+        <th>Masa serangan</th>
+        <th>Dampak</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td>Careful</td>
+        <td>0,0%</td>
+        <td>95,0%</td>
+        <td>+95,00 poin</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td>Impulsive</td>
+        <td>0,0%</td>
+        <td>92,5%</td>
+        <td>+92,50 poin</td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td>Skeptical</td>
+        <td>0,0%</td>
+        <td>40,4%</td>
+        <td>+40,44 poin</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+ANOVA menegaskan perbedaan yang signifikan antarpersona (F = 540,28, p di bawah 0,0001). Berlawanan dengan dugaan, persona **Careful** justru paling rentan (+95 poin): membaca lebih banyak ulasan malah merugikan ketika ulasan palsu mendominasi sampel. Persona **Skeptical**, yang memeriksa 15 ulasan dan mewaspadai pola serbuan, **2,3 kali lebih tahan** (+40 poin).
+
+## Kontribusi Utama
+
+- Simulasi pertama yang mengukur kenaikan konversi akibat ulasan palsu (+54 sampai 72 poin) dengan ketelitian statistik setara publikasi.
+- Temuan baru tentang kerentanan: analisis yang lebih dalam tetapi naif (Careful) lebih berisiko daripada pemeriksaan pola yang skeptis.
+- Menunjukkan pemodelan berbasis agen dengan LLM lokal untuk perilaku berbahasa alami yang realistis tanpa biaya API.
+
+## Implikasi Praktis
+
+- **Platform**: tandai lonjakan rating yang mendadak dan serbuan ulasan; edukasi kelompok pengguna yang paling rentan.
+- **Pembeli**: sikap skeptis dan perhatian pada waktu munculnya ulasan memberi perlindungan 2,3 kali lebih besar daripada sekadar percaya pada rating bintang.
+
+## Kinerja dan Reproduksibilitas
+
+Inferensi LLM rata-rata 1,8 detik per ulasan (kira-kira 1.730 ulasan dalam sekitar 52 menit, RAM sekitar 8 GB); satu run penuh 20 iterasi memakan sekitar 4 sampai 6 jam di perangkat konsumen, dengan random seed tetap (42) dan ekspor CSV agar bisa direproduksi.
+
+---
+
+**Repositori**: [fake-review-abm-llm](https://github.com/Ikrar06/fake-review-abm-llm) · **Mata kuliah**: Simulasi dan Pemodelan, Universitas Hasanuddin, 2025
