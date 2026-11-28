@@ -103,5 +103,27 @@
         "strongest": "lift 12.4"
       }
     }
+  },
+  "experience": {
+    "title": "Experience",
+    "present": "Present"
+  },
+  "about": {
+    "title": "About",
+    "skillsLabel": "What I work with"
+  },
+  "leadership": {
+    "title": "Leadership and design",
+    "intro": "I led creative teams before and alongside my engineering work. The design archive holds the visual work from those years.",
+    "archive": "Open the design archive",
+    "figure": {
+      "alt": "A chart: the community's Instagram followers grew from 2,800 to 4,100, a rise of 46 percent, with a record 515 thousand views in one month",
+      "caption": "Community growth under my lead",
+      "before": "2,800",
+      "after": "4,100",
+      "unit": "followers",
+      "change": "+46%",
+      "record": "Record month: 515K views"
+    }
   }
 }

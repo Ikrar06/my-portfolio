@@ -9,7 +9,10 @@ import { describe, expect, it } from 'vitest'
 const FORBIDDEN: ReadonlyArray<{ pattern: RegExp; why: string }> = [
   { pattern: /uniai/i, why: 'the product name must not appear; say "the RAG assistant at Pokja AI, LTDKA"' },
   { pattern: /GPA[^\n]{0,12}3\.9[12]\b/i, why: 'the GPA is 3.93' },
-  { pattern: /\bDSITD\b(?![^\n]{0,20}until)/, why: 'the unit is LTDKA now; DSITD may only appear as "DSITD until July 2026"' },
+  {
+    pattern: /\bDSITD\b(?![^\n]{0,20}(until|sampai))/,
+    why: 'the unit is LTDKA now; DSITD may only appear as "DSITD until July 2026" (Indonesian: "DSITD sampai Juli 2026")',
+  },
   { pattern: /\bTeam 2\b|three-team/i, why: 'do not describe the team structure' },
   { pattern: /7,580/, why: 'the trust simulation has 1,200 + 530 + 6,000 = 7,730 agents' },
 ]

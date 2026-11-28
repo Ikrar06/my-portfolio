@@ -103,5 +103,27 @@
         "strongest": "lift 12,4"
       }
     }
+  },
+  "experience": {
+    "title": "Pengalaman",
+    "present": "Sekarang"
+  },
+  "about": {
+    "title": "Tentang",
+    "skillsLabel": "Yang saya gunakan"
+  },
+  "leadership": {
+    "title": "Kepemimpinan dan desain",
+    "intro": "Saya memimpin tim kreatif sebelum dan selama menekuni engineering. Arsip desain menyimpan karya visual dari tahun-tahun itu.",
+    "archive": "Buka arsip desain",
+    "figure": {
+      "alt": "Grafik: pengikut Instagram komunitas tumbuh dari 2.800 menjadi 4.100, naik 46 persen, dengan rekor 515 ribu tayangan dalam satu bulan",
+      "caption": "Pertumbuhan komunitas di bawah kepemimpinan saya",
+      "before": "2.800",
+      "after": "4.100",
+      "unit": "pengikut",
+      "change": "+46%",
+      "record": "Bulan rekor: 515 ribu tayangan"
+    }
   }
 }

@@ -1,0 +1,131 @@
+// @vitest-environment jsdom
+import { render, screen, within } from '@testing-library/react'
+import { NextIntlClientProvider } from 'next-intl'
+import { describe, expect, it, vi } from 'vitest'
+import en from '@/messages/en.json'
+import id from '@/messages/id.json'
+import { GrowthFigure } from '@/components/figure/growth-figure'
+import { About } from '@/components/landing/about'
+import { Experience } from '@/components/landing/experience'
+import { Leadership } from '@/components/landing/leadership'
+import { getAbout } from '@/data/about'
+import { getExperience } from '@/data/experience'
+
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/',
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }),
+  useParams: () => ({}),
+  useSearchParams: () => new URLSearchParams(),
+  redirect: vi.fn(),
+  permanentRedirect: vi.fn(),
+}))
+
+const wrap = (node: React.ReactNode, locale: 'en' | 'id' = 'en') =>
+  render(
+    <NextIntlClientProvider locale={locale} messages={locale === 'en' ? en : id}>
+      {node}
+    </NextIntlClientProvider>,
+  )
+
+describe('Experience', () => {
+  const roles = getExperience('en').engineering
+
+  it('is a section named by its heading', () => {
+    wrap(<Experience roles={roles} />)
+    const section = screen.getByRole('region', { name: en.experience.title })
+    expect(section).toHaveAttribute('id', 'experience')
+  })
+
+  it('lists the roles in order, each with a heading, its organisation and its period', () => {
+    wrap(<Experience roles={roles} />)
+    const items = within(screen.getByRole('region', { name: en.experience.title })).getAllByRole('listitem')
+    const top = items.filter((item) => item.querySelector('h3'))
+    expect(top).toHaveLength(3)
+    top.forEach((item, index) => {
+      expect(within(item).getByRole('heading', { level: 3 })).toHaveTextContent(roles[index].title)
+      expect(item).toHaveTextContent(roles[index].organisation)
+      expect(item.querySelector('time')).not.toBeNull()
+      expect(item).toHaveTextContent(roles[index].summary)
+    })
+  })
+
+  it('marks the current role with the word for the present and a machine-readable start', () => {
+    wrap(<Experience roles={roles} />)
+    const first = screen.getAllByRole('heading', { level: 3 })[0].closest('li') as HTMLElement
+    expect(first).toHaveTextContent('Feb 2026 – Present')
+    expect(first.querySelector('time')).toHaveAttribute('datetime', '2026-02')
+    expect(first).toHaveTextContent('DSITD until July 2026')
+  })
+
+  it('links each role to its case studies', () => {
+    wrap(<Experience roles={roles} />)
+    const hrefs = within(screen.getByRole('region', { name: en.experience.title }))
+      .getAllByRole('link')
+      .map((link) => link.getAttribute('href'))
+    expect(hrefs).toEqual(roles.flatMap((role) => role.links.map((link) => link.href)))
+  })
+
+  it('writes the period in Indonesian on the Indonesian page', () => {
+    wrap(<Experience roles={getExperience('id').engineering} />, 'id')
+    expect(screen.getByRole('region', { name: id.experience.title })).toHaveTextContent('Feb 2026 – Sekarang')
+  })
+})
+
+describe('About', () => {
+  const about = getAbout('en')
+
+  it('is the section the nav links to', () => {
+    wrap(<About {...about} />)
+    expect(screen.getByRole('region', { name: en.about.title })).toHaveAttribute('id', 'about')
+  })
+
+  it('shows every bio paragraph', () => {
+    wrap(<About {...about} />)
+    for (const paragraph of about.bio) expect(screen.getByText(paragraph)).toBeInTheDocument()
+  })
+
+  it('lists the seven skill groups as terms with their items', () => {
+    wrap(<About {...about} />)
+    const list = screen.getByRole('region', { name: en.about.title }).querySelector('dl') as HTMLElement
+    expect(list.querySelectorAll('dt')).toHaveLength(7)
+    for (const group of about.skills) {
+      expect(within(list).getByText(group.label)).toBeInTheDocument()
+      expect(list).toHaveTextContent(group.items.join(', '))
+    }
+  })
+})
+
+describe('Leadership', () => {
+  const roles = getExperience('en').leadership
+
+  it('lists the two leadership roles and links to the design archive', () => {
+    wrap(<Leadership roles={roles} />)
+    const section = screen.getByRole('region', { name: en.leadership.title })
+    expect(section).toHaveAttribute('id', 'leadership')
+    for (const role of roles) expect(section).toHaveTextContent(role.title)
+    expect(within(section).getByRole('link', { name: en.leadership.archive })).toHaveAttribute('href', '/design')
+  })
+})
+
+describe('GrowthFigure', () => {
+  it('is a drawing described in words, with the real figures as text', () => {
+    const { container } = wrap(<GrowthFigure number="FIG. 04" />)
+    const image = screen.getByRole('img', { name: en.leadership.figure.alt })
+    for (const text of [en.leadership.figure.before, en.leadership.figure.after, en.leadership.figure.change]) {
+      expect(image).toHaveTextContent(text)
+    }
+    expect(container.querySelectorAll('img, picture, image')).toHaveLength(0)
+  })
+
+  it('draws the two bars in proportion to the two counts', () => {
+    const { container } = wrap(<GrowthFigure number="FIG. 04" />)
+    const [before, after] = ['before', 'after'].map((key) => Number(container.querySelector(`[data-bar="${key}"]`)?.getAttribute('height')))
+    expect(before / after).toBeCloseTo(2800 / 4100, 2)
+  })
+
+  it('plays in steps numbered from 1 with no gaps', () => {
+    const { container } = wrap(<GrowthFigure number="FIG. 04" />)
+    const steps = [...new Set([...container.querySelectorAll('[data-step]')].map((el) => Number(el.getAttribute('data-step'))))].sort()
+    expect(steps).toEqual([1, 2, 3])
+  })
+})

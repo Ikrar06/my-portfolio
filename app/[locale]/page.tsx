@@ -1,13 +1,18 @@
 import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { About } from '@/components/landing/about'
+import { Experience } from '@/components/landing/experience'
 import { Hero } from '@/components/landing/hero'
+import { Leadership } from '@/components/landing/leadership'
 import { SelectedWork } from '@/components/landing/selected-work'
+import { getAbout } from '@/data/about'
+import { getExperience } from '@/data/experience'
 import { getSelectedWork } from '@/data/work'
 import type { Locale } from '@/i18n/routing'
 import { pageMetadata } from '@/lib/seo'
 
-/** Sections still to be built in phase 2b; the nav already links to them. */
-const PENDING_SECTIONS = ['about', 'contact'] as const
+/** Still to be built; the nav already links to it. */
+const PENDING_SECTIONS = ['contact'] as const
 
 export async function generateMetadata({ params }: PageProps<'/[locale]'>): Promise<Metadata> {
   const locale = (await params).locale as Locale
@@ -22,11 +27,15 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
   setRequestLocale(locale)
   const t = await getTranslations('nav')
   const work = await getSelectedWork(locale)
+  const experience = getExperience(locale)
 
   return (
     <>
       <Hero />
       <SelectedWork featured={work.featured} listed={work.listed} />
+      <Experience roles={experience.engineering} />
+      <About {...getAbout(locale)} />
+      <Leadership roles={experience.leadership} />
       <div className="mx-auto max-w-[80rem] px-6 md:px-10">
         {PENDING_SECTIONS.map((section) => (
           <section key={section} id={section} aria-labelledby={`${section}-title`} className="scroll-mt-8 py-16">

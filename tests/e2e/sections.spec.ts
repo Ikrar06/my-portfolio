@@ -1,0 +1,66 @@
+import { expect, test } from '@playwright/test'
+import en from '../../messages/en.json'
+import id from '../../messages/id.json'
+
+test.describe('landing sections', () => {
+  test('come in the planned order', async ({ page }) => {
+    await page.goto('/')
+    const ids = await page.locator('main section[id]').evaluateAll((sections) => sections.map((section) => section.id))
+    expect(ids).toEqual(['work', 'experience', 'about', 'leadership', 'contact'])
+  })
+
+  for (const [path, messages] of [['/', en], ['/id', id]] as const) {
+    test(`${path} names every section in its own language`, async ({ page }) => {
+      await page.goto(path)
+      for (const title of [messages.work.title, messages.experience.title, messages.about.title, messages.leadership.title]) {
+        await expect(page.getByRole('heading', { level: 2, name: title, exact: true })).toBeVisible()
+      }
+    })
+
+    test(`${path} fits a small phone from top to bottom`, async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 740 })
+      await page.goto(path)
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+    })
+  }
+
+  test('the About link in the nav lands on the About section', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('navigation', { name: en.nav.label }).getByRole('link', { name: en.nav.about }).click()
+    await expect(page).toHaveURL(/#about$/)
+    await expect(page.locator('#about')).toBeInViewport()
+  })
+
+  test('the current role is the first and says where it is', async ({ page }) => {
+    await page.goto('/')
+    const first = page.locator('#experience ol > li').first()
+    await expect(first).toContainText('Pokja AI, LTDKA Universitas Hasanuddin')
+    await expect(first).toContainText('Feb 2026 – Present')
+    await expect(first.getByRole('link')).toHaveAttribute('href', '/project/pokja-ai-rag-assistant')
+  })
+
+  test('experience links lead to case studies that exist', async ({ page, request }) => {
+    await page.goto('/id')
+    const hrefs = await page.locator('#experience a').evaluateAll((links) => links.map((link) => link.getAttribute('href')))
+    expect(hrefs).toHaveLength(4)
+    for (const href of hrefs) expect((await request.get(href ?? '')).status(), href ?? '').toBe(200)
+  })
+
+  test('the design archive link leads to the archive in the page language', async ({ page }) => {
+    await page.goto('/id')
+    await page.locator('#leadership').getByRole('link', { name: id.leadership.archive }).click()
+    await expect(page).toHaveURL(/\/id\/design$/)
+  })
+
+  test('the growth figure plays under the pointer', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
+    await page.goto('/')
+    const scope = page.locator('#leadership [data-figure-scope]')
+    await scope.scrollIntoViewIfNeeded()
+    const last = scope.locator('[data-step="3"]')
+    expect(await last.evaluate((el) => getComputedStyle(el).opacity)).toBe('0')
+    await scope.hover()
+    await expect.poll(() => last.evaluate((el) => getComputedStyle(el).opacity), { timeout: 2000 }).toBe('1')
+  })
+})
