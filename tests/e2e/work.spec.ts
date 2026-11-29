@@ -44,7 +44,7 @@ test.describe('selected work', () => {
     await page.goto('/id')
     const section = page.locator('#work')
     await expect(section.getByRole('heading', { level: 2 })).toHaveText(id.work.title)
-    await expect(section).toContainText('Asisten akademik kampus')
+    await expect(section).toContainText('Asisten akademik Universitas Hasanuddin')
     await expect(section).toContainText('Lihat semua 16 proyek')
     await expect(section).not.toContainText(en.work.readCaseStudy)
     await expect(section).not.toContainText('Sensor readings become')

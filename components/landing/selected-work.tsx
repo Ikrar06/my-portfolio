@@ -8,6 +8,7 @@ import { Action } from '@/components/sheet/action'
 import type { WorkEntry as Work } from '@/data/work'
 import { localizedPath } from '@/lib/seo'
 import type { Locale } from '@/i18n/routing'
+import { WorkLead } from '@/components/landing/work-lead'
 
 type SelectedWorkProps = {
   featured: readonly Work[]
@@ -35,9 +36,14 @@ export function SelectedWork({ featured, listed, total }: SelectedWorkProps) {
           {t('title')}
         </span>
       </h2>
-      {featured.map((work) => (
-        <WorkEntry key={work.slug} work={work} figure={FIGURES[work.slug] ?? null} />
-      ))}
+      {featured.map((work) =>
+        // The project with a sheet of facts is the one the page leads with.
+        work.sheet ? (
+          <WorkLead key={work.slug} work={work} figure={FIGURES[work.slug] ?? null} />
+        ) : (
+          <WorkEntry key={work.slug} work={work} figure={FIGURES[work.slug] ?? null} />
+        ),
+      )}
       <ol aria-label={t('moreLabel')} className="border-t border-line">
         {listed.map((work) => (
           <WorkRow key={work.slug} work={work} />

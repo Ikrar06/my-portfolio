@@ -18,6 +18,8 @@ type Selection = {
   fact: Localized
   /** A longer description, for the three featured projects. */
   blurb?: Localized
+  /** Facts set in ruled cells, for the project the page leads with. */
+  sheet?: ReadonlyArray<{ id: string; label: Localized; value: Localized }>
 }
 
 export type WorkEntry = {
@@ -28,6 +30,7 @@ export type WorkEntry = {
   kind: string
   fact: string
   blurb?: string
+  sheet?: ReadonlyArray<{ id: string; label: string; value: string }>
 }
 
 /** A project named here has no case study in the content directory. */
@@ -41,8 +44,18 @@ export class WorkSelectionError extends Error {
 const FEATURED_WORK: readonly Selection[] = [
   {
     slug: 'pokja-ai-rag-assistant',
-    name: { en: 'University academic assistant', id: 'Asisten akademik kampus' },
-    kind: { en: 'LLM system · Pokja AI, LTDKA Unhas', id: 'Sistem LLM · Pokja AI, LTDKA Unhas' },
+    name: { en: "Hasanuddin University's academic assistant", id: 'Asisten akademik Universitas Hasanuddin' },
+    kind: { en: 'Official university system · LLM and retrieval', id: 'Sistem resmi universitas · LLM dan retrieval' },
+    // The page leads with this one: it is the university's own system. Every cell is stated in the case study,
+    // and the load figure is named as a target because it is not yet a result.
+    sheet: [
+      { id: 'for', label: { en: 'For', id: 'Untuk' }, value: { en: 'Universitas Hasanuddin, its students and staff', id: 'Universitas Hasanuddin, mahasiswa dan stafnya' } },
+      { id: 'unit', label: { en: 'Built at', id: 'Dibangun di' }, value: { en: 'Pokja AI, LTDKA', id: 'Pokja AI, LTDKA' } },
+      { id: 'part', label: { en: 'My part', id: 'Bagian saya' }, value: { en: 'The data and retrieval core', id: 'Inti data dan retrieval' } },
+      { id: 'serving', label: { en: 'Serving', id: 'Penyajian' }, value: { en: 'Qwen3-VL-8B with vLLM on one NVIDIA L40S', id: 'Qwen3-VL-8B dengan vLLM di satu NVIDIA L40S' } },
+      { id: 'target', label: { en: 'Load target', id: 'Target beban' }, value: { en: '500 concurrent users', id: '500 pengguna serentak' } },
+      { id: 'status', label: { en: 'Status', id: 'Status' }, value: { en: 'In development', id: 'Dalam pengembangan' } },
+    ],
     blurb: {
       en: "The retrieval core of Hasanuddin University's academic assistant: document ingestion with three tiers of OCR, dense retrieval with reranking, and a vision-language model served on a single GPU.",
       id: 'Inti retrieval asisten akademik Universitas Hasanuddin: ingesti dokumen dengan tiga tingkat OCR, dense retrieval dengan reranking, dan model vision-language yang disajikan di satu GPU.',
@@ -168,6 +181,7 @@ export async function getSelectedWork(
       kind: work.kind[locale],
       fact: work.fact[locale],
       blurb: work.blurb?.[locale],
+      ...(work.sheet ? { sheet: work.sheet.map((cell) => ({ id: cell.id, label: cell.label[locale], value: cell.value[locale] })) } : {}),
     }
   }
 

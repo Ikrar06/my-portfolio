@@ -42,6 +42,26 @@ describe('selected work', () => {
     expect(total).toBeGreaterThan(featured.length + listed.length)
   })
 
+  it('leads with the university assistant and says, in its own cells, whose it is and how far along', async () => {
+    for (const locale of ['en', 'id'] as const) {
+      const { featured } = await getSelectedWork(locale)
+      const [lead, ...rest] = featured
+      expect(lead.slug).toBe('pokja-ai-rag-assistant')
+      expect(lead.sheet?.map((cell) => cell.id)).toEqual(['for', 'unit', 'part', 'serving', 'target', 'status'])
+      const text = JSON.stringify(lead)
+      expect(text).toContain('Universitas Hasanuddin')
+      expect(text).toContain('LTDKA')
+      // It is official and it is not finished: both are said, and the load figure is called a target.
+      expect(lead.kind).toMatch(locale === 'en' ? /official/i : /resmi/i)
+      expect(lead.sheet!.find((cell) => cell.id === 'status')!.value).toMatch(locale === 'en' ? /in development/i : /dalam pengembangan/i)
+      expect(lead.sheet!.find((cell) => cell.id === 'target')!.value).toMatch(/500/)
+      expect(lead.sheet!.find((cell) => cell.id === 'target')!.label).toMatch(locale === 'en' ? /target/i : /target/i)
+      expect(text).not.toMatch(/uniai|team 2|tim 2|three-team/i)
+      // Only the lead has a sheet.
+      expect(rest.every((work) => work.sheet === undefined)).toBe(true)
+    }
+  })
+
   it('never lists a project twice', () => {
     const all = [...FEATURED, ...LISTED]
     expect(new Set(all).size).toBe(all.length)

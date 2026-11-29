@@ -102,7 +102,8 @@
         "caption": "Six complaint types that occur together",
         "strongest": "lift 12.4"
       }
-    }
+    },
+    "leadFacts": "About this system"
   },
   "experience": {
     "title": "Experience",

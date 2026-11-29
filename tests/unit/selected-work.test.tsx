@@ -58,6 +58,32 @@ describe('SelectedWork', () => {
     })
   })
 
+  it('sets the first project apart as the lead: framed, with its facts in ruled cells and its way in as the primary action', () => {
+    const lead = entry('pokja-ai-rag-assistant', {
+      blurb: 'Blurb for the lead.',
+      sheet: [
+        { id: 'for', label: 'For', value: 'Universitas Hasanuddin' },
+        { id: 'status', label: 'Status', value: 'In development' },
+      ],
+    })
+    render(
+      <NextIntlClientProvider locale="en" messages={en}>
+        <SelectedWork featured={[lead, ...featured.slice(1)]} listed={listed} total={16} />
+      </NextIntlClientProvider>,
+    )
+    const articles = [...document.querySelectorAll('#work article')]
+    expect(articles.filter((article) => article.hasAttribute('data-lead'))).toEqual([articles[0]])
+    const cells = within(articles[0] as HTMLElement).getByRole('group', { name: en.work.leadFacts })
+    expect(cells).toHaveTextContent('Universitas Hasanuddin')
+    expect(cells).toHaveTextContent('In development')
+    const way = within(articles[0] as HTMLElement).getByRole('link', { name: new RegExp(en.work.readCaseStudy) })
+    expect(way).toHaveAttribute('data-variant', 'primary')
+    expect(way).toHaveAttribute('href', lead.href)
+    // Still one heading that names it, and still its drawn figure.
+    expect(within(articles[0] as HTMLElement).getAllByRole('heading', { level: 3 })).toHaveLength(1)
+    expect(articles[0].querySelector('figure')).not.toBeNull()
+  })
+
   it('puts nothing above a featured heading in its text column', () => {
     const section = renderWork()
     for (const article of within(section).getAllByRole('article')) {

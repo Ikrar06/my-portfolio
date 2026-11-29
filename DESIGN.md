@@ -285,6 +285,9 @@ An ink-coloured word with a hairline underline in `line`, offset 0.3em, that dar
 - **Sentence list:** "In numbers" and the credits. A heading over a hairline, then one compact sentence in `fg` per ruled row, held to 54ch.
 - **Previous and next:** a ruled pair at the foot of a case study, two across from 40rem with the next study set to the right. Each is a mono label over the study's title in heading size, underlined as a text link. The next study ends with the stepping arrow; the previous one starts with the back arrow, which does not step.
 
+### Lead Work Entry
+The first project of Selected work is set apart in a framed sheet with corner ticks, as the hero is: its name at display size from 64rem (title size below), the kind line in mono data, the description at lead size, its strongest fact in `fg`, and the way in as the primary action with the stepping arrow. Its drawn figure sits beside the text from 64rem and under it below. Along the foot, inside the frame, its facts stand in ruled cells in the manner of the fact block. Only one entry is a lead.
+
 ### Study Links And Downloads
 - **Links out of a study** (live site, code, report, Behance, Dribbble) are actions, in a wrapping row at the right of the stack row: the live site is the one primary action, the rest secondary. A study with no public link has none.
 - **Downloads:** for a study that names a repository, a row of ruled cells in the manner of the fact block (mono label, the count in mono data with tabular numerals): the total first, then each kind that has been downloaded. Under it one line in small `muted` text says who counted, how often it is refreshed and what is left out. Left out entirely when GitHub gives nothing.
