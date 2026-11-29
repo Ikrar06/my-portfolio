@@ -73,6 +73,20 @@ describe('SelectedWork', () => {
     }
   })
 
+  it('leads each listed row with its small drawing, which adds no words for a screen reader', () => {
+    const real = ['smartfarm-tonasa', 'agent-hub'].map((slug) => entry(slug))
+    render(
+      <NextIntlClientProvider locale="en" messages={en}>
+        <SelectedWork featured={featured} listed={real} />
+      </NextIntlClientProvider>,
+    )
+    for (const work of real) {
+      const glyph = document.querySelector(`a[href="${work.href}"] svg[data-glyph="${work.slug}"]`)
+      expect(glyph).not.toBeNull()
+      expect(glyph).toHaveAttribute('aria-hidden', 'true')
+    }
+  })
+
   it('draws every figure in code: the section has no raster image', () => {
     const section = renderWork()
     expect(section.querySelectorAll('img, picture')).toHaveLength(0)

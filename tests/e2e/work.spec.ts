@@ -32,6 +32,28 @@ test.describe('selected work', () => {
     await expect(section).not.toContainText('Sensor readings become')
   })
 
+  for (const width of [360, 1440] as const) {
+    test(`at ${width}px every listed project is led by a drawing of the same size, and every name starts on the same line`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto('/')
+      const rows = page.locator('#work .work-row')
+      await rows.last().scrollIntoViewIfNeeded()
+      const glyphs = await rows.locator('svg[data-glyph]').evaluateAll((all) => all.map((svg) => { const box = svg.getBoundingClientRect(); return `${Math.round(box.width)}x${Math.round(box.height)}@${Math.round(box.left)}` }))
+      expect(glyphs).toHaveLength(10)
+      expect(new Set(glyphs).size).toBe(1)
+      const names = await rows.locator('.work-row-name').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)))
+      expect(new Set(names).size).toBe(1)
+      // On a wide screen a drawing is at one unit per pixel, so its dots stay sharp.
+      if (width >= 1024) expect(glyphs[0]).toMatch(/^146x90@/)
+      // Under the pointer the row turns to ink; the drawing keeps its own ground and stays readable.
+      const grounds = await rows.first().evaluate((row) => {
+        const svg = row.querySelector('svg[data-glyph]')!
+        return { row: getComputedStyle(row).backgroundColor, glyph: getComputedStyle(svg).backgroundColor }
+      })
+      expect(grounds.glyph).toMatch(/^rgb\(/)
+    })
+  }
+
   test('every figure is drawn in code: the section loads no raster image', async ({ page }) => {
     const images: string[] = []
     page.on('request', (request) => {

@@ -340,24 +340,29 @@
  */
 @layer components {
   .work-row {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: 4.5rem minmax(0, 1fr) auto;
     grid-template-areas:
-      'name year'
-      'kind kind'
-      'fact fact';
+      'glyph name year'
+      'glyph kind kind'
+      'fact fact fact';
   }
 
-  .work-row-name { grid-area: name; }
+  .work-row-glyph { grid-area: glyph; align-self: start; }
+  /* Beside the drawing the name has less room on a phone: a long word breaks rather than run out of its cell. */
+  .work-row-name { grid-area: name; min-width: 0; overflow-wrap: anywhere; }
   .work-row-kind { grid-area: kind; }
-  .work-row-fact { grid-area: fact; }
+  .work-row-fact { grid-area: fact; margin-top: 0.5rem; }
   .work-row-year { grid-area: year; }
   .work-row-arrow { display: none; }
 
   @media (min-width: 64rem) {
     .work-row {
-      grid-template-columns: minmax(0, 15rem) minmax(0, 15rem) minmax(0, 1fr) 3rem 1rem;
-      grid-template-areas: 'name kind fact year arrow';
+      /* The drawing at one unit per pixel: 144 wide plus its hairline. */
+      grid-template-columns: calc(9rem + 2px) minmax(0, 14rem) minmax(0, 13rem) minmax(0, 1fr) 3rem 1rem;
+      grid-template-areas: 'glyph name kind fact year arrow';
     }
+
+    .work-row-fact { margin-top: 0; }
 
     .work-row-arrow {
       display: block;

@@ -240,3 +240,7 @@ DESIGN.md records the build as it is. These are left for the phase 5 quality pas
 
 - All 25 English pages were photographed in full at 1440px (light) and 390px (dark) and looked at as contact sheets. Layout is consistent across the studies. One fix: the agent-hub cover was a full screenshot whose lower half is empty and nearly the site's own ground, so it read as an empty frame; the cover is now the top 640px of the same screenshot (`monitor-cover.png`); the gallery keeps the full one.
 - Seen and left: LockIn's "Explorations" are low-fidelity wireframes, half white by nature; galleries with two or three images do not fill the row. The 390px sheets are too small to judge detail; phones rest on the end-to-end tests and the close-ups taken during the day. The Indonesian pages were not photographed.
+
+## The indexed work list gets drawings (2026-11-29)
+
+- Compared side by side with the live old site, the redesign had one real loss: the landing page showed no pictures of the ten listed projects (the old one had thumbnail cards). First tried the studies' cover images as thumbnails; the owner found them uneven ("ada yang cover ada yang ss aplikasi"), and three studies only have posters and one has no image. He proposed a designed card instead. Ruling: each listed project is led by a small code-drawn glyph (144×88, the figures' dots and lines, one blue mark), ten different drawings on one sheet. The section again loads no raster image — cost if wrong: the glyphs are schematic, not evidence; the real screenshots stay one click away in the studies.
