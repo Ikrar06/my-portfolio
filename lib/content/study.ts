@@ -1,6 +1,7 @@
 import type { Locale } from '@/i18n/routing'
 import { getCodingProjects, getDesignProjects, getProjectBySlug, type ProjectMeta } from '@/lib/projects'
 import { getDownloads, type Downloads } from '@/lib/github/downloads'
+import { resolveClip, type Clip } from './clips'
 import { getGalleries, type Gallery } from './galleries'
 import type { Heading } from './headings'
 import { resolveImage, type ResolvedImage } from './images'
@@ -19,6 +20,8 @@ export type Study = {
   galleries: readonly Gallery[]
   /** Release downloads counted by GitHub, when the study names a repository and GitHub answered. */
   downloads: Downloads | null
+  /** A short recording of the thing working, when the study names one and the file exists. */
+  clip: Clip | null
   /** The studies before and after this one in its section, newest first. */
   previous: Neighbour | null
   next: Neighbour | null
@@ -34,11 +37,12 @@ export async function loadStudy(locale: Locale, slug: string, section: StudySect
   const project = await getProjectBySlug(locale, slug)
   if (!project || project.meta.projectType !== TYPE[section]) return null
 
-  const [cover, galleries, siblings, downloads] = await Promise.all([
+  const [cover, galleries, siblings, downloads, clip] = await Promise.all([
     project.meta.cover ? resolveImage(project.meta.cover, publicDir) : null,
     getGalleries(project.meta, publicDir),
     section === 'project' ? getCodingProjects(locale) : getDesignProjects(locale),
     project.meta.releases ? getDownloads(project.meta.releases) : null,
+    resolveClip(project.meta.clip, publicDir),
   ])
   const at = siblings.findIndex((sibling) => sibling.slug === project.meta.slug)
   const neighbour = (index: number): Neighbour | null => {
@@ -46,5 +50,5 @@ export async function loadStudy(locale: Locale, slug: string, section: StudySect
     return sibling ? { slug: sibling.slug, title: sibling.title } : null
   }
 
-  return { ...project, cover, galleries, downloads, previous: neighbour(at - 1), next: neighbour(at + 1) }
+  return { ...project, cover, galleries, downloads, clip, previous: neighbour(at - 1), next: neighbour(at + 1) }
 }

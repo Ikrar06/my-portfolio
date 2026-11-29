@@ -77,6 +77,8 @@ export type ProjectFrontmatter = {
   }
   /** A GitHub repository, "owner/name", whose release downloads the study shows. */
   releases?: string
+  /** A short recording of the thing working. */
+  clip?: { src?: string; poster?: string; caption?: string }
   liveUrl?: string
   githubUrl?: string
   reportUrl?: string
@@ -151,6 +153,8 @@ export type ProjectMeta = {
     company?: string
   }
   releases: string
+  /** The study's recording as its frontmatter names it, or null. */
+  clip: { src: string; poster: string; caption: string } | null
   liveUrl: string
   githubUrl: string
   reportUrl: string
@@ -298,6 +302,7 @@ function toProjectMeta(fm: Partial<ProjectFrontmatter>, ctx: MetaContext): Proje
     ...mediaFields(fm),
     ...linkFields(fm, ctx.file),
     releases: ensureString(fm.releases),
+    clip: fm.clip && typeof fm.clip.src === 'string' ? { src: fm.clip.src, poster: ensureString(fm.clip.poster), caption: ensureString(fm.clip.caption) } : null,
   }
 }
 

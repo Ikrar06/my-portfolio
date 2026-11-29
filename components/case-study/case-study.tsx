@@ -3,6 +3,7 @@ import { DrawnFigure, StudyCover, hasDrawnFigure } from '@/components/case-study
 import { StudyFoot } from '@/components/case-study/study-foot'
 import { StudyExtras } from '@/components/case-study/study-gallery'
 import { StudyHeader } from '@/components/case-study/study-header'
+import { StudyClip } from '@/components/case-study/study-clip'
 import { StudyDownloads } from '@/components/case-study/study-downloads'
 import { StudyPoints, StudyStack } from '@/components/case-study/study-summary'
 import { BackArrow } from '@/components/landing/work-entry'
@@ -83,6 +84,7 @@ export function CaseStudy({ study, section }: CaseStudyProps) {
         ) : null}
         <div className={`prose min-w-0 max-w-[56ch] ${headings.length > 0 ? 'lg:col-span-9' : 'lg:col-span-12'}`}>{study.content}</div>
       </div>
+      <StudyClip clip={study.clip} lang={meta.locale} />
       <StudyExtras meta={meta} galleries={study.galleries} section={section} />
       <StudyFoot section={section} previous={study.previous} next={study.next} titleLocale={meta.locale} />
     </article>
