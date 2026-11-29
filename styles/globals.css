@@ -308,11 +308,14 @@
       --open-scroll: 0;
       --open: max(var(--open-hover), var(--open-scroll));
       /* It closes faster than it opens: leaving should not make anyone wait. */
-      transition: --open-hover 360ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition:
+        --open-hover 360ms cubic-bezier(0.22, 1, 0.36, 1),
+        --open-scroll 360ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .exploded:hover,
-    .exploded:focus {
+    .exploded:focus,
+    .exploded[data-scrolled] {
       transition-duration: 620ms;
       --open-hover: 1;
     }
@@ -416,6 +419,14 @@
       calc(var(--step) * var(--figure-beat)) both;
   }
 
+  /*
+   * Inside a drawing a part that appears does not also move: moving a part of
+   * an SVG lays the drawing out again on every frame, and a figure has dozens.
+   */
+  .drawn-figure svg [data-draw='pop'] {
+    --figure-way: figure-fade;
+  }
+
   /* Each way of arriving names its keyframes and its usual length; it sets nothing that runs by itself. */
   .drawn-figure [data-draw='mark'] {
     --figure-way: figure-mark;
@@ -455,6 +466,16 @@
     to {
       opacity: 1;
       transform: none;
+    }
+  }
+
+  @keyframes figure-fade {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
     }
   }
 
@@ -740,7 +761,8 @@
  * held back. Under reduced motion every part is simply there.
  */
 [data-plot] {
-  animation: plot-in 1ms linear calc(var(--plot) * 70ms) both;
+  /* One held step: with a linear millisecond a frame could catch the part faint, which fails contrast while it lasts. */
+  animation: plot-in 1ms step-end calc(var(--plot) * 70ms) both;
 }
 
 /* Held at nothing through its delay, then shown. */
@@ -756,7 +778,7 @@
 
 /* The check that confirms a sent message is drawn cell by cell. */
 [data-marker='done'] rect {
-  animation: plot-in 1ms linear calc(var(--cell) * 45ms + 60ms) both;
+  animation: plot-in 1ms step-end calc(var(--cell) * 45ms + 60ms) both;
 }
 
 /* The arrow of a link takes two steps forward under the pointer; the link itself does not move. */
@@ -790,16 +812,6 @@ a:focus-visible .arrow-step {
 
   33.4% {
     opacity: 0.3;
-  }
-}
-
-@keyframes print-rows {
-  from {
-    clip-path: inset(0 0 100% 0);
-  }
-
-  to {
-    clip-path: inset(0 0 0 0);
   }
 }
 
@@ -886,94 +898,120 @@ html[data-theme-wipe]::view-transition-new(root) {
   display: none;
 }
 
-@supports (animation-timeline: view()) {
-  /* On a screen only: paper has no scroll position, so in print the page is whole. */
+/*
+ * Arrival on scroll (lib/motion/arrive.ts).
+ *
+ * Nothing here is tied to the scroll position. A block is held back while it
+ * is below the window and let in once, with a short transition, when it comes
+ * into view (data-seen); after that it is static. Tying dozens of blocks to
+ * the scroll position made the browser restyle and repaint on every scrolled
+ * frame, and the owner felt it as a heavy, stuttering page. Held back only
+ * where the root carries data-motion: with no JavaScript, under reduced motion
+ * and in print, every block is simply there.
+ */
+@media screen {
+  /*
+   * A block appears in one step, never half transparent (faint text fails
+   * contrast while it lasts), and rises into place as it does.
+   */
+  html[data-motion] :is([data-reveal]:not([data-reveal='print']), .prose > :where(h1, h2)) {
+    transition:
+      opacity 0s linear var(--arrive-delay, 0ms),
+      transform 640ms cubic-bezier(0.22, 1, 0.36, 1) var(--arrive-delay, 0ms);
+  }
+
+  html[data-motion] :is([data-reveal]:not([data-reveal='print']), .prose > :where(h1, h2)):not([data-seen]) {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+
+  /* A block passed on the way to somewhere further down is simply there when the reader comes back up. */
+  html[data-motion] [data-seen='passed'],
+  html[data-motion] [data-seen='passed'] > [data-reveal='print'] {
+    /* Over the arrival rules above, whatever their weight: there is no arrival to run. */
+    transition: none !important;
+  }
+
+  /*
+   * A section title is printed row by row. It answers to its heading, not to
+   * itself: a title clipped to nothing has no area for the browser to see
+   * arriving.
+   */
+  html[data-motion] [data-reveal='print'] {
+    transition: clip-path 560ms steps(8, end) var(--arrive-delay, 0ms);
+  }
+
+  html[data-motion] :not([data-seen]) > [data-reveal='print'] {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  /* A block that holds the keyboard focus is there at once: nobody tabs into something not yet let in. */
+  html[data-motion] [data-reveal]:has(:focus-visible):not([data-seen]) {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* The rule under a section heading is drawn from the left when the heading arrives. */
+  html[data-motion] main section > h2 {
+    position: relative;
+  }
+
+  html[data-motion] main section > h2::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 1px;
+    background: var(--subtle);
+    transform-origin: left;
+    transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1) 120ms;
+  }
+
+  html[data-motion] main section > h2:not([data-seen])::after {
+    transform: scaleX(0);
+  }
+
+  /* Rows of the list arrive one after another, each in one step. */
+  html[data-motion] .work-row {
+    transition: opacity 0s linear var(--arrive-delay, 0ms);
+  }
+
+  html[data-motion] .work-row:not([data-seen]) {
+    opacity: 0;
+  }
+
+  /* A figure or image resolves out of the ordered dither, once, in held steps. */
+  html[data-motion] [data-resolve] {
+    mask-repeat: repeat;
+    mask-size: 0.5rem 0.5rem;
+  }
+
+  html[data-motion] [data-resolve]:not([data-seen]) {
+    mask-image: var(--dither-1);
+  }
+
+  html[data-motion] [data-resolve][data-seen]:not([data-seen='passed']) {
+    animation: dither-in 640ms step-end both;
+  }
+
+  /* The wordmark gathers out of a sparse screen when the page reaches its end. */
+  html[data-motion] .wordmark-field:not([data-seen]) {
+    mask-image: var(--dither-1);
+  }
+
+  html[data-motion] .wordmark-field[data-seen]:not([data-seen='passed']) {
+    animation: gather 800ms step-end both;
+  }
+}
+
+@media (hover: hover) and (min-width: 64rem) {
+  /* The system figure comes apart once the hero has mostly scrolled away, and closes when it is back. */
+  .exploded[data-scrolled] {
+    --open-scroll: 1;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
   @media screen and (prefers-reduced-motion: no-preference) {
-    /*
-     * Every arrival runs over a fixed distance measured from the bottom edge
-     * of the window (`cover <length>` is how far the block's top has climbed),
-     * not over the block's own height. So a one-line block and a tall one move
-     * the same way, the motion happens where it can be seen, and a tall block
-     * has settled before anyone reads it. The footer is taller than the longest
-     * distance here, so the last block of a page still finishes.
-     */
-    [data-resolve] {
-      mask-repeat: repeat;
-      mask-size: 0.5rem 0.5rem;
-      animation: dither-in step-end both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 16rem;
-    }
-
-    main section > h2 {
-      position: relative;
-    }
-
-    main section > h2::after {
-      content: '';
-      position: absolute;
-      inset: auto 0 -1px;
-      height: 1px;
-      background: var(--subtle);
-      transform-origin: left;
-      animation: draw-rule linear both;
-      animation-timeline: view();
-      animation-range: entry 30% cover 28%;
-    }
-
-    /*
-     * Text and components arrive as they are scrolled to: a block appears in
-     * one step, never half transparent, once its top is 2.5rem inside the
-     * window, then rises into place with the scroll; a section
-     * title is printed row by row once it is wholly on screen.
-     */
-    [data-reveal],
-    .prose > :where(h1, h2) {
-      animation:
-        row-in step-end both,
-        rise linear both;
-      animation-timeline: view(), view();
-      animation-range-start: entry 0%, cover 2.5rem;
-      animation-range-end: cover 2.5rem, cover 11rem;
-    }
-
-    [data-reveal='print'] {
-      animation: print-rows steps(8, end) both;
-      animation-timeline: view();
-      animation-range: cover 3rem cover 12rem;
-    }
-
-    /*
-     * A block that holds the keyboard focus is simply there: nobody tabs into
-     * something still on its way in. Keyboard focus only: settling a block on
-     * a mouse press would move a link out from under the pointer mid-click.
-     */
-    [data-reveal]:has(:focus-visible) {
-      animation: none;
-    }
-
-    /* The wordmark gathers out of a sparse screen as the page reaches its end. */
-    .wordmark-field {
-      animation: gather step-end both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 100%;
-    }
-
-    .work-row {
-      animation: row-in step-end both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 90%;
-    }
-
-    @media (hover: hover) and (min-width: 64rem) {
-      /* The system figure comes apart as the hero scrolls away, and closes on the way back. */
-      .exploded {
-        animation: open-on-scroll linear both;
-        animation-timeline: scroll(root);
-        animation-range: 0px 26rem;
-      }
-    }
-
     @media (min-width: 90rem) {
       /*
        * Where the scale is shown it does the scrollbar's job of saying where
@@ -1048,32 +1086,7 @@ html[data-theme-wipe]::view-transition-new(root) {
   100% { mask-image: var(--dither-6); }
 }
 
-@keyframes draw-rule {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
-
-@keyframes rise {
-  from {
-    transform: translateY(1.5rem);
-  }
-
-  to {
-    transform: none;
-  }
-}
-
-/* Nothing, then there: one held step. */
-@keyframes row-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes open-on-scroll {
-  from { --open-scroll: 0; }
-  to { --open-scroll: 1; }
-}
-
+/* The marker's track slides down by its own height as the page is read. */
 @keyframes scale-marker {
   from { transform: none; }
   to { transform: translateY(100%); }

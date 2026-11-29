@@ -12,10 +12,10 @@ describe('the dither tiles in the stylesheet', () => {
     expect(css).not.toContain(`--dither-${WIPE_STEPS + 1}:`)
   })
 
-  it('are only animated where the browser can tie them to scrolling and the person has not asked for less motion', () => {
-    const guard = css.indexOf('@supports (animation-timeline: view())')
-    expect(guard).toBeGreaterThan(-1)
-    expect(css.indexOf('animation-timeline: view()', guard + 40)).toBeGreaterThan(guard)
-    expect(css.slice(guard, guard + 400)).toMatch(/prefers-reduced-motion: no-preference/)
+  it('are never tied to the scroll position: an image resolves once when it arrives, where arrival is in force', () => {
+    expect(css).not.toContain('animation-timeline: view()')
+    const rule = css.indexOf('html[data-motion] [data-resolve][data-seen]')
+    expect(rule).toBeGreaterThan(-1)
+    expect(css.slice(rule, rule + 200)).toMatch(/animation: dither-in \d+ms step-end both/)
   })
 })

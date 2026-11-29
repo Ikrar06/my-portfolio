@@ -105,7 +105,8 @@ test.describe('selected work', () => {
       )
       // Each part arrives in its own way, on its own beat: a line is drawn, a mark grows, a row is laid down.
       for (const part of running) {
-        expect(part.name).toBe(`figure-${part.way}`)
+        // Inside a drawing a part that appears only fades in; it does not also move.
+        expect([`figure-${part.way}`, part.way === 'pop' ? 'figure-fade' : '']).toContain(part.name)
         expect(part.delay).toBeCloseTo(part.step * 0.08, 2)
       }
       expect(new Set(running.map((part) => part.way)).size).toBeGreaterThanOrEqual(2)

@@ -1,3 +1,4 @@
+import { Arrivals } from '@/components/motion/arrivals'
 import { SheetScale } from '@/components/sheet/sheet-scale'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
@@ -14,6 +15,7 @@ import { StructuredData } from '@/components/structured-data'
 import { routing } from '@/i18n/routing'
 import { SITE_NAME, SITE_URL } from '@/lib/seo'
 import '../../styles/globals.css'
+import { ARRIVE_SCRIPT } from '@/lib/motion/arrive'
 
 /** Only the two site languages exist; anything else is a 404 at the routing level. */
 export const dynamicParams = false
@@ -42,12 +44,17 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
 
   return (
     <html lang={locale} className={fontVariables} suppressHydrationWarning>
+      <head>
+        {/* Before first paint: hold back what arrives on scroll, only where that can be undone. */}
+        <script dangerouslySetInnerHTML={{ __html: ARRIVE_SCRIPT }} />
+      </head>
       <body>
         <ThemeProvider>
           <NextIntlClientProvider>
             <SkipLink />
             <Nav />
             <SheetScale />
+            <Arrivals />
             <main id="content" tabIndex={-1} className="outline-none">
               {children}
             </main>

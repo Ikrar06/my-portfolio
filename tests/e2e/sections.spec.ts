@@ -108,7 +108,7 @@ test.describe('landing sections', () => {
     await page.mouse.move(2, 2)
     await expect.poll(() => last.evaluate((el) => getComputedStyle(el).opacity), { timeout: 3000 }).toBe('1')
     await scope.hover()
-    expect(await last.evaluate((el) => getComputedStyle(el).animationName)).toBe('figure-pop')
+    expect(await last.evaluate((el) => getComputedStyle(el).animationName)).toBe('figure-fade')
     // The bars rise before the record is named.
     expect(await scope.locator('[data-bar="after"]:visible').evaluate((el) => getComputedStyle(el.closest('[data-step]')!).animationName)).toBe('figure-grow')
     await expect.poll(() => last.evaluate((el) => getComputedStyle(el).opacity), { timeout: 5000 }).toBe('1')

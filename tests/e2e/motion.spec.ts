@@ -59,9 +59,9 @@ test.describe('feedback', () => {
     test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
     await page.goto('/')
     const link = page.locator('#work article').first().getByRole('link', { name: new RegExp(en.work.readCaseStudy) })
-    // Bring it to the middle of the screen, where its own scroll-in has finished.
+    // Bring it to the middle of the screen and let its block finish arriving.
     await link.evaluate((el) => el.scrollIntoView({ block: 'center' }))
-    await page.waitForTimeout(150)
+    await page.waitForTimeout(1200)
     const arrow = link.locator('svg')
     const shift = () => arrow.evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41)
     const before = await link.boundingBox()
@@ -101,15 +101,12 @@ test.describe('the footer wordmark', () => {
   const mask = (page: Page) => page.locator('footer .wordmark-field').evaluate((el) => getComputedStyle(el).maskImage)
   const inked = (value: string) => (decodeURIComponent(value).match(/<rect /g) ?? []).length
 
-  test('gathers from a sparse screen of dots into a dense one as the page reaches its end', async ({ page }) => {
+  test('gathers from a sparse screen of dots into a dense one when the page reaches its end', async ({ page }) => {
     await page.goto('/')
-    test.skip(!(await page.evaluate(() => CSS.supports('animation-timeline: view()'))), 'no scroll-driven animations: the wordmark is simply at its full screen')
     const before = inked(await mask(page))
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-    await page.waitForTimeout(250)
-    const after = inked(await mask(page))
     expect(before).toBeLessThanOrEqual(4)
-    expect(after).toBeGreaterThanOrEqual(10)
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await expect.poll(async () => inked(await mask(page)), { timeout: 3000 }).toBeGreaterThanOrEqual(10)
   })
 
   test.describe('for a person who asked for less motion', () => {

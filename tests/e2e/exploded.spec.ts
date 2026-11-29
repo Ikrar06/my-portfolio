@@ -78,7 +78,9 @@ test.describe('the system figure, with a mouse', () => {
     await page.goto('/')
     await figure(page).hover()
     await expect.poll(() => labelOpacity(page), { timeout: 2000 }).toBe('1')
-    expect(await spread(page)).toBe(0)
+    // The plates have all but parted by then: within a couple of pixels of fully open.
+    expect(Math.abs(await spread(page))).toBeLessThanOrEqual(3)
+    await expect.poll(() => spread(page), { timeout: 2000 }).toBe(0)
   })
 })
 
