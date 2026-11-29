@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Locator } from '@playwright/test'
 import en from '../../messages/en.json'
 import id from '../../messages/id.json'
 
@@ -8,6 +8,24 @@ const SLUGS = [
   'self-driving-car-rl', 'dehazing-dcp-from-scratch', 'iconnet-opex-dashboard', 'iconnet-sales-dashboard',
   'cirebon-kuring-cafe', 'agent-hub',
 ]
+
+/** Parts of a figure that are not fully drawn: faint, clipped, moved, or a line not yet drawn to its end. */
+const unfinished = (parts: Locator) =>
+  parts.evaluateAll((els) =>
+    els
+      // Only the drawing on screen: a figure also carries the layout for the other width, which is not displayed.
+      .filter((el) => el.checkVisibility())
+      .filter((el) => {
+        const style = getComputedStyle(el)
+        const clip = style.clipPath
+        // Whole when no side is still cut in: the browser reports the end of a wipe as zero percent plus slack.
+        const whole = clip === 'none' || [...clip.matchAll(/([\d.e+-]+)%/g)].every((match) => Math.abs(Number(match[1])) < 0.01)
+        const drawn = style.strokeDasharray === 'none' || parseFloat(style.strokeDashoffset) === 0
+        const placed = style.transform === 'none' || new DOMMatrixReadOnly(style.transform).isIdentity
+        return style.opacity !== '1' || !whole || !drawn || !placed
+      })
+      .map((el) => `${el.tagName} step ${el.getAttribute('data-step')} ${el.getAttribute('data-draw')}`),
+  )
 
 test.describe('selected work', () => {
   for (const prefix of ['', '/id']) {
@@ -67,58 +85,67 @@ test.describe('selected work', () => {
   })
 
   for (const [index, name] of [[0, 'pipeline'], [1, 'shared core'], [2, 'complaint graph']] as const) {
-    test(`the ${name} figure is complete at rest and replays in steps under the pointer`, async ({ page }, testInfo) => {
+    test(`the ${name} figure is complete at rest and draws itself again under the pointer`, async ({ page }, testInfo) => {
       test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover; see the touch test')
       await page.goto('/')
       const entry = page.locator('#work article').nth(index)
-      await entry.scrollIntoViewIfNeeded()
-      const parts = entry.locator('[data-step]:visible')
-      const opacities = () => parts.evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity))
-      const animations = () => parts.evaluateAll((els) => els.map((el) => getComputedStyle(el).animationName))
+      // Bring the figure itself to the middle, so it has entered and drawn itself before anything is asked of it.
+      await entry.locator('figure').evaluate((el) => el.scrollIntoView({ block: 'center' }))
+      await expect(entry.locator('figure')).toHaveAttribute('data-play', /shown|played/, { timeout: 8000 })
+      const parts = entry.locator('[data-step]')
+      const animations = () => parts.evaluateAll((els) => els.filter((el) => el.checkVisibility()).map((el) => getComputedStyle(el).animationName))
       await page.mouse.move(2, 2)
-      await expect.poll(async () => new Set(await opacities()), { timeout: 3000 }).toEqual(new Set(['1']))
-      expect(new Set(await animations())).toEqual(new Set(['none']))
+      // Once its entrance is over a figure is simply there: no animation is left on any part.
+      await expect.poll(async () => new Set(await animations()), { timeout: 8000 }).toEqual(new Set(['none']))
+      expect(await unfinished(parts)).toEqual([])
 
       await entry.hover()
-      expect(new Set(await animations())).toEqual(new Set(['step-replay']))
-      const delays = await parts.evaluateAll((els) =>
-        els.map((el) => [Number(el.getAttribute('data-step')), parseFloat(getComputedStyle(el).animationDelay)]),
+      const running = await parts.evaluateAll((els) =>
+        els.filter((el) => el.checkVisibility()).map((el) => ({ way: el.getAttribute('data-draw'), name: getComputedStyle(el).animationName, step: Number(el.getAttribute('data-step')), delay: parseFloat(getComputedStyle(el).animationDelay) })),
       )
-      for (const [step, delay] of delays) expect(delay).toBeCloseTo(step * 0.11, 2)
-      await expect.poll(async () => new Set(await opacities()), { timeout: 3000 }).toEqual(new Set(['1']))
+      // Each part arrives in its own way, on its own beat: a line is drawn, a mark grows, a row is laid down.
+      for (const part of running) {
+        expect(part.name).toBe(`figure-${part.way}`)
+        expect(part.delay).toBeCloseTo(part.step * 0.08, 2)
+      }
+      expect(new Set(running.map((part) => part.way)).size).toBeGreaterThanOrEqual(2)
+      await expect.poll(() => unfinished(parts), { timeout: 6000 }).toEqual([])
 
       await page.mouse.move(2, 2)
       await expect.poll(async () => new Set(await animations())).toEqual(new Set(['none']))
-      expect(new Set(await opacities())).toEqual(new Set(['1']))
+      expect(await unfinished(parts)).toEqual([])
     })
   }
 
-  test('a keyboard user replays a figure by focusing the entry link', async ({ page }, testInfo) => {
+  test('a keyboard user draws a figure again by focusing the entry link', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === 'mobile', 'no hardware keyboard on the phone profile')
     await page.goto('/')
     const entry = page.locator('#work article').nth(1)
-    const part = entry.locator('[data-step]:visible').last()
+    const parts = entry.locator('[data-step]')
     await entry.getByRole('heading', { level: 3 }).getByRole('link').focus()
-    expect(await part.evaluate((el) => getComputedStyle(el).animationName)).toBe('step-replay')
-    await expect.poll(() => part.evaluate((el) => getComputedStyle(el).opacity), { timeout: 3000 }).toBe('1')
+    expect(await parts.first().evaluate((el) => getComputedStyle(el).animationName)).toMatch(/^figure-/)
+    await expect.poll(() => unfinished(parts), { timeout: 6000 }).toEqual([])
   })
 
-  test('a figure below the fold waits out of sight, then plays once as it scrolls into view', async ({ page }) => {
+  test('a figure below the fold waits out of sight, draws itself once as it scrolls into view, and is then simply complete', async ({ page }) => {
     await page.goto('/')
     const figure = page.locator('#work figure').nth(2)
-    const part = figure.locator('[data-step]:visible').last()
+    const parts = figure.locator('[data-step]')
     await expect(figure).toHaveAttribute('data-play', 'armed')
     expect(await figure.locator('[data-step]').last().evaluate((el) => getComputedStyle(el).opacity)).toBe('0')
 
     await figure.scrollIntoViewIfNeeded()
     await expect(figure).toHaveAttribute('data-play', 'entered')
-    expect(await part.evaluate((el) => parseFloat(getComputedStyle(el).transitionDelay))).toBeGreaterThan(0.1)
-    await expect.poll(() => part.evaluate((el) => getComputedStyle(el).opacity), { timeout: 3000 }).toBe('1')
+    expect(await parts.last().evaluate((el) => parseFloat(getComputedStyle(el).animationDelay))).toBeGreaterThan(0.1)
+    await expect.poll(() => unfinished(parts), { timeout: 6000 }).toEqual([])
 
+    // When the entrance is over nothing is left running, so nothing can start over.
+    await expect(figure).toHaveAttribute('data-play', 'played', { timeout: 8000 })
     await page.evaluate(() => window.scrollTo(0, 0))
     await figure.scrollIntoViewIfNeeded()
-    await expect(figure).toHaveAttribute('data-play', 'entered')
-    expect(await part.evaluate((el) => getComputedStyle(el).opacity)).toBe('1')
+    await expect(figure).toHaveAttribute('data-play', 'played')
+    expect(await parts.last().evaluate((el) => getComputedStyle(el).animationName)).toBe('none')
+    expect(await unfinished(parts)).toEqual([])
   })
 
   test('on a touch screen every figure ends up complete once it is on screen', async ({ page }, testInfo) => {

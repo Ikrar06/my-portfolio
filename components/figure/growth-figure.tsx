@@ -72,32 +72,34 @@ function GrowthDrawing({ layout }: { layout: Layout }) {
 
       <line x1={layout.rule[0]} y1={baseline} x2={layout.rule[1]} y2={baseline} className="stroke-fg" strokeWidth={1} />
 
-      <rect data-bar="before" x={layout.before} y={baseline - heights.before} width={barWidth} height={heights.before} className="fill-bg stroke-fg" strokeWidth={1} />
-      <rect x={layout.before} y={baseline - heights.before} width={barWidth} height={heights.before} fill={`url(#${pattern('before')})`} />
-      <text x={layout.before} y={baseline - heights.before - 10} className="fill-fg font-mono text-[13px]">
+      <g {...step(0, 'grow')}>
+        <rect data-bar="before" x={layout.before} y={baseline - heights.before} width={barWidth} height={heights.before} className="fill-bg stroke-fg" strokeWidth={1} />
+        <rect x={layout.before} y={baseline - heights.before} width={barWidth} height={heights.before} fill={`url(#${pattern('before')})`} />
+      </g>
+      <text x={layout.before} y={baseline - heights.before - 10} className="fill-fg font-mono text-[13px]" {...step(6)}>
         {t('before')}
       </text>
 
-      <g {...step(1)}>
+      <g {...step(4, 'grow', 820)}>
         <rect data-bar="after" x={layout.after} y={baseline - heights.after} width={barWidth} height={heights.after} className="fill-bg stroke-fg" strokeWidth={1} />
         <rect x={layout.after} y={baseline - heights.after} width={barWidth} height={heights.after} fill={`url(#${pattern('after')})`} />
-        <text x={layout.after} y={baseline - heights.after - 10} className="fill-fg font-mono text-[13px]">
-          {t('after')}
-        </text>
       </g>
+      <text x={layout.after} y={baseline - heights.after - 10} className="fill-fg font-mono text-[13px]" {...step(13)}>
+        {t('after')}
+      </text>
 
       <text x={layout.before} y={baseline + 22} className="fill-muted font-mono text-[11px]">
         {t('unit')}
       </text>
 
-      <g {...step(2)}>
+      <g {...step(16)}>
         <rect x={layout.change.x} y={layout.change.y} width={12} height={12} className="fill-accent" />
         <text x={layout.change.x + 20} y={layout.change.y + 11} className="fill-accent-ink font-mono text-[13px]">
           {t('change')}
         </text>
       </g>
 
-      <g data-record {...step(3)}>
+      <g data-record {...step(19)}>
         <text x={layout.record.x} y={layout.record.y} className="fill-muted font-mono text-[11px]">
           {t('recordLabel')}
         </text>
@@ -111,8 +113,8 @@ function GrowthDrawing({ layout }: { layout: Layout }) {
 
 /**
  * Community growth as a drawing: two bars in proportion to the follower counts
- * at the start and end of the term. Played in steps, the second bar arrives,
- * then the change, then the record month.
+ * at the start and end of the term. The first bar rises, then the taller
+ * second one, then the change between them and the record month.
  */
 export function GrowthFigure({ number }: { number: string }) {
   const t = useTranslations('leadership.figure')

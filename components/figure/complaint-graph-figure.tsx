@@ -62,20 +62,24 @@ function labelPosition(index: number, node: Point, centre: Point) {
   return { x: node.x + (right ? 14 : -14), y: node.y + 4, anchor: right ? ('start' as const) : ('end' as const) }
 }
 
+/** Beats between the start of one link and the next. */
+const LINK_BEATS = 0.6
+
 function ComplaintGraphDrawing({ layout }: { layout: Layout }) {
   const t = useTranslations('work.figures.nyc')
   const nodes = nodesOf(layout)
   /** Every pair once, in the order the links are drawn. */
   const links = nodes.flatMap((from, a) => nodes.slice(a + 1).map((to, offset) => ({ a, b: a + 1 + offset, from, to })))
   const [strongFrom, strongTo] = [nodes[STRONGEST[0]], nodes[STRONGEST[1]]]
-  const lastStep = nodes.length
+  // The ordinary links are drawn one after another; the strongest is drawn last, slower, and then named.
+  const strongestAt = (links.length - 1) * LINK_BEATS + 4
   const { legend } = layout
 
   return (
     <Drawing layout={layout.id} width={layout.width} height={layout.height} label={t('alt')}>
       {links
         .filter(({ a, b }) => !isStrongest(a, b))
-        .map(({ a, b, from, to }) => (
+        .map(({ a, b, from, to }, index) => (
           <line
             key={`${a}-${b}`}
             data-link="pair"
@@ -86,7 +90,7 @@ function ComplaintGraphDrawing({ layout }: { layout: Layout }) {
             y2={to.y}
             className="stroke-subtle"
             strokeWidth={1}
-            {...step(a + 1)}
+            {...step(index * LINK_BEATS, 'line', 460)}
           />
         ))}
       <line
@@ -98,14 +102,14 @@ function ComplaintGraphDrawing({ layout }: { layout: Layout }) {
         y2={strongTo.y}
         className="stroke-accent"
         strokeWidth={3}
-        {...step(lastStep)}
+        {...step(strongestAt, 'line', 820)}
       />
       <text
         x={(strongFrom.x + strongTo.x) / 2 - 10}
         y={(strongFrom.y + strongTo.y) / 2 - 8}
         textAnchor="end"
         className="figure-label fill-accent-ink font-mono text-[11px]"
-        {...step(lastStep)}
+        {...step(strongestAt + 9)}
       >
         {t('strongest')}
       </text>

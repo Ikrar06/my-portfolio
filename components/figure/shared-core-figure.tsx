@@ -72,7 +72,7 @@ function DeviceRows({ device, rowStep, pattern }: { device: Device; rowStep: num
   return Array.from({ length: ROWS }, (_, row) => {
     const top = device.y + device.bar + 14 + row * pitch
     return (
-      <g key={row} {...step(2 + row)}>
+      <g key={row} {...step(8 + row * 1.5, 'wipe')}>
         <rect x={device.x + 12} y={top} width={8} height={8} className="fill-accent" />
         <rect data-row x={device.x + 28} y={top} width={device.width - 40 - row * rowStep} height={8} fill={`url(#${pattern})`} />
       </g>
@@ -94,7 +94,7 @@ function SharedCoreDrawing({ layout }: { layout: Layout }) {
       </defs>
 
       {layout.devices.map((device) => (
-        <path key={device.id} data-connector={device.id} d={device.connector} fill="none" className="stroke-fg" strokeWidth={1} {...step(1)} />
+        <path key={device.id} data-connector={device.id} d={device.connector} fill="none" className="stroke-fg" strokeWidth={1} {...step(0, 'line', 720)} />
       ))}
 
       <rect x={core.x} y={core.y} width={core.size} height={core.size} className="fill-bg stroke-fg" strokeWidth={1} />

@@ -152,9 +152,13 @@ describe('GrowthFigure', () => {
     expect(before / after).toBeCloseTo(2800 / 4100, 2)
   })
 
-  it('plays in steps numbered from 1 with no gaps', () => {
+  it('draws itself in order: the first bar rises, then the taller one, then the change and the record', () => {
     const { container } = wrap(<GrowthFigure number="FIG. 04" />)
-    const steps = [...new Set([...container.querySelectorAll('[data-step]')].map((el) => Number(el.getAttribute('data-step'))))].sort()
-    expect(steps).toEqual([1, 2, 3])
+    const wide = drawing(container, 'wide')
+    const beat = (selector: string) => Number(wide.querySelector(selector)?.closest('[data-step]')?.getAttribute('data-step'))
+    expect(wide.querySelector('[data-bar="before"]')?.closest('[data-step]')).toHaveAttribute('data-draw', 'grow')
+    expect(wide.querySelector('[data-bar="after"]')?.closest('[data-step]')).toHaveAttribute('data-draw', 'grow')
+    expect(beat('[data-bar="before"]')).toBeLessThan(beat('[data-bar="after"]'))
+    expect(beat('[data-bar="after"]')).toBeLessThan(beat('[data-record]'))
   })
 })

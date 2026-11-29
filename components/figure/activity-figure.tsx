@@ -19,6 +19,8 @@ const MONTH_ROOM = 3
 const NAMED_WEEKDAYS = [1, 3, 5] as const
 const A_MONDAY = Date.UTC(2024, 0, 1)
 const DAY_MS = 86_400_000
+/** Beats between one week and the next as the year sweeps in. */
+const WEEK_BEATS = 0.14
 
 type Band = {
   /** Left edge of the first week and top of the Sunday row. */
@@ -90,6 +92,8 @@ function ActivityDrawing({ layout, activity }: { layout: Layout; activity: Activ
   const cell = (level: ActivityLevel) => `activity-${layout.id}-${level}`
   const month = (iso: string) => format.dateTime(asDate(iso), { month: 'short', timeZone: 'UTC' })
   const busiest = activity.busiest
+  /** The beat on which the sweep of weeks has ended. */
+  const after = weeks.length * WEEK_BEATS
 
   const drawDay = (day: ActivityDay, x: number, y: number) =>
     busiest && day.date === busiest.date ? (
@@ -113,7 +117,8 @@ function ActivityDrawing({ layout, activity }: { layout: Layout; activity: Activ
       </defs>
 
       {layout.bands.map((band) => {
-        const shown = weeks.slice(Math.round(band.share[0] * weeks.length), Math.round(band.share[1] * weeks.length))
+        const first = Math.round(band.share[0] * weeks.length)
+        const shown = weeks.slice(first, Math.round(band.share[1] * weeks.length))
         // A month is named over the first week that starts in it, when there is room before the next one.
         const starts = shown.flatMap((week, column) => (column > 0 && week[0].date.slice(0, 7) !== shown[column - 1][0].date.slice(0, 7) ? [column] : []))
         const named = starts.filter((column, index) => (starts[index + 1] ?? shown.length) - column >= MONTH_ROOM)
@@ -132,12 +137,17 @@ function ActivityDrawing({ layout, activity }: { layout: Layout; activity: Activ
                   </text>
                 ))
               : null}
-            {shown.map((week, column) => week.map((day) => drawDay(day, band.x + column * PITCH, band.y + day.weekday * PITCH)))}
+            {shown.map((week, column) => (
+              // The year arrives week by week, left to right, as one sweep across both bands.
+              <g key={week[0].date} {...step((first + column) * WEEK_BEATS, 'pop', 220)}>
+                {week.map((day) => drawDay(day, band.x + column * PITCH, band.y + day.weekday * PITCH))}
+              </g>
+            ))}
           </g>
         )
       })}
 
-      <g {...step(1)}>
+      <g {...step(after + 2)}>
         <text x={layout.legend.x} y={layout.legend.y + CELL} className="fill-muted font-mono text-[11px]">
           {t('less')}
         </text>
@@ -150,7 +160,7 @@ function ActivityDrawing({ layout, activity }: { layout: Layout; activity: Activ
       </g>
 
       {busiest ? (
-        <g data-busiest-note {...step(2)}>
+        <g data-busiest-note {...step(after + 5)}>
           <rect x={layout.busiest.x} y={layout.busiest.y} width={CELL} height={CELL} className="fill-accent" />
           <text x={layout.busiest.x + CELL + 8} y={layout.busiest.y + CELL} className="fill-accent-ink font-mono text-[11px]">
             {t('busiest', { count: busiest.count, date: format.dateTime(asDate(busiest.date), { day: 'numeric', month: 'short', timeZone: 'UTC' }) })}

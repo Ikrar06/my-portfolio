@@ -374,12 +374,13 @@
 /*
  * Drawn figures (components/figure/*-figure.tsx).
  *
- * A part marked data-step appears at that step: step n after n held beats,
- * with no fade, like a display refreshing. At rest a figure is complete, which
- * is also how it reads without JavaScript. components/figure/played-figure.tsx
- * hides the stepped parts of a figure that is still out of sight (armed) and
- * lets them arrive once as it scrolls into view (entered). Hovering the entry
- * around a figure (data-figure-scope), or focusing a link in it, replays them.
+ * A part marked data-step arrives on that beat, in the way its data-draw
+ * says (components/figure/figure-frame.tsx). At rest a figure is complete,
+ * which is also how it reads without JavaScript. components/figure/
+ * played-figure.tsx holds back the parts of a figure that is still out of
+ * sight (armed), lets it draw itself once as it scrolls into view (entered),
+ * and then marks it complete (played). Hovering the entry around a figure
+ * (data-figure-scope), or focusing a link in it, draws it again.
  */
 @layer components {
   /* A label drawn over lines keeps a margin of ground around its letters. */
@@ -390,30 +391,126 @@
     stroke-linejoin: round;
   }
 
+  /* Out of sight and waiting: every part that arrives is held back. */
   .drawn-figure[data-play='armed'] [data-step] {
     opacity: 0;
   }
 
-  .drawn-figure[data-play='entered'] [data-step] {
-    transition: opacity 0s linear calc(var(--step) * 110ms);
+  /*
+   * A figure draws itself: lines are drawn from end to end, bars rise from
+   * their foot, rows are laid down, marks grow from their centre, and the rest
+   * appears rising a little. Each part starts on its beat (--step) and eases
+   * out. This is the second eased motion on the site, after FIG. 00, by the
+   * owner's choice: parts that only blinked in read as unfinished.
+   */
+  .drawn-figure {
+    --figure-beat: 80ms;
   }
 
-  @media (hover: hover) {
-    .drawn-figure:hover [data-step],
-    [data-figure-scope]:hover .drawn-figure [data-step],
-    [data-figure-scope]:focus-within .drawn-figure [data-step] {
-      animation: step-replay 1ms linear calc(var(--step) * 110ms) both;
-    }
+  /* Only while it is entering or pointed at: at rest a part has no animation at all. */
+  .drawn-figure[data-play='entered'] [data-step],
+  .drawn-figure:hover [data-step],
+  [data-figure-scope]:hover .drawn-figure [data-step],
+  [data-figure-scope]:focus-within .drawn-figure [data-step] {
+    animation: var(--figure-way, figure-pop) var(--figure-duration, var(--figure-length, 260ms)) var(--figure-ease, cubic-bezier(0.22, 1, 0.36, 1))
+      calc(var(--step) * var(--figure-beat)) both;
   }
 
-  /* Held at nothing through its delay, then shown: one step of a replay. */
-  @keyframes step-replay {
+  /* Each way of arriving names its keyframes and its usual length; it sets nothing that runs by itself. */
+  .drawn-figure [data-draw='mark'] {
+    --figure-way: figure-mark;
+    --figure-length: 320ms;
+    --figure-ease: cubic-bezier(0.34, 1.4, 0.64, 1);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .drawn-figure [data-draw='line'] {
+    --figure-way: figure-line;
+    --figure-length: 520ms;
+  }
+
+  .drawn-figure [data-draw='grow'] {
+    --figure-way: figure-grow;
+    --figure-length: 640ms;
+  }
+
+  .drawn-figure [data-draw='wipe'] {
+    --figure-way: figure-wipe;
+    --figure-length: 420ms;
+  }
+
+  .drawn-figure [data-draw='fall'] {
+    --figure-way: figure-fall;
+    --figure-length: 200ms;
+    --figure-ease: linear;
+  }
+
+  @keyframes figure-pop {
     from {
       opacity: 0;
+      transform: translateY(4px);
     }
 
     to {
       opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes figure-mark {
+    from {
+      opacity: 0;
+      transform: scale(0);
+    }
+
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* The line is one unit long (pathLength), so one dash covers it and sliding the dash draws it. */
+  @keyframes figure-line {
+    from {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+
+    to {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* Clipped, not scaled, so a dot fill keeps its dots; the 2px of slack keeps an outline whole at the end. */
+  @keyframes figure-grow {
+    from {
+      clip-path: inset(100% -2px -2px -2px);
+    }
+
+    to {
+      clip-path: inset(-2px);
+    }
+  }
+
+  @keyframes figure-wipe {
+    from {
+      clip-path: inset(-2px 100% -2px -2px);
+    }
+
+    to {
+      clip-path: inset(-2px);
+    }
+  }
+
+  @keyframes figure-fall {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+
+    to {
+      clip-path: inset(0);
     }
   }
 }

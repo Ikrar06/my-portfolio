@@ -7,6 +7,7 @@ import { ComplaintGraphFigure, COMPLAINTS } from '@/components/figure/complaint-
 import { GrowthFigure } from '@/components/figure/growth-figure'
 import { PipelineFigure } from '@/components/figure/pipeline-figure'
 import { SharedCoreFigure } from '@/components/figure/shared-core-figure'
+import { ENTRANCE_MS } from '@/components/figure/played-figure'
 
 const wrap = (node: React.ReactNode) =>
   render(
@@ -35,11 +36,22 @@ describe.each([
     expect(container.querySelectorAll('img, picture, image')).toHaveLength(0)
   })
 
-  it('reveals its parts in numbered steps starting at 1 with no gaps', () => {
+  it('draws itself in a sequence: several beats, starting at once, each part arriving in a known way', () => {
     const { container } = wrap(element)
     const found = [...new Set(steps(container))].sort((a, b) => a - b)
     expect(found.length).toBeGreaterThanOrEqual(3)
-    expect(found).toEqual(found.map((_, i) => i + 1))
+    expect(found[0]).toBeLessThanOrEqual(1)
+    for (const part of container.querySelectorAll('[data-step]')) {
+      expect(['pop', 'mark', 'line', 'grow', 'wipe', 'fall']).toContain(part.getAttribute('data-draw'))
+      // A drawn line is measured as one unit long, which is what lets one dash draw it.
+      if (part.getAttribute('data-draw') === 'line') expect(part.getAttribute('pathLength') ?? part.getAttribute('pathlength')).toBe('1')
+    }
+  })
+
+  it('has finished drawing itself before it is marked complete', () => {
+    const { container } = wrap(element)
+    // The last beat, at 80ms a beat, plus the longest way of arriving.
+    expect(Math.max(...steps(container)) * 80 + 820).toBeLessThan(ENTRANCE_MS)
   })
 
   it('carries each step number as the CSS variable the animation reads', () => {
