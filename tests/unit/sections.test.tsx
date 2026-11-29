@@ -59,10 +59,21 @@ describe('Experience', () => {
 
   it('links each role to its case studies', () => {
     wrap(<Experience roles={roles} />)
-    const hrefs = within(screen.getByRole('region', { name: en.experience.title }))
+    const links = within(screen.getByRole('region', { name: en.experience.title })).getAllByRole('link')
+    const inside = links.filter((link) => !link.hasAttribute('target')).map((link) => link.getAttribute('href'))
+    expect(inside).toEqual(roles.flatMap((role) => role.links.map((link) => link.href)))
+  })
+
+  it('links an organisation to where it can be checked, in a new tab, and only where there is such a place', () => {
+    wrap(<Experience roles={roles} />)
+    const out = within(screen.getByRole('region', { name: en.experience.title }))
       .getAllByRole('link')
-      .map((link) => link.getAttribute('href'))
-    expect(hrefs).toEqual(roles.flatMap((role) => role.links.map((link) => link.href)))
+      .filter((link) => link.getAttribute('target') === '_blank')
+    expect(out.map((link) => [link.textContent, link.getAttribute('href')])).toEqual(
+      roles.filter((role) => role.organisationUrl).map((role) => [role.organisation, role.organisationUrl]),
+    )
+    expect(out.length).toBe(3)
+    for (const link of out) expect(link).toHaveAttribute('rel', 'noopener noreferrer')
   })
 
   it('writes the period in Indonesian on the Indonesian page', () => {

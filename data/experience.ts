@@ -11,6 +11,8 @@ export type Role = {
   id: string
   title: string
   organisation: string
+  /** The organisation's own site, where the role can be checked. */
+  organisationUrl?: string
   /** A short qualification of the organisation, shown beside it. */
   note?: string
   /** Year and month, as YYYY-MM. */
@@ -25,6 +27,7 @@ type RoleSource = {
   id: string
   title: Localized
   organisation: string
+  organisationUrl?: string
   note?: Localized
   start: string
   end: string | null
@@ -37,6 +40,7 @@ const ENGINEERING: readonly RoleSource[] = [
     id: 'pokja-ai',
     title: { en: 'AI Engineer (Part-time)', id: 'AI Engineer (Paruh Waktu)' },
     organisation: 'Pokja AI, LTDKA Universitas Hasanuddin',
+    organisationUrl: 'https://ltdka.unhas.ac.id',
     note: {
       en: 'Institute for Digital Transformation and Artificial Intelligence; DSITD until July 2026',
       id: 'Lembaga Transformasi Digital dan Kecerdasan Artifisial; DSITD sampai Juli 2026',
@@ -44,8 +48,8 @@ const ENGINEERING: readonly RoleSource[] = [
     start: '2026-02',
     end: null,
     summary: {
-      en: "I build the data and retrieval core of the university's academic assistant: OCR ingestion, embeddings and reranking, a vector database with semantic caching, six layers of safety and routing, and a vision-language model served with vLLM on one GPU.",
-      id: 'Saya membangun inti data dan retrieval asisten akademik kampus: ingesti OCR, embedding dan reranking, vector database dengan semantic caching, enam lapis keamanan dan routing, serta model vision-language yang disajikan dengan vLLM di satu GPU.',
+      en: "I build the university's academic assistant end to end, from the interface and backend to the AI pipeline: OCR ingestion, embeddings and reranking, a vector database with semantic caching, six layers of safety and routing, and a vision-language model served with vLLM on one GPU.",
+      id: 'Saya membangun asisten akademik kampus dari ujung ke ujung, dari antarmuka dan backend sampai pipeline AI: ingesti OCR, embedding dan reranking, vector database dengan semantic caching, enam lapis keamanan dan routing, serta model vision-language yang disajikan dengan vLLM di satu GPU.',
     },
     links: [{ label: { en: 'Academic assistant', id: 'Asisten akademik' }, href: '/project/pokja-ai-rag-assistant' }],
   },
@@ -53,6 +57,8 @@ const ENGINEERING: readonly RoleSource[] = [
     id: 'icon-plus',
     title: { en: 'Full Stack Developer Intern', id: 'Full Stack Developer Intern' },
     organisation: 'PLN Icon Plus (ICONNET), SBU Sulawesi & IBT',
+    // The company has many units; this is the account of the one he worked in.
+    organisationUrl: 'https://www.instagram.com/iconnet.sulawesi/',
     start: '2026-02',
     end: '2026-04',
     summary: {
@@ -68,6 +74,7 @@ const ENGINEERING: readonly RoleSource[] = [
     id: 'cirebon-kuring',
     title: { en: 'Full Stack Developer, freelance', id: 'Full Stack Developer, freelance' },
     organisation: 'Cirebon Kuring Cafe',
+    organisationUrl: 'https://www.instagram.com/cirebonkuring_caferesto/',
     start: '2025-06',
     end: '2026-01',
     summary: {
@@ -111,6 +118,7 @@ function localise(role: RoleSource, locale: Locale): Role {
     id: role.id,
     title: role.title[locale],
     organisation: role.organisation,
+    ...(role.organisationUrl ? { organisationUrl: role.organisationUrl } : {}),
     note: role.note?.[locale],
     start: role.start,
     end: role.end,

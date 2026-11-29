@@ -82,6 +82,9 @@ describe('SelectedWork', () => {
     expect(institute).toHaveAttribute('href', 'https://ltdka.unhas.ac.id')
     expect(institute).toHaveAttribute('target', '_blank')
     expect(institute).toHaveAttribute('rel', 'noopener noreferrer')
+    // It reads as a link: in the link colour, underlined, with the arrow that leads out.
+    expect(institute.className).toContain('text-accent-ink')
+    expect(institute.querySelector('svg')).not.toBeNull()
     const way = within(articles[0] as HTMLElement).getByRole('link', { name: new RegExp(en.work.readCaseStudy) })
     expect(way).toHaveAttribute('data-variant', 'primary')
     expect(way).toHaveAttribute('href', lead.href)

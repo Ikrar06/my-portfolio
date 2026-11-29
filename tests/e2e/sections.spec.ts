@@ -83,14 +83,22 @@ test.describe('landing sections', () => {
     const first = page.locator('#experience ol > li').first()
     await expect(first).toContainText('Pokja AI, LTDKA Universitas Hasanuddin')
     await expect(first).toContainText('Feb 2026 – Present')
-    await expect(first.getByRole('link')).toHaveAttribute('href', '/project/pokja-ai-rag-assistant')
+    await expect(first.getByRole('link', { name: 'Academic assistant' })).toHaveAttribute('href', '/project/pokja-ai-rag-assistant')
+    // The institute is a link out to its own site, and looks like one.
+    const institute = first.getByRole('link', { name: 'Pokja AI, LTDKA Universitas Hasanuddin' })
+    await expect(institute).toHaveAttribute('href', 'https://ltdka.unhas.ac.id')
+    await expect(institute).toHaveAttribute('target', '_blank')
+    expect(await institute.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe('underline')
   })
 
   test('experience links lead to case studies that exist', async ({ page, request }) => {
     await page.goto('/id')
-    const hrefs = await page.locator('#experience a').evaluateAll((links) => links.map((link) => link.getAttribute('href')))
+    // Links that stay on the site lead to case studies; the three that leave it name each organisation.
+    const hrefs = await page.locator('#experience a:not([target])').evaluateAll((links) => links.map((link) => link.getAttribute('href')))
     expect(hrefs).toHaveLength(4)
     for (const href of hrefs) expect((await request.get(href ?? '')).status(), href ?? '').toBe(200)
+    const out = await page.locator('#experience a[target="_blank"]').evaluateAll((links) => links.map((link) => link.getAttribute('href')))
+    expect(out).toEqual(['https://ltdka.unhas.ac.id', 'https://www.instagram.com/iconnet.sulawesi/', 'https://www.instagram.com/cirebonkuring_caferesto/'])
   })
 
   test('the design archive link leads to the archive in the page language', async ({ page }) => {

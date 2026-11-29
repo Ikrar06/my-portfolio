@@ -52,14 +52,14 @@ const FEATURED_WORK: readonly Selection[] = [
     sheet: [
       { id: 'for', label: { en: 'For', id: 'Untuk' }, value: { en: 'Universitas Hasanuddin, its students and staff', id: 'Universitas Hasanuddin, mahasiswa dan stafnya' } },
       { id: 'unit', label: { en: 'Built at', id: 'Dibangun di' }, value: { en: 'Pokja AI, LTDKA', id: 'Pokja AI, LTDKA' }, href: 'https://ltdka.unhas.ac.id' },
-      { id: 'part', label: { en: 'My part', id: 'Bagian saya' }, value: { en: 'The data and retrieval core', id: 'Inti data dan retrieval' } },
+      { id: 'part', label: { en: 'My part', id: 'Bagian saya' }, value: { en: 'End to end: interface, backend and the AI pipeline', id: 'Dari ujung ke ujung: antarmuka, backend, dan pipeline AI' } },
       { id: 'serving', label: { en: 'Serving', id: 'Penyajian' }, value: { en: 'Qwen3-VL-8B with vLLM on one NVIDIA L40S', id: 'Qwen3-VL-8B dengan vLLM di satu NVIDIA L40S' } },
       { id: 'target', label: { en: 'Load target', id: 'Target beban' }, value: { en: '500 concurrent users', id: '500 pengguna serentak' } },
       { id: 'status', label: { en: 'Status', id: 'Status' }, value: { en: 'In development', id: 'Dalam pengembangan' } },
     ],
     blurb: {
-      en: "The retrieval core of Hasanuddin University's academic assistant: document ingestion with three tiers of OCR, dense retrieval with reranking, and a vision-language model served on a single GPU.",
-      id: 'Inti retrieval asisten akademik Universitas Hasanuddin: ingesti dokumen dengan tiga tingkat OCR, dense retrieval dengan reranking, dan model vision-language yang disajikan di satu GPU.',
+      en: "Hasanuddin University's academic assistant, which I build end to end, from the interface and backend to the AI pipeline: document ingestion with three tiers of OCR, dense retrieval with reranking, and a vision-language model served on a single GPU.",
+      id: 'Asisten akademik Universitas Hasanuddin, yang saya bangun dari ujung ke ujung, dari antarmuka dan backend sampai pipeline AI: ingesti dokumen dengan tiga tingkat OCR, dense retrieval dengan reranking, dan model vision-language yang disajikan di satu GPU.',
     },
     fact: {
       en: 'A six-layer safety and routing pipeline sits in front of every answer.',

@@ -3,6 +3,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import type { Role } from '@/data/experience'
 import { Link } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
+import { OutLink } from '@/components/sheet/out-link'
 
 /** One role as a ruled row: its period, its title and organisation, what was done. */
 export function RoleRow({ role }: { role: Role }) {
@@ -16,7 +17,7 @@ export function RoleRow({ role }: { role: Role }) {
       </p>
       <div className="lg:col-span-4">
         <h3 className="text-heading text-balance">{role.title}</h3>
-        <p className="mt-1 text-small text-muted">{role.organisation}</p>
+        <p className="mt-1 text-small text-muted">{role.organisationUrl ? <OutLink href={role.organisationUrl}>{role.organisation}</OutLink> : role.organisation}</p>
         {role.note ? <p className="mt-1 font-mono text-data text-subtle">{role.note}</p> : null}
       </div>
       <div className="lg:col-span-5">

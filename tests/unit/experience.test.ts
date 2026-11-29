@@ -44,6 +44,11 @@ describe('getExperience', () => {
     for (const locale of ['en', 'id'] as const) {
       const role = getExperience(locale).engineering[0]
       expect(role.organisation).toBe('Pokja AI, LTDKA Universitas Hasanuddin')
+      // The institute can be checked on the university's own domain.
+      expect(role.organisationUrl).toBe('https://ltdka.unhas.ac.id')
+      // ICONNET has many units; his was Sulawesi, so the link is that unit's own account (owner, 2026-11-29).
+      expect(getExperience(locale).engineering[1].organisationUrl).toBe('https://www.instagram.com/iconnet.sulawesi/')
+      expect(getExperience(locale).engineering[2].organisationUrl).toBe('https://www.instagram.com/cirebonkuring_caferesto/')
       // Paid, open-ended work beside his studies: part-time, not an internship and not yet appointed staff (owner, 2026-11-29).
       expect(role.title).toBe(locale === 'en' ? 'AI Engineer (Part-time)' : 'AI Engineer (Paruh Waktu)')
       expect(role.note).toMatch(/DSITD/)

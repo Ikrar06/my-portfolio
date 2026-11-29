@@ -57,6 +57,10 @@ describe('selected work', () => {
       expect(lead.sheet!.find((cell) => cell.id === 'target')!.value).toMatch(/500/)
       // The institute can be checked: its cell leads to its own site on the university's domain.
       expect(lead.sheet!.find((cell) => cell.id === 'unit')!.href).toBe('https://ltdka.unhas.ac.id')
+      // Since the move to LTDKA the whole assistant is his to build (owner, 2026-11-29): interface, backend and the AI pipeline.
+      // It says the breadth of the work without claiming he works alone.
+      expect(lead.sheet!.find((cell) => cell.id === 'part')!.value).toMatch(locale === 'en' ? /end to end.*interface.*backend.*AI/i : /ujung ke ujung.*antarmuka.*backend.*AI/i)
+      expect(text).not.toMatch(/retrieval core|inti retrieval|solo|alone|sendirian|seorang diri/i)
       expect(lead.sheet!.find((cell) => cell.id === 'target')!.label).toMatch(locale === 'en' ? /target/i : /target/i)
       expect(text).not.toMatch(/uniai|team 2|tim 2|three-team/i)
       // Only the lead has a sheet.

@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl'
 import { Arrow } from '@/components/landing/work-entry'
 import { actionClass } from '@/components/sheet/action'
 import { Frame } from '@/components/sheet/frame'
+import { OutLink } from '@/components/sheet/out-link'
 import type { WorkEntry as Work } from '@/data/work'
 import { Link } from '@/i18n/navigation'
 
@@ -52,13 +53,7 @@ export function WorkLead({ work, figure }: WorkLeadProps) {
                 <div key={cell.id} data-fact={cell.id} data-reveal className="study-fact border-l border-t border-line px-4 py-4 md:px-5">
                   <dt className="font-mono text-label uppercase text-subtle">{cell.label}</dt>
                   <dd className="mt-1.5 text-small leading-snug text-fg text-pretty">
-                    {cell.href ? (
-                      <a href={cell.href} target="_blank" rel="noopener noreferrer" className="underline decoration-line underline-offset-[0.3em] hover:decoration-fg">
-                        {cell.value}
-                      </a>
-                    ) : (
-                      cell.value
-                    )}
+                    {cell.href ? <OutLink href={cell.href}>{cell.value}</OutLink> : cell.value}
                   </dd>
                 </div>
               ))}
