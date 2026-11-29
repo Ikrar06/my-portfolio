@@ -36,8 +36,8 @@
     "viewWork": "View work",
     "viewCv": "View CV (PDF)",
     "factsLabel": "At a glance",
-    "figureLabel": "An AI system taken apart into its six layers",
-    "figureCaption": "An AI system, layer by layer",
+    "figureLabel": "An AI system taken apart into six layers, from the data at the bottom to the product on top",
+    "figureCaption": "An AI system, from data to product",
     "figureHint": "Hover or scroll to take it apart",
     "layersLabel": "Layers, top to bottom",
     "layers": {

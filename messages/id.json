@@ -36,8 +36,8 @@
     "viewWork": "Lihat karya",
     "viewCv": "Lihat CV (PDF)",
     "factsLabel": "Sekilas",
-    "figureLabel": "Sebuah sistem AI, dibongkar menjadi enam lapisannya",
-    "figureCaption": "Sebuah sistem AI, lapis demi lapis",
+    "figureLabel": "Sebuah sistem AI, dibongkar menjadi enam lapisan, dari data di dasar sampai produk di puncak",
+    "figureCaption": "Sebuah sistem AI, dari data sampai produk",
     "figureHint": "Arahkan kursor atau gulir untuk membongkarnya",
     "layersLabel": "Lapisan, dari atas ke bawah",
     "layers": {
