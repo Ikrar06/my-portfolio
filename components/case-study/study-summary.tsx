@@ -76,20 +76,26 @@ export function StudyLinks({ meta, className = '' }: { meta: ProjectMeta; classN
   )
 }
 
-/** What the study was built with. */
+/**
+ * What the study was built with: the label beside a row of ruled tags, one per
+ * tool, so a long stack wraps as an even block instead of a ragged line of
+ * words.
+ */
 export function StudyStack({ meta }: { meta: ProjectMeta }) {
   const t = useTranslations('study')
   const pageLocale = useLocale()
   if (meta.tools.length === 0) return null
 
   return (
-    <div data-reveal className="border-y border-line py-5">
+    <div data-reveal className="grid gap-x-10 gap-y-3 border-y border-line py-6 lg:grid-cols-[11rem_minmax(0,1fr)] lg:items-baseline">
       <p lang={pageLocale} id="study-stack" className="font-mono text-label uppercase text-subtle">
         {t('stack')}
       </p>
-      <ul aria-labelledby="study-stack" className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-data text-fg">
+      <ul aria-labelledby="study-stack" className="flex flex-wrap gap-2">
         {meta.tools.map((tool, index) => (
-          <li key={`${tool}-${index}`}>{tool}</li>
+          <li key={`${tool}-${index}`} className="border border-line px-2.5 py-1 font-mono text-data text-fg">
+            {tool}
+          </li>
         ))}
       </ul>
     </div>
