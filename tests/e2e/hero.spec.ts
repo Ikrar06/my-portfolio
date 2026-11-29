@@ -84,10 +84,12 @@ test.describe('hero', () => {
 
   test('the CV link points at a file that exists', async ({ page, request }) => {
     await page.goto('/')
-    const href = await page.locator('main').getByRole('link', { name: en.hero.downloadCv }).getAttribute('href')
+    const href = await page.locator('main').getByRole('link', { name: en.hero.viewCv }).getAttribute('href')
     const response = await request.get(href ?? '')
     expect(response.status()).toBe(200)
     expect(response.headers()['content-type']).toContain('pdf')
+    // Served to be read in the browser, not forced into the downloads folder.
+    expect(response.headers()['content-disposition'] ?? '').not.toContain('attachment')
   })
 
   test('the primary action takes the visitor to the work', async ({ page }) => {

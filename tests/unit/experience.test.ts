@@ -45,6 +45,8 @@ describe('getExperience', () => {
       const role = getExperience(locale).engineering[0]
       expect(role.organisation).toBe('Pokja AI, LTDKA Universitas Hasanuddin')
       expect(role.note).toMatch(/DSITD/)
+      // The acronym is spelled out once, beside it, in the page's language.
+      expect(role.note).toContain(locale === 'en' ? 'Institute for Digital Transformation and Artificial Intelligence' : 'Lembaga Transformasi Digital dan Kecerdasan Artifisial')
       expect(JSON.stringify(getExperience(locale))).not.toMatch(/uniai|team 2|tim 2|three-team/i)
     }
   })

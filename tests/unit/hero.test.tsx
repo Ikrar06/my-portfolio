@@ -36,15 +36,17 @@ describe('Hero', () => {
   it('offers the work and the CV', () => {
     renderHero()
     expect(screen.getByRole('link', { name: en.hero.viewWork })).toHaveAttribute('href', '#work')
-    const cv = screen.getByRole('link', { name: en.hero.downloadCv })
+    const cv = screen.getByRole('link', { name: en.hero.viewCv })
     expect(cv).toHaveAttribute('href', CV_PATH)
-    expect(cv).toHaveAttribute('download')
+    expect(cv).toHaveAttribute('target', '_blank')
+    expect(cv).toHaveAttribute('rel', 'noopener noreferrer')
+    expect(cv).not.toHaveAttribute('download')
   })
 
   it('makes viewing the work the primary action', () => {
     renderHero()
     expect(screen.getByRole('link', { name: en.hero.viewWork })).toHaveAttribute('data-variant', 'primary')
-    expect(screen.getByRole('link', { name: en.hero.downloadCv })).toHaveAttribute('data-variant', 'secondary')
+    expect(screen.getByRole('link', { name: en.hero.viewCv })).toHaveAttribute('data-variant', 'secondary')
   })
 
   it('lays the five facts out as a description list', () => {

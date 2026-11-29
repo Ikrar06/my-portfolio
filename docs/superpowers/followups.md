@@ -205,3 +205,9 @@ DESIGN.md records the build as it is. These are left for the phase 5 quality pas
 - Fixed from the deferred lists: a table in running text stays a table and its wrapper scrolls; a link field without its scheme is completed and anything that is not a web address or a site path stops the build.
 - Tried and undone: moving `sharp` to `dependencies`. `npm install` rewrote the lockfile without the other platforms' optional binaries (rolldown, fsevents), which would break tests on Linux. Still deferred; Vercel's default install is unaffected.
 - For the owner: one study links to a bare IP address over http (`http://44.216.9.251`).
+
+## GitHub activity, CV link, LTDKA (2026-11-29)
+
+- Owner asked for a custom GitHub activity display through the API. Ruling: FIG. 05 in About, a year as a calendar of Bayer-dot cells with the busiest day as the one blue mark, three figures beside it as ruled rows. Asked on the server with `GITHUB_TOKEN` (classic token, `read:user`), cached for a day. With no token, or when GitHub fails, the figure is left out and the reason is logged without the token — cost if wrong: a failed daily refresh hides the figure until the next one. `GITHUB_TOKEN` must also be set in Vercel.
+- Owner: the CV should open in a new tab, not download. The two actions are now "View CV (PDF)" / "Lihat CV (PDF)" with `target="_blank"`; `Action` lost its `download` prop.
+- Owner asked for LTDKA to be spelled out. Confirmed from the university's own site (ltdka.unhas.ac.id): Lembaga Transformasi Digital dan Kecerdasan Artifisial. The English rendering "Institute for Digital Transformation and Artificial Intelligence" is a translation made here, not an official English name. It sits in the role's note and in the case study's client field; tight places (the hero's title block, titles, the work list) keep the acronym.

@@ -34,7 +34,7 @@
     "statementRest": "Dari data dan training sampai deployment.",
     "sentence": "Saya mengerjakan model bahasa, retrieval, computer vision, dan data science, serta membangun produk full-stack di sekitar model saya. Mahasiswa tingkat akhir Teknik Informatika, Universitas Hasanuddin.",
     "viewWork": "Lihat karya",
-    "downloadCv": "Unduh CV (PDF)",
+    "viewCv": "Lihat CV (PDF)",
     "factsLabel": "Sekilas",
     "figureLabel": "Sebuah sistem AI, dibongkar menjadi enam lapisannya",
     "figureCaption": "Sebuah sistem AI, lapis demi lapis",
@@ -110,7 +110,20 @@
   },
   "about": {
     "title": "Tentang",
-    "skillsLabel": "Yang saya gunakan"
+    "skillsLabel": "Yang saya gunakan",
+    "activity": {
+      "caption": "Setahun bekerja di GitHub",
+      "alt": "Kalender setahun terakhir di GitHub: {total} kontribusi pada {activeDays} hari, di {repositories} repositori",
+      "factsLabel": "Setahun terakhir di GitHub, dalam angka",
+      "contributions": "Kontribusi",
+      "activeDays": "Hari aktif",
+      "repositories": "Repositori",
+      "less": "Sedikit",
+      "more": "Banyak",
+      "busiest": "Hari tersibuk: {count} ({date})",
+      "note": "12 bulan terakhir, diperbarui tiap hari dari GitHub.",
+      "profile": "Lihat profil GitHub saya"
+    }
   },
   "leadership": {
     "title": "Kepemimpinan dan desain",
@@ -224,6 +237,6 @@
     "elsewhere": "Di tempat lain",
     "write": "Tulis ke saya",
     "writeNote": "Terbuka untuk kerja penuh waktu, magang, freelance, dan riset.",
-    "cv": "Unduh CV (PDF)"
+    "cv": "Lihat CV (PDF)"
   }
 }

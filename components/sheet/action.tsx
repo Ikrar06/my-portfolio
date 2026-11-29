@@ -2,9 +2,7 @@ type ActionProps = {
   href: string
   variant: 'primary' | 'secondary'
   children: React.ReactNode
-  /** Offer the destination as a file to save. */
-  download?: boolean
-  /** The destination is another site: open it in a new tab. */
+  /** The destination is another site, or a document to read beside the page: open it in a new tab. */
   external?: boolean
 }
 
@@ -20,13 +18,12 @@ const VARIANT: Record<ActionProps['variant'], string> = {
 export const actionClass = (variant: ActionProps['variant']) => `${BASE} ${VARIANT[variant]}`
 
 /** A link that reads as a control: the page's primary and secondary actions. */
-export function Action({ href, variant, children, download = false, external = false }: ActionProps) {
+export function Action({ href, variant, children, external = false }: ActionProps) {
   return (
     <a
       href={href}
       data-variant={variant}
       className={actionClass(variant)}
-      download={download || undefined}
       target={external ? '_blank' : undefined}
       rel={external ? 'noopener noreferrer' : undefined}
     >

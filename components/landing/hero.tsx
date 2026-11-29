@@ -31,8 +31,8 @@ export function Hero() {
               <Action href="#work" variant="primary">
                 {t('viewWork')}
               </Action>
-              <Action href={CV_PATH} variant="secondary" download>
-                {t('downloadCv')}
+              <Action href={CV_PATH} variant="secondary" external>
+                {t('viewCv')}
               </Action>
             </div>
           </div>

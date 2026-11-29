@@ -10,6 +10,7 @@ import { getAbout } from '@/data/about'
 import { getExperience } from '@/data/experience'
 import { getSelectedWork } from '@/data/work'
 import type { Locale } from '@/i18n/routing'
+import { getActivity } from '@/lib/github/activity'
 import { pageMetadata } from '@/lib/seo'
 
 export async function generateMetadata({ params }: PageProps<'/[locale]'>): Promise<Metadata> {
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: PageProps<'/[locale]'>): Prom
 export default async function HomePage({ params }: PageProps<'/[locale]'>) {
   const locale = (await params).locale as Locale
   setRequestLocale(locale)
-  const work = await getSelectedWork(locale)
+  const [work, activity] = await Promise.all([getSelectedWork(locale), getActivity()])
   const experience = getExperience(locale)
 
   return (
@@ -31,7 +32,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
       <Hero />
       <SelectedWork featured={work.featured} listed={work.listed} />
       <Experience roles={experience.engineering} />
-      <About {...getAbout(locale)} />
+      <About {...getAbout(locale)} activity={activity} />
       <Leadership roles={experience.leadership} />
       <Contact />
     </div>

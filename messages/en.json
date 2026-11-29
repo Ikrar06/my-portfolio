@@ -34,7 +34,7 @@
     "statementRest": "From data and training to deployment.",
     "sentence": "I work across language models, retrieval, computer vision and data science, and build the full-stack products around my models. Final-year Informatics student at Hasanuddin University.",
     "viewWork": "View work",
-    "downloadCv": "Download CV (PDF)",
+    "viewCv": "View CV (PDF)",
     "factsLabel": "At a glance",
     "figureLabel": "An AI system taken apart into its six layers",
     "figureCaption": "An AI system, layer by layer",
@@ -110,7 +110,20 @@
   },
   "about": {
     "title": "About",
-    "skillsLabel": "What I work with"
+    "skillsLabel": "What I work with",
+    "activity": {
+      "caption": "A year of work on GitHub",
+      "alt": "A calendar of the past year on GitHub: {total} contributions on {activeDays} days, across {repositories} repositories",
+      "factsLabel": "The past year on GitHub, in numbers",
+      "contributions": "Contributions",
+      "activeDays": "Active days",
+      "repositories": "Repositories",
+      "less": "Less",
+      "more": "More",
+      "busiest": "Busiest day: {count} ({date})",
+      "note": "The past 12 months, updated daily from GitHub.",
+      "profile": "See my GitHub profile"
+    }
   },
   "leadership": {
     "title": "Leadership and design",
@@ -224,6 +237,6 @@
     "elsewhere": "Elsewhere",
     "write": "Write to me",
     "writeNote": "Open to full-time roles, internships, freelance and research.",
-    "cv": "Download CV (PDF)"
+    "cv": "View CV (PDF)"
   }
 }

@@ -60,7 +60,9 @@ describe('Footer', () => {
     expect(footer).toHaveTextContent(CONTACT.email)
     const cv = within(footer).getByRole('link', { name: t.cv })
     expect(cv).toHaveAttribute('href', CV_PATH)
-    expect(cv).toHaveAttribute('download')
+    // It opens beside the page for reading; saving it is the reader's choice.
+    expect(cv).toHaveAttribute('target', '_blank')
+    expect(cv).not.toHaveAttribute('download')
   })
 
   it('closes with his first name, very large, as decoration: out of the accessibility tree', () => {

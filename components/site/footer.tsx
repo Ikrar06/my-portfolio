@@ -64,7 +64,7 @@ export function Footer() {
               <Action href={`mailto:${CONTACT.email}`} variant="primary">
                 {t('write')}
               </Action>
-              <Action href={CV_PATH} variant="secondary" download>
+              <Action href={CV_PATH} variant="secondary" external>
                 {t('cv')}
               </Action>
             </p>

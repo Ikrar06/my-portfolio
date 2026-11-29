@@ -36,7 +36,10 @@ const ENGINEERING: readonly RoleSource[] = [
     id: 'pokja-ai',
     title: { en: 'AI Engineer Intern', id: 'AI Engineer Intern' },
     organisation: 'Pokja AI, LTDKA Universitas Hasanuddin',
-    note: { en: 'DSITD until July 2026', id: 'DSITD sampai Juli 2026' },
+    note: {
+      en: 'Institute for Digital Transformation and Artificial Intelligence; DSITD until July 2026',
+      id: 'Lembaga Transformasi Digital dan Kecerdasan Artifisial; DSITD sampai Juli 2026',
+    },
     start: '2026-02',
     end: null,
     summary: {

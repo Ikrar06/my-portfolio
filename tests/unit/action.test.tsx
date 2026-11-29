@@ -20,12 +20,7 @@ describe('Action', () => {
     expect(screen.getByRole('link', { name: 'B' })).toHaveAttribute('data-variant', 'secondary')
   })
 
-  it('offers a file as a download', () => {
-    render(<Action href="/cv/file.pdf" variant="secondary" download>Download CV</Action>)
-    expect(screen.getByRole('link', { name: 'Download CV' })).toHaveAttribute('download')
-  })
-
-  it('opens an external site in a new tab without handing over the opener', () => {
+  it('opens an external site or a document in a new tab without handing over the opener', () => {
     render(<Action href="https://github.com/Ikrar06" variant="secondary" external>GitHub</Action>)
     const link = screen.getByRole('link', { name: 'GitHub' })
     expect(link).toHaveAttribute('target', '_blank')
