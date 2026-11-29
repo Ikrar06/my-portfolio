@@ -114,6 +114,21 @@ test.describe('case studies', () => {
     await context.close()
   })
 
+  test('on a small phone a wide table stays a table and scrolls inside its own block', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 })
+    await page.goto('/project/ecommerce-trust-simulation')
+    const tables = await page.locator('.prose table').evaluateAll((all) =>
+      all.map((table) => ({
+        display: getComputedStyle(table).display,
+        held: table.parentElement!.scrollWidth >= table.getBoundingClientRect().width - 1 && table.parentElement!.clientWidth <= 360,
+        scrolls: getComputedStyle(table.parentElement!).overflowX,
+      })),
+    )
+    expect(tables.length).toBeGreaterThan(0)
+    for (const table of tables) expect(table).toEqual({ display: 'table', held: true, scrolls: 'auto' })
+    expect(await noSidewaysScroll(page)).toBe(true)
+  })
+
   test('a transparent piece in the archive sits on its own ground, the same in both themes', async ({ browser }) => {
     const grounds: string[] = []
     for (const colorScheme of ['light', 'dark'] as const) {
@@ -239,8 +254,8 @@ test.describe('case studies', () => {
     const next = gallery.getByRole('button', { name: en.study.strip.next })
     await strip.scrollIntoViewIfNeeded()
     await expect(next).toBeVisible()
-    await expect(previous).toBeDisabled()
-    await expect(next).toBeEnabled()
+    await expect(previous).toHaveAttribute('aria-disabled', 'true')
+    await expect(next).toHaveAttribute('aria-disabled', 'false')
     expect(await strip.evaluate((el) => getComputedStyle(el).scrollbarWidth)).toBe('none')
 
     const thumb = gallery.locator('[data-strip-thumb]')
@@ -248,14 +263,14 @@ test.describe('case studies', () => {
     const start = await left()
     await next.click()
     await expect.poll(() => strip.evaluate((el) => el.scrollLeft), { timeout: 3000 }).toBeGreaterThan(200)
-    await expect(previous).toBeEnabled()
+    await expect(previous).toHaveAttribute('aria-disabled', 'false')
     await expect.poll(left).toBeGreaterThan(start + 10)
 
     // At the far end there is nothing more to show, and the button says so.
     await strip.evaluate((el) => el.scrollTo({ left: el.scrollWidth }))
-    await expect(next).toBeDisabled()
+    await expect(next).toHaveAttribute('aria-disabled', 'true')
     await previous.click()
-    await expect(next).toBeEnabled()
+    await expect(next).toHaveAttribute('aria-disabled', 'false')
   })
 
   test('the buttons of a gallery are large enough to press on a phone', async ({ page }) => {

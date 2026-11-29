@@ -39,7 +39,6 @@ function GallerySection({ gallery, section }: { gallery: Gallery; section: Study
           {gallery.images.map((image, index) => (
             <li key={image.src} className="gallery-item">
               <Image
-                data-resolve
                 src={image.src}
                 // A caption on the page already says what the image is; without one the image is named by its place in the set.
                 alt={image.caption ? '' : t('imageAlt', { gallery: name, n: index + 1, total })}

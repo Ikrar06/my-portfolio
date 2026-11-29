@@ -16,7 +16,7 @@ type GalleryStripProps = {
 type Reading = { position: number; share: number }
 
 const BUTTON =
-  'inline-flex size-11 shrink-0 items-center justify-center border border-fg text-fg hover:bg-fg hover:text-bg disabled:border-line disabled:text-subtle disabled:hover:bg-transparent disabled:hover:text-subtle'
+  'inline-flex size-11 shrink-0 items-center justify-center border border-fg text-fg hover:bg-fg hover:text-bg aria-disabled:cursor-default aria-disabled:border-line aria-disabled:text-subtle aria-disabled:hover:bg-transparent aria-disabled:hover:text-subtle'
 
 const read = (row: HTMLElement): Reading => {
   const hidden = row.scrollWidth - row.clientWidth
@@ -57,6 +57,9 @@ export function GalleryStrip({ label, previousLabel, nextLabel, children }: Gall
   }
 
   const overflows = reading.share < 0.999
+  // At an end a button is marked as unavailable but stays in the tab order, so the keyboard focus is not dropped under the person who just pressed it.
+  const atStart = reading.position <= 0.005
+  const atEnd = reading.position >= 0.995
 
   return (
     <div className="mt-6">
@@ -65,7 +68,7 @@ export function GalleryStrip({ label, previousLabel, nextLabel, children }: Gall
       </div>
       {hydrated && overflows ? (
         <div className="mt-2 flex items-center gap-4">
-          <button type="button" aria-label={previousLabel} disabled={reading.position <= 0.005} onClick={() => move(-1)} className={BUTTON}>
+          <button type="button" aria-label={previousLabel} aria-disabled={atStart} onClick={() => (atStart ? undefined : move(-1))} className={BUTTON}>
             <BackArrow />
           </button>
           <div aria-hidden="true" className="relative h-px flex-1 bg-line">
@@ -75,7 +78,7 @@ export function GalleryStrip({ label, previousLabel, nextLabel, children }: Gall
               style={{ width: `${reading.share * 100}%`, left: `${reading.position * (1 - reading.share) * 100}%` }}
             />
           </div>
-          <button type="button" aria-label={nextLabel} disabled={reading.position >= 0.995} onClick={() => move(1)} className={BUTTON}>
+          <button type="button" aria-label={nextLabel} aria-disabled={atEnd} onClick={() => (atEnd ? undefined : move(1))} className={BUTTON}>
             <Arrow />
           </button>
         </div>

@@ -307,11 +307,13 @@
       --open-hover: 0;
       --open-scroll: 0;
       --open: max(var(--open-hover), var(--open-scroll));
-      transition: --open-hover 620ms cubic-bezier(0.22, 1, 0.36, 1);
+      /* It closes faster than it opens: leaving should not make anyone wait. */
+      transition: --open-hover 360ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .exploded:hover,
     .exploded:focus {
+      transition-duration: 620ms;
       --open-hover: 1;
     }
 
@@ -473,11 +475,19 @@
   font-style: normal;
 }
 
-/* A wide table or a long line of code scrolls inside the text column instead of widening the page. */
-.prose :where(pre, table) {
-  display: block;
+/*
+ * A long line of code, or a wide table, scrolls inside the text column instead
+ * of widening the page. The table's own block does the scrolling, so the table
+ * stays a table to a screen reader.
+ */
+.prose :where(pre),
+.prose :where(div:has(> table)) {
   max-width: 100%;
   overflow-x: auto;
+}
+
+.prose :where(pre) {
+  display: block;
 }
 
 .prose {
@@ -754,13 +764,22 @@ html[data-theme-wipe]::view-transition-new(root) {
 }
 
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
+  /* On a screen only: paper has no scroll position, so in print the page is whole. */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    /*
+     * Every arrival runs over a fixed distance measured from the bottom edge
+     * of the window (`cover <length>` is how far the block's top has climbed),
+     * not over the block's own height. So a one-line block and a tall one move
+     * the same way, the motion happens where it can be seen, and a tall block
+     * has settled before anyone reads it. The footer is taller than the longest
+     * distance here, so the last block of a page still finishes.
+     */
     [data-resolve] {
       mask-repeat: repeat;
       mask-size: 0.5rem 0.5rem;
       animation: dither-in step-end both;
       animation-timeline: view();
-      animation-range: entry 0% entry 100%;
+      animation-range: entry 0% cover 16rem;
     }
 
     main section > h2 {
@@ -781,10 +800,9 @@ html[data-theme-wipe]::view-transition-new(root) {
 
     /*
      * Text and components arrive as they are scrolled to: a block appears in
-     * one step, never half transparent, then steps up into place over five
-     * held positions; a section title is printed row by row. Every range ends
-     * when the block is fully on screen, so the last block of a page, which
-     * cannot be scrolled any further, still finishes.
+     * one step, never half transparent, once its top is 2.5rem inside the
+     * window, then steps up into place over five held positions; a section
+     * title is printed row by row once it is wholly on screen.
      */
     [data-reveal],
     .prose > :where(h1, h2) {
@@ -792,14 +810,23 @@ html[data-theme-wipe]::view-transition-new(root) {
         row-in step-end both,
         rise steps(5, end) both;
       animation-timeline: view(), view();
-      animation-range-start: entry 0%, entry 0%;
-      animation-range-end: entry 20%, entry 100%;
+      animation-range-start: entry 0%, cover 2.5rem;
+      animation-range-end: cover 2.5rem, cover 11rem;
     }
 
     [data-reveal='print'] {
       animation: print-rows steps(8, end) both;
       animation-timeline: view();
-      animation-range: entry 0% entry 100%;
+      animation-range: cover 3rem cover 12rem;
+    }
+
+    /*
+     * A block that holds the keyboard focus is simply there: nobody tabs into
+     * something still on its way in. Keyboard focus only: settling a block on
+     * a mouse press would move a link out from under the pointer mid-click.
+     */
+    [data-reveal]:has(:focus-visible) {
+      animation: none;
     }
 
     /* The wordmark gathers out of a sparse screen as the page reaches its end. */

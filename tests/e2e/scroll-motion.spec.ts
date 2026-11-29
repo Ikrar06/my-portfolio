@@ -88,6 +88,73 @@ test.describe('scroll-driven motion', () => {
     expect(await title.evaluate((el) => getComputedStyle(el).clipPath)).toMatch(/^inset\(0(px|%)?( 0(px|%)?){0,3}\)$|^none$/)
   })
 
+  test('the arrival happens where it can be seen: a block is still on its way up, and a title still printing, when it is wholly on screen', async ({ page }) => {
+    const height = page.viewportSize()!.height
+    // The top of the element sits `above` px over the bottom edge of the window.
+    const place = (selector: string, above: number) =>
+      page.locator(selector).first().evaluate((el, [h, a]) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - h + a), [height, above])
+    const title = '#about h2 [data-reveal="print"]'
+    const box = await page.locator(title).first().evaluate((el) => el.getBoundingClientRect().height)
+    await place(title, box + 40)
+    await page.waitForTimeout(120)
+    const clip = await page.locator(title).first().evaluate((el) => getComputedStyle(el).clipPath)
+    const hidden = Number(/inset\(0(?:px)? 0(?:px)? ([\d.]+)%/.exec(clip)?.[1] ?? 0)
+    expect(hidden, clip).toBeGreaterThan(0)
+    expect(hidden, clip).toBeLessThan(100)
+
+    const block = '#experience ol > li'
+    await place(block, 96)
+    await page.waitForTimeout(120)
+    const state = await page.locator(block).first().evaluate((el) => ({ opacity: getComputedStyle(el).opacity, y: new DOMMatrixReadOnly(getComputedStyle(el).transform).m42 }))
+    expect(state.opacity).toBe('1')
+    expect(state.y).toBeGreaterThan(0)
+    expect(state.y).toBeLessThan(24)
+  })
+
+  for (const path of ['/', '/project', '/design', '/project/sulo', '/id/project/nyc311']) {
+    test(`at the very end of ${path} nothing is left hidden, half drawn or out of place`, async ({ page }) => {
+      await page.goto(path)
+      await page.evaluate(async () => {
+        for (let y = 0; y < document.documentElement.scrollHeight; y += 300) {
+          window.scrollTo(0, y)
+          await new Promise((done) => requestAnimationFrame(done))
+        }
+        window.scrollTo(0, document.documentElement.scrollHeight)
+      })
+      await page.waitForTimeout(200)
+      const unfinished = await page.locator('main [data-reveal], main .work-row, main [data-resolve], main .prose > h2').evaluateAll((els) =>
+        els
+          .filter((el) => {
+            const style = getComputedStyle(el)
+            const clip = style.clipPath
+            const clipped = clip !== 'none' && !/^inset\(0(px|%)?( 0(px|%)?){0,3}\)$/.test(clip)
+            return style.opacity !== '1' || new DOMMatrixReadOnly(style.transform).m42 !== 0 || style.maskImage !== 'none' || clipped
+          })
+          .map((el) => el.outerHTML.slice(0, 90)),
+      )
+      expect(unfinished).toEqual([])
+    })
+  }
+
+  test('a control reached by keyboard is never inside a block that has not appeared yet', async ({ page }) => {
+    const input = page.locator('#contact form input[name="name"]')
+    // Bring the field just inside the bottom edge, where its block would still be waiting, then focus it without scrolling.
+    await input.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().bottom + window.scrollY - window.innerHeight + 4))
+    await page.waitForTimeout(120)
+    await input.evaluate((el: HTMLInputElement) => el.focus({ preventScroll: true, focusVisible: true } as FocusOptions))
+    const hidden = await input.evaluate((el) => {
+      for (let node: Element | null = el; node; node = node.parentElement) if (getComputedStyle(node).opacity !== '1') return true
+      return false
+    })
+    expect(hidden).toBe(false)
+  })
+
+  test('on paper the page is whole: scrolling drives nothing in print', async ({ page }) => {
+    await page.emulateMedia({ media: 'print' })
+    expect(new Set(await page.locator('main [data-reveal], main .work-row').evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity)))).toEqual(new Set(['1']))
+    expect(await maskOf(page, '#work [data-resolve]')).toBe('none')
+  })
+
   test('the contact form can still be reached and filled after it has stepped in', async ({ page }) => {
     await page.goto('/#contact')
     const name = page.locator('#contact form input[name="name"]')

@@ -195,3 +195,13 @@ DESIGN.md records the build as it is. These are left for the phase 5 quality pas
 - Ruling: each screenshot has a one-line caption from the `captions` frontmatter; a captioned image has an empty `alt`.
 - Not installed: Cirebon Kuring `owner-dashboard.png` (shows a bug: cards read zero), duplicate covers, `self-driving/training.mp4`. The archive's `_repos/dashboard-iconnet-src.tgz` is company source and is never copied into the repo.
 - For the owner: the agent-hub manifest says the pipeline engine is a stub in the repo, while the case study says a mocked end-to-end run passes; the Smartfarm demo shows "no data for 70 days"; the cafe attendance screen shows the cafe's coordinates.
+
+## Phase 5, second batch (2026-11-29): motion review and deferred minors
+
+- A fresh reviewer read all motion (source only; it could not run a browser, so its findings were checked here with tests). Fixed: scroll reveals ran over the block's own height at the window's bottom edge, so they were hardly seen and tall blocks kept hopping while being read; every arrival now runs over a fixed distance inside the window (`cover <length>`). Scroll-driven motion is screen-only, so print is whole. A block holding keyboard focus is settled at once. FIG. 00 closes in 360 ms and opens in 620 ms. Gallery end buttons are `aria-disabled` and keep focus. Gallery images no longer carry an inert `data-resolve`.
+- Ruling: FIG. 00 opening with scroll stays linear, not stepped — it follows the reader's own scroll, and stepping it beside the smooth hover the owner asked for would read as a stutter. DESIGN.md names it as part of the same exception — cost if wrong: one `steps()` to put back.
+- Ruling: the gallery's arrow buttons scroll smoothly (native scrolling, as a swipe does); reduced motion gets a jump.
+- Final: minor (deferred): the rule under a section heading rests half drawn in the lower third of the window; beat lengths differ between moments (40, 45, 70, 110, 240 ms); `.exploded:focus` rather than `:focus-visible`; the gallery bar appears after hydration; the five text parts of a work entry rise separately.
+- Fixed from the deferred lists: a table in running text stays a table and its wrapper scrolls; a link field without its scheme is completed and anything that is not a web address or a site path stops the build.
+- Tried and undone: moving `sharp` to `dependencies`. `npm install` rewrote the lockfile without the other platforms' optional binaries (rolldown, fsevents), which would break tests on Linux. Still deferred; Vercel's default install is unaffected.
+- For the owner: one study links to a bare IP address over http (`http://44.216.9.251`).

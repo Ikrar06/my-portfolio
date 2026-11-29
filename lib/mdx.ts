@@ -243,16 +243,26 @@ function mediaFields(fm: Partial<ProjectFrontmatter>) {
   }
 }
 
-function linkFields(fm: Partial<ProjectFrontmatter>) {
-  return {
-    liveUrl: ensureString(fm.liveUrl),
-    githubUrl: ensureString(fm.githubUrl),
-    reportUrl: ensureString(fm.reportUrl),
-    behanceUrl: ensureString(fm.behanceUrl),
-    dribbbleUrl: ensureString(fm.dribbbleUrl),
-    instagramUrl: ensureString(fm.instagramUrl),
-    linkedinUrl: ensureString(fm.linkedinUrl),
-  }
+const LINK_FIELDS = ['liveUrl', 'githubUrl', 'reportUrl', 'behanceUrl', 'dribbbleUrl', 'instagramUrl', 'linkedinUrl'] as const
+
+const WEB_ADDRESS = /^https?:\/\/\S+$/i
+const SITE_PATH = /^\/[^/\s]\S*$/
+const BARE_HOST = /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i
+
+/**
+ * A link is a web address or a path on this site. One written without its
+ * scheme is completed, because the browser would read it as a page of this
+ * site; anything else stops the build instead of shipping a dead or unsafe link.
+ */
+function ensureLink(value: string | undefined, field: string, file: string): string {
+  const link = ensureString(value).trim()
+  if (!link || WEB_ADDRESS.test(link) || SITE_PATH.test(link)) return link
+  if (BARE_HOST.test(link)) return `https://${link}`
+  throw new Error(`${file}: ${field} is not a web address: "${link}"`)
+}
+
+function linkFields(fm: Partial<ProjectFrontmatter>, file: string) {
+  return Object.fromEntries(LINK_FIELDS.map((field) => [field, ensureLink(fm[field], field, file)])) as Record<(typeof LINK_FIELDS)[number], string>
 }
 
 function toProjectMeta(fm: Partial<ProjectFrontmatter>, ctx: MetaContext): ProjectMeta {
@@ -283,7 +293,7 @@ function toProjectMeta(fm: Partial<ProjectFrontmatter>, ctx: MetaContext): Proje
     isFallback: ctx.isFallback,
     ...organizationFields(fm),
     ...mediaFields(fm),
-    ...linkFields(fm),
+    ...linkFields(fm, ctx.file),
   }
 }
 
