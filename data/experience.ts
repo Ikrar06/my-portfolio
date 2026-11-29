@@ -35,7 +35,7 @@ type RoleSource = {
 const ENGINEERING: readonly RoleSource[] = [
   {
     id: 'pokja-ai',
-    title: { en: 'AI Engineer Intern', id: 'AI Engineer Intern' },
+    title: { en: 'AI Engineer (Part-time)', id: 'AI Engineer (Paruh Waktu)' },
     organisation: 'Pokja AI, LTDKA Universitas Hasanuddin',
     note: {
       en: 'Institute for Digital Transformation and Artificial Intelligence; DSITD until July 2026',

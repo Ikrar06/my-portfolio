@@ -17,7 +17,7 @@ solutions: "Merancang tujuh model Prisma ternormalisasi dengan snapshot harga, m
 impact: "Lebih dari 30 endpoint yang aman dengan query berindeks di bawah 50 ms, pembatasan laju di rute sensitif, dan deployment publik yang stabil di AWS EC2."
 cover: "/images/restaurant-api/cover1.png"
 githubUrl: "https://github.com/Ikrar06/restaurant-api"
-liveUrl: "http://44.216.9.251/"
+liveUrl: ""
 metrics:
   - "7 model database ternormalisasi dengan 14 kolom berindeks untuk optimasi query"
   - "Lebih dari 30 endpoint REST dengan otorisasi berbasis peran (CUSTOMER, STAFF, ADMIN)"
@@ -25,7 +25,7 @@ metrics:
   - "Validasi skema Zod di semua masukan dengan lebih dari 20 aturan khusus"
   - "State machine alur pesanan 6 status (PENDING → COMPLETED/CANCELLED)"
   - "Pembatasan laju di endpoint penting: 5 sampai 10 permintaan per 15 menit"
-  - "Di-deploy di AWS EC2 t2.micro dengan Elastic IP (44.216.9.251)"
+  - "Di-deploy di AWS EC2 t2.micro dengan Elastic IP"
   - "Status meja diperbarui otomatis mengikuti siklus hidup pesanan"
 featured: true
 ---
@@ -188,7 +188,7 @@ Pembuatan pesanan memvalidasi ketersediaan item, batas jumlah (1 sampai 20), dan
 
 Zod memvalidasi setiap body permintaan (format email, kekuatan kata sandi, nilai enum, rentang angka, batas panjang, dan aturan khusus). Helmet memasang header keamanan, CORS memakai daftar putih origin, dan endpoint penting dibatasi lajunya (login dan ulasan 5 per 15 menit, pesanan 10 per 15 menit). bcrypt meng-hash kata sandi dengan perbandingan waktu-konstan.
 
-Di-deploy di AWS EC2 t2.micro (Ubuntu 22.04) dengan Elastic IP statis (44.216.9.251), pengelolaan proses dengan PM2, dan Nginx sebagai reverse proxy. Query berindeks tetap di bawah 50 ms bahkan saat datanya besar; login sengaja lebih lambat karena hashing bcrypt.
+Di-deploy di AWS EC2 t2.micro (Ubuntu 22.04) dengan Elastic IP statis, pengelolaan proses dengan PM2, dan Nginx sebagai reverse proxy. Query berindeks tetap di bawah 50 ms bahkan saat datanya besar; login sengaja lebih lambat karena hashing bcrypt.
 
 ## Pelajaran Utama
 
@@ -199,4 +199,4 @@ Di-deploy di AWS EC2 t2.micro (Ubuntu 22.04) dengan Elastic IP statis (44.216.9.
 
 ---
 
-**Repositori**: [restaurant-api](https://github.com/Ikrar06/restaurant-api) · **API**: [44.216.9.251/api](http://44.216.9.251/api) · **Mata kuliah**: Pemrograman Web, Universitas Hasanuddin, 2025
+**Repositori**: [restaurant-api](https://github.com/Ikrar06/restaurant-api) · **Mata kuliah**: Pemrograman Web, Universitas Hasanuddin, 2025

@@ -17,7 +17,7 @@ solutions: "Designed seven normalized Prisma models with price snapshots, compos
 impact: "30+ secured endpoints with indexed queries under 50 ms, rate limiting on sensitive routes, and a stable public deployment on AWS EC2."
 cover: "/images/restaurant-api/cover1.png"
 githubUrl: "https://github.com/Ikrar06/restaurant-api"
-liveUrl: "http://44.216.9.251/"
+liveUrl: ""
 metrics:
   - "7 normalized database models with 14 indexed fields for query optimization"
   - "30+ REST endpoints with role-based authorization (CUSTOMER, STAFF, ADMIN)"
@@ -25,7 +25,7 @@ metrics:
   - "Zod schema validation on all input with 20+ custom validation rules"
   - "6-state order workflow state machine (PENDING → COMPLETED/CANCELLED)"
   - "Rate limiting on critical endpoints: 5-10 requests per 15 minutes"
-  - "Deployed on AWS EC2 t2.micro with Elastic IP (44.216.9.251)"
+  - "Deployed on AWS EC2 t2.micro with an Elastic IP"
   - "Automated table status updates based on order lifecycle events"
 featured: true
 ---
@@ -188,7 +188,7 @@ Order creation validates item availability, quantity bounds (1–20), and order 
 
 Zod validates every request body (email format, password strength, enum values, numeric ranges, length limits, and custom refinements). Helmet sets security headers, CORS uses an origin whitelist, and critical endpoints are rate-limited (login and reviews 5 per 15 min, orders 10 per 15 min). bcrypt hashes passwords with constant-time comparison.
 
-Deployed on an AWS EC2 t2.micro (Ubuntu 22.04) with a static Elastic IP (44.216.9.251), PM2 process management, and Nginx as a reverse proxy. Indexed queries stay under 50ms even at scale; login is intentionally slower due to bcrypt hashing.
+Deployed on an AWS EC2 t2.micro (Ubuntu 22.04) with a static Elastic IP, PM2 process management, and Nginx as a reverse proxy. Indexed queries stay under 50ms even at scale; login is intentionally slower due to bcrypt hashing.
 
 ## Key Takeaways
 
@@ -199,4 +199,4 @@ Deployed on an AWS EC2 t2.micro (Ubuntu 22.04) with a static Elastic IP (44.216.
 
 ---
 
-**Repository**: [restaurant-api](https://github.com/Ikrar06/restaurant-api) · **Live API**: [44.216.9.251/api](http://44.216.9.251/api) · **Course**: Web Programming, Hasanuddin University, 2025
+**Repository**: [restaurant-api](https://github.com/Ikrar06/restaurant-api) · **Course**: Web Programming, Hasanuddin University, 2025
