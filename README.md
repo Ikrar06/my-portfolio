@@ -1,131 +1,70 @@
-# My Portfolio Website
+# ikrar.dev
 
-Personal portfolio website showcasing design projects, creative shots, and experience as a graphic designer.
+The source of my portfolio, [ikrar.dev](https://ikrar.dev): one landing page, sixteen engineering case studies, a design archive, in English and Indonesian, light and dark.
 
-## Features
+I'm Ikrar Gempur Tirani, an AI engineer in my final year of Informatics Engineering at Universitas Hasanuddin, Makassar.
 
-- Modern design with clean UI/UX
-- Responsive layout for all devices
-- Interactive components with smooth animations
-- Project showcase and creative shots gallery
-- Functional contact form
-- Dynamic routing for individual project pages
-- MDX content with embedded components
-- Image optimization with WebP support
-- SEO optimized
+## What is worth a look in this repository
 
-## Tech Stack
+- **Every figure is drawn in code.** The diagrams on the landing page (the system figure in the hero, the pipeline, the shared core, the complaint graph, the growth chart, the year of GitHub activity) are SVG and HTML built from data, with tone carried by 4×4 Bayer dot patterns. Nothing in the work section is an image file. See [components/figure/](components/figure/).
+- **It reads whole without JavaScript, under reduced motion and in print.** Motion is layered on: a block arrives once when it comes into view and is then static, so scrolling itself drives nothing. See [lib/motion/arrive.ts](lib/motion/arrive.ts).
+- **Content is data.** Case studies are MDX files with typed frontmatter in [content/](content/), one per language. A missing image, a mistyped link or a study with no translation is handled at build time, not left to break a page. See [lib/content/](lib/content/) and [lib/mdx.ts](lib/mdx.ts).
+- **Live numbers come from the source.** The contribution calendar and the release downloads on the Sulo study are read from GitHub on the server and cached; without a token the page simply leaves them out. See [lib/github/](lib/github/).
+- **It is tested like a product.** Unit tests (Vitest) and end-to-end tests (Playwright, on a laptop and a phone profile) cover content rules, layout at several widths, keyboard use, and accessibility checks with axe in both themes.
+- **The design system is written down.** [DESIGN.md](DESIGN.md) records the rules the interface follows, and [PRODUCT.md](PRODUCT.md) who it is for.
 
-- **Framework:** Next.js 15 (App Router)
-- **Language:** TypeScript
-- **Styling:** Tailwind CSS
-- **UI Components:** Shadcn/UI
-- **Content:** MDX
-- **Icons:** Lucide React + Custom SVG
-- **Deployment:** Vercel
+## Stack
 
-## Getting Started
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · next-intl · next-themes · MDX (next-mdx-remote) · zod · Resend for the contact form · Vitest · Playwright · deployed on Vercel.
 
-### Prerequisites
-- Node.js 18.0 or later
-- npm or yarn
+## Run it
 
-### Installation
+Requires Node.js 24 or later.
 
-1. Clone the repository
 ```bash
 git clone https://github.com/Ikrar06/my-portfolio.git
 cd my-portfolio
+npm ci
+cp .env.example .env.local   # every value is optional for local work
+npm run dev                  # http://localhost:3000
 ```
 
-2. Install dependencies
-```bash
-npm install
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build` then `npm start` | Production build and server |
+| `npm run typecheck` | Route types and TypeScript |
+| `npm run lint` | ESLint |
+| `npm test` | Unit tests with coverage |
+| `npm run test:e2e` | Builds the site and runs the end-to-end tests |
+
+The end-to-end tests need the Playwright browsers once: `npx playwright install chromium`.
+
+## Environment
+
+All are optional. What is missing is left out of the page rather than breaking it.
+
+| Variable | Used for | Without it |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Canonical links, the sitemap, social cards | Falls back to the production address |
+| `RESEND_API_KEY`, `CONTACT_TO` | Sending the contact form | The form reports that it cannot send |
+| `RESEND_FROM` | The sender of that mail | A default sender is used |
+| `GITHUB_TOKEN` | The contribution calendar and release downloads (a classic token with `read:user` is enough) | Those two blocks are not shown |
+
+## Layout of the repository
+
+```
+app/          routes: the landing page, /project, /design, the contact API
+components/   figure/ (drawn figures), landing/, case-study/, sheet/ (shared parts), site/ (header, footer)
+content/      en/ and id/: projects, design studies, single pieces, as MDX
+data/         the landing page's own text: profile, experience, selected work
+lib/          content loading, GitHub, contact, motion, SEO
+messages/     interface text in both languages
+styles/       design tokens and global styles
+tests/        unit/ and e2e/
+cv/           the CV's LaTeX source
 ```
 
-3. Run the development server
-```bash
-npm run dev
-```
+## Adding a case study
 
-4. Open [http://localhost:3000](http://localhost:3000) to view it in the browser
-
-### Build for Production
-```bash
-npm run build
-npm start
-```
-
-## Project Structure
-
-```
-my-portfolio/
-├── app/                           # Next.js app directory
-│   ├── (marketing)/               # Marketing pages group
-│   │   ├── about/                 # About page
-│   │   ├── contact/               # Contact page
-│   │   └── page.tsx              # Home page
-│   ├── api/                      # API routes
-│   │   └── contact/              # Contact form API
-│   ├── design/                   # Design projects pages
-│   │   └── [slug]/              # Dynamic design project pages
-│   ├── project/                  # Coding projects pages
-│   │   └── [slug]/              # Dynamic coding project pages
-│   ├── shots/                   # Creative shots gallery
-│   ├── maintenance/             # Maintenance page
-│   ├── layout.tsx              # Root layout
-│   ├── robots.ts               # Robots.txt configuration
-│   └── sitemap.ts              # Sitemap configuration
-├── components/                  # Reusable components
-│   ├── animated/               # Animation components
-│   │   └── reactbits/         # Custom animated components
-│   ├── cards/                 # Card components
-│   ├── design/                # Design-related components
-│   ├── filters/               # Filter components
-│   ├── galleries/             # Gallery components
-│   ├── layout/                # Layout components
-│   ├── motion/                # Motion/transition components
-│   ├── project/               # Project-related components
-│   ├── skills/                # Skills-related components
-│   └── ui/                    # Shadcn UI components
-├── content/                    # MDX content files
-│   ├── design-projects/       # Design project descriptions
-│   ├── coding-projects/       # Coding project descriptions
-│   └── shots/                 # Creative shots descriptions
-├── data/                      # Static data files
-│   └── skills.json           # Skills data
-├── lib/                       # Utility functions
-│   ├── mdx.ts                # MDX processing
-│   ├── projects.ts           # Project data handling
-│   ├── projects-helpers.ts   # Project helper functions
-│   ├── shots.ts              # Shots data handling
-│   └── utils.ts              # General utilities
-├── public/                    # Static assets
-│   ├── cv/                   # CV/Resume files
-│   ├── icons/                # SVG icons
-│   └── images/               # Project and shot images
-├── styles/                    # Global styles
-│   └── globals.css           # Main stylesheet
-├── middleware.ts             # Next.js middleware
-└── tailwind.config.ts        # Tailwind CSS configuration
-```
-
-## Key Components
-
-- **Hero Section** - Animated introduction with custom text animations
-- **Project Cards** - Interactive design project showcases with filtering
-- **Shot Gallery** - Masonry layout for creative design pieces
-- **Contact Form** - Functional contact form with API integration
-- **Animated Components** - Custom animations (ShinyText, SplitText, LightRays)
-- **Project Filters** - Category-based project filtering system
-- **CV Download** - Direct resume download functionality
-
-## Contact
-
-- **Email:** ikrargempurtrn@gmail.com
-- **LinkedIn:** [linkedin.com/in/ikrar-gempur-tirani-867537283](https://www.linkedin.com/in/ikrar-gempur-tirani-867537283/)
-- **GitHub:** [github.com/Ikrar06](https://github.com/Ikrar06)
-
-## License
-
-Copyright © 2025 Ikrar Gempur Tirani. All Rights Reserved.
+Create `content/en/projects/<name>.mdx` with the frontmatter the others use (title, slug, year, role, tools, summary, challenges, solutions, impact), then the same file under `content/id/projects/` for the Indonesian text. Images go in `public/images/` and are named in the frontmatter (`cover`, `final`, `captions`); one that is missing is skipped. The study appears in the index by itself; the landing page's selection is a short list in [data/work.ts](data/work.ts).
