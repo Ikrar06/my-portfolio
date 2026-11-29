@@ -11,6 +11,9 @@ type DesignArchiveProps = {
   archive: DesignArchiveData
 }
 
+/** Covers in the first row of the grid on a wide screen. */
+const FIRST_ROW = 3
+
 /** The design archive: the case studies as covers, then the single pieces. */
 export function DesignArchive({ title, lead, archive }: DesignArchiveProps) {
   const t = useTranslations('index')
@@ -24,7 +27,7 @@ export function DesignArchive({ title, lead, archive }: DesignArchiveProps) {
         {t('studies')}
       </h2>
       <ul aria-labelledby="archive-studies" className="mt-6 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-        {archive.studies.map((study) => (
+        {archive.studies.map((study, index) => (
           <li key={study.slug}>
             <Link href={`/design/${study.slug}`} lang={study.locale} className="group block">
               {study.cover ? (
@@ -34,6 +37,9 @@ export function DesignArchive({ title, lead, archive }: DesignArchiveProps) {
                   alt=""
                   width={study.cover.width}
                   height={study.cover.height}
+                  // The first row is what the page opens on; the rest load as they come near.
+                  preload={index < FIRST_ROW}
+                  loading={index < FIRST_ROW ? undefined : 'lazy'}
                   sizes="(min-width: 64rem) 25rem, (min-width: 40rem) 50vw, 100vw"
                   className={`aspect-[4/3] w-full border border-line object-cover ${groundClass(study.cover)}`}
                 />

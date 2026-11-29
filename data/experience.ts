@@ -3,7 +3,8 @@
  * and the facts the owner confirmed on 2026-11-28 (design doc, section 6).
  */
 
-type Locale = 'en' | 'id'
+import type { Locale } from '@/i18n/routing'
+
 type Localized = Record<Locale, string>
 
 export type Role = {

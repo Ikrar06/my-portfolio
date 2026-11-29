@@ -1,5 +1,7 @@
 /** Facts about the person the site is about. One place, so nothing is written twice. */
 
+import type { Locale } from '@/i18n/routing'
+
 export const NAME = 'Ikrar Gempur Tirani'
 
 export const CONTACT = {
@@ -18,7 +20,6 @@ export const PROFILES = [
 
 export const CV_PATH = '/cv/Ikrar-Gempur-Tirani-CV.pdf'
 
-type Locale = 'en' | 'id'
 
 export type FactId = 'role' | 'currently' | 'education' | 'basedIn' | 'openTo'
 export type Fact = { id: FactId; label: string; value: string }

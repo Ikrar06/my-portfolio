@@ -1,6 +1,7 @@
 /** Who he is, in his own words, and what he works with (grouped as in the CV). */
 
-type Locale = 'en' | 'id'
+import type { Locale } from '@/i18n/routing'
+
 type Localized = Record<Locale, string>
 
 export type SkillGroup = { id: string; label: string; items: readonly string[] }

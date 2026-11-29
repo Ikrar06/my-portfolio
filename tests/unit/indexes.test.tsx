@@ -74,6 +74,15 @@ describe('DesignArchive', () => {
     expect(within(shots).getByText(archive.shots[0].title)).toBeInTheDocument()
   })
 
+  it('loads the first row of covers at once, since they are what the page opens on, and the rest when they come near', async () => {
+    const archive = await loadDesignArchive('en')
+    const { container } = wrap(<DesignArchive title={en.pages.designIndex} lead={en.index.designLead} archive={archive} />)
+    const covers = [...container.querySelectorAll('ul[aria-labelledby="archive-studies"] img')]
+    expect(covers.length).toBeGreaterThan(3)
+    expect(covers.slice(0, 3).map((cover) => cover.getAttribute('loading'))).not.toContain('lazy')
+    expect(covers.slice(3).every((cover) => cover.getAttribute('loading') === 'lazy')).toBe(true)
+  })
+
   it('marks each title and caption on the Indonesian archive with the language it is written in', async () => {
     const archive = await loadDesignArchive('id')
     render(

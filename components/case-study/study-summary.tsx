@@ -20,7 +20,11 @@ type StudySummaryProps = {
   stacked?: boolean
 }
 
-/** The problem, the approach and the result, each only if the study states it. */
+/**
+ * The problem, the approach and the result, each only if the study states it.
+ * The last one draws no rule under itself: the stack that follows brings its
+ * own, and two would sit on each other as one thick line.
+ */
 export function StudyPoints({ meta, stacked = false }: StudySummaryProps) {
   const t = useTranslations('study.summary')
   const pageLocale = useLocale()
@@ -37,7 +41,7 @@ export function StudyPoints({ meta, stacked = false }: StudySummaryProps) {
     <section aria-label={t('label')}>
       <dl className={`grid gap-x-10 border-t border-line ${stacked ? '' : 'lg:grid-cols-3'}`}>
         {points.map(([id, text]) => (
-          <div key={id} data-reveal className={`border-b border-line py-6 ${stacked ? '' : 'lg:border-b-0'}`}>
+          <div key={id} data-reveal className={`border-b border-line py-6 last:border-b-0 ${stacked ? '' : 'lg:border-b-0'}`}>
             <dt lang={pageLocale} className="font-mono text-label uppercase text-subtle">
               {t(id)}
             </dt>

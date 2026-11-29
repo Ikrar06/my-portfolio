@@ -5,8 +5,8 @@
  * study itself is still untranslated.
  */
 import { getCodingProjects } from '@/lib/projects'
+import type { Locale } from '@/i18n/routing'
 
-type Locale = 'en' | 'id'
 type Localized = Record<Locale, string>
 
 type Selection = {

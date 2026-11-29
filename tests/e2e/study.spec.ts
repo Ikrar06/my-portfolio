@@ -114,6 +114,24 @@ test.describe('case studies', () => {
     await context.close()
   })
 
+  for (const [path, width] of [['/project/nyc-311-data-mining', 1440], ['/project/nyc-311-data-mining', 390], ['/project/chatbot-pustu', 390]] as const) {
+    test(`${path} at ${width}px: the summary and the stack under it share one rule, not two stacked into a thick one`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto(path)
+      const rules = await page.evaluate(() => {
+        const last = [...document.querySelectorAll('section dl > div')].at(-1)!
+        const stack = document.getElementById('study-stack')!.closest('[data-reveal]')!
+        return {
+          gap: Math.round(stack.getBoundingClientRect().top - last.getBoundingClientRect().bottom),
+          under: parseFloat(getComputedStyle(last).borderBottomWidth),
+          over: parseFloat(getComputedStyle(stack).borderTopWidth),
+        }
+      })
+      // Where the two blocks touch, only one of them draws the line.
+      if (rules.gap < 4) expect(rules.under + rules.over).toBe(1)
+    })
+  }
+
   test('on a small phone a wide table stays a table and scrolls inside its own block', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 })
     await page.goto('/project/ecommerce-trust-simulation')
