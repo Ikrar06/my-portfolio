@@ -166,8 +166,12 @@ test.describe('case studies', () => {
     const summary = await page.getByRole('region', { name: en.study.summary.label }).boundingBox()
     expect((figure?.x ?? 0) + (figure?.width ?? 0)).toBeLessThanOrEqual(summary?.x ?? 0)
     const title = await page.getByRole('heading', { level: 1 }).boundingBox()
-    const lead = await page.locator('header h1 + p').boundingBox()
+    const lead = await page.locator('header > p').boundingBox()
     expect((title?.x ?? 0) + (title?.width ?? 0)).toBeLessThanOrEqual(lead?.x ?? 0)
+    // The ways out of the study stand right under its title, inside the first screen.
+    const ways = await page.getByRole('list', { name: en.study.links.label }).boundingBox()
+    expect(ways!.y).toBeGreaterThan(title!.y + title!.height - 1)
+    expect(ways!.y + ways!.height).toBeLessThan(450)
   })
 
   for (const study of ['/project/chatbot-pustu', '/project/pokja-ai-rag-assistant', '/design/gdgoc']) {

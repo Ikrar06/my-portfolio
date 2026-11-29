@@ -108,6 +108,10 @@ describe('CaseStudy', () => {
     // They are the way out of the study, so they read as actions: seeing it live is the main one.
     expect(within(links).getByRole('link', { name: t.links.live })).toHaveAttribute('data-variant', 'primary')
     expect(repo).toHaveAttribute('data-variant', 'secondary')
+    // They stand at the head of the study, under its title, where a visitor looks first: not down beside the tool list.
+    const head = screen.getByRole('heading', { level: 1 }).closest('header')!
+    expect(head.contains(links)).toBe(true)
+    expect(document.getElementById('study-stack')!.closest('[data-reveal]')!.querySelector('a')).toBeNull()
   })
 
   it('shows how often the apps were downloaded when GitHub has counted, and nothing when it has not', async () => {

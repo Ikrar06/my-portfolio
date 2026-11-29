@@ -52,39 +52,46 @@ export function StudyPoints({ meta, stacked = false }: StudySummaryProps) {
   )
 }
 
-/** What the study was built with and where to see it. A study with no public code simply has no link. */
-export function StudyStack({ meta }: { meta: ProjectMeta }) {
+/**
+ * The ways out of a study (the live thing, its code, a report), as actions:
+ * seeing it live is the main one. They stand at the head of the study. A
+ * study with no public link has none.
+ */
+export function StudyLinks({ meta, className = '' }: { meta: ProjectMeta; className?: string }) {
   const t = useTranslations('study')
   const pageLocale = useLocale()
   const links = LINKS.map(([id, field]) => ({ id, href: meta[field] })).filter((link) => link.href.trim() !== '')
-  if (meta.tools.length === 0 && links.length === 0) return null
+  if (links.length === 0) return null
 
   return (
-    <div data-reveal className="grid gap-x-10 gap-y-4 border-y border-line py-5 lg:grid-cols-3">
-      {meta.tools.length > 0 ? (
-        <div className="lg:col-span-2">
-          <p lang={pageLocale} id="study-stack" className="font-mono text-label uppercase text-subtle">
-            {t('stack')}
-          </p>
-          <ul aria-labelledby="study-stack" className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-data text-fg">
-            {meta.tools.map((tool, index) => (
-              <li key={`${tool}-${index}`}>{tool}</li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-      {links.length > 0 ? (
-        // The ways out of the study read as actions, not as text: seeing the thing live is the main one.
-        <ul aria-label={t('links.label')} lang={pageLocale} className="flex flex-wrap content-start gap-3 lg:justify-end">
-          {links.map((link) => (
-            <li key={link.id}>
-              <Action href={link.href} variant={link.id === 'live' ? 'primary' : 'secondary'} external={isExternal(link.href)}>
-                {t(`links.${link.id}`)}
-              </Action>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+    <ul aria-label={t('links.label')} lang={pageLocale} className={`flex flex-wrap gap-3 ${className}`}>
+      {links.map((link) => (
+        <li key={link.id}>
+          <Action href={link.href} variant={link.id === 'live' ? 'primary' : 'secondary'} external={isExternal(link.href)}>
+            {t(`links.${link.id}`)}
+          </Action>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** What the study was built with. */
+export function StudyStack({ meta }: { meta: ProjectMeta }) {
+  const t = useTranslations('study')
+  const pageLocale = useLocale()
+  if (meta.tools.length === 0) return null
+
+  return (
+    <div data-reveal className="border-y border-line py-5">
+      <p lang={pageLocale} id="study-stack" className="font-mono text-label uppercase text-subtle">
+        {t('stack')}
+      </p>
+      <ul aria-labelledby="study-stack" className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-data text-fg">
+        {meta.tools.map((tool, index) => (
+          <li key={`${tool}-${index}`}>{tool}</li>
+        ))}
+      </ul>
     </div>
   )
 }

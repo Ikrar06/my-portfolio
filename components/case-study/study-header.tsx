@@ -1,6 +1,7 @@
 import { useLocale, useTranslations } from 'next-intl'
 import { Frame } from '@/components/sheet/frame'
 import type { ProjectMeta } from '@/lib/projects'
+import { StudyLinks } from '@/components/case-study/study-summary'
 
 const FACTS = ['year', 'kind', 'role', 'duration', 'team', 'client'] as const
 type FactId = (typeof FACTS)[number]
@@ -28,7 +29,10 @@ export function StudyHeader({ meta }: { meta: ProjectMeta }) {
   return (
     <Frame>
       <header className="grid gap-x-10 gap-y-5 px-4 pb-8 pt-7 md:px-5 md:pb-10 lg:grid-cols-12 lg:items-end">
-        <h1 className="text-title text-balance lg:col-span-7">{meta.title}</h1>
+        <div className="lg:col-span-7">
+          <h1 className="text-title text-balance">{meta.title}</h1>
+          <StudyLinks meta={meta} className="mt-6" />
+        </div>
         {meta.summary ? <p className="max-w-[54ch] text-lead text-muted text-pretty lg:col-span-5">{meta.summary}</p> : null}
       </header>
       {/* Cells wrap and stretch, so a short last row still spans the block; each draws its top and left rule and the block clips the outer ones. */}
