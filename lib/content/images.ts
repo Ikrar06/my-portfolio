@@ -7,6 +7,15 @@ export type ResolvedImage = { src: string; width: number; height: number; ground
 
 const PUBLIC_DIR = path.join(process.cwd(), 'public')
 
+/**
+ * The file a public path names. For the site's own public folder the path is
+ * written out, so the build can see that only that folder is read at run time
+ * and ships it with the pages that need it, instead of the whole project. A
+ * folder passed in is a test's.
+ */
+export const publicFile = (src: string, publicDir: string = PUBLIC_DIR): string =>
+  publicDir === PUBLIC_DIR ? path.join(process.cwd(), 'public', src) : path.join(/* turbopackIgnore: true */ publicDir, src)
+
 const isMissing = (error: unknown) => (error as NodeJS.ErrnoException)?.code === 'ENOENT' || (error as NodeJS.ErrnoException)?.code === 'ENOTDIR'
 
 /**
@@ -53,7 +62,7 @@ async function groundFor(file: string): Promise<'dark' | 'light' | undefined> {
  */
 export async function resolveImage(src: string, publicDir: string = PUBLIC_DIR): Promise<ResolvedImage | null> {
   if (!src.startsWith('/') || src.startsWith('//')) return null
-  const file = path.join(publicDir, src)
+  const file = publicFile(src, publicDir)
   if (path.relative(publicDir, file).startsWith('..')) return null
   if (!(await existsExactly(publicDir, src))) return null
 

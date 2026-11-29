@@ -1,5 +1,5 @@
 import path from 'node:path'
-import { existsExactly, resolveImage, type ResolvedImage } from './images'
+import { existsExactly, publicFile, resolveImage, type ResolvedImage } from './images'
 
 const PUBLIC_DIR = path.join(process.cwd(), 'public')
 const VIDEO = /\.mp4$/i
@@ -22,7 +22,7 @@ export type Clip = {
  */
 export async function resolveClip(source: ClipSource | null, publicDir: string = PUBLIC_DIR): Promise<Clip | null> {
   if (!source || !source.src.startsWith('/') || source.src.startsWith('//') || !VIDEO.test(source.src)) return null
-  if (path.relative(publicDir, path.join(publicDir, source.src)).startsWith('..')) return null
+  if (path.relative(publicDir, publicFile(source.src, publicDir)).startsWith('..')) return null
   // The same exact-spelling check the images use: a wrong capital letter is a missing file on the server.
   if (!(await existsExactly(publicDir, source.src))) return null
   return { src: source.src, poster: source.poster ? await resolveImage(source.poster, publicDir) : null, caption: source.caption }
