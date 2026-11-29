@@ -12,6 +12,8 @@ import type { Locale } from '@/i18n/routing'
 type SelectedWorkProps = {
   featured: readonly Work[]
   listed: readonly Work[]
+  /** How many engineering studies there are in all, for the link to the index. */
+  total: number
 }
 
 /** The figure that stands beside each featured project, by slug. All are drawn in code. */
@@ -22,7 +24,7 @@ const FIGURES: Record<string, React.ReactNode> = {
 }
 
 /** The work section: three projects shown large, then the rest as an indexed list. */
-export function SelectedWork({ featured, listed }: SelectedWorkProps) {
+export function SelectedWork({ featured, listed, total }: SelectedWorkProps) {
   const t = useTranslations('work')
   const locale = useLocale() as Locale
 
@@ -43,7 +45,7 @@ export function SelectedWork({ featured, listed }: SelectedWorkProps) {
       </ol>
       <p className="py-10">
         <Action href={localizedPath(locale, '/project')} variant="secondary">
-          {t('allWork')}
+          {t('allWork', { count: total })}
         </Action>
       </p>
     </section>

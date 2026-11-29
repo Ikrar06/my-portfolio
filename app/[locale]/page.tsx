@@ -30,7 +30,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
   return (
     <div className="pb-20 md:pb-28">
       <Hero />
-      <SelectedWork featured={work.featured} listed={work.listed} />
+      <SelectedWork featured={work.featured} listed={work.listed} total={work.total} />
       <Experience roles={experience.engineering} />
       <About {...getAbout(locale)} activity={activity} />
       <Leadership roles={experience.leadership} />

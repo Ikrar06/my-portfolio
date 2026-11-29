@@ -80,61 +80,13 @@ const FEATURED_WORK: readonly Selection[] = [
   },
 ]
 
+/**
+ * Six more, the strongest evidence first: work for a company, work for a
+ * client, two live systems, then model work. The page is a selection: one
+ * system per employer, and nothing whose claims the code does not yet carry.
+ * Every other study is in the index.
+ */
 const LISTED_WORK: readonly Selection[] = [
-  {
-    slug: 'smartfarm-tonasa',
-    name: { en: 'Smartfarm Tonasa', id: 'Smartfarm Tonasa' },
-    kind: { en: 'IoT and ML · greenhouse', id: 'IoT dan ML · greenhouse' },
-    fact: {
-      en: 'Sensor readings become recommendations that state their reasons.',
-      id: 'Bacaan sensor diubah menjadi rekomendasi yang menyertakan alasannya.',
-    },
-  },
-  {
-    slug: 'absa-financial-news',
-    name: { en: 'Financial news sentiment', id: 'Sentimen berita keuangan' },
-    kind: { en: 'NLP · fine-tuning', id: 'NLP · fine-tuning' },
-    fact: {
-      en: 'RoBERTa fine-tuned to 86.67% accuracy on 10,686 headlines, with leakage-free splits.',
-      id: 'RoBERTa di-fine-tune hingga akurasi 86,67% pada 10.686 judul berita, dengan pembagian data bebas kebocoran.',
-    },
-  },
-  {
-    slug: 'ecommerce-trust-simulation',
-    name: { en: 'E-commerce trust simulation', id: 'Simulasi kepercayaan e-commerce' },
-    kind: { en: 'LLM agents · simulation', id: 'Agen LLM · simulasi' },
-    fact: {
-      en: '530 fake reviews lifted conversion of weak products by 54 to 72 points.',
-      id: '530 ulasan palsu menaikkan konversi produk lemah sebesar 54 hingga 72 poin.',
-    },
-  },
-  {
-    slug: 'chatbot-pustu',
-    name: { en: 'Medical anamnesis chatbot', id: 'Chatbot anamnesis medis' },
-    kind: { en: 'NLP · healthcare', id: 'NLP · kesehatan' },
-    fact: {
-      en: '92.61% intent accuracy across 14 classes of Indonesian patient language.',
-      id: 'Akurasi intent 92,61% pada 14 kelas bahasa pasien Indonesia.',
-    },
-  },
-  {
-    slug: 'self-driving-car-rl',
-    name: { en: 'Self-driving car, DQN and PPO', id: 'Mobil otonom, DQN dan PPO' },
-    kind: { en: 'Reinforcement learning', id: 'Reinforcement learning' },
-    fact: {
-      en: 'Two agents learn side by side from seven distance sensors, on tracks you draw yourself.',
-      id: 'Dua agen belajar berdampingan dari tujuh sensor jarak, di lintasan yang bisa digambar sendiri.',
-    },
-  },
-  {
-    slug: 'dehazing-dcp-from-scratch',
-    name: { en: 'Image dehazing from scratch', id: 'Dehazing citra dari nol' },
-    kind: { en: 'Computer vision', id: 'Computer vision' },
-    fact: {
-      en: 'Dark Channel Prior and a guided filter in NumPy alone, with an honest list of where it fails.',
-      id: 'Dark Channel Prior dan guided filter hanya dengan NumPy, lengkap dengan daftar jujur kegagalannya.',
-    },
-  },
   {
     slug: 'iconnet-opex-dashboard',
     name: { en: 'ICONNET finance dashboard', id: 'Dashboard keuangan ICONNET' },
@@ -142,15 +94,6 @@ const LISTED_WORK: readonly Selection[] = [
     fact: {
       en: 'Four finance workflows moved out of spreadsheets, and every penetration-test finding fixed before rollout.',
       id: 'Empat alur kerja keuangan pindah dari spreadsheet, dan semua temuan uji penetrasi diperbaiki sebelum rilis.',
-    },
-  },
-  {
-    slug: 'iconnet-sales-dashboard',
-    name: { en: 'ICONNET sales dashboard', id: 'Dashboard penjualan ICONNET' },
-    kind: { en: 'Full stack · PLN Icon Plus', id: 'Full stack · PLN Icon Plus' },
-    fact: {
-      en: 'Six iCRM exports joined by a Python pipeline into one customer view, with a self-hosted map of Sulawesi.',
-      id: 'Enam ekspor iCRM digabung pipeline Python menjadi satu tampilan pelanggan, dengan peta Sulawesi yang di-host sendiri.',
     },
   },
   {
@@ -163,12 +106,39 @@ const LISTED_WORK: readonly Selection[] = [
     },
   },
   {
-    slug: 'agent-hub',
-    name: { en: 'agent-hub', id: 'agent-hub' },
-    kind: { en: 'Developer tool · local LLMs', id: 'Alat developer · LLM lokal' },
+    slug: 'smartfarm-tonasa',
+    name: { en: 'Smartfarm Tonasa', id: 'Smartfarm Tonasa' },
+    kind: { en: 'IoT and ML · greenhouse', id: 'IoT dan ML · greenhouse' },
     fact: {
-      en: 'A local multi-agent coding pipeline with gates a person must approve.',
-      id: 'Pipeline coding multi-agen lokal dengan gerbang yang harus disetujui manusia.',
+      en: 'Sensor readings become recommendations that state their reasons.',
+      id: 'Bacaan sensor diubah menjadi rekomendasi yang menyertakan alasannya.',
+    },
+  },
+  {
+    slug: 'chatbot-pustu',
+    name: { en: 'Medical anamnesis chatbot', id: 'Chatbot anamnesis medis' },
+    kind: { en: 'NLP · healthcare', id: 'NLP · kesehatan' },
+    fact: {
+      en: '92.61% intent accuracy across 14 classes of Indonesian patient language.',
+      id: 'Akurasi intent 92,61% pada 14 kelas bahasa pasien Indonesia.',
+    },
+  },
+  {
+    slug: 'absa-financial-news',
+    name: { en: 'Financial news sentiment', id: 'Sentimen berita keuangan' },
+    kind: { en: 'NLP · fine-tuning', id: 'NLP · fine-tuning' },
+    fact: {
+      en: 'RoBERTa fine-tuned to 86.67% accuracy on 10,686 headlines, with leakage-free splits.',
+      id: 'RoBERTa di-fine-tune hingga akurasi 86,67% pada 10.686 judul berita, dengan pembagian data bebas kebocoran.',
+    },
+  },
+  {
+    slug: 'self-driving-car-rl',
+    name: { en: 'Self-driving car, DQN and PPO', id: 'Mobil otonom, DQN dan PPO' },
+    kind: { en: 'Reinforcement learning', id: 'Reinforcement learning' },
+    fact: {
+      en: 'Two agents learn side by side from seven distance sensors, on tracks you draw yourself.',
+      id: 'Dua agen belajar berdampingan dari tujuh sensor jarak, di lintasan yang bisa digambar sendiri.',
     },
   },
 ]
@@ -183,7 +153,7 @@ export const LISTED: readonly string[] = LISTED_WORK.map((work) => work.slug)
 export async function getSelectedWork(
   locale: Locale,
   root?: string,
-): Promise<{ featured: WorkEntry[]; listed: WorkEntry[] }> {
+): Promise<{ featured: WorkEntry[]; listed: WorkEntry[]; total: number }> {
   const projects = await getCodingProjects(locale, {}, root)
   const yearOf = new Map(projects.map((project) => [project.slug, project.year]))
 
@@ -201,5 +171,6 @@ export async function getSelectedWork(
     }
   }
 
-  return { featured: FEATURED_WORK.map(toEntry), listed: LISTED_WORK.map(toEntry) }
+  // The page is a selection; the total is what the link to the index promises.
+  return { featured: FEATURED_WORK.map(toEntry), listed: LISTED_WORK.map(toEntry), total: projects.length }
 }

@@ -71,7 +71,7 @@
     "title": "Selected work",
     "moreLabel": "More work",
     "readCaseStudy": "Read the case study",
-    "allWork": "See all work",
+    "allWork": "See all {count} projects",
     "figures": {
       "pipeline": {
         "caption": "Six layers between a question and its answer",

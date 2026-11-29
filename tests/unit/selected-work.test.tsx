@@ -28,12 +28,12 @@ const entry = (slug: string, extra: Partial<WorkEntry> = {}): WorkEntry => ({
 const featured = ['pokja-ai-rag-assistant', 'sulo', 'nyc-311-data-mining'].map((slug) =>
   entry(slug, { blurb: `Blurb for ${slug}.` }),
 )
-const listed = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'].map((slug) => entry(slug))
+const listed = ['a', 'b', 'c', 'd', 'e', 'f'].map((slug) => entry(slug))
 
 function renderWork() {
   render(
     <NextIntlClientProvider locale="en" messages={en}>
-      <SelectedWork featured={featured} listed={listed} />
+      <SelectedWork featured={featured} listed={listed} total={16} />
     </NextIntlClientProvider>,
   )
   return screen.getByRole('region', { name: en.work.title })
@@ -74,10 +74,10 @@ describe('SelectedWork', () => {
   })
 
   it('leads each listed row with its small drawing, which adds no words for a screen reader', () => {
-    const real = ['smartfarm-tonasa', 'agent-hub'].map((slug) => entry(slug))
+    const real = ['smartfarm-tonasa', 'chatbot-pustu'].map((slug) => entry(slug))
     render(
       <NextIntlClientProvider locale="en" messages={en}>
-        <SelectedWork featured={featured} listed={real} />
+        <SelectedWork featured={featured} listed={real} total={16} />
       </NextIntlClientProvider>,
     )
     for (const work of real) {
@@ -109,10 +109,10 @@ describe('SelectedWork', () => {
     expect(steps.map((step) => step.textContent)).toEqual(en.work.figures.pipeline.steps.map((s, i) => `${i + 1}${s}`))
   })
 
-  it('lists the other ten as rows that are links', () => {
+  it('lists the others as rows that are links', () => {
     const section = renderWork()
     const rows = within(within(section).getByRole('list', { name: en.work.moreLabel })).getAllByRole('listitem')
-    expect(rows).toHaveLength(10)
+    expect(rows).toHaveLength(6)
     rows.forEach((row, index) => {
       expect(within(row).getByRole('link')).toHaveAttribute('href', listed[index].href)
       expect(row).toHaveTextContent(listed[index].name)
@@ -123,6 +123,7 @@ describe('SelectedWork', () => {
 
   it('links to the full index', () => {
     const section = renderWork()
-    expect(within(section).getByRole('link', { name: en.work.allWork })).toHaveAttribute('href', '/project')
+    // It says how much more there is: the page is a selection.
+    expect(within(section).getByRole('link', { name: 'See all 16 projects' })).toHaveAttribute('href', '/project')
   })
 })

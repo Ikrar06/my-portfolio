@@ -2,11 +2,11 @@ import { expect, test, type Locator } from '@playwright/test'
 import en from '../../messages/en.json'
 import id from '../../messages/id.json'
 
+// The landing page's selection: three featured studies and six more. The other seven are in the index.
 const SLUGS = [
   'pokja-ai-rag-assistant', 'sulo', 'nyc-311-data-mining',
-  'smartfarm-tonasa', 'absa-financial-news', 'ecommerce-trust-simulation', 'chatbot-pustu',
-  'self-driving-car-rl', 'dehazing-dcp-from-scratch', 'iconnet-opex-dashboard', 'iconnet-sales-dashboard',
-  'cirebon-kuring-cafe', 'agent-hub',
+  'iconnet-opex-dashboard', 'cirebon-kuring-cafe', 'smartfarm-tonasa',
+  'chatbot-pustu', 'absa-financial-news', 'self-driving-car-rl',
 ]
 
 /** Parts of a figure that are not fully drawn: faint, clipped, moved, or a line not yet drawn to its end. */
@@ -45,7 +45,7 @@ test.describe('selected work', () => {
     const section = page.locator('#work')
     await expect(section.getByRole('heading', { level: 2 })).toHaveText(id.work.title)
     await expect(section).toContainText('Asisten akademik kampus')
-    await expect(section).toContainText(id.work.allWork)
+    await expect(section).toContainText('Lihat semua 16 proyek')
     await expect(section).not.toContainText(en.work.readCaseStudy)
     await expect(section).not.toContainText('Sensor readings become')
   })
@@ -57,7 +57,7 @@ test.describe('selected work', () => {
       const rows = page.locator('#work .work-row')
       await rows.last().scrollIntoViewIfNeeded()
       const glyphs = await rows.locator('svg[data-glyph]').evaluateAll((all) => all.map((svg) => { const box = svg.getBoundingClientRect(); return `${Math.round(box.width)}x${Math.round(box.height)}@${Math.round(box.left)}` }))
-      expect(glyphs).toHaveLength(10)
+      expect(glyphs).toHaveLength(6)
       expect(new Set(glyphs).size).toBe(1)
       const names = await rows.locator('.work-row-name').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)))
       expect(new Set(names).size).toBe(1)

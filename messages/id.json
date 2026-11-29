@@ -71,7 +71,7 @@
     "title": "Karya pilihan",
     "moreLabel": "Karya lainnya",
     "readCaseStudy": "Baca studi kasusnya",
-    "allWork": "Lihat semua karya",
+    "allWork": "Lihat semua {count} proyek",
     "figures": {
       "pipeline": {
         "caption": "Enam lapis di antara pertanyaan dan jawabannya",

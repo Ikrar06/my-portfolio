@@ -41,23 +41,6 @@ function Classes({ fill }: { fill: Fill }) {
   )
 }
 
-/** A population of agents, a few of them acting differently: the review simulation. */
-function Agents({ fill }: { fill: Fill }) {
-  const odd = new Set(['1-1', '4-0', '5-2', '2-3'])
-  return (
-    <>
-      {Array.from({ length: 7 }, (_, column) =>
-        Array.from({ length: 4 }, (_, row) => {
-          const key = `${column}-${row}`
-          const [x, y] = [16 + column * 16, 12 + row * 18]
-          if (key === '3-2') return <Mark key={key} x={x} y={y} />
-          return odd.has(key) ? <rect key={key} x={x} y={y} width={MARK} height={MARK} className="fill-fg" /> : <rect key={key} x={x} y={y} width={MARK} height={MARK} fill={fill(6)} />
-        }),
-      )}
-    </>
-  )
-}
-
 /** A question and its answer: the anamnesis chatbot. */
 function Dialogue({ fill }: { fill: Fill }) {
   return (
@@ -85,19 +68,6 @@ function Track() {
   )
 }
 
-/** One picture, thin with haze on one side and whole on the other: the dehazing method. */
-function Haze({ fill }: { fill: Fill }) {
-  return (
-    <>
-      <rect x={12} y={12} width={60} height={64} fill={fill(3)} />
-      <rect x={72} y={12} width={60} height={64} fill={fill(12)} />
-      <rect x={12.5} y={12.5} width={119} height={63} {...LINE} />
-      <line x1={72.5} y1={6} x2={72.5} y2={82} {...LINE} />
-      <Mark x={68} y={40} />
-    </>
-  )
-}
-
 /** Budget against what was spent, one line over: the finance dashboard. */
 function Bars({ fill }: { fill: Fill }) {
   const heights = [28, 44, 36, 56, 24]
@@ -108,23 +78,6 @@ function Bars({ fill }: { fill: Fill }) {
         <rect key={index} x={20 + index * 22} y={76 - height} width={14} height={height} fill={fill(index === 3 ? 13 : 7)} />
       ))}
       <Mark x={89} y={8} />
-    </>
-  )
-}
-
-/** Customers as points joined to their branch: the sales map. */
-function Points() {
-  const hub = [72, 44] as const
-  const places = [[20, 20], [36, 68], [112, 16], [124, 60], [88, 76], [48, 36]] as const
-  return (
-    <>
-      {places.map(([x, y]) => (
-        <line key={`${x}-${y}`} x1={hub[0]} y1={hub[1]} x2={x} y2={y} className="stroke-subtle" strokeWidth={1} />
-      ))}
-      {places.map(([x, y]) => (
-        <rect key={`${x}-${y}`} x={x - 3} y={y - 3} width={6} height={6} className="fill-fg" />
-      ))}
-      <Mark x={hub[0] - 4} y={hub[1] - 4} />
     </>
   )
 }
@@ -146,36 +99,13 @@ function Code({ fill }: { fill: Fill }) {
   )
 }
 
-/** Stages in a row with a gate between them: the agent pipeline. */
-function Stages({ fill }: { fill: Fill }) {
-  return (
-    <>
-      <line x1={12} y1={44.5} x2={132} y2={44.5} {...LINE} />
-      {[12, 44, 108].map((x, index) => (
-        <g key={x}>
-          <rect x={x} y={32} width={24} height={24} className="fill-bg" />
-          <rect x={x} y={32} width={24} height={24} fill={fill(5 + index * 4)} />
-          <rect x={x + 0.5} y={32.5} width={23} height={23} {...LINE} />
-        </g>
-      ))}
-      <rect x={76} y={28} width={24} height={32} className="fill-bg" />
-      <rect x={76.5} y={28.5} width={23} height={31} {...LINE} />
-      <Mark x={84} y={40} />
-    </>
-  )
-}
-
 const GLYPHS: Readonly<Record<string, (props: { fill: Fill }) => React.ReactNode>> = {
   'smartfarm-tonasa': Readings,
   'absa-financial-news': Classes,
-  'ecommerce-trust-simulation': Agents,
   'chatbot-pustu': Dialogue,
   'self-driving-car-rl': Track,
-  'dehazing-dcp-from-scratch': Haze,
   'iconnet-opex-dashboard': Bars,
-  'iconnet-sales-dashboard': Points,
   'cirebon-kuring-cafe': Code,
-  'agent-hub': Stages,
 }
 
 /** Dot densities the glyphs draw with. */
@@ -185,7 +115,7 @@ export const hasGlyph = (slug: string) => slug in GLYPHS
 
 /**
  * A small drawing that stands for one project in the indexed list: the same
- * sheet, the same dots and lines, and one blue mark each, so ten very
+ * sheet, the same dots and lines, and one blue mark each, so very
  * different projects read as one set. It is decoration beside the project's
  * name. A project with no glyph gets none.
  */
