@@ -283,3 +283,11 @@ DESIGN.md records the build as it is. These are left for the phase 5 quality pas
 ## A recording on the self-driving study (2026-11-29)
 
 - The archive of screenshots held a 12-second clip of real training (2000×700, H.264, 0.8 MB) that had not been installed. It is now shown on the self-driving study under "In motion": a video the visitor starts, never one that starts by itself, with the still in its place and nothing loaded until asked (`clip` in the frontmatter, `lib/content/clips.ts`). A study that names no clip, or a file that is missing, has no player. Playback itself is not covered by a test: the test browser has no H.264 decoder; the file is served as `video/mp4` and the markup is tested.
+
+## SEO audit (2026-11-29)
+
+- Owner asked whether SEO is in order. Audited what the built site serves. Sound already: titles, canonical addresses, hreflang for both languages and x-default, a sitemap of 50 addresses with alternates, robots, the Person structured data, 404s, permanent redirects for the old addresses, icons.
+- Fixed: case studies and the two indexes had no picture for link previews (their own `openGraph` replaced the parent's image); each now has a generated card with its own title (`lib/og-card.tsx`, an `opengraph-image` beside each page). The indexes repeated the home page's description; they now describe themselves. A description for search results is cut at a word within 160 characters; the link preview keeps the whole sentence. A case study now tells search engines what it is (CreativeWork) and where it sits (BreadcrumbList).
+- While doing this an existing end-to-end spec (`tests/e2e/seo.spec.ts`) was overwritten by a new file of the same name; noticed from the test count, restored, and the new tests live in `sharing.spec.ts`.
+- For deployment: robots and the sitemap take their host from `NEXT_PUBLIC_SITE_URL`. Locally that is localhost; on Vercel it must be unset or `https://ikrar.dev`.
+- Not done: `lastmod` in the sitemap, a web manifest. The build prints a tracing warning for the file checks in `lib/content/` (it reads `public/` by a computed path).

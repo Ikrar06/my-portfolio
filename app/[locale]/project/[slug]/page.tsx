@@ -1,12 +1,13 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { setRequestLocale } from 'next-intl/server'
+import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { CaseStudy } from '@/components/case-study/case-study'
 import { locales, type Locale } from '@/i18n/routing'
 import { loadStudy } from '@/lib/content/study'
 import { loadProjectIndex } from '@/lib/content/paths'
 import { getProjectBySlug } from '@/lib/projects'
 import { pageMetadata } from '@/lib/seo'
+import { studyStructuredDataJson } from '@/lib/seo-study'
 
 /** Unknown slugs are a 404 at the routing level, not an on-demand render. */
 export const dynamicParams = false
@@ -41,5 +42,16 @@ export default async function CaseStudyPage({ params }: PageProps<'/[locale]/pro
   const study = await loadStudy(locale, slug, 'project')
   if (!study) notFound()
 
-  return <CaseStudy study={study} section="project" />
+  const t = await getTranslations({ locale, namespace: 'pages' })
+
+  return (
+    <>
+      {/* For search engines: the work, its author, its language and its place in the site. The text is escaped for a script element. */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: studyStructuredDataJson(study.meta, 'project', locale, { index: t('projectIndex') }) }}
+      />
+      <CaseStudy study={study} section="project" />
+    </>
+  )
 }

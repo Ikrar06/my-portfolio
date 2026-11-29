@@ -14,7 +14,7 @@ const isMissing = (error: unknown) => (error as NodeJS.ErrnoException)?.code ===
  * forgives a wrong capital letter and the server's does not, so each part of
  * the path is checked against the real names in its folder.
  */
-async function existsExactly(publicDir: string, src: string): Promise<boolean> {
+export async function existsExactly(publicDir: string, src: string): Promise<boolean> {
   let dir = publicDir
   for (const part of src.split('/').filter(Boolean)) {
     try {

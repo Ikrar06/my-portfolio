@@ -8,8 +8,9 @@ import { pageMetadata } from '@/lib/seo'
 export async function generateMetadata({ params }: PageProps<'/[locale]/project'>): Promise<Metadata> {
   const locale = (await params).locale as Locale
   const t = await getTranslations({ locale, namespace: 'pages' })
-  const meta = await getTranslations({ locale, namespace: 'meta' })
-  return pageMetadata({ locale, pathname: '/project', title: t('projectIndex'), description: meta('description') })
+  // Its own description, not the home page's: what this page lists.
+  const index = await getTranslations({ locale, namespace: 'index' })
+  return pageMetadata({ locale, pathname: '/project', title: t('projectIndex'), description: index('projectLead') })
 }
 
 export default async function IndexPage({ params }: PageProps<'/[locale]/project'>) {

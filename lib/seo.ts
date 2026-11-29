@@ -50,16 +50,28 @@ export type PageMetadataInput = {
   type?: 'website' | 'article'
 }
 
+/** Search results show about this much of a description; the rest is cut off mid-word. */
+const SEARCH_DESCRIPTION_LIMIT = 160
+
+/** A description short enough to be shown whole in search results, cut at a word. */
+function forSearch(description: string): string {
+  if (description.length <= SEARCH_DESCRIPTION_LIMIT) return description
+  const head = description.slice(0, SEARCH_DESCRIPTION_LIMIT - 1)
+  const cut = head.slice(0, head.lastIndexOf(' ')).replace(/[\s,;:.]+$/, '')
+  return `${cut}…`
+}
+
 /**
  * Metadata every page owes: its own canonical address, its translations, and
- * a social preview that describes this page rather than the home page.
+ * a social preview that describes this page rather than the home page. The
+ * preview's picture comes from the `opengraph-image` file beside each page.
  */
 export function pageMetadata({ locale, pathname, title, description, type = 'website' }: PageMetadataInput): Metadata {
   const alternates = alternatesFor(pathname, locale)
 
   return {
     title,
-    description,
+    description: forSearch(description),
     alternates,
     openGraph: {
       type,

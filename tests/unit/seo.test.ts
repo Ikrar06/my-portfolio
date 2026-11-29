@@ -74,4 +74,20 @@ describe('pageMetadata', () => {
     expect(meta.title).toBe('Semua karya')
     expect(meta.description).toBe('Deskripsi')
   })
+
+  it('keeps the description in search results to a length that is shown whole, cut at a word', () => {
+    const long = 'An unofficial study companion that puts tasks, deadlines and attendance from the campus learning system next to the academic calendar, as a browser extension, an Android app and an iPhone app. It only reads, never asks for a password.'
+    const meta = pageMetadata({ locale: 'en', pathname: '/project/x', title: 'X', description: long })
+    const shown = meta.description as string
+    expect(shown.length).toBeLessThanOrEqual(160)
+    expect(shown.endsWith('…')).toBe(true)
+    expect(long.startsWith(shown.slice(0, -1).trimEnd())).toBe(true)
+    expect(long[shown.length - 1]).toMatch(/[\s,.;:]/)
+    // A link preview has room for more: it keeps the whole sentence.
+    expect(meta.openGraph?.description).toBe(long)
+  })
+
+  it('leaves a short description as written', () => {
+    expect(pageMetadata({ locale: 'en', pathname: '/x', title: 'X', description: 'Short.' }).description).toBe('Short.')
+  })
 })
