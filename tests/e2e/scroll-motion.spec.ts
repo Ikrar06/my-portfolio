@@ -40,13 +40,13 @@ test.describe('scroll-driven motion', () => {
     expect(await sheet.evaluate((el) => getComputedStyle(el).opacity)).toBe('1')
   })
 
-  test('the rule under a section heading is drawn from the left in steps as the section arrives', async ({ page }) => {
+  test('the rule under a section heading is drawn from the left, following the scroll, as the section arrives', async ({ page }) => {
     const scale = () =>
       page.locator('#experience h2').evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el, '::after').transform).a)
     expect(await scale()).toBeLessThan(1)
     await centre(page, '#experience h2')
     expect(await scale()).toBe(1)
-    expect(await page.locator('#experience h2').evaluate((el) => getComputedStyle(el, '::after').animationTimingFunction)).toMatch(/^steps\(/)
+    expect(await page.locator('#experience h2').evaluate((el) => getComputedStyle(el, '::after').animationTimingFunction)).toBe('linear')
   })
 
   test('text and components step up into place as they are scrolled to, and are whole once they are on screen', async ({ page }) => {
@@ -56,7 +56,8 @@ test.describe('scroll-driven motion', () => {
     const state = () =>
       role.evaluate((el) => ({ opacity: getComputedStyle(el).opacity, y: new DOMMatrixReadOnly(getComputedStyle(el).transform).m42, timing: getComputedStyle(el).animationTimingFunction }))
     expect(await state()).toMatchObject({ opacity: '0', y: 24 })
-    expect((await state()).timing).toMatch(/steps\(/)
+    // What moves with the scroll follows it continuously: held steps under a moving page read as a stutter.
+    expect((await state()).timing).toContain('linear')
     // On its way in a block is either not there or fully opaque: never a readable-but-faint text.
     const seen = new Set<string>()
     const top = await role.evaluate((el) => el.getBoundingClientRect().top + window.scrollY)
@@ -187,7 +188,7 @@ test.describe('scroll-driven motion', () => {
     expect(await spread()).toBe(closed)
   })
 
-  test('a blue marker steps down the scale at the edge of the sheet with the reading position', async ({ page }, testInfo) => {
+  test('a blue marker glides down the scale at the edge of the sheet with the reading position', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === 'mobile', 'the scale only shows where there is room beside the sheet')
     await page.setViewportSize({ width: 1600, height: 900 })
     const marker = page.locator('[data-sheet-scale] [data-marker]')
@@ -201,6 +202,9 @@ test.describe('scroll-driven motion', () => {
     const end = await top()
     expect(middle).toBeGreaterThan(start + 100)
     expect(end).toBeGreaterThan(middle + 100)
+    // It is moved, not laid out again: its place in the layout never changes, so scrolling costs no layout.
+    expect(await marker.evaluate((el) => getComputedStyle(el).top)).toBe('0px')
+    expect(await marker.evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m42)).toBeGreaterThan(100)
   })
 
   test('the scale stays out of the way on a narrow window', async ({ page }) => {

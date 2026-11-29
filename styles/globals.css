@@ -793,7 +793,7 @@ html[data-theme-wipe]::view-transition-new(root) {
       height: 1px;
       background: var(--subtle);
       transform-origin: left;
-      animation: draw-rule steps(12, end) both;
+      animation: draw-rule linear both;
       animation-timeline: view();
       animation-range: entry 30% cover 28%;
     }
@@ -801,14 +801,14 @@ html[data-theme-wipe]::view-transition-new(root) {
     /*
      * Text and components arrive as they are scrolled to: a block appears in
      * one step, never half transparent, once its top is 2.5rem inside the
-     * window, then steps up into place over five held positions; a section
+     * window, then rises into place with the scroll; a section
      * title is printed row by row once it is wholly on screen.
      */
     [data-reveal],
     .prose > :where(h1, h2) {
       animation:
         row-in step-end both,
-        rise steps(5, end) both;
+        rise linear both;
       animation-timeline: view(), view();
       animation-range-start: entry 0%, cover 2.5rem;
       animation-range-end: cover 2.5rem, cover 11rem;
@@ -878,14 +878,27 @@ html[data-theme-wipe]::view-transition-new(root) {
         pointer-events: none;
       }
 
+      /*
+       * The marker is a track as tall as the scale with the blue square at its
+       * top, and the whole track is slid down by its own height: a transform,
+       * which the browser moves without laying the page out again.
+       */
       .sheet-scale > [data-marker] {
         position: absolute;
+        top: 0;
         left: 0.875rem;
+        width: 0.5rem;
+        height: calc(100% - 0.5rem);
+        animation: scale-marker linear both;
+        animation-timeline: scroll(root);
+      }
+
+      .sheet-scale > [data-marker]::before {
+        content: '';
+        display: block;
         width: 0.5rem;
         height: 0.5rem;
         background: var(--accent);
-        animation: scale-marker steps(32, end) both;
-        animation-timeline: scroll(root);
       }
     }
   }
@@ -939,8 +952,8 @@ html[data-theme-wipe]::view-transition-new(root) {
 }
 
 @keyframes scale-marker {
-  from { top: 0; }
-  to { top: calc(100% - 0.5rem); }
+  from { transform: none; }
+  to { transform: translateY(100%); }
 }
 
 @media (prefers-reduced-motion: reduce) {
