@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import en from '@/messages/en.json'
 import id from '@/messages/id.json'
 import { CaseStudy } from '@/components/case-study/case-study'
-import { loadStudy, type StudySection } from '@/lib/content/study'
+import { loadStudy, type Study, type StudySection } from '@/lib/content/study'
 
 vi.mock('next/navigation', () => ({
   usePathname: () => '/',
@@ -105,6 +105,31 @@ describe('CaseStudy', () => {
     expect(repo).toHaveAttribute('target', '_blank')
     expect(repo).toHaveAttribute('rel', 'noopener noreferrer')
     expect(within(links).getByRole('link', { name: t.links.live })).toHaveAttribute('href', study.meta.liveUrl)
+    // They are the way out of the study, so they read as actions: seeing it live is the main one.
+    expect(within(links).getByRole('link', { name: t.links.live })).toHaveAttribute('data-variant', 'primary')
+    expect(repo).toHaveAttribute('data-variant', 'secondary')
+  })
+
+  it('shows how often the apps were downloaded when GitHub has counted, and nothing when it has not', async () => {
+    const study = await loadStudy('en', 'sulo', 'project')
+    expect(study!.meta.releases).toBe('Ikrar06/sulo')
+    const show = (downloads: Study['downloads']) =>
+      render(
+        <NextIntlClientProvider locale="en" messages={en}>
+          <CaseStudy study={{ ...study!, downloads }} section="project" />
+        </NextIntlClientProvider>,
+      )
+    const without = show(null)
+    expect(screen.queryByRole('group', { name: t.downloads.label })).toBeNull()
+    without.unmount()
+    show({ total: 1742, android: 1637, iphone: 68, extension: 37, releases: 2 })
+    const block = screen.getByRole('group', { name: t.downloads.label })
+    expect(block).toHaveTextContent('1,742')
+    expect(block).toHaveTextContent('1,637')
+    expect(block).toHaveTextContent(t.downloads.android)
+    // It says where the number comes from and what it leaves out.
+    expect(block).toHaveTextContent('2 releases')
+    expect(block).toHaveTextContent('Chrome Web Store')
   })
 
   it.each(['pokja-ai-rag-assistant', 'iconnet-opex-dashboard', 'iconnet-sales-dashboard'])('offers no link for %s, whose code is private', async (slug) => {

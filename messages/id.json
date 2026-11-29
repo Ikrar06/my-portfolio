@@ -219,6 +219,14 @@
     "strip": {
       "previous": "Gambar sebelumnya",
       "next": "Gambar berikutnya"
+    },
+    "downloads": {
+      "label": "Unduhan sejauh ini",
+      "total": "Unduhan",
+      "android": "Android (APK)",
+      "iphone": "iPhone (IPA)",
+      "extension": "Ekstensi browser (ZIP)",
+      "note": "Dihitung oleh GitHub dari {count, plural, other {# rilis}} dan disegarkan tiap jam. Instalasi dari Chrome Web Store tidak termasuk."
     }
   },
   "index": {

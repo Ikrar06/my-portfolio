@@ -1,4 +1,5 @@
 import { useLocale, useTranslations } from 'next-intl'
+import { Action } from '@/components/sheet/action'
 import type { ProjectMeta } from '@/lib/projects'
 
 const LINKS = [
@@ -8,8 +9,6 @@ const LINKS = [
   ['behance', 'behanceUrl'],
   ['dribbble', 'dribbbleUrl'],
 ] as const
-
-const LINK = 'inline-flex min-h-11 items-center underline decoration-line underline-offset-[0.3em] hover:decoration-fg'
 
 /** A report kept on this site opens in place; anything else is another site. */
 const isExternal = (href: string) => /^https?:\/\//.test(href)
@@ -75,17 +74,13 @@ export function StudyStack({ meta }: { meta: ProjectMeta }) {
         </div>
       ) : null}
       {links.length > 0 ? (
-        <ul aria-label={t('links.label')} lang={pageLocale} className="flex flex-col text-small">
+        // The ways out of the study read as actions, not as text: seeing the thing live is the main one.
+        <ul aria-label={t('links.label')} lang={pageLocale} className="flex flex-wrap content-start gap-3 lg:justify-end">
           {links.map((link) => (
             <li key={link.id}>
-              <a
-                href={link.href}
-                target={isExternal(link.href) ? '_blank' : undefined}
-                rel={isExternal(link.href) ? 'noopener noreferrer' : undefined}
-                className={LINK}
-              >
+              <Action href={link.href} variant={link.id === 'live' ? 'primary' : 'secondary'} external={isExternal(link.href)}>
                 {t(`links.${link.id}`)}
-              </a>
+              </Action>
             </li>
           ))}
         </ul>

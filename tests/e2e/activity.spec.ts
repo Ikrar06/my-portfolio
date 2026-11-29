@@ -50,3 +50,24 @@ test.describe('the year of work on GitHub', () => {
     await expect(page.locator('#about').getByRole('link', { name: en.about.activity.profile })).toHaveAttribute('href', /^https:\/\/github\.com\//)
   })
 })
+
+test.describe('the downloads of Sulo', () => {
+  test.skip(!hasToken, 'no GitHub token in this environment: the block is left out by design')
+
+  for (const width of [360, 1440] as const) {
+    test(`at ${width}px the study shows the counts GitHub gave, inside the page`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto('/project/sulo')
+      const block = page.getByRole('group', { name: en.study.downloads.label })
+      await block.scrollIntoViewIfNeeded()
+      await expect(block).toBeVisible()
+      const values = await block.locator('dd').allInnerTexts()
+      expect(values.length).toBeGreaterThanOrEqual(2)
+      for (const value of values) expect(value).toMatch(/^[\d,.]+$/)
+      // The first figure is the sum of the others.
+      const [total, ...parts] = values.map((value) => Number(value.replace(/[,.]/g, '')))
+      expect(parts.reduce((sum, part) => sum + part, 0)).toBe(total)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+    })
+  }
+})

@@ -219,6 +219,14 @@
     "strip": {
       "previous": "Earlier images",
       "next": "More images"
+    },
+    "downloads": {
+      "label": "Downloads so far",
+      "total": "Downloads",
+      "android": "Android (APK)",
+      "iphone": "iPhone (IPA)",
+      "extension": "Browser extension (ZIP)",
+      "note": "Counted by GitHub across {count, plural, one {# release} other {# releases}} and refreshed every hour. Installs from the Chrome Web Store are not included."
     }
   },
   "index": {

@@ -75,6 +75,8 @@ export type ProjectFrontmatter = {
     role?: string
     company?: string
   }
+  /** A GitHub repository, "owner/name", whose release downloads the study shows. */
+  releases?: string
   liveUrl?: string
   githubUrl?: string
   reportUrl?: string
@@ -148,6 +150,7 @@ export type ProjectMeta = {
     role?: string
     company?: string
   }
+  releases: string
   liveUrl: string
   githubUrl: string
   reportUrl: string
@@ -294,6 +297,7 @@ function toProjectMeta(fm: Partial<ProjectFrontmatter>, ctx: MetaContext): Proje
     ...organizationFields(fm),
     ...mediaFields(fm),
     ...linkFields(fm, ctx.file),
+    releases: ensureString(fm.releases),
   }
 }
 

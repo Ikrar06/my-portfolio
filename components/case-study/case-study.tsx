@@ -3,6 +3,7 @@ import { DrawnFigure, StudyCover, hasDrawnFigure } from '@/components/case-study
 import { StudyFoot } from '@/components/case-study/study-foot'
 import { StudyExtras } from '@/components/case-study/study-gallery'
 import { StudyHeader } from '@/components/case-study/study-header'
+import { StudyDownloads } from '@/components/case-study/study-downloads'
 import { StudyPoints, StudyStack } from '@/components/case-study/study-summary'
 import { BackArrow } from '@/components/landing/work-entry'
 import { Link } from '@/i18n/navigation'
@@ -61,6 +62,7 @@ export function CaseStudy({ study, section }: CaseStudyProps) {
         </div>
       )}
       <StudyStack meta={meta} />
+      <StudyDownloads downloads={study.downloads} />
       {drawn ? null : <StudyCover cover={study.cover} alt={t('coverAlt', { title: meta.title })} />}
       <div className="mt-14 grid gap-x-10 gap-y-8 lg:grid-cols-12">
         {headings.length > 0 ? (

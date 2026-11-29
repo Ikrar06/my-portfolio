@@ -285,6 +285,10 @@ An ink-coloured word with a hairline underline in `line`, offset 0.3em, that dar
 - **Sentence list:** "In numbers" and the credits. A heading over a hairline, then one compact sentence in `fg` per ruled row, held to 54ch.
 - **Previous and next:** a ruled pair at the foot of a case study, two across from 40rem with the next study set to the right. Each is a mono label over the study's title in heading size, underlined as a text link. The next study ends with the stepping arrow; the previous one starts with the back arrow, which does not step.
 
+### Study Links And Downloads
+- **Links out of a study** (live site, code, report, Behance, Dribbble) are actions, in a wrapping row at the right of the stack row: the live site is the one primary action, the rest secondary. A study with no public link has none.
+- **Downloads:** for a study that names a repository, a row of ruled cells in the manner of the fact block (mono label, the count in mono data with tabular numerals): the total first, then each kind that has been downloaded. Under it one line in small `muted` text says who counted, how often it is refreshed and what is left out. Left out entirely when GitHub gives nothing.
+
 ### Table Of Contents
 A mono uppercase label over a ruled list of the study's sections: one compact link per row in `muted` that turns `fg` on hover, each row 2.75rem tall. From 64rem up it stays in view beside the text and scrolls on its own if it is taller than the window; below that it is the same list above the text. A study with no sections has none, and its text takes the full width.
 
