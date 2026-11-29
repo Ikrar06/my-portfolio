@@ -82,9 +82,9 @@ test.describe('case studies', () => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/project/sulo')
     const toc = page.getByRole('navigation', { name: en.study.toc })
-    await toc.getByRole('link', { name: 'The result' }).click()
-    await expect(page).toHaveURL(/#the-result$/)
-    await expect(page.locator('#the-result')).toBeInViewport()
+    await toc.getByRole('link', { name: 'What a student gets' }).click()
+    await expect(page).toHaveURL(/#what-a-student-gets$/)
+    await expect(page.locator('#what-a-student-gets')).toBeInViewport()
     await expect(toc).toBeInViewport()
   })
 
@@ -348,7 +348,7 @@ test.describe('case studies', () => {
     await expect(page.getByRole('note')).toHaveCount(0)
     await expect(page.locator('article')).toHaveAttribute('lang', 'id')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sulo: Teman Belajar untuk Mahasiswa Unhas')
-    await expect(page.getByRole('navigation', { name: id.study.toc }).getByRole('link')).toHaveText(['Masalahnya', 'Pendekatannya', 'Hasilnya'])
+    await expect(page.getByRole('navigation', { name: id.study.toc }).getByRole('link')).toHaveText(['Tugas yang tersebar di tiap halaman mata kuliah', 'Cara Sulo menjaga kepercayaan', 'Yang didapat mahasiswa'])
   })
 
   test('the previous and next links lead to studies that exist', async ({ page, request }) => {

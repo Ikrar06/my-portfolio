@@ -29,13 +29,13 @@ captions:
 featured: false
 ---
 
-## The problem
+## Six exports, no single view
 
 ICONNET's sales data is exported from the iCRM system as six files: open opportunities, paid opportunities, completed installations, sales partners, the customer list and a validation file. Four are tab-separated text in UTF-16 and two are CSV. No single file tells you where a customer stands, so following one customer from opportunity to installation meant joining the files by hand.
 
 This was the second internal system I worked on at PLN Icon Plus, alongside the [finance dashboard](/project/iconnet-opex-dashboard), in a team of four interns.
 
-## The approach
+## A pipeline, a dashboard and a map
 
 **A pipeline, not a spreadsheet.** The six files are uploaded separately. A Python pipeline (pandas) cleans each one and joins them on the application ID: the customer list is the base, installations, sales partners and validation are joined to it, and opportunities are joined so that a customer who exists only as an opportunity still appears. The result is upserted into PostgreSQL, so uploading newer exports updates customers instead of duplicating them.
 
@@ -47,6 +47,6 @@ This was the second internal system I worked on at PLN Icon Plus, alongside the 
 
 **Exports that do not run out of memory.** Customer exports are streamed row by row as CSV with a row range and a cap of 50,000 rows, instead of building a spreadsheet in memory.
 
-## The result
+## One upload, one customer view
 
 Six exports become one customer view in a single upload, and every upload leaves a record of what it changed. The system is internal to PLN Icon Plus, so no real data is shown here; the repository includes a generator for dummy iCRM files.

@@ -18,11 +18,11 @@ impact: "Masih dalam pengembangan. Uji beban diarahkan ke 500 pengguna bersamaan
 featured: true
 ---
 
-## Masalahnya
+## PDF hasil pindai, dan jawaban yang harus bersumber darinya
 
 Mahasiswa dan staf bertanya kepada asisten akademik tentang aturan, jadwal, dan prosedur yang tertulis di dokumen universitas. Dokumen itu berupa PDF dengan mutu yang sangat beragam: sebagian berisi teks yang bersih, banyak yang hasil pindaian. Asisten milik sebuah institusi juga tidak boleh menjawab semua hal yang ditanyakan, dan jawaban yang ia berikan harus bersumber dari dokumen, bukan dari ingatan model.
 
-## Pendekatannya
+## Dari dokumen sampai jawaban
 
 **Ingesti.** Dokumen melewati strategi OCR tiga lapis. PyMuPDF membaca PDF yang sudah memuat teks. Tesseract menangani halaman hasil pindaian. Halaman yang gagal dibaca keduanya diserahkan ke model vision-language (Qwen3-VL). Tujuannya korpus retrieval yang bersih dari sumber yang tidak pernah ditulis untuk dibaca mesin.
 
@@ -32,7 +32,7 @@ Mahasiswa dan staf bertanya kepada asisten akademik tentang aturan, jadwal, dan 
 
 **Penyajian.** Qwen3-VL-8B-Instruct disajikan dengan vLLM di belakang FastAPI dan Nginx pada satu NVIDIA L40S. Parameter penyajian seperti pemakaian memori GPU dan batching disetel berdasarkan hasil uji beban.
 
-## Status
+## Posisi saat ini
 
 Sistem ini masih dalam pengembangan. Uji beban sedang menuju 500 pengguna bersamaan. Angka itu adalah target yang dituju pengujian, bukan hasil yang sudah terukur.
 

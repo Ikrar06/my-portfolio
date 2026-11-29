@@ -25,11 +25,11 @@ captions:
 githubUrl: "https://github.com/Ikrar06/self-driving-car-rl"
 ---
 
-## The problem
+## Two ways of learning, hard to see on paper
 
 DQN and PPO learn in different ways: one is off-policy and value-based, the other on-policy and actor-critic. Reading about the difference is not the same as watching it. This project puts both in the same car on the same track.
 
-## The approach
+## The car, its sensors and the two agents
 
 **The car.** Steering uses angular velocity with damping rather than snapping to a direction. The agent chooses one of nine actions: left, straight or right, each at slow, normal or fast speed. So it has to learn speed control and braking, not only steering.
 
@@ -39,6 +39,6 @@ DQN and PPO learn in different ways: one is off-policy and value-based, the othe
 
 **The track builder.** Tracks are drawn in a visual editor with grid snapping, zoom and pan, and smoothed with Chaikin's algorithm. Caching at three levels keeps training responsive on tracks of about 40,000 points.
 
-## The result
+## Side by side on one track
 
 The comparison trainer runs both agents at once on a split screen. A separate evaluation script tests a trained model, including on a track it was not trained on, and reports success rate, average reward, lap time and steps per episode.

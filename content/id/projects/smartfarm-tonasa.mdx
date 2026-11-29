@@ -26,11 +26,11 @@ liveUrl: "https://smartfarm-tonasa.vercel.app"
 githubUrl: "https://github.com/Ikrar06/smartfarm-tonasa"
 ---
 
-## Masalahnya
+## Greenhouse yang dikelola dengan perasaan
 
 Greenhouse hidroponik itu dalam kondisi kurang baik dan larutan nutrisinya dikelola berdasarkan perkiraan. Dasbor penuh angka tidak akan membantu orang yang mengurusnya. Mereka perlu diberi tahu apa yang harus dilakukan, dan mengapa.
 
-## Pendekatannya
+## Dari sensor sampai rekomendasi
 
 Sensor TDS pada ESP32 membaca kepekatan larutan nutrisi secara berkala dan menulisnya ke Supabase. Worker Python berjalan sesuai jadwal dan mengerjakan tiga hal:
 
@@ -40,7 +40,7 @@ Sensor TDS pada ESP32 membaca kepekatan larutan nutrisi secara berkala dan menul
 
 Setiap rekomendasi membawa alasannya dalam angka yang konkret. Bila datanya kurang dari 14 hari, sistem mengatakannya terus terang: ia memakai ambang dari literatur dan menandainya sebagai sementara.
 
-## Hasilnya
+## Tiga dari empat tingkat tercapai
 
 Proyek ini menetapkan empat tingkat dan mewujudkan tiga: instalasi bisa dipantau lewat aplikasi web, sistem mengirim peringatan untuk data yang basi dan anomali lewat Web Push, dan memberi rekomendasi beserta alasannya. Tingkat keempat, bertindak secara otomatis, tidak diambil karena risikonya bagi instalasi terlalu besar.
 

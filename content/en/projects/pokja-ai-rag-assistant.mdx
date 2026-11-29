@@ -18,11 +18,11 @@ impact: "In development. Load testing is aimed at 500 concurrent users; that fig
 featured: true
 ---
 
-## The problem
+## Scanned PDFs, and answers that must come from them
 
 Students and staff ask an academic assistant about rules, schedules and procedures that are written down in university documents. Those documents are PDFs of very different quality: some are clean text, many are scans. An assistant for an institution also cannot answer everything it is asked, and what it does answer has to come from the documents, not from the model's memory.
 
-## The approach
+## From document to answer
 
 **Ingestion.** Documents go through a three-tier OCR strategy. PyMuPDF reads PDFs that already carry text. Tesseract handles scanned pages. Pages that defeat both fall back to a vision-language model (Qwen3-VL). The aim is a clean retrieval corpus from sources that were never written to be machine-read.
 
@@ -32,7 +32,7 @@ Students and staff ask an academic assistant about rules, schedules and procedur
 
 **Serving.** Qwen3-VL-8B-Instruct is served with vLLM behind FastAPI and Nginx on a single NVIDIA L40S. Serving parameters such as GPU memory utilisation and batching are tuned against load tests.
 
-## Status
+## Where it stands
 
 The system is in development. Load testing is working toward 500 concurrent users. That number is the target the tests are aimed at, not a measured result.
 

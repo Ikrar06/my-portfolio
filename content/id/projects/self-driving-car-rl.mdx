@@ -25,11 +25,11 @@ captions:
 githubUrl: "https://github.com/Ikrar06/self-driving-car-rl"
 ---
 
-## Masalahnya
+## Dua cara belajar yang sulit dilihat di atas kertas
 
 DQN dan PPO belajar dengan cara yang berbeda: yang satu off-policy dan berbasis nilai, yang lain on-policy dan actor-critic. Membaca tentang perbedaannya tidak sama dengan menyaksikannya. Proyek ini menempatkan keduanya di mobil yang sama pada lintasan yang sama.
 
-## Pendekatannya
+## Mobil, sensor, dan dua agen
 
 **Mobilnya.** Kemudi memakai kecepatan sudut dengan redaman, bukan langsung berpindah arah. Agen memilih satu dari sembilan aksi: kiri, lurus, atau kanan, masing-masing dengan kecepatan lambat, normal, atau cepat. Jadi ia harus belajar mengatur kecepatan dan mengerem, bukan hanya membelok.
 
@@ -39,6 +39,6 @@ DQN dan PPO belajar dengan cara yang berbeda: yang satu off-policy dan berbasis 
 
 **Pembuat lintasan.** Lintasan digambar di editor visual dengan snap ke grid, zoom, dan geser, lalu dihaluskan dengan algoritma Chaikin. Cache di tiga tingkat menjaga pelatihan tetap responsif pada lintasan berisi sekitar 40.000 titik.
 
-## Hasilnya
+## Berdampingan di satu lintasan
 
 Trainer pembanding menjalankan kedua agen sekaligus di layar terbelah. Skrip evaluasi terpisah menguji model yang sudah dilatih, termasuk pada lintasan yang tidak dipakai saat pelatihan, dan melaporkan tingkat keberhasilan, rata-rata reward, waktu putaran, dan jumlah langkah per episode.

@@ -50,13 +50,13 @@ githubUrl: "https://github.com/Ikrar06/sulo"
 featured: true
 ---
 
-## The problem
+## Coursework scattered across course pages
 
 At Universitas Hasanuddin, tasks and attendance live in SIKOLA, the campus learning system, one course page at a time. Seeing everything that is due means opening every course. The academic calendar is somewhere else again. Deadlines get missed because nothing shows them together.
 
 Sulo is an independent project. It is not an official Unhas app. The name means "torch" in Buginese and Makassarese.
 
-## The approach
+## How it earns trust
 
 **It reads what you could read yourself.** In the browser, Sulo uses the session your browser already has with SIKOLA. On a phone you sign in on SIKOLA's own page inside the app; Sulo keeps the session, never the password. It cannot submit work, fill in attendance or change anything.
 
@@ -66,6 +66,6 @@ Sulo is an independent project. It is not an official Unhas app. The name means 
 
 **Rules the code holds itself to.** Every request goes through one client with an allowlist of read-only calls. Every response from SIKOLA is validated with Zod, and a response that does not fit is reported as a reading problem, never shown as an empty list. No real student data is in the repository: fixtures are written by hand and a leak scan runs before every commit.
 
-## The result
+## What a student gets
 
 Tasks from every course appear in one list, grouped as overdue, today and tomorrow, this week and later. Reminders arrive before a due date at a time you pick, with quiet hours on from the start. Attendance is shown per course and per session, and the academic calendar sits next to your own deadlines. The interface is in Indonesian and English, light and dark.

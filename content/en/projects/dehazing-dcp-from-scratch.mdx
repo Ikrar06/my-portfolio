@@ -18,19 +18,19 @@ impact: "On synthetic haze, Dark Channel Prior beat the CLAHE baseline on both P
 githubUrl: "https://github.com/Ikrar06/dehazing-dcp-from-scratch"
 ---
 
-## The problem
+## The haze equation
 
 A hazy image is modelled as `I(x) = J(x) t(x) + A (1 - t(x))`: the scene `J` attenuated by the transmission `t`, plus atmospheric light `A`. Dehazing inverts that equation, which means estimating `t` and `A` from the hazy image alone.
 
 The Dark Channel Prior is an observation about haze-free outdoor images: in almost every local patch, at least one pixel is very dark in at least one colour channel. Haze breaks that rule in a systematic way, and the amount by which it is broken tells you how thick the haze is.
 
-## The approach
+## Dark channel and guided filter in NumPy
 
 Everything is written in NumPy, with no OpenCV, SciPy or scikit-image: the dark channel, the estimate of atmospheric light, the transmission map, and a guided filter to refine it. The guided filter uses a box mean computed from an integral image, so its cost does not grow with the filter radius.
 
 The method is tested two ways. Synthetic haze is added to a clear image, so PSNR and SSIM can be measured against the ground truth. Real hazy photographs have no ground truth, so mean gradient is used as an indication of recovered detail. Contrast-limited adaptive histogram equalisation (CLAHE) is the baseline.
 
-## The result
+## Against CLAHE
 
 On synthetic haze, the Dark Channel Prior improved on CLAHE in both PSNR and SSIM, and stayed ahead across haze intensities from 0.8 to 2.5. A patch size of about 15 worked best: smaller patches gave noisy estimates and larger ones produced halos around objects.
 

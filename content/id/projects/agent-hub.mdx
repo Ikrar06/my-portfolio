@@ -27,11 +27,11 @@ captions:
 githubUrl: "https://github.com/Ikrar06/agent-hub"
 ---
 
-## Masalahnya
+## Satu percakapan panjang bukan alur kerja
 
 Model lokal bisa menulis kode, tetapi satu percakapan panjang bukan cara yang baik untuk menjalankannya. Pekerjaan butuh tahapan. Ia tidak boleh menyentuh file yang sedang Anda sunting. Anda harus bisa melihat apa yang sedang ia kerjakan, dan ia harus berhenti lalu bertanya ketika ragu.
 
-## Pendekatannya
+## Tahap, gerbang, dan worktree terpisah
 
 `agent run "<prompt>"` memulai pipeline dengan tahapan tetap: intake, perencanaan, coding, pengujian, perbaikan, review, dokumentasi, dan pull request. Modelnya disajikan secara lokal dengan llama.cpp, dan OpenCode menggerakkan agennya.
 
@@ -41,7 +41,7 @@ Model lokal bisa menulis kode, tetapi satu percakapan panjang bukan cara yang ba
 - **Transparansi.** Monitor web di mesin lokal menampilkan setiap run, tahapannya, dan lini masanya. Panel samping VS Code menampilkan daftar yang sama dan menyediakan kotak prompt, tombol berhenti, dan lanjut.
 - **Perintah doctor.** `agent doctor` memeriksa apakah Git, Node, OpenCode, dan server model sudah tersedia sebelum apa pun dimulai.
 
-## Status
+## Yang sudah diverifikasi
 
 Di macOS unit test lolos, begitu pula satu run end-to-end tiruan yang mencakup setiap tahapan, kedua gerbang, pelanjutan run, isolasi worktree, operasi di tempat, kunci dan antrean, serta skenario gagal dan macet. Verifikasi di PC Windows dengan model sungguhan masih tertunda saat tulisan ini dibuat.
 

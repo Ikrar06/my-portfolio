@@ -26,11 +26,11 @@ liveUrl: "https://smartfarm-tonasa.vercel.app"
 githubUrl: "https://github.com/Ikrar06/smartfarm-tonasa"
 ---
 
-## The problem
+## A greenhouse run by feel
 
 The hydroponic greenhouse was in poor condition and its nutrient solution was managed by feel. A dashboard full of numbers would not have helped the people running it. They needed to be told what to do, and why.
 
-## The approach
+## From a sensor to a recommendation
 
 A TDS sensor on an ESP32 reads the concentration of the nutrient solution at intervals and writes it to Supabase. A Python worker runs on a schedule and does three things:
 
@@ -40,7 +40,7 @@ A TDS sensor on an ESP32 reads the concentration of the nutrient solution at int
 
 Every recommendation carries its reason in concrete numbers. With less than 14 days of data the system says so: it falls back to thresholds from the literature and marks them as temporary.
 
-## The result
+## Three of four levels delivered
 
 The project set out four levels and delivered three: the installation can be monitored in a web app, it raises alerts for stale data and anomalies by Web Push, and it gives recommendations with reasons. The fourth level, acting automatically, was not taken, because the risk to the installation was too high.
 

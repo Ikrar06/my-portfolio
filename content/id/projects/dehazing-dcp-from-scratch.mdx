@@ -18,19 +18,19 @@ impact: "Pada kabut sintetis, Dark Channel Prior mengungguli baseline CLAHE di P
 githubUrl: "https://github.com/Ikrar06/dehazing-dcp-from-scratch"
 ---
 
-## Masalahnya
+## Persamaan kabut
 
 Citra berkabut dimodelkan sebagai `I(x) = J(x) t(x) + A (1 - t(x))`: pemandangan `J` yang dilemahkan oleh transmisi `t`, ditambah cahaya atmosfer `A`. Dehazing membalik persamaan itu, yang berarti memperkirakan `t` dan `A` hanya dari citra berkabutnya.
 
 Dark Channel Prior adalah pengamatan tentang citra luar ruang yang bebas kabut: di hampir setiap petak lokal, setidaknya ada satu piksel yang sangat gelap di setidaknya satu kanal warna. Kabut melanggar aturan itu secara sistematis, dan besarnya pelanggaran menunjukkan seberapa tebal kabutnya.
 
-## Pendekatannya
+## Dark channel dan guided filter dengan NumPy
 
 Semuanya ditulis dengan NumPy, tanpa OpenCV, SciPy, maupun scikit-image: dark channel, estimasi cahaya atmosfer, peta transmisi, dan guided filter untuk menghaluskannya. Guided filter memakai rata-rata kotak yang dihitung dari integral image, sehingga ongkosnya tidak bertambah seiring radius filter.
 
 Metodenya diuji dengan dua cara. Kabut sintetis ditambahkan ke citra jernih, sehingga PSNR dan SSIM bisa diukur terhadap ground truth. Foto berkabut sungguhan tidak punya ground truth, jadi rata-rata gradien dipakai sebagai petunjuk detail yang pulih. Contrast-limited adaptive histogram equalisation (CLAHE) menjadi baseline-nya.
 
-## Hasilnya
+## Dibandingkan dengan CLAHE
 
 Pada kabut sintetis, Dark Channel Prior lebih baik daripada CLAHE di PSNR maupun SSIM, dan tetap unggul pada intensitas kabut dari 0,8 sampai 2,5. Ukuran petak sekitar 15 bekerja paling baik: petak yang lebih kecil memberi estimasi yang berderau dan yang lebih besar menimbulkan halo di sekitar objek.
 

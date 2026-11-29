@@ -27,11 +27,11 @@ captions:
 githubUrl: "https://github.com/Ikrar06/agent-hub"
 ---
 
-## The problem
+## One long conversation is not a workflow
 
 A local model can write code, but one long conversation is a poor way to run it. Work needs stages. It should not touch the files you are editing. You should be able to see what it is doing, and it should stop and ask when it is unsure.
 
-## The approach
+## Stages, gates and a separate worktree
 
 `agent run "<prompt>"` starts a pipeline with fixed stages: intake, planning, coding, testing, fixing, reviewing, documentation and pull request. The model is served locally with llama.cpp, and OpenCode drives the agents.
 
@@ -41,7 +41,7 @@ A local model can write code, but one long conversation is a poor way to run it.
 - **Transparency.** A web monitor on the local machine shows every run, its stage and its timeline. A VS Code sidebar panel shows the same list and offers a prompt box, stop and resume.
 - **A doctor command.** `agent doctor` checks that Git, Node, OpenCode and the model server are present before anything starts.
 
-## Status
+## What has been verified
 
 On macOS the unit tests pass, and so does a mocked end-to-end run that covers every stage, both gates, resume, worktree isolation, in-place operation, the lock and queue, and the failure and stall scenarios. Verification on a Windows PC with a real model was still pending when this was written.
 

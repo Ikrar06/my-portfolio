@@ -8,6 +8,26 @@ const labelOpacity = (page: Page) =>
   page.locator('.exploded [data-layer-label]').first().evaluate((el) => getComputedStyle(el).opacity)
 const spread = async (page: Page) => (await plateY(page, 'data')) - (await plateY(page, 'product'))
 
+/**
+ * The spread on every frame for a while, measured inside the page: asking from
+ * outside costs a round trip per sample, which misses most of a short motion.
+ */
+const spreadOverFrames = (page: Page, frames: number) =>
+  page.evaluate(
+    (count) =>
+      new Promise<number[]>((resolve) => {
+        const y = (layer: string) => new DOMMatrixReadOnly(getComputedStyle(document.querySelector(`.exploded [data-plate="${layer}"]`)!).transform).m42
+        const seen: number[] = []
+        const sample = () => {
+          seen.push(Math.round(y('data') - y('product')))
+          if (seen.length < count) requestAnimationFrame(sample)
+          else resolve(seen)
+        }
+        requestAnimationFrame(sample)
+      }),
+    frames,
+  )
+
 test.describe('the system figure, with a mouse', () => {
   test.beforeEach(({}, testInfo) => {
     test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover; see the touch tests')
@@ -49,11 +69,7 @@ test.describe('the system figure, with a mouse', () => {
     await page.goto('/')
     const closed = await spread(page)
     await figure(page).hover()
-    const seen: number[] = []
-    for (let frame = 0; frame < 40; frame += 1) {
-      seen.push(Math.round(await spread(page)))
-      await page.waitForTimeout(16)
-    }
+    const seen = await spreadOverFrames(page, 50)
     const between = new Set(seen.filter((value) => value > closed + 10 && value < -10))
     expect(between.size, `positions seen: ${[...new Set(seen)].join(', ')}`).toBeGreaterThanOrEqual(4)
     await expect.poll(() => spread(page), { timeout: 2000 }).toBe(0)
@@ -65,11 +81,7 @@ test.describe('the system figure, with a mouse', () => {
     await figure(page).hover()
     await expect.poll(() => spread(page), { timeout: 2000 }).toBe(0)
     await page.mouse.move(2, 2)
-    const seen: number[] = []
-    for (let frame = 0; frame < 40; frame += 1) {
-      seen.push(Math.round(await spread(page)))
-      await page.waitForTimeout(16)
-    }
+    const seen = await spreadOverFrames(page, 50)
     expect(new Set(seen.filter((value) => value > closed + 10 && value < -10)).size).toBeGreaterThanOrEqual(3)
     await expect.poll(() => spread(page), { timeout: 2000 }).toBe(closed)
   })

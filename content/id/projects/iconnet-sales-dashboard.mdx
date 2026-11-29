@@ -29,13 +29,13 @@ captions:
 featured: false
 ---
 
-## Masalahnya
+## Enam ekspor, tanpa satu tampilan utuh
 
 Data sales ICONNET diekspor dari sistem iCRM sebagai enam file: opportunity yang masih terbuka, opportunity yang sudah dibayar, instalasi yang selesai, mitra sales, daftar pelanggan, dan satu file validasi. Empat di antaranya teks dengan pemisah tab dalam UTF-16 dan dua lainnya CSV. Tidak ada satu file pun yang menunjukkan posisi seorang pelanggan, sehingga untuk mengikuti satu pelanggan dari opportunity sampai instalasi, file-file itu harus digabungkan dengan tangan.
 
 Ini sistem internal kedua yang saya kerjakan di PLN Icon Plus, di samping [dashboard keuangan](/project/iconnet-opex-dashboard), dalam tim berisi empat peserta magang.
 
-## Pendekatannya
+## Pipeline, dashboard, dan peta
 
 **Pipeline, bukan spreadsheet.** Keenam file diunggah terpisah. Pipeline Python (pandas) membersihkan masing-masing dan menggabungkannya berdasarkan ID aplikasi: daftar pelanggan menjadi dasarnya; instalasi, mitra sales, dan validasi digabungkan ke situ; dan opportunity digabungkan sedemikian rupa sehingga pelanggan yang baru ada sebagai opportunity tetap muncul. Hasilnya di-upsert ke PostgreSQL, jadi mengunggah ekspor yang lebih baru memperbarui pelanggan, bukan menggandakannya.
 
@@ -47,6 +47,6 @@ Ini sistem internal kedua yang saya kerjakan di PLN Icon Plus, di samping [dashb
 
 **Ekspor yang tidak kehabisan memori.** Ekspor pelanggan dialirkan baris demi baris sebagai CSV dengan rentang baris dan batas 50.000 baris, alih-alih menyusun spreadsheet di memori.
 
-## Hasilnya
+## Satu unggahan, satu tampilan pelanggan
 
 Enam ekspor menjadi satu tampilan pelanggan dalam satu kali unggah, dan setiap unggahan meninggalkan catatan tentang apa yang diubahnya. Sistem ini internal milik PLN Icon Plus, jadi tidak ada data asli yang ditampilkan di sini; repositorinya menyertakan generator file iCRM dummy.

@@ -3,6 +3,7 @@ import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { loadStudy } from '@/lib/content/study'
 import { getCodingProjects } from '@/lib/projects'
+import { getAllProjects, getProjectBySlug } from '@/lib/mdx'
 
 describe('loadStudy', () => {
   it('is null for a slug that belongs to the other section, or to none', async () => {
@@ -11,9 +12,21 @@ describe('loadStudy', () => {
     expect(await loadStudy('en', 'no-such-study', 'project')).toBeNull()
   })
 
+  it('never heads a section of a study with the labels of its own summary: the summary is the short version, the body says more', async () => {
+    const generic = /^(the )?(problem|approach|solution|result|results|masalah(nya)?|pendekatan(nya)?|solusi(nya)?|hasil(nya)?)$/i
+    for (const locale of ['en', 'id'] as const) {
+      for (const project of await getAllProjects(locale)) {
+        const study = await getProjectBySlug(locale, project.slug)
+        const repeated = study!.headings.map((heading) => heading.text).filter((text) => generic.test(text.trim()))
+        // One such heading in a long study ("Results" after "Methodology") is ordinary; two or more is the summary over again.
+        expect(repeated.length, `${locale} ${project.slug}: ${repeated.join(', ')}`).toBeLessThan(2)
+      }
+    }
+  })
+
   it('lists the sections of the body, and the body carries the same ids', async () => {
     const study = await loadStudy('en', 'sulo', 'project')
-    expect(study?.headings.map((heading) => heading.text)).toEqual(['The problem', 'The approach', 'The result'])
+    expect(study?.headings.map((heading) => heading.text)).toEqual(['Coursework scattered across course pages', 'How it earns trust', 'What a student gets'])
     const { container } = render(study!.content)
     const ids = [...container.querySelectorAll('h2')].map((heading) => heading.id)
     expect(ids).toEqual(study!.headings.map((heading) => heading.id))
