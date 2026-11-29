@@ -64,7 +64,7 @@ export function CaseStudy({ study, section }: CaseStudyProps) {
       {drawn ? null : <StudyCover cover={study.cover} alt={t('coverAlt', { title: meta.title })} />}
       <div className="mt-14 grid gap-x-10 gap-y-8 lg:grid-cols-12">
         {headings.length > 0 ? (
-          <nav aria-label={t('toc')} lang={pageLocale} className="min-w-0 self-start lg:sticky lg:top-6 lg:col-span-3 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto">
+          <nav aria-label={t('toc')} lang={pageLocale} className="min-w-0 self-start lg:sticky lg:top-[calc(var(--header-height)+1.5rem)] lg:col-span-3 lg:max-h-[calc(100dvh-var(--header-height)-3rem)] lg:overflow-y-auto">
             <p aria-hidden="true" className="font-mono text-label uppercase text-subtle">
               {t('toc')}
             </p>

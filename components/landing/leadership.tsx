@@ -16,7 +16,7 @@ export function Leadership({ roles }: { roles: readonly Role[] }) {
   return (
     <Section id="leadership" title={t('title')}>
       <div data-figure-scope className="grid gap-x-10 gap-y-8 border-t border-line pt-10 lg:grid-cols-12">
-        <div className="self-start lg:sticky lg:top-6 lg:col-span-7">
+        <div className="self-start lg:sticky lg:top-[calc(var(--header-height)+1.5rem)] lg:col-span-7">
           <GrowthFigure number="FIG. 04" />
         </div>
         <div className="lg:col-span-5">

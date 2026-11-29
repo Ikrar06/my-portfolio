@@ -1,18 +1,22 @@
 import { useTranslations } from 'next-intl'
 import { LocaleSwitch } from '@/components/locale-switch'
 import { Mark } from '@/components/site/mark'
+import { NavSections } from '@/components/site/nav-sections'
 import { ThemeToggle } from '@/components/theme/theme-toggle'
 import { NAME } from '@/data/profile'
 import { Link } from '@/i18n/navigation'
 
-const SECTIONS = ['work', 'about', 'contact'] as const
-
-/** Site navigation: name, the three landing sections, language and theme. */
+/**
+ * Site navigation: name, the three landing sections, language and theme. It
+ * stays at the top of the window as the page scrolls, on solid ground: one
+ * thin row on a wide screen, and on a phone only the row of sections, the
+ * name and the two switches scrolling away above it.
+ */
 export function Nav() {
   const t = useTranslations('nav')
 
   return (
-    <header className="border-b border-line [&_:focus-visible]:-outline-offset-2">
+    <header className="site-header sticky z-20 border-b border-line bg-bg [&_:focus-visible]:-outline-offset-2">
       <nav
         aria-label={t('label')}
         className="mx-auto flex max-w-[80rem] flex-wrap items-center gap-x-2 px-6 md:px-10"
@@ -21,18 +25,7 @@ export function Nav() {
           <Mark className="size-5 shrink-0" />
           {NAME}
         </Link>
-        <ul className="order-last flex w-full items-center gap-1 border-t border-line text-small text-muted sm:order-none sm:w-auto sm:border-t-0">
-          {SECTIONS.map((section) => (
-            <li key={section}>
-              <Link
-                href={`/#${section}`}
-                className="inline-flex min-h-11 min-w-11 items-center px-3 hover:text-fg sm:px-4"
-              >
-                {t(section)}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <NavSections labels={{ work: t('work'), about: t('about'), contact: t('contact') }} />
         <div className="flex items-center font-mono text-data text-muted">
           <LocaleSwitch />
           <ThemeToggle />
