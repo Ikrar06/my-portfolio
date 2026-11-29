@@ -51,7 +51,15 @@ export function WorkLead({ work, figure }: WorkLeadProps) {
               {work.sheet.map((cell) => (
                 <div key={cell.id} data-fact={cell.id} data-reveal className="study-fact border-l border-t border-line px-4 py-4 md:px-5">
                   <dt className="font-mono text-label uppercase text-subtle">{cell.label}</dt>
-                  <dd className="mt-1.5 text-small leading-snug text-fg text-pretty">{cell.value}</dd>
+                  <dd className="mt-1.5 text-small leading-snug text-fg text-pretty">
+                    {cell.href ? (
+                      <a href={cell.href} target="_blank" rel="noopener noreferrer" className="underline decoration-line underline-offset-[0.3em] hover:decoration-fg">
+                        {cell.value}
+                      </a>
+                    ) : (
+                      cell.value
+                    )}
+                  </dd>
                 </div>
               ))}
             </dl>

@@ -55,6 +55,8 @@ describe('selected work', () => {
       expect(lead.kind).toMatch(locale === 'en' ? /official/i : /resmi/i)
       expect(lead.sheet!.find((cell) => cell.id === 'status')!.value).toMatch(locale === 'en' ? /in development/i : /dalam pengembangan/i)
       expect(lead.sheet!.find((cell) => cell.id === 'target')!.value).toMatch(/500/)
+      // The institute can be checked: its cell leads to its own site on the university's domain.
+      expect(lead.sheet!.find((cell) => cell.id === 'unit')!.href).toBe('https://ltdka.unhas.ac.id')
       expect(lead.sheet!.find((cell) => cell.id === 'target')!.label).toMatch(locale === 'en' ? /target/i : /target/i)
       expect(text).not.toMatch(/uniai|team 2|tim 2|three-team/i)
       // Only the lead has a sheet.

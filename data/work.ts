@@ -19,7 +19,7 @@ type Selection = {
   /** A longer description, for the three featured projects. */
   blurb?: Localized
   /** Facts set in ruled cells, for the project the page leads with. */
-  sheet?: ReadonlyArray<{ id: string; label: Localized; value: Localized }>
+  sheet?: ReadonlyArray<{ id: string; label: Localized; value: Localized; href?: string }>
 }
 
 export type WorkEntry = {
@@ -30,7 +30,8 @@ export type WorkEntry = {
   kind: string
   fact: string
   blurb?: string
-  sheet?: ReadonlyArray<{ id: string; label: string; value: string }>
+  /** A cell with an address is a link to where the fact can be checked. */
+  sheet?: ReadonlyArray<{ id: string; label: string; value: string; href?: string }>
 }
 
 /** A project named here has no case study in the content directory. */
@@ -50,7 +51,7 @@ const FEATURED_WORK: readonly Selection[] = [
     // and the load figure is named as a target because it is not yet a result.
     sheet: [
       { id: 'for', label: { en: 'For', id: 'Untuk' }, value: { en: 'Universitas Hasanuddin, its students and staff', id: 'Universitas Hasanuddin, mahasiswa dan stafnya' } },
-      { id: 'unit', label: { en: 'Built at', id: 'Dibangun di' }, value: { en: 'Pokja AI, LTDKA', id: 'Pokja AI, LTDKA' } },
+      { id: 'unit', label: { en: 'Built at', id: 'Dibangun di' }, value: { en: 'Pokja AI, LTDKA', id: 'Pokja AI, LTDKA' }, href: 'https://ltdka.unhas.ac.id' },
       { id: 'part', label: { en: 'My part', id: 'Bagian saya' }, value: { en: 'The data and retrieval core', id: 'Inti data dan retrieval' } },
       { id: 'serving', label: { en: 'Serving', id: 'Penyajian' }, value: { en: 'Qwen3-VL-8B with vLLM on one NVIDIA L40S', id: 'Qwen3-VL-8B dengan vLLM di satu NVIDIA L40S' } },
       { id: 'target', label: { en: 'Load target', id: 'Target beban' }, value: { en: '500 concurrent users', id: '500 pengguna serentak' } },
@@ -181,7 +182,7 @@ export async function getSelectedWork(
       kind: work.kind[locale],
       fact: work.fact[locale],
       blurb: work.blurb?.[locale],
-      ...(work.sheet ? { sheet: work.sheet.map((cell) => ({ id: cell.id, label: cell.label[locale], value: cell.value[locale] })) } : {}),
+      ...(work.sheet ? { sheet: work.sheet.map((cell) => ({ id: cell.id, label: cell.label[locale], value: cell.value[locale], ...(cell.href ? { href: cell.href } : {}) })) } : {}),
     }
   }
 

@@ -63,6 +63,7 @@ describe('SelectedWork', () => {
       blurb: 'Blurb for the lead.',
       sheet: [
         { id: 'for', label: 'For', value: 'Universitas Hasanuddin' },
+        { id: 'unit', label: 'Built at', value: 'Pokja AI, LTDKA', href: 'https://ltdka.unhas.ac.id' },
         { id: 'status', label: 'Status', value: 'In development' },
       ],
     })
@@ -76,6 +77,11 @@ describe('SelectedWork', () => {
     const cells = within(articles[0] as HTMLElement).getByRole('group', { name: en.work.leadFacts })
     expect(cells).toHaveTextContent('Universitas Hasanuddin')
     expect(cells).toHaveTextContent('In development')
+    // A cell that can be checked is a link to the institution's own site, in a new tab.
+    const institute = within(cells).getByRole('link', { name: 'Pokja AI, LTDKA' })
+    expect(institute).toHaveAttribute('href', 'https://ltdka.unhas.ac.id')
+    expect(institute).toHaveAttribute('target', '_blank')
+    expect(institute).toHaveAttribute('rel', 'noopener noreferrer')
     const way = within(articles[0] as HTMLElement).getByRole('link', { name: new RegExp(en.work.readCaseStudy) })
     expect(way).toHaveAttribute('data-variant', 'primary')
     expect(way).toHaveAttribute('href', lead.href)
