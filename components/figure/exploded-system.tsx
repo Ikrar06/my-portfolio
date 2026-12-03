@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { useTranslations } from 'next-intl'
 import { DotPattern } from '@/components/figure/dot-pattern'
+import { ExplodedLean } from '@/components/figure/exploded-lean'
 import { plot } from '@/components/sheet/plot'
 
 /**
@@ -12,6 +13,8 @@ import { plot } from '@/components/sheet/plot'
  * The drawing is plain SVG at one screen pixel per unit with crisp edges, so
  * its diagonals and dot fills are aliased like a bitmap. Opening and closing
  * is CSS only (styles/globals.css); on a touch screen it is simply shown open.
+ * While it is open the plates and their names shift with the pointer by their
+ * depth in the stack (exploded-lean.tsx).
  */
 
 const LAYERS = ['product', 'serving', 'evaluation', 'model', 'training', 'data'] as const
@@ -35,6 +38,8 @@ const LABEL_GAP = 20
 const centreY = (index: number) => PLATE.halfHeight + index * OPEN_STEP
 /** How far a plate sits from its open position while the figure is closed. */
 const restOffset = (index: number) => (MIDDLE - index) * (OPEN_STEP - CLOSED_STEP)
+/** How far a plate is above the middle of the stack, which sets how far it shifts with the pointer. */
+const depth = (index: number) => MIDDLE - index
 /** The beat on which a plate arrives when the page opens: the stack is built from the data up. */
 const arrival = (index: number) => 2 + (LAYERS.length - 1 - index)
 const points = (pairs: ReadonlyArray<readonly [number, number]>) => pairs.map(([x, y]) => `${x},${y}`).join(' ')
@@ -51,7 +56,7 @@ function Plate({ layer, index }: { layer: Layer; index: number }) {
     <g
       data-plate={layer}
       data-plot={arrival(index)}
-      style={{ '--rest': restOffset(index), '--plot': String(arrival(index)) } as CSSProperties}
+      style={{ '--rest': restOffset(index), '--depth': depth(index), '--plot': String(arrival(index)) } as CSSProperties}
       className="stroke-fg"
       strokeWidth={1}
     >
@@ -69,7 +74,7 @@ export function ExplodedSystem() {
 
   return (
     <figure className="exploded-figure">
-      <div className="exploded" role="group" tabIndex={0} aria-label={t('figureLabel')}>
+      <ExplodedLean label={t('figureLabel')}>
         <svg
           data-plates
           aria-hidden="true"
@@ -97,7 +102,7 @@ export function ExplodedSystem() {
               <li
                 key={layer}
                 data-layer-label={layer}
-                style={{ '--y': centreY(index), '--lead': WIDTH - edge + LABEL_GAP } as CSSProperties}
+                style={{ '--y': centreY(index), '--lead': WIDTH - edge + LABEL_GAP, '--depth': depth(index) } as CSSProperties}
               >
                 <span className={`layer-name text-small font-medium leading-tight ${isModel ? 'text-accent-ink' : 'text-fg'}`}>
                   {t(`layers.${layer}.name`)}
@@ -107,7 +112,7 @@ export function ExplodedSystem() {
             )
           })}
         </ol>
-      </div>
+      </ExplodedLean>
       <figcaption className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1" {...plot(8)}>
         <span className="font-pixel text-figure text-fg">FIG. 00</span>
         <span className="font-mono text-data text-muted">{t('figureCaption')}</span>

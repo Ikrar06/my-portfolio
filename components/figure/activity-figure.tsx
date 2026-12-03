@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { useFormatter, useTranslations } from 'next-intl'
 import { Drawing, NARROW_WIDTH, Sheet, WIDE_WIDTH, type DrawingLayout } from '@/components/figure/drawing'
 import { FigureFrame, step } from '@/components/figure/figure-frame'
@@ -94,6 +95,10 @@ function ActivityDrawing({ layout, activity }: { layout: Layout; activity: Activ
   const busiest = activity.busiest
   /** The beat on which the sweep of weeks has ended. */
   const after = weeks.length * WEEK_BEATS
+  /** Each week's work as a share of the busiest week's, which sets how far its column rises when the figure opens. */
+  const totals = weeks.map((week) => week.reduce((sum, day) => sum + day.count, 0))
+  const most = Math.max(1, ...totals)
+  const share = new Map(weeks.map((week, index) => [week[0].date, Math.round((totals[index] / most) * 100) / 100]))
 
   const drawDay = (day: ActivityDay, x: number, y: number) =>
     busiest && day.date === busiest.date ? (
@@ -139,8 +144,10 @@ function ActivityDrawing({ layout, activity }: { layout: Layout; activity: Activ
               : null}
             {shown.map((week, column) => (
               // The year arrives week by week, left to right, as one sweep across both bands.
-              <g key={week[0].date} {...step((first + column) * WEEK_BEATS, 'pop', 220)}>
-                {week.map((day) => drawDay(day, band.x + column * PITCH, band.y + day.weekday * PITCH))}
+              <g key={week[0].date} data-week={week[0].date} className="activity-week" style={{ '--w': share.get(week[0].date) ?? 0 } as CSSProperties}>
+                <g {...step((first + column) * WEEK_BEATS, 'pop', 220)}>
+                  {week.map((day) => drawDay(day, band.x + column * PITCH, band.y + day.weekday * PITCH))}
+                </g>
               </g>
             ))}
           </g>
@@ -174,7 +181,8 @@ function ActivityDrawing({ layout, activity }: { layout: Layout; activity: Activ
 /**
  * A year of work on GitHub as a calendar: a column per week, a row per
  * weekday, each day carrying tone by how much was done. The busiest day is
- * the one blue mark.
+ * the one blue mark. Opened, each week's column rises by how much was done
+ * that week, so the calendar stands up into the rhythm of the year.
  */
 export function ActivityFigure({ number, activity }: { number: string; activity: Activity }) {
   const t = useTranslations('about.activity')

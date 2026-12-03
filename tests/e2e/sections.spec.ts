@@ -107,18 +107,24 @@ test.describe('landing sections', () => {
     await expect(page).toHaveURL(/\/id\/design$/)
   })
 
-  test('the growth figure is complete at rest and replays under the pointer', async ({ page }, testInfo) => {
+  test('the growth figure lifts the growth off the taller bar under the pointer and rules the old level across both', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
     await page.goto('/')
     const scope = page.locator('#leadership [data-figure-scope]')
     await scope.scrollIntoViewIfNeeded()
-    const last = scope.locator('[data-record]:visible')
     await page.mouse.move(2, 2)
-    await expect.poll(() => last.evaluate((el) => getComputedStyle(el).opacity), { timeout: 3000 }).toBe('1')
+    // The wide drawing is the one on a laptop; the level is a line with no height, so it is not picked by visibility.
+    const slab = scope.locator('svg[data-layout="wide"] [data-growth]')
+    const level = scope.locator('svg[data-layout="wide"] [data-level]')
+    const lift = () => slab.evaluate((el) => Math.round(new DOMMatrixReadOnly(getComputedStyle(el).transform).m42))
+    const ruled = () => level.evaluate((el) => Number(new DOMMatrixReadOnly(getComputedStyle(el).transform).a.toFixed(2)))
+    await expect.poll(lift, { timeout: 5000 }).toBe(0)
+    expect(await ruled()).toBe(0)
     await scope.hover()
-    expect(await last.evaluate((el) => getComputedStyle(el).animationName)).toBe('figure-fade')
-    // The bars rise before the record is named.
-    expect(await scope.locator('[data-bar="after"]:visible').evaluate((el) => getComputedStyle(el.closest('[data-step]')!).animationName)).toBe('figure-grow')
-    await expect.poll(() => last.evaluate((el) => getComputedStyle(el).opacity), { timeout: 5000 }).toBe('1')
+    await expect.poll(lift, { timeout: 3000 }).toBe(-18)
+    await expect.poll(ruled, { timeout: 3000 }).toBe(1)
+    await page.mouse.move(2, 2)
+    await expect.poll(lift, { timeout: 3000 }).toBe(0)
   })
+
 })

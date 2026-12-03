@@ -49,6 +49,31 @@ test.describe('the year of work on GitHub', () => {
     for (const item of await facts.getByRole('listitem').all()) expect(await item.textContent()).toMatch(/\d/)
     await expect(page.locator('#about').getByRole('link', { name: en.about.activity.profile })).toHaveAttribute('href', /^https:\/\/github\.com\//)
   })
+
+  test('under the pointer each week rises by how much was done that week, the busiest week highest, and settles again', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/')
+    const figure = page.locator('#about [data-activity] figure')
+    await figure.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    await page.mouse.move(2, 2)
+    const rises = () =>
+      figure.locator('svg[data-layout="wide"] [data-week]').evaluateAll((weeks) =>
+        weeks.map((week) => ({
+          share: Number(getComputedStyle(week).getPropertyValue('--w')),
+          rise: -new DOMMatrixReadOnly(getComputedStyle(week).transform).m42,
+        })),
+      )
+    await expect.poll(async () => Math.max(...(await rises()).map((week) => week.rise)), { timeout: 5000 }).toBeCloseTo(0, 1)
+    await figure.hover()
+    await expect.poll(async () => Math.max(...(await rises()).map((week) => week.rise)), { timeout: 3000 }).toBeCloseTo(6, 1)
+    const open = await rises()
+    const busiest = open.reduce((most, week) => (week.share > most.share ? week : most))
+    expect(busiest.share).toBe(1)
+    for (const week of open) expect(week.rise).toBeCloseTo(week.share * 6, 1)
+    await page.mouse.move(2, 2)
+    await expect.poll(async () => Math.max(...(await rises()).map((week) => week.rise)), { timeout: 3000 }).toBeCloseTo(0, 1)
+  })
 })
 
 test.describe('the downloads of Sulo', () => {

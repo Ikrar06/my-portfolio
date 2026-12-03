@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl'
 import { Action } from '@/components/sheet/action'
 import { CONTACT, CV_PATH, NAME, PROFILES } from '@/data/profile'
 import { Link } from '@/i18n/navigation'
+import { Wordmark } from '@/components/site/wordmark'
 
 const LINK = 'inline-flex min-h-11 items-center underline decoration-line underline-offset-[0.3em] hover:decoration-fg'
 const LABEL = 'font-mono text-label uppercase text-subtle'
@@ -10,7 +11,8 @@ const LABEL = 'font-mono text-label uppercase text-subtle'
  * The page's close: who he is and how to reach him, the way round the site,
  * then his first name, heavy and tightly set, as wide as the sheet and cut off
  * at its foot. The name is decoration, screened with dots like the figures'
- * shading, and is hidden from assistive technology.
+ * shading, and is hidden from assistive technology; its letters rise under
+ * the pointer (components/site/wordmark.tsx).
  */
 export function Footer() {
   const t = useTranslations('footer')
@@ -75,12 +77,8 @@ export function Footer() {
 
       </div>
       {/* Outside the padded column, so the word runs the full width of the sheet. */}
-      <div className="mx-auto mt-16 max-w-[80rem] px-6 md:mt-20 md:px-10">
-        <div className="wordmark-field">
-          <p data-wordmark aria-hidden="true" className="wordmark text-fg">
-            ikrar
-          </p>
-        </div>
+      <div className="mx-auto mt-8 max-w-[80rem] px-6 md:mt-10 md:px-10">
+        <Wordmark />
       </div>
       <div className="border-t border-line">
         <p className="mx-auto max-w-[80rem] px-6 py-5 text-small text-muted md:px-10">

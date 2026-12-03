@@ -62,6 +62,7 @@ function GrowthDrawing({ layout }: { layout: Layout }) {
   const { baseline, barWidth } = layout
   const heights = { before: Math.round((FOLLOWERS.before / FOLLOWERS.after) * layout.fullHeight), after: layout.fullHeight }
   const pattern = (name: string) => `growth-${name}-${layout.id}`
+  const growth = heights.after - heights.before
 
   return (
     <Drawing layout={layout.id} width={layout.width} height={layout.height} label={t('alt')} crisp>
@@ -80,11 +81,28 @@ function GrowthDrawing({ layout }: { layout: Layout }) {
         {t('before')}
       </text>
 
+      {/* The taller bar is a stack: as much as before, and the growth laid on top, which lifts off when the figure opens. */}
       <g {...step(4, 'grow', 820)}>
-        <rect data-bar="after" x={layout.after} y={baseline - heights.after} width={barWidth} height={heights.after} className="fill-bg stroke-fg" strokeWidth={1} />
-        <rect x={layout.after} y={baseline - heights.after} width={barWidth} height={heights.after} fill={`url(#${pattern('after')})`} />
+        {/* The bar's whole extent, unpainted: what it measures, whether the growth is lifted or not. */}
+        <rect data-bar="after" x={layout.after} y={baseline - heights.after} width={barWidth} height={heights.after} fill="none" />
+        <rect x={layout.after} y={baseline - heights.before} width={barWidth} height={heights.before} className="fill-bg stroke-fg" strokeWidth={1} />
+        <rect x={layout.after} y={baseline - heights.before} width={barWidth} height={heights.before} fill={`url(#${pattern('after')})`} />
+        <g data-growth className="growth-slab">
+          <rect x={layout.after} y={baseline - heights.after} width={barWidth} height={growth} className="fill-bg stroke-fg" strokeWidth={1} />
+          <rect x={layout.after} y={baseline - heights.after} width={barWidth} height={growth} fill={`url(#${pattern('after')})`} />
+        </g>
       </g>
-      <text x={layout.after} y={baseline - heights.after - 10} className="fill-fg font-mono text-[13px]" {...step(13)}>
+      <line
+        data-level
+        x1={layout.before}
+        y1={baseline - heights.before}
+        x2={layout.after + barWidth}
+        y2={baseline - heights.before}
+        className="growth-level stroke-accent"
+        strokeWidth={1}
+        strokeDasharray="4 4"
+      />
+      <text x={layout.after} y={baseline - heights.after - 10} className="growth-slab-label fill-fg font-mono text-[13px]" {...step(13)}>
         {t('after')}
       </text>
 
@@ -114,7 +132,9 @@ function GrowthDrawing({ layout }: { layout: Layout }) {
 /**
  * Community growth as a drawing: two bars in proportion to the follower counts
  * at the start and end of the term. The first bar rises, then the taller
- * second one, then the change between them and the record month.
+ * second one, then the change between them and the record month. The taller
+ * bar is drawn as a stack, the old count with the growth laid on top; when the
+ * figure opens the growth lifts off it and the old level is ruled across both.
  */
 export function GrowthFigure({ number }: { number: string }) {
   const t = useTranslations('leadership.figure')

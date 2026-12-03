@@ -1,4 +1,5 @@
 import { Arrivals } from '@/components/motion/arrivals'
+import { MotionProvider } from '@/components/motion/motion-provider'
 import { SheetScale } from '@/components/sheet/sheet-scale'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
@@ -51,14 +52,16 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
       <body>
         <ThemeProvider>
           <NextIntlClientProvider>
-            <SkipLink />
-            <Nav />
-            <SheetScale />
-            <Arrivals />
-            <main id="content" tabIndex={-1} className="outline-none">
-              {children}
-            </main>
-            <Footer />
+            <MotionProvider>
+              <SkipLink />
+              <Nav />
+              <SheetScale />
+              <Arrivals />
+              <main id="content" tabIndex={-1} className="outline-none">
+                {children}
+              </main>
+              <Footer />
+            </MotionProvider>
           </NextIntlClientProvider>
         </ThemeProvider>
         <StructuredData />

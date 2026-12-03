@@ -84,48 +84,123 @@ test.describe('selected work', () => {
     expect(images.filter((url) => !/favicon|icon/.test(url))).toEqual([])
   })
 
-  for (const [index, name] of [[0, 'pipeline'], [1, 'shared core'], [2, 'complaint graph']] as const) {
-    test(`the ${name} figure is complete at rest and draws itself again under the pointer`, async ({ page }, testInfo) => {
+  /** How far a figure has come apart, read from one part that moves or changes as it opens. */
+  const OPENING = [
+    { name: 'pipeline', part: '[data-slab="7"]', read: 'y' },
+    { name: 'shared core', part: '[data-lift="iphone"]', read: 'x' },
+    { name: 'complaint graph', part: '[data-link="strongest"]', read: 'width' },
+  ] as const
+  const opening = (entry: Locator, { part, read }: (typeof OPENING)[number]) =>
+    entry.locator(`${part}:visible`).first().evaluate((el, how) => {
+      const style = getComputedStyle(el)
+      if (how === 'width') return Math.round((parseFloat(style.strokeWidth) - 3) * 50)
+      const matrix = new DOMMatrixReadOnly(style.transform)
+      // A lifted plate also leans with the pointer, so its lift is read as the whole distance it has moved.
+      return Math.round((how === 'y' ? Math.abs(matrix.m42) : Math.hypot(matrix.m41, matrix.m42)) * 10)
+    }, read)
+
+  OPENING.forEach((figure, index) => {
+    test(`the ${figure.name} figure is whole at rest, comes apart while its entry is pointed at, and goes back together`, async ({ page }, testInfo) => {
       test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover; see the touch test')
       await page.goto('/')
       const entry = page.locator('#work article').nth(index)
-      // Bring the figure itself to the middle, so it has entered and drawn itself before anything is asked of it.
       await entry.locator('figure').evaluate((el) => el.scrollIntoView({ block: 'center' }))
       await expect(entry.locator('figure')).toHaveAttribute('data-play', /shown|played/, { timeout: 8000 })
-      const parts = entry.locator('[data-step]')
-      const animations = () => parts.evaluateAll((els) => els.filter((el) => el.checkVisibility()).map((el) => getComputedStyle(el).animationName))
       await page.mouse.move(2, 2)
-      // Once its entrance is over a figure is simply there: no animation is left on any part.
-      await expect.poll(async () => new Set(await animations()), { timeout: 8000 }).toEqual(new Set(['none']))
-      expect(await unfinished(parts)).toEqual([])
+      await expect.poll(() => unfinished(entry.locator('[data-step]')), { timeout: 8000 }).toEqual([])
+      expect(await opening(entry, figure)).toBe(0)
 
       await entry.hover()
-      const running = await parts.evaluateAll((els) =>
-        els.filter((el) => el.checkVisibility()).map((el) => ({ way: el.getAttribute('data-draw'), name: getComputedStyle(el).animationName, step: Number(el.getAttribute('data-step')), delay: parseFloat(getComputedStyle(el).animationDelay) })),
-      )
-      // Each part arrives in its own way, on its own beat: a line is drawn, a mark grows, a row is laid down.
-      for (const part of running) {
-        // Inside a drawing a part that appears only fades in; it does not also move.
-        expect([`figure-${part.way}`, part.way === 'pop' ? 'figure-fade' : '']).toContain(part.name)
-        expect(part.delay).toBeCloseTo(part.step * 0.08, 2)
-      }
-      expect(new Set(running.map((part) => part.way)).size).toBeGreaterThanOrEqual(2)
-      await expect.poll(() => unfinished(parts), { timeout: 6000 }).toEqual([])
+      await expect(entry.locator('figure')).toHaveAttribute('data-open', '')
+      await expect.poll(() => opening(entry, figure), { timeout: 3000 }).toBeGreaterThan(20)
 
       await page.mouse.move(2, 2)
-      await expect.poll(async () => new Set(await animations())).toEqual(new Set(['none']))
-      expect(await unfinished(parts)).toEqual([])
+      await expect(entry.locator('figure')).not.toHaveAttribute('data-open')
+      await expect.poll(() => opening(entry, figure), { timeout: 3000 }).toBe(0)
     })
-  }
+  })
 
-  test('a keyboard user draws a figure again by focusing the entry link', async ({ page }, testInfo) => {
+  test('a figure comes apart smoothly, through positions in between, not in a jump', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
+    await page.goto('/')
+    const entry = page.locator('#work article').first()
+    await entry.locator('figure').evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    await page.mouse.move(2, 2)
+    await entry.hover()
+    const seen = await page.evaluate(
+      () =>
+        new Promise<number[]>((resolve) => {
+          const slab = document.querySelector('#work article [data-slab="7"]') as Element
+          const out: number[] = []
+          const sample = () => {
+            out.push(Math.round(new DOMMatrixReadOnly(getComputedStyle(slab).transform).m42))
+            if (out.length < 40) requestAnimationFrame(sample)
+            else resolve(out)
+          }
+          requestAnimationFrame(sample)
+        }),
+    )
+    expect(new Set(seen.filter((y) => y > 0 && y < 42)).size, `positions seen: ${[...new Set(seen)].join(', ')}`).toBeGreaterThanOrEqual(5)
+  })
+
+  test('a keyboard user opens a figure by focusing a link in its entry', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === 'mobile', 'no hardware keyboard on the phone profile')
     await page.goto('/')
     const entry = page.locator('#work article').nth(1)
-    const parts = entry.locator('[data-step]')
     await entry.getByRole('heading', { level: 3 }).getByRole('link').focus()
-    expect(await parts.first().evaluate((el) => getComputedStyle(el).animationName)).toMatch(/^figure-/)
-    await expect.poll(() => unfinished(parts), { timeout: 6000 }).toEqual([])
+    await expect(entry.locator('figure')).toHaveAttribute('data-open', '')
+    await expect.poll(() => opening(entry, OPENING[1]), { timeout: 3000 }).toBeGreaterThan(20)
+    await page.keyboard.press('Shift+Tab')
+    await expect(entry.locator('figure')).not.toHaveAttribute('data-open')
+  })
+
+  test('on a touch screen a tap on a figure opens it, and a second tap closes it', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'mobile', 'the phone profile only')
+    await page.goto('/')
+    const entry = page.locator('#work article').nth(1)
+    const figure = entry.locator('figure')
+    await figure.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    await figure.tap()
+    await expect(figure).toHaveAttribute('data-open', '')
+    await expect.poll(() => opening(entry, OPENING[1]), { timeout: 3000 }).toBeGreaterThan(20)
+    await figure.tap()
+    await expect(figure).not.toHaveAttribute('data-open')
+    await expect.poll(() => opening(entry, OPENING[1]), { timeout: 3000 }).toBe(0)
+  })
+
+  test('pointing at one complaint lights the five links it has and dims the rest', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
+    await page.goto('/')
+    const entry = page.locator('#work article').nth(2)
+    await entry.locator('figure').evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    await page.waitForTimeout(4000)
+    // The wide drawing is the one on a laptop; a level or upright link has no area, so it is not picked by visibility.
+    const drawing = entry.locator('svg[data-layout="wide"]')
+    await drawing.locator('[data-node="1"] [data-node-mark]').hover()
+    const strokes = await drawing.locator('[data-link="pair"]').evaluateAll((els) =>
+      els.map((el) => ({ mine: (el.getAttribute('data-ends') ?? '').split(' ').includes('1'), stroke: getComputedStyle(el).stroke })),
+    )
+    const lit = new Set(strokes.filter((link) => link.mine).map((link) => link.stroke))
+    const dim = new Set(strokes.filter((link) => !link.mine).map((link) => link.stroke))
+    expect(strokes.filter((link) => link.mine)).toHaveLength(5)
+    expect(lit.size).toBe(1)
+    expect(dim.size).toBe(1)
+    expect([...lit][0]).not.toBe([...dim][0])
+  })
+
+  test.describe('for a person who asked for less motion', () => {
+    test.use({ reducedMotion: 'reduce' })
+
+    test('a figure opens at once, with nothing in between', async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
+      await page.goto('/')
+      const entry = page.locator('#work article').first()
+      await entry.locator('figure').evaluate((el) => el.scrollIntoView({ block: 'center' }))
+      await page.mouse.move(2, 2)
+      await entry.hover()
+      await page.waitForTimeout(50)
+      expect(await opening(entry, OPENING[0])).toBe(420)
+    })
   })
 
   test('a figure below the fold waits out of sight, draws itself once as it scrolls into view, and is then simply complete', async ({ page }) => {

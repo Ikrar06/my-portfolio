@@ -118,3 +118,70 @@ test.describe('the footer wordmark', () => {
     })
   })
 })
+
+test.describe('the footer wordmark under the pointer', () => {
+  const letters = (page: Page) => page.locator('footer [data-wordmark] [data-letter]')
+  const liftOf = (page: Page, index: number) =>
+    letters(page).nth(index).evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m42)
+  const lifts = (page: Page) =>
+    letters(page).evaluateAll((els) => els.map((el) => Math.round(new DOMMatrixReadOnly(getComputedStyle(el).transform).m42)))
+
+  test.beforeEach(({}, testInfo) => {
+    test.skip(testInfo.project.name === 'mobile', 'touch screens have no pointer to follow')
+  })
+
+  test('is still five letters, read by no one but seen by everyone', async ({ page }) => {
+    await page.goto('/')
+    await expect(letters(page)).toHaveCount(5)
+    expect(await page.locator('footer [data-wordmark]').textContent()).toBe('ikrar')
+    await expect(page.locator('footer [data-wordmark]')).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  test('the letter under the pointer rises out of the field, its neighbours less, the far end not at all', async ({ page }) => {
+    await page.goto('/')
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await expect.poll(() => lifts(page), { timeout: 3000 }).toEqual([0, 0, 0, 0, 0])
+    const k = await letters(page).nth(1).boundingBox()
+    await page.mouse.move((k?.x ?? 0) + (k?.width ?? 0) / 2, (k?.y ?? 0) + 40)
+    await expect.poll(() => liftOf(page, 1), { timeout: 2000 }).toBeLessThan(-20)
+    const settled = await lifts(page)
+    expect(settled[1]).toBeLessThan(settled[2])
+    expect(settled[4]).toBe(0)
+  })
+
+  test('rises smoothly, through heights in between, and settles back when the pointer leaves', async ({ page }) => {
+    await page.goto('/')
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    const k = await letters(page).nth(1).boundingBox()
+    await page.mouse.move((k?.x ?? 0) + (k?.width ?? 0) / 2, (k?.y ?? 0) + 40)
+    const seen = await page.evaluate(
+      () =>
+        new Promise<number[]>((resolve) => {
+          const el = document.querySelectorAll('footer [data-letter]')[1]
+          const out: number[] = []
+          const sample = () => {
+            out.push(Math.round(new DOMMatrixReadOnly(getComputedStyle(el).transform).m42))
+            if (out.length < 40) requestAnimationFrame(sample)
+            else resolve(out)
+          }
+          requestAnimationFrame(sample)
+        }),
+    )
+    expect(new Set(seen).size).toBeGreaterThanOrEqual(5)
+    await page.mouse.move(2, 2)
+    await expect.poll(() => lifts(page), { timeout: 3000 }).toEqual([0, 0, 0, 0, 0])
+  })
+
+  test.describe('for a person who asked for less motion', () => {
+    test.use({ reducedMotion: 'reduce' })
+
+    test('stays where it is', async ({ page }) => {
+      await page.goto('/')
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+      const k = await letters(page).nth(1).boundingBox()
+      await page.mouse.move((k?.x ?? 0) + (k?.width ?? 0) / 2, (k?.y ?? 0) + 40)
+      await page.waitForTimeout(500)
+      expect(await lifts(page)).toEqual([0, 0, 0, 0, 0])
+    })
+  })
+})

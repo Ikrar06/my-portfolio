@@ -90,7 +90,8 @@
  * The footer wordmark: "ikrar" in Geist Sans at its heaviest, tightly set, as
  * wide as its field and taller than it, so the field cuts the letters off at
  * its foot. Measured in the browser at weight 800 and -0.04em the word is
- * 2.11em wide from the stem of the i to the end of the r, and its ascenders
+ * 2.19em wide from the stem of the i to the end of the r (each letter is set
+ * on its own, so it can rise, and pairs are not kerned), and its ascenders
  * reach 0.72em above the baseline. The field is in full ink behind a Bayer
  * screen (12 of 16 cells), so the letters are shaded with dots like the
  * figures: bitmap, with no transparency.
@@ -119,15 +120,21 @@
   .wordmark-field {
     container-type: inline-size;
     overflow: hidden;
-    /* From just above the ascenders to a little over half the x-height. */
-    height: calc(100cqw / 2.11 * 0.5);
+    /*
+     * From just above the ascenders to a little over half the x-height, with
+     * head room above for a letter that rises under the pointer (0.14em, the
+     * MAX_LIFT of lib/motion/wordmark.ts), so a raised letter is never cut at
+     * the top.
+     */
+    padding-top: calc(100cqw / 2.19 * 0.14);
+    height: calc(100cqw / 2.19 * 0.64);
     mask-image: var(--dither-6);
     mask-repeat: repeat;
     mask-size: 0.75rem 0.75rem;
   }
 
   .wordmark {
-    font-size: calc(100cqw / 2.11);
+    font-size: calc(100cqw / 2.19);
     font-weight: 800;
     line-height: 1;
     letter-spacing: -0.04em;
@@ -217,6 +224,8 @@
   .exploded > svg {
     max-width: 100%;
     height: auto;
+    /* A plate that shifts with the pointer may pass the drawing's edge by a few pixels; it is not cut there. */
+    overflow: visible;
   }
 
 
@@ -322,6 +331,15 @@
 
     .exploded [data-plate] {
       transform: translateY(calc(var(--rest) * (1 - var(--open)) * 1px));
+      /* While open, each plate shifts with the pointer by its depth: the stack turns a little under the hand. */
+      translate: calc(var(--px, 0) * var(--open) * var(--depth) * 3px) calc(var(--py, 0) * var(--open) * var(--depth) * 1.5px);
+    }
+
+    .exploded-labels > li {
+      transform: translate(
+        calc(var(--px, 0) * var(--open) * var(--depth) * 3px),
+        calc(var(--py, 0) * var(--open) * var(--depth) * 1.5px)
+      );
     }
 
     .exploded-hint {
@@ -382,8 +400,12 @@
  * which is also how it reads without JavaScript. components/figure/
  * played-figure.tsx holds back the parts of a figure that is still out of
  * sight (armed), lets it draw itself once as it scrolls into view (entered),
- * and then marks it complete (played). Hovering the entry around a figure
- * (data-figure-scope), or focusing a link in it, draws it again.
+ * and then marks it complete (played).
+ *
+ * Pointing at the entry around a figure (data-figure-scope), or focusing a
+ * link in it, opens the figure the way figure zero opens: --open springs from
+ * 0 to 1 (components/figure/use-figure-open.ts) and each figure says below
+ * what opening does to its parts. Only transforms and colours follow it.
  */
 @layer components {
   /* A label drawn over lines keeps a margin of ground around its letters. */
@@ -408,13 +430,13 @@
    */
   .drawn-figure {
     --figure-beat: 80ms;
+    --open: 0;
+    --px: 0;
+    --py: 0;
   }
 
-  /* Only while it is entering or pointed at: at rest a part has no animation at all. */
-  .drawn-figure[data-play='entered'] [data-step],
-  .drawn-figure:hover [data-step],
-  [data-figure-scope]:hover .drawn-figure [data-step],
-  [data-figure-scope]:focus-within .drawn-figure [data-step] {
+  /* Only while it is entering: at rest a part has no animation at all. */
+  .drawn-figure[data-play='entered'] [data-step] {
     animation: var(--figure-way, figure-pop) var(--figure-duration, var(--figure-length, 260ms)) var(--figure-ease, cubic-bezier(0.22, 1, 0.36, 1))
       calc(var(--step) * var(--figure-beat)) both;
   }
@@ -455,6 +477,132 @@
     --figure-way: figure-fall;
     --figure-length: 200ms;
     --figure-ease: linear;
+  }
+
+  /*
+   * FIG. 01 comes apart into its slabs: each moves down by its place in the
+   * stack, so the gaps open evenly, and leans a little with the pointer about
+   * the middle of the column. The caption moves with the last slab. A wire
+   * that joins the slab above reaches up through the gap, so the line from
+   * question to answer is never broken.
+   */
+  .pipeline-figure {
+    --slab-gap: 6px;
+  }
+
+  .pipeline-slab {
+    transform: translate(
+      calc(var(--px) * var(--open) * (var(--n) - 3.5) * 1.5px),
+      calc(var(--open) * var(--n) * var(--slab-gap))
+    );
+  }
+
+  .pipeline-figure figcaption {
+    transform: translateY(calc(var(--open) * 7 * var(--slab-gap)));
+  }
+
+  .pipeline-wire[data-joined]::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 100%;
+    width: 1px;
+    height: calc(var(--slab-gap) + 2px);
+    background: inherit;
+  }
+
+  /*
+   * FIG. 04 opens by lifting the growth off the taller bar, with its count,
+   * and ruling the old level across both bars in the accent.
+   */
+  .growth-slab,
+  .growth-slab-label {
+    transform: translateY(calc(var(--open) * -18px));
+  }
+
+  .growth-level {
+    transform-box: fill-box;
+    transform-origin: left center;
+    transform: scaleX(var(--open));
+  }
+
+  /*
+   * FIG. 02 and FIG. 03 open by lifting plates off their dark bases, one after
+   * another (--k is a plate's turn): each plate's own share of the opening,
+   * --lift, starts a little after the one before it. A lifted plate also leans
+   * with the pointer, so its base shows on the side away from it.
+   */
+  .lifted-plate {
+    --lift: clamp(0, var(--open) * 1.6 - var(--k) * 0.2, 1);
+    transform: translate(
+      calc(var(--lift) * (-4px + var(--px) * 2px)),
+      calc(var(--lift) * (-4px + var(--py) * 2px))
+    );
+  }
+
+  /*
+   * FIG. 03. Opened, the fourteen ordinary links recede to the colour of a
+   * rule and the strongest pair thickens, so the finding stands out of the
+   * web. Pointing at one complaint lights its five links and dims the rest;
+   * its square grows. Colours and widths only: nothing in the drawing moves.
+   */
+  .drawn-figure [data-link='pair'] {
+    stroke: color-mix(in oklab, var(--subtle) calc((1 - var(--open)) * 100%), var(--line));
+  }
+
+  .drawn-figure [data-link='strongest'] {
+    stroke-width: calc(3px + var(--open) * 2px);
+  }
+
+  .graph-node {
+    cursor: default;
+  }
+
+  .graph-node [data-node-mark] {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .graph-node:hover [data-node-mark] {
+    transform: scale(1.5);
+  }
+
+  .drawn-figure svg:has([data-node]:hover) [data-link='pair'] {
+    stroke: var(--line);
+  }
+
+  .drawn-figure svg:has([data-node="0"]:hover) [data-link][data-ends~="0"] {
+    stroke: var(--fg);
+  }
+
+  .drawn-figure svg:has([data-node="1"]:hover) [data-link][data-ends~="1"] {
+    stroke: var(--fg);
+  }
+
+  .drawn-figure svg:has([data-node="2"]:hover) [data-link][data-ends~="2"] {
+    stroke: var(--fg);
+  }
+
+  .drawn-figure svg:has([data-node="3"]:hover) [data-link][data-ends~="3"] {
+    stroke: var(--fg);
+  }
+
+  .drawn-figure svg:has([data-node="4"]:hover) [data-link][data-ends~="4"] {
+    stroke: var(--fg);
+  }
+
+  .drawn-figure svg:has([data-node="5"]:hover) [data-link][data-ends~="5"] {
+    stroke: var(--fg);
+  }
+
+  /*
+   * FIG. 05 opens by raising each week's column by that week's share of the
+   * busiest week's work (--w): the calendar stands up into the shape of the
+   * year. Fifty-odd columns move, not the days inside them.
+   */
+  .activity-week {
+    transform: translateY(calc(var(--open) * var(--w) * -6px));
   }
 
   @keyframes figure-pop {

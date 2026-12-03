@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { useTranslations } from 'next-intl'
 import { DotPattern } from '@/components/figure/dot-pattern'
 import { Drawing, NARROW_WIDTH, Sheet, WIDE_WIDTH, type DrawingLayout } from '@/components/figure/drawing'
@@ -97,20 +98,26 @@ function SharedCoreDrawing({ layout }: { layout: Layout }) {
         <path key={device.id} data-connector={device.id} d={device.connector} fill="none" className="stroke-fg" strokeWidth={1} {...step(0, 'line', 720)} />
       ))}
 
-      <rect x={core.x} y={core.y} width={core.size} height={core.size} className="fill-bg stroke-fg" strokeWidth={1} />
-      <rect x={core.x} y={core.y} width={core.size} height={core.size} fill={`url(#${pattern('core')})`} />
-      <rect x={core.x + core.size / 2 - 16} y={core.y + core.size / 2 - 16} width={32} height={32} className="fill-accent" />
+      <rect x={core.x} y={core.y} width={core.size} height={core.size} className="fill-fg" />
+      <g data-lift="core" className="lifted-plate" style={{ '--k': 0 } as CSSProperties}>
+        <rect x={core.x} y={core.y} width={core.size} height={core.size} className="fill-bg stroke-fg" strokeWidth={1} />
+        <rect x={core.x} y={core.y} width={core.size} height={core.size} fill={`url(#${pattern('core')})`} />
+        <rect x={core.x + core.size / 2 - 16} y={core.y + core.size / 2 - 16} width={32} height={32} className="fill-accent" />
+      </g>
       <text x={layout.coreLabel.x} y={layout.coreLabel.y} className="fill-fg font-mono text-[11px]">
         {t('core')}
       </text>
 
       {layout.devices.map((device, index) => (
         <g key={device.id}>
-          <rect data-device={device.id} x={device.x} y={device.y} width={device.width} height={device.height} className="fill-bg stroke-fg" strokeWidth={1} />
-          {device.bar > 0 ? (
-            <line x1={device.x} y1={device.y + device.bar} x2={device.x + device.width} y2={device.y + device.bar} className="stroke-fg" strokeWidth={1} />
-          ) : null}
-          <DeviceRows device={device} rowStep={layout.rowStep} pattern={pattern('row')} />
+          <rect x={device.x} y={device.y} width={device.width} height={device.height} className="fill-fg" />
+          <g data-lift={device.id} className="lifted-plate" style={{ '--k': index + 1 } as CSSProperties}>
+            <rect data-device={device.id} x={device.x} y={device.y} width={device.width} height={device.height} className="fill-bg stroke-fg" strokeWidth={1} />
+            {device.bar > 0 ? (
+              <line x1={device.x} y1={device.y + device.bar} x2={device.x + device.width} y2={device.y + device.bar} className="stroke-fg" strokeWidth={1} />
+            ) : null}
+            <DeviceRows device={device} rowStep={layout.rowStep} pattern={pattern('row')} />
+          </g>
           <text x={device.label.x} y={device.label.y} className="fill-muted font-mono text-[11px]">
             {apps[index]}
           </text>
@@ -124,6 +131,8 @@ function SharedCoreDrawing({ layout }: { layout: Layout }) {
  * Sulo's architecture as a drawing: one shared core feeding a browser
  * extension, an Android app and an iPhone app. Played in steps, the
  * connections are drawn, then the same three rows of content arrive in each app.
+ * Every plate lies on a dark base of its own size; opened, the core and then
+ * each app lift off their bases in turn and lean with the pointer.
  */
 export function SharedCoreFigure({ number }: { number: string }) {
   const t = useTranslations('work.figures.sulo')

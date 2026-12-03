@@ -96,6 +96,24 @@ test.describe('the system figure, with a mouse', () => {
   })
 })
 
+test.describe('the system figure, turned by the pointer', () => {
+  const shift = (page: Page, layer: string) =>
+    page.locator(`.exploded [data-plate="${layer}"]`).evaluate((el) => parseFloat(getComputedStyle(el).translate.split(' ')[0]) || 0)
+
+  test('while open, the top and bottom plates shift opposite ways with the pointer, and their names go with them', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name === 'mobile', 'touch screens have no pointer to follow')
+    await page.goto('/')
+    const box = await figure(page).boundingBox()
+    await page.mouse.move((box?.x ?? 0) + (box?.width ?? 0) * 0.95, (box?.y ?? 0) + (box?.height ?? 0) / 2)
+    await expect.poll(() => shift(page, 'product'), { timeout: 2000 }).toBeGreaterThan(4)
+    expect(await shift(page, 'data')).toBeLessThan(-4)
+    const label = await page.locator('.exploded [data-layer-label="product"]').evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41)
+    expect(label).toBeCloseTo(await shift(page, 'product'), 0)
+    await page.mouse.move((box?.x ?? 0) + (box?.width ?? 0) * 0.05, (box?.y ?? 0) + (box?.height ?? 0) / 2)
+    await expect.poll(() => shift(page, 'product'), { timeout: 2000 }).toBeLessThan(-4)
+  })
+})
+
 test.describe('the system figure, with reduced motion', () => {
   test.use({ reducedMotion: 'reduce' })
 

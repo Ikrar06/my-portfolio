@@ -18,6 +18,7 @@ export const COMPLAINTS = [
 /** The pair with the highest lift in the study (12.4). */
 const STRONGEST: readonly [number, number] = [3, 5]
 const NODE = 8
+const HIT = 28
 
 type Layout = {
   id: DrawingLayout
@@ -83,18 +84,19 @@ function ComplaintGraphDrawing({ layout }: { layout: Layout }) {
           <line
             key={`${a}-${b}`}
             data-link="pair"
+            data-ends={`${a} ${b}`}
             data-pair={`${from.name}|${to.name}`}
             x1={from.x}
             y1={from.y}
             x2={to.x}
             y2={to.y}
-            className="stroke-subtle"
             strokeWidth={1}
             {...step(index * LINK_BEATS, 'line', 460)}
           />
         ))}
       <line
         data-link="strongest"
+        data-ends={`${STRONGEST[0]} ${STRONGEST[1]}`}
         data-pair={`${strongFrom.name}|${strongTo.name}`}
         x1={strongFrom.x}
         y1={strongFrom.y}
@@ -117,8 +119,18 @@ function ComplaintGraphDrawing({ layout }: { layout: Layout }) {
       {nodes.map((node, index) => {
         const label = labelPosition(index, node, layout.centre)
         return (
-          <g key={node.name}>
-            <rect x={node.x - NODE / 2} y={node.y - NODE / 2} width={NODE} height={NODE} shapeRendering="crispEdges" className="fill-fg" />
+          <g key={node.name} data-node={index} className="graph-node">
+            {/* A target the size of a fingertip around the small square, so a node is easy to point at. */}
+            <rect x={node.x - HIT / 2} y={node.y - HIT / 2} width={HIT} height={HIT} fill="none" pointerEvents="all" />
+            <rect
+              data-node-mark
+              x={node.x - NODE / 2}
+              y={node.y - NODE / 2}
+              width={NODE}
+              height={NODE}
+              shapeRendering="crispEdges"
+              className="fill-fg"
+            />
             {legend ? (
               <text data-node-number x={label.x} y={label.y} textAnchor={label.anchor} className="figure-label fill-fg font-mono text-[11px]">
                 {index + 1}
@@ -152,7 +164,9 @@ function ComplaintGraphDrawing({ layout }: { layout: Layout }) {
 /**
  * The finding of the NYC 311 study as a drawing: six complaint types, every
  * pair of them linked. Played in steps, the links are drawn node by node, and
- * the strongest pair is marked last with its lift.
+ * the strongest pair is marked last with its lift. Opened, the ordinary links
+ * recede and the strongest pair stands out; pointing at one complaint lights
+ * the five links it has (styles/globals.css, "FIG. 03").
  */
 export function ComplaintGraphFigure({ number }: { number: string }) {
   const t = useTranslations('work.figures.nyc')
