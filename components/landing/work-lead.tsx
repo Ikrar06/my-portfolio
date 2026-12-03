@@ -17,6 +17,8 @@ type WorkLeadProps = {
  * framed sheet of its own, like the hero's, with its name at display size, its
  * figure beside it, its facts in ruled cells along the foot, and the way in as
  * the primary action. Hovering or focusing anywhere in it draws its figure.
+ * When it first comes into view an accent square traces its frame once, like
+ * a plotter's head, and stays on the top left corner to mark the lead.
  */
 export function WorkLead({ work, figure }: WorkLeadProps) {
   const t = useTranslations('work')
@@ -24,6 +26,8 @@ export function WorkLead({ work, figure }: WorkLeadProps) {
   return (
     <article data-figure-scope data-lead className="border-t border-line py-10 lg:py-14">
       <Frame>
+        {/* The plotter's head: it runs once round the frame as the sheet arrives and rests on its first corner. */}
+        <span aria-hidden="true" className="plot-head" />
         <div className="grid items-center gap-x-10 gap-y-8 px-5 py-8 md:px-8 lg:grid-cols-12 lg:px-10 lg:py-12">
           <div className="flex flex-col lg:col-span-6">
             <h3 data-reveal className="text-title text-balance lg:text-display">

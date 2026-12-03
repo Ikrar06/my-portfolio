@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { useTranslations } from 'next-intl'
 import { DotPattern } from '@/components/figure/dot-pattern'
+import { RampPattern } from '@/components/figure/ramp-pattern'
 import { Drawing, NARROW_WIDTH, Sheet, WIDE_WIDTH, type DrawingLayout } from '@/components/figure/drawing'
 import { FigureFrame, step } from '@/components/figure/figure-frame'
 
@@ -90,7 +91,7 @@ function SharedCoreDrawing({ layout }: { layout: Layout }) {
   return (
     <Drawing layout={layout.id} width={layout.width} height={layout.height} label={t('alt')} crisp>
       <defs>
-        <DotPattern id={pattern('core')} density={8} />
+        <RampPattern id={pattern('core')} y={core.y} height={core.size} from={0.85} to={0.12} className="fill-fg" />
         <DotPattern id={pattern('row')} density={12} />
       </defs>
 

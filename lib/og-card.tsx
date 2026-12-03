@@ -8,7 +8,7 @@ const BG = '#0A0A0A'
 const FG = '#EDEDEA'
 const MUTED = '#A3A39E'
 const LINE = '#2A2A28'
-const ACCENT = '#2B59FF'
+const ACCENT = '#FF5A1F'
 
 /** A long title is set smaller so it still fits the card in at most four lines. */
 const titleSize = (title: string) => (title.length > 70 ? 54 : title.length > 44 ? 64 : 76)

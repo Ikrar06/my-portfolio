@@ -2,8 +2,10 @@
  * Colour tokens. Dark is the base; `.light` (set on <html> by the theme
  * switch) overrides it. Checked for WCAG AA by tests/unit/tokens.test.ts.
  *
- * --accent is a fill only. Text and thin strokes in the accent colour use
- * --accent-ink. --line is decorative and exempt from contrast rules; anything
+ * The accent is signal orange, the colour of a correction marked on a
+ * drawing: one hue, never paired with a second. --accent is a fill only. Text
+ * and thin strokes in the accent colour use --accent-ink. --line is
+ * decorative and exempt from contrast rules; anything
  * a person must see to operate a control uses --subtle or stronger.
  */
 :root {
@@ -13,9 +15,11 @@
   --fg: #EDEDEA;
   --muted: #A3A39E;
   --subtle: #8A8A85;
-  --accent: #2B59FF;
-  --accent-ink: #86A5FF;
-  --on-accent: #FFFFFF;
+  --accent: #FF5A1F;
+  --accent-ink: #FF8A5C;
+  --on-accent: #0A0A0A;
+  /* Dots of accent in a dithered figure: on the dark ground the fill itself. */
+  --accent-dot: var(--accent);
 }
 
 .light {
@@ -25,7 +29,9 @@
   --fg: #0B0B0C;
   --muted: #55554F;
   --subtle: #64645E;
-  --accent: #2B59FF;
-  --accent-ink: #1D3FD6;
-  --on-accent: #FFFFFF;
+  --accent: #FF5A1F;
+  --accent-ink: #A93509;
+  --on-accent: #0A0A0A;
+  /* On paper single dots of the fill look pale; they are a little deeper. */
+  --accent-dot: color-mix(in oklab, var(--accent) 78%, var(--accent-ink));
 }

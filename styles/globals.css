@@ -15,6 +15,7 @@
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-on-accent: var(--on-accent);
+  --color-accent-dot: var(--accent-dot);
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -93,8 +94,10 @@
  * 2.19em wide from the stem of the i to the end of the r (each letter is set
  * on its own, so it can rise, and pairs are not kerned), and its ascenders
  * reach 0.72em above the baseline. The field is in full ink behind a Bayer
- * screen (12 of 16 cells), so the letters are shaded with dots like the
- * figures: bitmap, with no transparency.
+ * screen that is solid at the top and thins towards the foot, so the letters
+ * are lit from above like the plates of figure zero and dissolve where the
+ * field cuts them: bitmap, with no transparency. A letter raised by the
+ * pointer turns to the accent once it is half way up.
  */
 @layer components {
   /*
@@ -128,9 +131,10 @@
      */
     padding-top: calc(100cqw / 2.19 * 0.14);
     height: calc(100cqw / 2.19 * 0.64);
-    mask-image: var(--dither-6);
+    /* Cells of 3px; the screen is deeper than the field ever is, so it never repeats down. */
+    mask-image: var(--dither-ramp);
     mask-repeat: repeat;
-    mask-size: 0.75rem 0.75rem;
+    mask-size: 1.5rem 28.125rem;
   }
 
   .wordmark {
@@ -141,6 +145,11 @@
     white-space: nowrap;
     /* Lift the line so the ascenders start at the field's top edge, and take up the i's side bearing. */
     margin: -0.125em 0 0 -0.058em;
+  }
+
+  .wordmark [data-letter] {
+    /* All ink or all accent, never a blend of the two: it turns once it is half way up. */
+    color: color-mix(in oklab, var(--accent) calc(clamp(0, (var(--lift, 0) - 0.5) * 1000, 1) * 100%), var(--fg));
   }
 }
 
@@ -964,10 +973,54 @@ a:focus-visible .arrow-step {
 }
 
 /*
- * Changing the theme wipes the new one in over the old in coarse pixels, in
- * held steps like every other motion here. lib/theme/transition.ts marks
- * <html> and supplies one mask per step while the wipe runs; it starts no
- * transition at all for a person who asked for less motion.
+ * The lead project's frame is plotted once (components/landing/work-lead.tsx):
+ * an accent square, the size of a corner tick, runs round the frame from its
+ * top left corner when the sheet arrives, and rests there, marking the lead.
+ * Where the browser cannot move along a box, or the head was passed rather
+ * than reached, it is simply on the corner.
+ */
+.plot-head {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--accent);
+  pointer-events: none;
+  translate: -50% -50%;
+}
+
+@supports (offset-path: border-box) {
+  .plot-head {
+    translate: none;
+    offset-path: border-box;
+    offset-anchor: center;
+    offset-rotate: 0deg;
+    offset-distance: 100%;
+  }
+
+  html[data-motion] .plot-head:not([data-seen]) {
+    offset-distance: 0%;
+  }
+
+  html[data-motion] .plot-head[data-seen=''] {
+    animation: plot-trace 2400ms cubic-bezier(0.65, 0, 0.35, 1) 240ms both;
+  }
+}
+
+@keyframes plot-trace {
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
+}
+
+/*
+ * Changing the theme grows the new one over the old from the switch, as a
+ * circle whose edge frays into coarse dithered pixels, in held steps like
+ * every other motion here. lib/theme/transition.ts marks <html> and supplies
+ * one mask per step, each a small picture with one pixel to a cell of the
+ * screen, scaled up without smoothing; it starts no transition at all for a
+ * person who asked for less motion.
  */
 html[data-theme-wipe]::view-transition-group(root) {
   animation: none;
@@ -979,21 +1032,27 @@ html[data-theme-wipe]::view-transition-old(root) {
 }
 
 html[data-theme-wipe]::view-transition-new(root) {
-  animation: pixel-wipe 320ms step-end both;
+  animation: pixel-wipe 600ms step-end both;
   mix-blend-mode: normal;
-  mask-repeat: repeat;
-  mask-size: 6rem 6rem;
+  mask-position: 0 0;
+  mask-repeat: no-repeat;
+  mask-size: 100% 100%;
+  image-rendering: pixelated;
 }
 
 @keyframes pixel-wipe {
   0% { mask-image: var(--wipe-1); }
-  12.5% { mask-image: var(--wipe-2); }
-  25% { mask-image: var(--wipe-3); }
-  37.5% { mask-image: var(--wipe-4); }
-  50% { mask-image: var(--wipe-5); }
-  62.5% { mask-image: var(--wipe-6); }
-  75% { mask-image: var(--wipe-7); }
-  87.5% { mask-image: var(--wipe-8); }
+  8.333% { mask-image: var(--wipe-2); }
+  16.667% { mask-image: var(--wipe-3); }
+  25% { mask-image: var(--wipe-4); }
+  33.333% { mask-image: var(--wipe-5); }
+  41.667% { mask-image: var(--wipe-6); }
+  50% { mask-image: var(--wipe-7); }
+  58.333% { mask-image: var(--wipe-8); }
+  66.667% { mask-image: var(--wipe-9); }
+  75% { mask-image: var(--wipe-10); }
+  83.333% { mask-image: var(--wipe-11); }
+  91.667% { mask-image: var(--wipe-12); }
   100% { mask-image: none; }
 }
 
@@ -1019,17 +1078,25 @@ html[data-theme-wipe]::view-transition-new(root) {
   --dither-6: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%204%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3C%2Fsvg%3E");
   --dither-7: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%204%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3C%2Fsvg%3E");
   --dither-8: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%204%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3C%2Fsvg%3E");
+  /* The footer wordmark: a screen 8 cells wide and 150 deep, solid at the top and dissolving towards the foot (lib/dither/core.ts thresholds). */
+  --dither-ramp: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%208%20150%27%20shape-rendering=%27crispEdges%27%3E%3Cpath%20d=%27M0%200h8v1h-8zM0%201h8v1h-8zM0%202h8v1h-8zM0%203h4v1h-4zM5%203h3v1h-3zM0%204h8v1h-8zM0%205h8v1h-8zM0%206h8v1h-8zM1%207h3v1h-3zM5%207h3v1h-3zM0%208h8v1h-8zM0%209h8v1h-8zM0%2010h8v1h-8zM1%2011h3v1h-3zM5%2011h3v1h-3zM0%2012h8v1h-8zM0%2013h2v1h-2zM3%2013h5v1h-5zM0%2014h8v1h-8zM1%2015h3v1h-3zM5%2015h3v1h-3zM0%2016h8v1h-8zM0%2017h2v1h-2zM3%2017h3v1h-3zM7%2017h1v1h-1zM0%2018h8v1h-8zM1%2019h3v1h-3zM5%2019h3v1h-3zM0%2020h8v1h-8zM0%2021h2v1h-2zM3%2021h3v1h-3zM7%2021h1v1h-1zM0%2022h8v1h-8zM1%2023h1v1h-1zM3%2023h1v1h-1zM5%2023h1v1h-1zM7%2023h1v1h-1zM0%2024h8v1h-8zM0%2025h2v1h-2zM3%2025h3v1h-3zM7%2025h1v1h-1zM0%2026h8v1h-8zM1%2027h1v1h-1zM3%2027h1v1h-1zM5%2027h1v1h-1zM7%2027h1v1h-1zM0%2028h8v1h-8zM1%2029h1v1h-1zM3%2029h3v1h-3zM7%2029h1v1h-1zM0%2030h8v1h-8zM1%2031h1v1h-1zM3%2031h1v1h-1zM5%2031h1v1h-1zM7%2031h1v1h-1zM0%2032h8v1h-8zM0%2033h2v1h-2zM3%2033h1v1h-1zM5%2033h1v1h-1zM7%2033h1v1h-1zM0%2034h8v1h-8zM1%2035h1v1h-1zM3%2035h1v1h-1zM5%2035h1v1h-1zM7%2035h1v1h-1zM0%2036h8v1h-8zM1%2037h1v1h-1zM3%2037h1v1h-1zM5%2037h1v1h-1zM7%2037h1v1h-1zM0%2038h1v1h-1zM2%2038h6v1h-6zM1%2039h1v1h-1zM3%2039h1v1h-1zM5%2039h1v1h-1zM7%2039h1v1h-1zM0%2040h8v1h-8zM1%2041h1v1h-1zM3%2041h1v1h-1zM5%2041h1v1h-1zM7%2041h1v1h-1zM0%2042h5v1h-5zM6%2042h2v1h-2zM1%2043h1v1h-1zM3%2043h1v1h-1zM5%2043h1v1h-1zM7%2043h1v1h-1zM0%2044h8v1h-8zM1%2045h1v1h-1zM3%2045h1v1h-1zM5%2045h1v1h-1zM7%2045h1v1h-1zM0%2046h1v1h-1zM2%2046h3v1h-3zM6%2046h2v1h-2zM1%2047h1v1h-1zM3%2047h1v1h-1zM5%2047h1v1h-1zM7%2047h1v1h-1zM0%2048h8v1h-8zM1%2049h1v1h-1zM3%2049h1v1h-1zM5%2049h1v1h-1zM7%2049h1v1h-1zM0%2050h1v1h-1zM2%2050h3v1h-3zM6%2050h2v1h-2zM1%2051h1v1h-1zM3%2051h1v1h-1zM5%2051h1v1h-1zM7%2051h1v1h-1zM0%2052h3v1h-3zM4%2052h4v1h-4zM1%2053h1v1h-1zM3%2053h1v1h-1zM5%2053h1v1h-1zM7%2053h1v1h-1zM0%2054h1v1h-1zM2%2054h3v1h-3zM6%2054h2v1h-2zM1%2055h1v1h-1zM3%2055h1v1h-1zM5%2055h1v1h-1zM7%2055h1v1h-1zM0%2056h3v1h-3zM4%2056h3v1h-3zM1%2057h1v1h-1zM3%2057h1v1h-1zM5%2057h1v1h-1zM7%2057h1v1h-1zM0%2058h1v1h-1zM2%2058h3v1h-3zM6%2058h2v1h-2zM1%2059h1v1h-1zM3%2059h1v1h-1zM5%2059h1v1h-1zM7%2059h1v1h-1zM0%2060h3v1h-3zM4%2060h3v1h-3zM1%2061h1v1h-1zM3%2061h1v1h-1zM5%2061h1v1h-1zM7%2061h1v1h-1zM0%2062h1v1h-1zM2%2062h1v1h-1zM4%2062h1v1h-1zM6%2062h2v1h-2zM1%2063h1v1h-1zM3%2063h1v1h-1zM5%2063h1v1h-1zM7%2063h1v1h-1zM0%2064h3v1h-3zM4%2064h3v1h-3zM1%2065h1v1h-1zM3%2065h1v1h-1zM5%2065h1v1h-1zM7%2065h1v1h-1zM0%2066h1v1h-1zM2%2066h1v1h-1zM4%2066h1v1h-1zM6%2066h1v1h-1zM1%2067h1v1h-1zM3%2067h1v1h-1zM5%2067h1v1h-1zM7%2067h1v1h-1zM0%2068h3v1h-3zM4%2068h3v1h-3zM1%2069h1v1h-1zM3%2069h1v1h-1zM5%2069h1v1h-1zM7%2069h1v1h-1zM0%2070h1v1h-1zM2%2070h1v1h-1zM4%2070h1v1h-1zM6%2070h1v1h-1zM1%2071h1v1h-1zM3%2071h1v1h-1zM5%2071h1v1h-1zM7%2071h1v1h-1zM0%2072h3v1h-3zM4%2072h1v1h-1zM6%2072h1v1h-1zM1%2073h1v1h-1zM3%2073h1v1h-1zM5%2073h1v1h-1zM7%2073h1v1h-1zM0%2074h1v1h-1zM2%2074h1v1h-1zM4%2074h1v1h-1zM6%2074h1v1h-1zM1%2075h1v1h-1zM3%2075h1v1h-1zM5%2075h1v1h-1zM7%2075h1v1h-1zM0%2076h1v1h-1zM2%2076h1v1h-1zM4%2076h1v1h-1zM6%2076h1v1h-1zM1%2077h1v1h-1zM3%2077h1v1h-1zM5%2077h1v1h-1zM7%2077h1v1h-1zM0%2078h1v1h-1zM2%2078h1v1h-1zM4%2078h1v1h-1zM6%2078h1v1h-1zM3%2079h1v1h-1zM5%2079h1v1h-1zM7%2079h1v1h-1zM0%2080h1v1h-1zM2%2080h1v1h-1zM4%2080h1v1h-1zM6%2080h1v1h-1zM1%2081h1v1h-1zM3%2081h1v1h-1zM5%2081h1v1h-1zM7%2081h1v1h-1zM0%2082h1v1h-1zM2%2082h1v1h-1zM4%2082h1v1h-1zM6%2082h1v1h-1zM1%2083h1v1h-1zM3%2083h1v1h-1zM7%2083h1v1h-1zM0%2084h1v1h-1zM2%2084h1v1h-1zM4%2084h1v1h-1zM6%2084h1v1h-1zM1%2085h1v1h-1zM3%2085h1v1h-1zM5%2085h1v1h-1zM7%2085h1v1h-1zM0%2086h1v1h-1zM2%2086h1v1h-1zM4%2086h1v1h-1zM6%2086h1v1h-1zM3%2087h1v1h-1zM7%2087h1v1h-1zM0%2088h1v1h-1zM2%2088h1v1h-1zM4%2088h1v1h-1zM6%2088h1v1h-1zM1%2089h1v1h-1zM3%2089h1v1h-1zM5%2089h1v1h-1zM7%2089h1v1h-1zM0%2090h1v1h-1zM2%2090h1v1h-1zM4%2090h1v1h-1zM6%2090h1v1h-1zM3%2091h1v1h-1zM7%2091h1v1h-1zM0%2092h1v1h-1zM2%2092h1v1h-1zM4%2092h1v1h-1zM6%2092h1v1h-1zM1%2093h1v1h-1zM5%2093h1v1h-1zM7%2093h1v1h-1zM0%2094h1v1h-1zM2%2094h1v1h-1zM4%2094h1v1h-1zM6%2094h1v1h-1zM3%2095h1v1h-1zM7%2095h1v1h-1zM0%2096h1v1h-1zM2%2096h1v1h-1zM4%2096h1v1h-1zM6%2096h1v1h-1zM1%2097h1v1h-1zM3%2097h1v1h-1zM5%2097h1v1h-1zM0%2098h1v1h-1zM2%2098h1v1h-1zM4%2098h1v1h-1zM6%2098h1v1h-1zM3%2099h1v1h-1zM7%2099h1v1h-1zM0%20100h1v1h-1zM2%20100h1v1h-1zM4%20100h1v1h-1zM6%20100h1v1h-1zM1%20101h1v1h-1zM5%20101h1v1h-1zM0%20102h1v1h-1zM2%20102h1v1h-1zM4%20102h1v1h-1zM6%20102h1v1h-1zM7%20103h1v1h-1zM0%20104h1v1h-1zM2%20104h1v1h-1zM4%20104h1v1h-1zM6%20104h1v1h-1zM1%20105h1v1h-1zM5%20105h1v1h-1zM0%20106h1v1h-1zM2%20106h1v1h-1zM4%20106h1v1h-1zM6%20106h1v1h-1zM3%20107h1v1h-1zM0%20108h1v1h-1zM2%20108h1v1h-1zM4%20108h1v1h-1zM6%20108h1v1h-1zM1%20109h1v1h-1zM5%20109h1v1h-1zM0%20110h1v1h-1zM2%20110h1v1h-1zM4%20110h1v1h-1zM6%20110h1v1h-1zM0%20112h1v1h-1zM2%20112h1v1h-1zM4%20112h1v1h-1zM6%20112h1v1h-1zM1%20113h1v1h-1zM5%20113h1v1h-1zM0%20114h1v1h-1zM2%20114h1v1h-1zM4%20114h1v1h-1zM6%20114h1v1h-1zM0%20116h1v1h-1zM2%20116h1v1h-1zM4%20116h1v1h-1zM6%20116h1v1h-1zM5%20117h1v1h-1zM0%20118h1v1h-1zM2%20118h1v1h-1zM4%20118h1v1h-1zM6%20118h1v1h-1zM0%20120h1v1h-1zM2%20120h1v1h-1zM4%20120h1v1h-1zM6%20120h1v1h-1zM0%20122h1v1h-1zM2%20122h1v1h-1zM4%20122h1v1h-1zM6%20122h1v1h-1zM0%20124h1v1h-1zM2%20124h1v1h-1zM4%20124h1v1h-1zM6%20124h1v1h-1zM2%20126h1v1h-1zM4%20126h1v1h-1zM6%20126h1v1h-1zM0%20128h1v1h-1zM2%20128h1v1h-1zM4%20128h1v1h-1zM6%20128h1v1h-1zM0%20130h1v1h-1zM2%20130h1v1h-1zM6%20130h1v1h-1zM0%20132h1v1h-1zM2%20132h1v1h-1zM4%20132h1v1h-1zM6%20132h1v1h-1zM2%20134h1v1h-1zM6%20134h1v1h-1zM0%20136h1v1h-1zM2%20136h1v1h-1zM4%20136h1v1h-1zM6%20136h1v1h-1zM2%20138h1v1h-1zM6%20138h1v1h-1zM0%20140h1v1h-1zM4%20140h1v1h-1zM6%20140h1v1h-1zM2%20142h1v1h-1zM6%20142h1v1h-1zM0%20144h1v1h-1zM4%20144h1v1h-1zM2%20146h1v1h-1zM6%20146h1v1h-1zM0%20148h1v1h-1zM4%20148h1v1h-1z%27/%3E%3C/svg%3E");
 }
 
 /*
- * The header stays with the reader. What stays is 2.875rem tall: its one row
- * on a wide screen; on a phone the row of sections, with the name and the two
- * switches above it scrolled away. Anything the page scrolls to, or pins
- * itself to, starts below that.
+ * The header stays with the reader. What stays is its one row on a wide
+ * screen, 3.5rem and a hairline; on a phone the row of sections, 2.875rem,
+ * with the name and the two switches above it scrolled away. Anything the page
+ * scrolls to, or pins itself to, starts below that.
  */
 :root {
   --header-height: 2.875rem;
   scroll-padding-top: var(--header-height);
+}
+
+@media (min-width: 40rem) {
+  :root {
+    --header-height: 3.5625rem;
+  }
 }
 
 .site-header {
@@ -1144,6 +1211,7 @@ html[data-theme-wipe]::view-transition-new(root) {
   /* The wordmark gathers out of a sparse screen when the page reaches its end. */
   html[data-motion] .wordmark-field:not([data-seen]) {
     mask-image: var(--dither-1);
+    mask-size: 0.75rem 0.75rem;
   }
 
   html[data-motion] .wordmark-field[data-seen]:not([data-seen='passed']) {
@@ -1188,7 +1256,7 @@ html[data-theme-wipe]::view-transition-new(root) {
       }
 
       /*
-       * The marker is a track as tall as the scale with the blue square at its
+       * The marker is a track as tall as the scale with the orange square at its
        * top, and the whole track is slid down by its own height: a transform,
        * which the browser moves without laying the page out again.
        */
@@ -1226,12 +1294,12 @@ html[data-theme-wipe]::view-transition-new(root) {
 }
 
 @keyframes gather {
-  0% { mask-image: var(--dither-1); }
-  20% { mask-image: var(--dither-2); }
-  40% { mask-image: var(--dither-3); }
-  60% { mask-image: var(--dither-4); }
-  80% { mask-image: var(--dither-5); }
-  100% { mask-image: var(--dither-6); }
+  0% { mask-image: var(--dither-1); mask-size: 0.75rem 0.75rem; }
+  20% { mask-image: var(--dither-2); mask-size: 0.75rem 0.75rem; }
+  40% { mask-image: var(--dither-3); mask-size: 0.75rem 0.75rem; }
+  60% { mask-image: var(--dither-4); mask-size: 0.75rem 0.75rem; }
+  80% { mask-image: var(--dither-5); mask-size: 0.75rem 0.75rem; }
+  100% { mask-image: var(--dither-ramp); mask-size: 1.5rem 28.125rem; }
 }
 
 /* The marker's track slides down by its own height as the page is read. */

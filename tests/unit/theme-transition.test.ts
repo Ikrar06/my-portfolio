@@ -1,11 +1,10 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { changeTheme, WIPE_STEPS, wipeMasks } from '@/lib/theme/transition'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { changeTheme, WIPE_STEPS, wipeCells } from '@/lib/theme/transition'
 
 type Starter = (update: () => void) => { finished: Promise<void> }
 
 const root = () => document.documentElement
-const rects = (mask: string) => decodeURIComponent(mask).match(/<rect [^>]*>/g) ?? []
 
 function stubMotion(reduced: boolean) {
   vi.stubGlobal('matchMedia', (query: string) => ({ matches: reduced && query.includes('reduce'), media: query }))
@@ -15,33 +14,66 @@ function stubViewTransitions(starter: Starter) {
   Object.defineProperty(document, 'startViewTransition', { configurable: true, writable: true, value: starter })
 }
 
+// jsdom draws nothing: a canvas that answers with an empty picture is enough to carry the masks.
+function stubCanvas() {
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(
+    () => ({ createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }), putImageData: () => {} }) as never,
+  )
+  vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockImplementation(() => 'data:image/png;base64,AAAA')
+}
+
+beforeEach(stubCanvas)
+
 afterEach(() => {
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
   Reflect.deleteProperty(document, 'startViewTransition')
   root().removeAttribute('data-theme-wipe')
   root().removeAttribute('style')
 })
 
-describe('wipeMasks', () => {
-  const masks = wipeMasks()
+describe('wipeCells', () => {
+  const grid = { columns: 40, rows: 24, origin: { x: 38, y: 1 } }
+  const frames = Array.from({ length: WIPE_STEPS }, (_, step) => wipeCells(step + 1, grid))
+  const shown = (cells: Uint8Array) => cells.reduce((sum, cell) => sum + cell, 0)
 
-  it('has one mask image per held step', () => {
-    expect(masks).toHaveLength(WIPE_STEPS)
-    for (const mask of masks) expect(mask).toMatch(/^url\("data:image\/svg\+xml,/)
+  it('has one cell for every place on the screen', () => {
+    for (const cells of frames) expect(cells).toHaveLength(grid.columns * grid.rows)
   })
 
   it('uncovers more of the page at every step and all of it at the last', () => {
-    const counts = masks.map((mask) => rects(mask).length)
-    expect(counts).toEqual([...counts].sort((a, b) => a - b))
-    expect(new Set(counts).size).toBe(WIPE_STEPS)
-    expect(counts.at(-1)).toBe(16)
+    const counts = frames.map(shown)
+    for (let step = 1; step < counts.length; step += 1) expect(counts[step]).toBeGreaterThan(counts[step - 1])
+    expect(counts.at(-1)).toBe(grid.columns * grid.rows)
   })
 
   it('never covers again what an earlier step uncovered', () => {
-    masks.slice(1).forEach((mask, index) => {
-      const now = new Set(rects(mask))
-      for (const cell of rects(masks[index])) expect(now.has(cell)).toBe(true)
+    frames.slice(1).forEach((cells, index) => {
+      frames[index].forEach((cell, at) => {
+        if (cell) expect(cells[at]).toBe(1)
+      })
     })
+  })
+
+  it('grows from where the switch is: the near corner opens before the far one', () => {
+    const early = frames[2]
+    const near = early[grid.origin.y * grid.columns + grid.origin.x]
+    const far = early[(grid.rows - 1) * grid.columns]
+    expect(near).toBe(1)
+    expect(far).toBe(0)
+  })
+
+  it('has a dithered edge, not a hard one: some cells at the same distance are open and some not', () => {
+    const middle = frames[Math.floor(WIPE_STEPS / 2)]
+    const ring = Array.from(middle).filter((_, at) => {
+      const dx = (at % grid.columns) - grid.origin.x
+      const dy = Math.floor(at / grid.columns) - grid.origin.y
+      // Half way through the edge at this step: a band around the farthest corner's distance times 0.5.
+      const reach = Math.hypot(grid.origin.x, grid.rows - 1 - grid.origin.y)
+      const d = Math.hypot(dx, dy) / reach
+      return d > 0.45 && d < 0.55
+    })
+    expect(new Set(ring).size).toBe(2)
   })
 })
 
@@ -70,8 +102,8 @@ describe('changeTheme', () => {
     expect(starter).toHaveBeenCalledOnce()
     expect(setTheme).toHaveBeenCalledExactlyOnceWith('dark')
     expect(root()).toHaveAttribute('data-theme-wipe')
-    expect(root().style.getPropertyValue('--wipe-1')).toBe(wipeMasks()[0])
-    expect(root().style.getPropertyValue(`--wipe-${WIPE_STEPS}`)).toBe(wipeMasks().at(-1))
+    expect(root().style.getPropertyValue('--wipe-1')).toMatch(/^url\("data:image\/png/)
+    expect(root().style.getPropertyValue(`--wipe-${WIPE_STEPS}`)).toMatch(/^url\("data:image\/png/)
 
     finish()
     await vi.waitFor(() => expect(root()).not.toHaveAttribute('data-theme-wipe'))

@@ -46,8 +46,8 @@ function useSectionInView(enabled: boolean): NavSection | null {
 }
 
 const LINK =
-  'relative inline-flex min-h-11 min-w-11 items-center px-3 hover:text-fg aria-[current]:text-fg sm:px-4 ' +
-  // The mark of the current entry: the site's blue square, in the link's own padding so showing it moves nothing.
+  'relative inline-flex min-h-11 min-w-11 items-center px-3 hover:text-fg aria-[current]:text-fg sm:min-h-14 sm:px-4 ' +
+  // The mark of the current entry: the site's orange square, in the link's own padding so showing it moves nothing.
   "before:absolute before:left-0.5 before:top-1/2 before:size-1.5 before:-translate-y-1/2 before:bg-accent before:opacity-0 before:content-[''] aria-[current]:before:opacity-100 sm:before:left-1.5"
 
 /**

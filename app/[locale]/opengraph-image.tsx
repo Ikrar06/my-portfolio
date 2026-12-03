@@ -8,7 +8,7 @@ export const contentType = 'image/png'
 const BG = '#0A0A0A'
 const FG = '#EDEDEA'
 const MUTED = '#A3A39E'
-const ACCENT = '#2B59FF'
+const ACCENT = '#FF5A1F'
 
 export default function OpengraphImage() {
   return new ImageResponse(

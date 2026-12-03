@@ -24,8 +24,12 @@ export function ThemeToggle() {
       type="button"
       disabled={!isKnown}
       aria-label={next === 'light' ? t('toLight') : t('toDark')}
-      onClick={() => changeTheme(next, setTheme)}
-      className="inline-flex size-11 items-center justify-center text-muted hover:text-fg disabled:text-subtle"
+      onClick={(event) => {
+        // The new theme grows from the middle of the switch.
+        const box = event.currentTarget.getBoundingClientRect()
+        changeTheme(next, setTheme, { x: box.left + box.width / 2, y: box.top + box.height / 2 })
+      }}
+      className="inline-flex size-11 items-center justify-center sm:h-14 text-muted hover:text-fg disabled:text-subtle"
     >
       <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4" fill="currentColor">
         <path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 1.5v11a5.5 5.5 0 0 1 0-11Z" />

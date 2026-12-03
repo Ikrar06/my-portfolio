@@ -127,13 +127,15 @@ test.describe('site shell', () => {
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollbarWidth)).toBe('auto')
   })
 
-  test('the site icon is the pixel monogram, as a vector', async ({ page, request }) => {
+  test('the site icon is the pixel monogram, as a vector, with the model in the accent', async ({ page, request }) => {
     await page.goto('/')
     const href = await page.locator('link[rel="icon"][type="image/svg+xml"]').getAttribute('href')
     expect(href).toBeTruthy()
     const response = await request.get(href ?? '')
     expect(response.status()).toBe(200)
-    expect(await response.text()).toContain('crispEdges')
+    const svg = await response.text()
+    expect(svg).toContain('crispEdges')
+    expect(svg).toContain('#FF5A1F')
   })
 
   test('browser surfaces are themed from the tokens', async ({ page }) => {
@@ -142,7 +144,7 @@ test.describe('site shell', () => {
       const root = getComputedStyle(document.documentElement)
       return { caret: root.caretColor, scrollbar: root.scrollbarColor }
     })
-    expect(themed.caret).toBe('rgb(43, 89, 255)')
+    expect(themed.caret).toBe('rgb(255, 90, 31)')
     expect(themed.scrollbar).not.toBe('auto')
   })
 })

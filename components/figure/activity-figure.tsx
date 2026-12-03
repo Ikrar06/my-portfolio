@@ -181,7 +181,7 @@ function ActivityDrawing({ layout, activity }: { layout: Layout; activity: Activ
 /**
  * A year of work on GitHub as a calendar: a column per week, a row per
  * weekday, each day carrying tone by how much was done. The busiest day is
- * the one blue mark. Opened, each week's column rises by how much was done
+ * the one orange mark. Opened, each week's column rises by how much was done
  * that week, so the calendar stands up into the rhythm of the year.
  */
 export function ActivityFigure({ number, activity }: { number: string; activity: Activity }) {

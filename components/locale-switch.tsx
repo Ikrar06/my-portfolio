@@ -25,7 +25,7 @@ export function LocaleSwitch() {
       href={href}
       hrefLang={target}
       lang={target}
-      className="inline-flex min-h-11 min-w-11 items-center justify-center hover:text-fg"
+      className="inline-flex min-h-11 min-w-11 items-center sm:min-h-14 justify-center hover:text-fg"
     >
       {target.toUpperCase()}
       <span className="sr-only">, {t('switchTo')}</span>

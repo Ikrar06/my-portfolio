@@ -99,7 +99,11 @@ test.describe('feedback', () => {
 
 test.describe('the footer wordmark', () => {
   const mask = (page: Page) => page.locator('footer .wordmark-field').evaluate((el) => getComputedStyle(el).maskImage)
-  const inked = (value: string) => (decodeURIComponent(value).match(/<rect /g) ?? []).length
+  // Runs of inked dots: one rect each, or one closed run of a path.
+  const inked = (value: string) => {
+    const svg = decodeURIComponent(value)
+    return (svg.match(/<rect /g) ?? []).length + (svg.match(/d='[^']*'/)?.[0].match(/z/g) ?? []).length
+  }
 
   test('gathers from a sparse screen of dots into a dense one when the page reaches its end', async ({ page }) => {
     await page.goto('/')

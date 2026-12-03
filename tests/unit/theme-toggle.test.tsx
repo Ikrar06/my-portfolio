@@ -61,6 +61,11 @@ describe('ThemeToggle', () => {
     })
     Object.defineProperty(document, 'startViewTransition', { configurable: true, writable: true, value: starter })
     vi.stubGlobal('matchMedia', (query: string) => ({ matches: false, media: query }))
+    // jsdom draws nothing; a canvas that answers is enough for the wipe's masks to be made.
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(
+      () => ({ createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }), putImageData: () => {} }) as never,
+    )
+    vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockImplementation(() => 'data:image/png;base64,AAAA')
     try {
       await userEvent.click(renderToggle())
       expect(starter).toHaveBeenCalledOnce()
@@ -68,6 +73,7 @@ describe('ThemeToggle', () => {
     } finally {
       Reflect.deleteProperty(document, 'startViewTransition')
       vi.unstubAllGlobals()
+      vi.restoreAllMocks()
     }
   })
 })

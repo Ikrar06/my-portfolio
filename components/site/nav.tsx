@@ -9,7 +9,7 @@ import { Link } from '@/i18n/navigation'
 /**
  * Site navigation: name, the three landing sections, language and theme. It
  * stays at the top of the window as the page scrolls, on solid ground: one
- * thin row on a wide screen, and on a phone only the row of sections, the
+ * row on a wide screen, and on a phone only the row of sections, the
  * name and the two switches scrolling away above it.
  */
 export function Nav() {
@@ -21,8 +21,8 @@ export function Nav() {
         aria-label={t('label')}
         className="mx-auto flex max-w-[80rem] flex-wrap items-center gap-x-2 px-6 md:px-10"
       >
-        <Link href="/" className="mr-auto inline-flex min-h-11 items-center gap-3 py-2.5 text-small font-medium">
-          <Mark className="size-5 shrink-0" />
+        <Link href="/" className="mr-auto inline-flex min-h-11 items-center gap-3 py-1.5 text-small font-medium tracking-[-0.01em] sm:min-h-14 sm:text-[0.9375rem]">
+          <Mark className="size-8 shrink-0" />
           {NAME}
         </Link>
         <NavSections labels={{ work: t('work'), about: t('about'), contact: t('contact') }} />

@@ -210,7 +210,7 @@ test.describe('arrival on scroll', () => {
     await expect.poll(open, { timeout: 2000 }).toBe(0)
   })
 
-  test('a blue marker glides down the scale at the edge of the sheet with the reading position', async ({ page }, testInfo) => {
+  test('an orange marker glides down the scale at the edge of the sheet with the reading position', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === 'mobile', 'the scale only shows where there is room beside the sheet')
     await page.setViewportSize({ width: 1600, height: 900 })
     test.skip(!(await page.evaluate(() => CSS.supports('animation-timeline: scroll()'))), 'no scroll-driven animations: the scale is not shown')

@@ -20,7 +20,7 @@ type PipelineFigureProps = {
  * The six safety and routing layers of the academic assistant, drawn as a
  * column of ruled cells between a question and its answer. A request passes
  * down through them: a wire is laid from layer to layer and each layer's mark
- * lights as the wire reaches it, ending on the blue mark of the answer. It stands where a screenshot
+ * lights as the wire reaches it, ending on the orange mark of the answer. It stands where a screenshot
  * would: the system is internal and has none to show. Pointed at, the column
  * comes apart into its slabs like figure zero, and leans with the pointer.
  */

@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import { useTranslations } from 'next-intl'
 import { DotPattern } from '@/components/figure/dot-pattern'
 import { ExplodedLean } from '@/components/figure/exploded-lean'
+import { RampPattern } from '@/components/figure/ramp-pattern'
 import { plot } from '@/components/sheet/plot'
 
 /**
@@ -20,8 +21,19 @@ import { plot } from '@/components/sheet/plot'
 const LAYERS = ['product', 'serving', 'evaluation', 'model', 'training', 'data'] as const
 type Layer = (typeof LAYERS)[number]
 
-/** Dots inked out of 16 on each plate's top face: lighter on top, denser below. */
-const DENSITY: Record<Layer, number> = { product: 2, serving: 4, evaluation: 6, model: 0, training: 9, data: 12 }
+/**
+ * Each plate's top face is lit from behind: dense accent at its far edge
+ * falling off towards the near one, and the whole stack grows denser from the
+ * product on top to the data at the bottom, where the weight of the work is.
+ * One hue only; the model is the one solid plate.
+ */
+const TONE: Record<Exclude<Layer, 'model'>, { from: number; to: number }> = {
+  product: { from: 0.5, to: 0.03 },
+  serving: { from: 0.6, to: 0.05 },
+  evaluation: { from: 0.7, to: 0.07 },
+  training: { from: 0.82, to: 0.1 },
+  data: { from: 0.92, to: 0.14 },
+}
 
 const WIDTH = 320
 const HEIGHT = 500
@@ -85,9 +97,18 @@ export function ExplodedSystem() {
           className="shrink-0"
         >
           <defs>
-            {LAYERS.filter((layer) => layer !== 'model').map((layer) => (
-              <DotPattern key={layer} id={`exploded-${layer}`} density={DENSITY[layer]} />
-            ))}
+            {LAYERS.map((layer, index) =>
+              layer === 'model' ? null : (
+                <RampPattern
+                  key={layer}
+                  id={`exploded-${layer}`}
+                  y={centreY(index) - PLATE.halfHeight}
+                  height={PLATE.halfHeight * 2}
+                  from={TONE[layer].from}
+                  to={TONE[layer].to}
+                />
+              ),
+            )}
             <DotPattern id="exploded-side" density={10} />
           </defs>
           {[...LAYERS].reverse().map((layer) => (

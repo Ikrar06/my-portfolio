@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl'
-import { DotPattern } from '@/components/figure/dot-pattern'
+import { RampPattern } from '@/components/figure/ramp-pattern'
 import { Drawing, NARROW_WIDTH, Sheet, WIDE_WIDTH, type DrawingLayout } from '@/components/figure/drawing'
 import { FigureFrame, step } from '@/components/figure/figure-frame'
 
@@ -67,8 +67,9 @@ function GrowthDrawing({ layout }: { layout: Layout }) {
   return (
     <Drawing layout={layout.id} width={layout.width} height={layout.height} label={t('alt')} crisp>
       <defs>
-        <DotPattern id={pattern('before')} density={5} />
-        <DotPattern id={pattern('after')} density={11} />
+        {/* Both bars as they stood before, lit from the top; the growth on top in the accent, densest at its peak. */}
+        <RampPattern id={pattern('before')} y={baseline - heights.before} height={heights.before} from={0.6} to={0.08} className="fill-fg" />
+        <RampPattern id={pattern('growth')} y={baseline - heights.after} height={growth} from={0.95} to={0.6} />
       </defs>
 
       <line x1={layout.rule[0]} y1={baseline} x2={layout.rule[1]} y2={baseline} className="stroke-fg" strokeWidth={1} />
@@ -86,10 +87,10 @@ function GrowthDrawing({ layout }: { layout: Layout }) {
         {/* The bar's whole extent, unpainted: what it measures, whether the growth is lifted or not. */}
         <rect data-bar="after" x={layout.after} y={baseline - heights.after} width={barWidth} height={heights.after} fill="none" />
         <rect x={layout.after} y={baseline - heights.before} width={barWidth} height={heights.before} className="fill-bg stroke-fg" strokeWidth={1} />
-        <rect x={layout.after} y={baseline - heights.before} width={barWidth} height={heights.before} fill={`url(#${pattern('after')})`} />
+        <rect x={layout.after} y={baseline - heights.before} width={barWidth} height={heights.before} fill={`url(#${pattern('before')})`} />
         <g data-growth className="growth-slab">
           <rect x={layout.after} y={baseline - heights.after} width={barWidth} height={growth} className="fill-bg stroke-fg" strokeWidth={1} />
-          <rect x={layout.after} y={baseline - heights.after} width={barWidth} height={growth} fill={`url(#${pattern('after')})`} />
+          <rect x={layout.after} y={baseline - heights.after} width={barWidth} height={growth} fill={`url(#${pattern('growth')})`} />
         </g>
       </g>
       <line

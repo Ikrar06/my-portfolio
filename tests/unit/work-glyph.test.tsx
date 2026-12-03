@@ -9,7 +9,7 @@ describe('the small drawing beside each project of the indexed list', () => {
     expect(LISTED.filter((slug) => !hasGlyph(slug))).toEqual([])
   })
 
-  it.each([...LISTED])('%s is drawn on the common sheet, as decoration, with exactly one blue mark and no picture file', (slug) => {
+  it.each([...LISTED])('%s is drawn on the common sheet, as decoration, with exactly one accent mark and no picture file', (slug) => {
     const { container } = render(<WorkGlyph slug={slug} />)
     const svg = container.querySelector('svg')!
     expect(svg).toHaveAttribute('viewBox', `0 0 ${GLYPH_WIDTH} ${GLYPH_HEIGHT}`)

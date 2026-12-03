@@ -46,7 +46,7 @@ describe('the year of work on GitHub, in About', () => {
     }
   })
 
-  it('carries tone by level and marks only the busiest day in blue', () => {
+  it('carries tone by level and marks only the busiest day in the accent', () => {
     const { container } = wrap(<About {...getAbout('en')} activity={activity} />)
     const wide = container.querySelector('svg[data-layout="wide"]')!
     expect(wide.querySelector('[data-day="2026-02-02"]')!.getAttribute('data-level')).toBe('2')

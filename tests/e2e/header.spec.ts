@@ -13,13 +13,15 @@ const scrollTo = async (page: Page, selector: string) => {
 }
 
 test.describe('the header stays with the reader', () => {
-  test('on a laptop it is one thin row at the top of the window however far the page is scrolled, on solid ground', async ({ page }) => {
+  test('on a laptop it is one row at the top of the window however far the page is scrolled, on solid ground', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/')
     await scrollTo(page, '#about')
     const box = await stuck(page)
     expect(box.top).toBe(0)
-    expect(box.bottom).toBeLessThanOrEqual(46)
+    // Room for the mark at twice its pixel grid and the name beside it, and no more.
+    expect(box.bottom).toBeGreaterThanOrEqual(56)
+    expect(box.bottom).toBeLessThanOrEqual(58)
     await expect(nav(page).getByRole('link', { name: en.nav.contact })).toBeInViewport()
     // Text scrolls under it: the ground has to be opaque, with no blur standing in for one.
     const ground = await header(page).evaluate((el) => ({ color: getComputedStyle(el).backgroundColor, blur: getComputedStyle(el).backdropFilter }))
@@ -62,9 +64,9 @@ test.describe('the header stays with the reader', () => {
     await expect.poll(current).toEqual([en.nav.about])
     await scrollTo(page, '#contact')
     await expect.poll(current).toEqual([en.nav.contact])
-    // The mark is the site's blue square, and showing it moves nothing.
+    // The mark is the site's orange square, and showing it moves nothing.
     const link = nav(page).getByRole('link', { name: en.nav.contact })
-    expect(await link.evaluate((el) => getComputedStyle(el, '::before').backgroundColor)).toBe('rgb(43, 89, 255)')
+    expect(await link.evaluate((el) => getComputedStyle(el, '::before').backgroundColor)).toBe('rgb(255, 90, 31)')
     const before = await nav(page).getByRole('link', { name: en.nav.about }).boundingBox()
     await scrollTo(page, '#about')
     await expect.poll(current).toEqual([en.nav.about])

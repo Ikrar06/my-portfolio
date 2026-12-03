@@ -9,7 +9,7 @@ const MARK = 8
 
 type Fill = (density: number) => string
 
-/** The one blue mark of a glyph: what the project is about, at a glance. */
+/** The one orange mark of a glyph: what the project is about, at a glance. */
 const Mark = ({ x, y }: { x: number; y: number }) => <rect data-glyph-mark x={x} y={y} width={MARK} height={MARK} className="fill-accent" />
 
 /** Readings over time with the latest one marked: the greenhouse monitor. */
@@ -115,7 +115,7 @@ export const hasGlyph = (slug: string) => slug in GLYPHS
 
 /**
  * A small drawing that stands for one project in the indexed list: the same
- * sheet, the same dots and lines, and one blue mark each, so very
+ * sheet, the same dots and lines, and one orange mark each, so very
  * different projects read as one set. It is decoration beside the project's
  * name. A project with no glyph gets none.
  */

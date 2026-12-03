@@ -328,3 +328,21 @@ test.describe('drawn figures with reduced motion', () => {
     expect(Math.max(...delays)).toBeLessThanOrEqual(0.01)
   })
 })
+
+test.describe('the lead project is plotted', () => {
+  test('an accent square runs once round its frame as it arrives and rests on the top left corner', async ({ page }) => {
+    await page.goto('/')
+    const lead = page.locator('[data-lead]')
+    const head = lead.locator('.plot-head')
+    // Arrive at the card the way a reader does: its top comes into view first.
+    await lead.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 200))
+    await expect(head).toHaveAttribute('data-seen', '')
+    expect(await head.evaluate((el) => getComputedStyle(el).animationName)).toBe('plot-trace')
+    await expect.poll(() => head.evaluate((el) => el.getAnimations().every((a) => a.playState === 'finished')), { timeout: 4000 }).toBe(true)
+    const frame = await lead.locator('> div').first().boundingBox()
+    const box = await head.boundingBox()
+    expect(Math.abs((box?.x ?? 0) + (box?.width ?? 0) / 2 - (frame?.x ?? 0))).toBeLessThanOrEqual(1)
+    expect(Math.abs((box?.y ?? 0) + (box?.height ?? 0) / 2 - (frame?.y ?? 0))).toBeLessThanOrEqual(1)
+    expect(await head.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(255, 90, 31)')
+  })
+})
