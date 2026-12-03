@@ -27,7 +27,7 @@ Revised on 2026-11-28 after the owner's rulings during the build (docs/superpowe
 
 THESIS: One engineer's drawing sheet. The page is a single technical sheet for one person: a framed field, a title block, numbered figures. It refuses the dark-glow developer portfolio and the row of equal project cards.
 
-OWN-WORLD: Ink on paper, inverted for dark: ground #0A0A0A or paper #F6F5F0, hairline rules, corner ticks, square corners, one blue fill (#2B59FF) for the primary action, the model plate and markers only. Geist Sans, tight, for statements; Geist Mono uppercase for labels; Geist Pixel for figure numbers and the footer wordmark. Every figure is drawn in code at one unit per pixel with aliased edges and shaded with 4x4 Bayer dot patterns in the ink colour.
+OWN-WORLD: Ink on paper, inverted for dark: ground #0A0A0A or paper #F6F5F0, hairline rules, corner ticks, square corners, one orange fill (#FF5A1F) for the primary action, the model plate and markers only. Geist Sans, tight, for statements; Geist Mono uppercase for labels; Geist Pixel for figure numbers and the footer wordmark. Every figure is drawn in code at one unit per pixel with aliased edges and shaded with 4x4 Bayer dot patterns in the ink colour.
 
 STORY: In one screen a recruiter learns that Ikrar is an AI/ML engineer who takes work from data and training to a deployed product, believes it because each figure sits beside the project it describes, then opens a case study, downloads the CV, or writes.
 

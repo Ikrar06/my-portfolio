@@ -114,8 +114,8 @@
       },
       "accent": {
         "role": "primary",
-        "displayName": "Sheet Blue (dark theme)",
-        "canonical": "#2B59FF",
+        "displayName": "Signal Orange (dark theme)",
+        "canonical": "#FF5A1F",
         "oklch": "oklch(54.7% 0.250 266)",
         "theme": "dark",
         "cssVariable": "--accent",
@@ -132,8 +132,8 @@
       },
       "accent-ink": {
         "role": "primary",
-        "displayName": "Blue Ink (dark theme)",
-        "canonical": "#86A5FF",
+        "displayName": "Orange Ink (dark theme)",
+        "canonical": "#FF8A5C",
         "oklch": "oklch(73.6% 0.135 269)",
         "theme": "dark",
         "cssVariable": "--accent-ink",
@@ -150,7 +150,7 @@
       },
       "on-accent": {
         "role": "primary",
-        "displayName": "On Blue (dark theme)",
+        "displayName": "On Orange (dark theme)",
         "canonical": "#FFFFFF",
         "oklch": "oklch(100.0% 0.000 90)",
         "theme": "dark",
@@ -276,8 +276,8 @@
       },
       "accent-light": {
         "role": "primary",
-        "displayName": "Sheet Blue (light theme)",
-        "canonical": "#2B59FF",
+        "displayName": "Signal Orange (light theme)",
+        "canonical": "#FF5A1F",
         "oklch": "oklch(54.7% 0.250 266)",
         "theme": "light",
         "cssVariable": "--accent",
@@ -294,8 +294,8 @@
       },
       "accent-ink-light": {
         "role": "primary",
-        "displayName": "Blue Ink (light theme)",
-        "canonical": "#1D3FD6",
+        "displayName": "Orange Ink (light theme)",
+        "canonical": "#A93509",
         "oklch": "oklch(46.1% 0.231 266)",
         "theme": "light",
         "cssVariable": "--accent-ink",
@@ -312,7 +312,7 @@
       },
       "on-accent-light": {
         "role": "primary",
-        "displayName": "On Blue (light theme)",
+        "displayName": "On Orange (light theme)",
         "canonical": "#FFFFFF",
         "oklch": "oklch(100.0% 0.000 90)",
         "theme": "light",
@@ -494,7 +494,7 @@
       "name": "Primary Action",
       "kind": "button",
       "refersTo": "action-primary",
-      "description": "The one blue fill in a group of actions; inverts to ink on hover.",
+      "description": "The one orange fill in a group of actions; inverts to ink on hover.",
       "html": "<a href=\"#\" class=\"ds-action-primary\">View work</a>",
       "css": ".ds-action-primary { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: 0.5rem; padding: 0 1.25rem; border: 1px solid; border-radius: 0; font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.75rem; font-weight: 500; line-height: 1.3; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; cursor: pointer; border-color: var(--accent); background: var(--accent); color: var(--on-accent); } .ds-action-primary:hover { border-color: var(--fg); background: var(--fg); color: var(--bg); } .ds-action-primary:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }"
     },
@@ -632,7 +632,7 @@
     ],
     "dos": [
       "Do treat both themes as the design. Check every new surface in dark and light, in English and Indonesian.",
-      "Do use `accent` (#2B59FF) as a fill and `accent-ink` for any blue text or thin stroke.",
+      "Do use `accent` (#FF5A1F) as a fill and `accent-ink` for any orange text or thin stroke.",
       "Do draw anything a person needs to operate a control in `subtle` or stronger; keep `line` for rules and decoration.",
       "Do keep every corner square and every rule 1px.",
       "Do separate with a hairline or a change of ground, and show state by inverting ink and paper.",

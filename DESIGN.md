@@ -8,18 +8,18 @@ colors:
   fg: "#EDEDEA"
   muted: "#A3A39E"
   subtle: "#8A8A85"
-  accent: "#2B59FF"
-  accent-ink: "#86A5FF"
-  on-accent: "#FFFFFF"
+  accent: "#FF5A1F"
+  accent-ink: "#FF8A5C"
+  on-accent: "#0A0A0A"
   bg-light: "#F6F5F0"
   surface-light: "#ECEBE5"
   line-light: "#D5D4CD"
   fg-light: "#0B0B0C"
   muted-light: "#55554F"
   subtle-light: "#64645E"
-  accent-light: "#2B59FF"
-  accent-ink-light: "#1D3FD6"
-  on-accent-light: "#FFFFFF"
+  accent-light: "#FF5A1F"
+  accent-ink-light: "#A93509"
+  on-accent-light: "#0A0A0A"
 typography:
   display:
     fontFamily: "Geist Sans, ui-sans-serif, system-ui, sans-serif"
@@ -160,7 +160,7 @@ components:
 
 The site is a single technical sheet for one person. The first viewport is a framed field with a registration tick at each corner, a statement set large on the left, a numbered figure on the right and a ruled title block along the bottom edge. Everything below continues the sheet: ruled rows, numbered figures beside the projects they describe, labels in small monospace capitals. A case study is a sheet of its own: the same frame around its title, its lead and a block of facts, then ruled rows, the text and its images. It is ink on paper, and the dark theme is the same sheet inverted.
 
-The bitmap look is an accent, held to four places: figures drawn in code, the pixel face on figure numbers, the dot screen on the footer wordmark, the small square message markers, and the theme change. Tone in a figure comes from ordered 4x4 Bayer dot patterns in the ink colour, never from a dithered photograph. Motion follows one grammar: parts appear in held steps, like a display refreshing, and nothing eases.
+The bitmap look is an accent, held to four places: figures drawn in code, the pixel face on figure numbers, the dot screen on the footer wordmark, the small square message markers, and the theme change. Tone in a figure comes from ordered Bayer dot patterns in the ink or the accent, never from a dithered photograph. Where a face carries weight its tone is a ramp, dense at the far or upper edge and thinning towards the near one, like light falling across it; an even half-tone checkerboard is the exception, kept to small glyphs. Motion follows one grammar: parts appear in held steps, like a display refreshing, and nothing eases.
 
 The density is that of a drawing sheet, not a dashboard: one column of sections inside an 80rem field, generous vertical space between sections, tight ruled rows inside them. Proof is never pulled out into its own band; every number sits beside the project that earned it.
 
@@ -168,19 +168,20 @@ The density is that of a drawing sheet, not a dashboard: one column of sections 
 - A framed sheet with corner ticks and a title block opens the page.
 - Square corners, 1px hairline rules, flat surfaces.
 - Two themes of equal standing: ink on paper, and the same sheet inverted.
-- One blue, used as a fill.
+- One signal orange, used as a fill; no second accent, no gradient between two hues.
 - Figures drawn in code at one unit per pixel, shaded with Bayer dots.
 - Held steps for every motion that plays by itself; springs only for what follows the pointer. All of it off under reduced motion.
 - Geist Sans for statements, Geist Mono for labels and data, Geist Pixel for figure numbers. The footer wordmark is Geist Sans at its heaviest.
 
 ## Colors
 
-Two neutral grounds, near black and warm paper, with one blue. Dark is the base in the stylesheet and `.light` on the root overrides it; neither is the lesser theme, and every pairing is tested for WCAG AA in both.
+Two neutral grounds, near black and warm paper, with one signal orange: the colour of a correction marked on a drawing. It replaced the earlier blue (the owner's ruling, 2026-12-04: blue with violet read as a generic AI palette; three reviewers voted on screenshots, two for this orange, one for vermilion, none for blue). Dark is the base in the stylesheet and `.light` on the root overrides it; neither is the lesser theme, and every pairing is tested for WCAG AA in both.
 
 ### Primary
-- **Sheet Blue** (`accent`, same value in both themes): a fill only. The primary action, the model plate in FIG. 00, the "done" marker, the single accent pixel in the site mark, the small squares that mark the result in a figure, the skip link, the text selection and the caret.
-- **Blue Ink** (`accent-ink`, lighter on the dark ground, deeper on paper): the accent as text and thin strokes. The focus outline, the Model label in FIG. 00, the highlighted value inside a figure, a featured project name on hover, the email underline on hover.
-- **On Blue** (`on-accent`): text and glyphs on the blue fill.
+- **Signal Orange** (`accent`, same value in both themes): a fill only. The primary action, the model plate in FIG. 00, the dithered faces of its other plates, the growth in FIG. 04, the "done" marker, the top of the site mark, the plotter's head on the lead project, the small squares that mark the result in a figure, the skip link, the text selection and the caret.
+- **Orange Ink** (`accent-ink`, lighter on the dark ground, deeper on paper): the accent as text and thin strokes. The focus outline, the Model label in FIG. 00, the highlighted value inside a figure, a featured project name on hover, the email underline on hover.
+- **On Orange** (`on-accent`): text and glyphs on the orange fill, near black in both themes.
+- **Accent dots** (`accent-dot`, derived): the accent as dither dots in a figure. On the dark ground it is the fill; on paper it is a little deeper (78% fill, 22% ink in oklab), since single dots of the fill look pale on a light ground.
 
 ### Neutral
 - **Ground** (`bg`): the sheet. Near black in dark, warm paper in light.
@@ -191,7 +192,7 @@ Two neutral grounds, near black and warm paper, with one blue. Dark is the base 
 - **Faint Ink** (`subtle`): labels, the second tone of the hero statement, corner ticks, field borders, leader lines, the faint links in a figure.
 
 ### Named Rules
-**The Fill And Ink Rule.** `accent` is never text and never a hairline. Anything written or thinly stroked in blue uses `accent-ink`, which changes per theme to keep its contrast.
+**The Fill And Ink Rule.** `accent` is never text and never a hairline. Anything written or thinly stroked in orange uses `accent-ink`, which changes per theme to keep its contrast.
 
 **The Decorative Line Rule.** `line` is exempt from contrast and carries no meaning alone. Anything a person must see to operate a control, a field border or a tick, uses `subtle` or stronger.
 
@@ -227,7 +228,7 @@ Two sizes sit outside the tokens. A compact body size (0.9375rem) is used for na
 
 **The Four Rem Rule.** No statement is set larger than the display size. The footer wordmark, which fills its field in the heaviest sans, is the one mark that is larger, and it is a signature, not a heading.
 
-**The footer.** A statement at title size, the way round the site, his profiles, and the two actions of the hero again (write to him, download the CV) with the address under them. Then his first name, "ikrar", in Geist Sans at weight 800 and -0.04em: as wide as the sheet and taller than its field, so the field cuts the letters off a little over half way down the x-height. The field is full ink behind a Bayer screen (12 of 16 cells, 3px cells), so the letters are shaded with dots like the figures; it is never made faint with opacity. Where scrolling can drive it, the screen gathers from sparse to dense as the page reaches its end. From 90rem, where the scale beside the sheet shows the reading position, the browser's own scrollbar is hidden.
+**The footer.** A statement at title size, the way round the site, his profiles, and the two actions of the hero again (write to him, download the CV) with the address under them. Then his first name, "ikrar", in Geist Sans at weight 800 and -0.04em: as wide as the sheet and taller than its field, so the field cuts the letters off a little over half way down the x-height. The field is full ink behind a Bayer screen of 3px cells that is solid at the top and thins towards the foot (8 cells wide, 150 deep, never repeating down the field), so the letters are lit from above like the plates of FIG. 00 and dissolve where the field cuts them; it is never made faint with opacity. A letter raised by the pointer past half its lift turns to the accent, all at once, never a blend. Where scrolling can drive it, the screen gathers from sparse to dense as the page reaches its end. From 90rem, where the scale beside the sheet shows the reading position, the browser's own scrollbar is hidden.
 
 ## Layout
 
@@ -259,7 +260,7 @@ The recurring forms are the frame (a hairline rectangle with an 8px open square 
 ### Actions
 Flat, square, labelled in mono capitals. They read as stamped, not pressed.
 - **Shape:** square corners (0px), 1px border, at least 2.75rem tall, 1.25rem side padding.
-- **Primary:** blue fill and blue border with white label text. One per group; in the hero it is "View work".
+- **Primary:** orange fill and orange border with near-black label text. One per group; in the hero it is "View work".
 - **Secondary:** transparent with an ink border and ink text.
 - **Hover:** both invert to an ink ground with ground-coloured text.
 - **Focus:** a 2px `accent-ink` outline, offset 2px, as on every focusable thing.
@@ -325,22 +326,26 @@ The note that a study is shown in English because it has no translation: one com
 - **Error:** the border becomes `fg` and doubles to 2px inward; the message sits below with a "problem" marker. Colour alone never carries the error.
 
 ### Markers
-A 16px square with a sign drawn in 2-unit pixels, placed before a message. "Problem" is an ink square with an exclamation mark in the ground colour; "done" is a blue square with a white tick. The words beside it carry the meaning; the marker is hidden from assistive technology. This is the only way a message is marked.
+A 16px square with a sign drawn in 2-unit pixels, placed before a message. "Problem" is an ink square with an exclamation mark in the ground colour; "done" is an orange square with a tick in `on-accent`. The words beside it carry the meaning; the marker is hidden from assistive technology. This is the only way a message is marked.
 
 ### Navigation
-A single ruled bar: the site mark and name on the left, three section links in `muted` that turn `fg` on hover, then the language switch and the theme switch in mono data. Below 40rem the section links move to their own ruled line under the name. Focus outlines sit inside the bar. The bar stays at the top of the window as the page scrolls, on solid `bg` with its hairline and no blur or shadow: 2.875rem of it, which is the whole row from 40rem and, below that, only the line of section links (the name and the two switches scroll away above it). Whatever the page scrolls to or pins starts below it (`--header-height`). The entry being read carries the mark: a 6px `accent` square in the link's own left padding, with the label in `fg`. On the landing page that is the section crossing a line two fifths of the way down the window (Experience reads under Work, Leadership under About; nothing is marked over the hero); on a case study it is Work.
+A single ruled bar: the site mark and name on the left, three section links in `muted` that turn `fg` on hover, then the language switch and the theme switch in mono data. Below 40rem the section links move to their own ruled line under the name. Focus outlines sit inside the bar. The bar stays at the top of the window as the page scrolls, on solid `bg` with its hairline and no blur or shadow: from 40rem the whole row, 3.5rem and a hairline, with the mark at 32px (twice its pixel grid) and the name at 15px; below 40rem only the 2.875rem line of section links (the name and the two switches scroll away above it). Whatever the page scrolls to or pins starts below it (`--header-height`). The entry being read carries the mark: a 6px `accent` square in the link's own left padding, with the label in `fg`. On the landing page that is the section crossing a line two fifths of the way down the window (Experience reads under Work, Leadership under About; nothing is marked over the hero); on a case study it is Work.
 
 ### Figures
 The signature component. A figure is a drawing, then a caption line: its number in the pixel face, then a mono caption in `muted`.
 - **Drawn in code.** SVG or ruled HTML at one drawing unit per screen pixel. Drawings made of horizontals and verticals are aliased; a drawing with diagonals keeps aliased nodes on anti-aliased lines.
-- **Tone.** 4x4 Bayer dot patterns, 2px dots, in the ink colour, at a density of n sixteenths. No opacity, no gradient, no raster.
+- **Tone.** Bayer dot patterns, 2px dots: ramps on the 8x8 matrix (`RampPattern`, lib/dither/core.ts) for faces that carry weight, even 4x4 screens at n sixteenths for small marks. In the ink colour, or in `accent-dot` for the one part in the accent. No opacity, no smooth gradient, no raster.
 - **Field.** A drawn figure sits centred in a 1px `line` field that spans its column.
 - **Two layouts.** Each drawn figure has a wide drawing (576 units) and a narrow one (304 units, for a 360px phone); CSS shows the one that fits. FIG. 00 is a single 320 by 500 drawing that scales down, with its labels on leader lines from 40rem up and in a ruled list below it on a phone. FIG. 01 is a column of ruled cells and reflows as text.
-- **Accent.** At most one blue part per figure, the thing the figure is about.
-- **Motion.** A figure draws itself: lines are drawn end to end, bars rise from their foot, rows are laid down, marks grow from their centre, and the rest fades in, each part on its own 80ms beat and eased out. A figure plays once when 35% of it has scrolled into view. A figure already on screen at load, and every figure without JavaScript, is simply complete. FIG. 00 rests closed on a wide screen with a hovering pointer and opens in six held steps over 420ms on hover or focus, its labels arriving when it has opened; on a touch screen or a narrow window it is shown open. Four more moments use the same grammar. When the page opens the sheet plots itself: the rest of the statement, the sentence, the actions, the title block cell by cell and the plates of FIG. 00 from the data up arrive on beats 70ms apart, in CSS alone, and the first line of the statement is never held back. The footer wordmark prints row by row the first time it scrolls into view (seven steps over 420ms on one line, twenty-one over 630ms on a phone). The arrow of a link takes two steps forward, 4px in 120ms, under the pointer, while the link stays put. While a message is being sent three cells in the button light in turn, and the check that confirms it is drawn cell by cell, 45ms apart. Actions change colour at once. Text, components and images arrive as they are scrolled to, but nothing is tied to the scroll position: a block is held back below the window and let in once when it comes into view, then it is static, so scrolling itself costs nothing. A block appears in one step, never half transparent, and rises 1.25rem into place over 640ms; blocks that come into view together arrive 70ms apart. A section title is printed row by row in eight steps, and the rule under it is drawn from the left. A figure or image marked `data-resolve` resolves through the eight Bayer tiles (2px cells) in held steps over 640ms; the rows of the work list appear one after another; the footer wordmark gathers from sparse dots to dense. On a wide screen with a hovering pointer FIG. 00 comes apart once the hero has mostly scrolled away and closes when it is back. From 90rem a scale runs down the left edge of the sheet with a blue marker that slides with the reading position: the one thing that follows the scroll. A block that holds the keyboard focus is there at once, and a block passed on the way down a page opened part-way is simply there. None of it is in force without JavaScript, under reduced motion or in print. One motion is eased, by the owner's choice: under the pointer or keyboard focus FIG. 00 comes apart smoothly over 620ms (`cubic-bezier(0.22, 1, 0.36, 1)`) and closes on the same curve in 360ms, with its names arriving over the last third; how far it is open is the larger of that and the scroll position, which it follows continuously rather than in steps, as part of the same exception. **Pointing opens a figure** (the owner's ruling, 2026-12-04: every figure should come apart like FIG. 00). While its entry is pointed at, or a link in it has keyboard focus, a figure opens on a spring (stiffness 170, damping 26, mass 1, from `motion`; it turns round from where it is when the pointer leaves halfway), and a screen without hover opens and closes it with a tap. FIG. 01 parts into its seven slabs, 6px apart, leaning with the pointer, the wire joined through the gaps. FIG. 02 lifts the core and then each app off a dark base of its own size, 4px, each leaning 2px with the pointer. FIG. 03 recedes its fourteen ordinary links to `line` and thickens the strongest pair to 5px; pointing at one complaint lights its five links in `fg`. FIG. 04 lifts the growth off the taller bar by 18px and rules the old level across both bars in a dashed `accent` line. FIG. 05 raises each week's column by its share of the busiest week, up to 6px. While FIG. 00 is open its plates and their names shift with the pointer by their depth, up to 7.5px across. The footer wordmark's letters rise out of their field under a mouse or pen, up to 0.14em with a raised-cosine falloff over 0.9em, on a quicker spring (stiffness 240, damping 22, mass 0.6), and a wave runs through the word once when the footer first comes into view. Only transforms and colours follow the pointer. Under reduced motion figures open at once and the wordmark stays still.
+- **Accent.** At most one orange part per figure, the thing the figure is about (in FIG. 00 the whole stack is shaded in it, and the model is the one solid plate).
+- **Motion.** A figure draws itself: lines are drawn end to end, bars rise from their foot, rows are laid down, marks grow from their centre, and the rest fades in, each part on its own 80ms beat and eased out. A figure plays once when 35% of it has scrolled into view. A figure already on screen at load, and every figure without JavaScript, is simply complete. FIG. 00 rests closed on a wide screen with a hovering pointer and opens in six held steps over 420ms on hover or focus, its labels arriving when it has opened; on a touch screen or a narrow window it is shown open. Four more moments use the same grammar. When the page opens the sheet plots itself: the rest of the statement, the sentence, the actions, the title block cell by cell and the plates of FIG. 00 from the data up arrive on beats 70ms apart, in CSS alone, and the first line of the statement is never held back. The footer wordmark prints row by row the first time it scrolls into view (seven steps over 420ms on one line, twenty-one over 630ms on a phone). The arrow of a link takes two steps forward, 4px in 120ms, under the pointer, while the link stays put. While a message is being sent three cells in the button light in turn, and the check that confirms it is drawn cell by cell, 45ms apart. Actions change colour at once. Text, components and images arrive as they are scrolled to, but nothing is tied to the scroll position: a block is held back below the window and let in once when it comes into view, then it is static, so scrolling itself costs nothing. A block appears in one step, never half transparent, and rises 1.25rem into place over 640ms; blocks that come into view together arrive 70ms apart. A section title is printed row by row in eight steps, and the rule under it is drawn from the left. A figure or image marked `data-resolve` resolves through the eight Bayer tiles (2px cells) in held steps over 640ms; the rows of the work list appear one after another; the footer wordmark gathers from sparse dots to dense. On a wide screen with a hovering pointer FIG. 00 comes apart once the hero has mostly scrolled away and closes when it is back. From 90rem a scale runs down the left edge of the sheet with an orange marker that slides with the reading position: the one thing that follows the scroll. A block that holds the keyboard focus is there at once, and a block passed on the way down a page opened part-way is simply there. None of it is in force without JavaScript, under reduced motion or in print. One motion is eased, by the owner's choice: under the pointer or keyboard focus FIG. 00 comes apart smoothly over 620ms (`cubic-bezier(0.22, 1, 0.36, 1)`) and closes on the same curve in 360ms, with its names arriving over the last third; how far it is open is the larger of that and the scroll position, which it follows continuously rather than in steps, as part of the same exception. **Pointing opens a figure** (the owner's ruling, 2026-12-04: every figure should come apart like FIG. 00). While its entry is pointed at, or a link in it has keyboard focus, a figure opens on a spring (stiffness 170, damping 26, mass 1, from `motion`; it turns round from where it is when the pointer leaves halfway), and a screen without hover opens and closes it with a tap. FIG. 01 parts into its seven slabs, 6px apart, leaning with the pointer, the wire joined through the gaps. FIG. 02 lifts the core and then each app off a dark base of its own size, 4px, each leaning 2px with the pointer. FIG. 03 recedes its fourteen ordinary links to `line` and thickens the strongest pair to 5px; pointing at one complaint lights its five links in `fg`. FIG. 04 lifts the growth off the taller bar by 18px and rules the old level across both bars in a dashed `accent` line. FIG. 05 raises each week's column by its share of the busiest week, up to 6px. While FIG. 00 is open its plates and their names shift with the pointer by their depth, up to 7.5px across. The footer wordmark's letters rise out of their field under a mouse or pen, up to 0.14em with a raised-cosine falloff over 0.9em, on a quicker spring (stiffness 240, damping 22, mass 0.6), and a wave runs through the word once when the footer first comes into view. Only transforms and colours follow the pointer. Under reduced motion figures open at once and the wordmark stays still.
 
 ### Theme Change
-The new theme wipes in over the old through eight Bayer steps in 320ms, held, on a 6rem tile, so the page changes in the same ordered pattern the figures are shaded with. Where the browser has no view transitions the theme changes at once.
+The new theme grows over the old from the theme switch as a circle whose edge frays into 10px cells of ordered dither, in twelve held steps over 600ms (lib/theme/transition.ts draws one small mask per step, one pixel to a cell, scaled up without smoothing). A cell once shown stays shown. Where the browser has no view transitions, cannot draw the masks, or the person asked for less motion, the theme changes at once.
+
+**The plotted lead.** When the lead project's sheet first comes into view, an 8px accent square runs once round its frame from the top left corner, clockwise, over 2.4s eased in and out, and rests on that corner, covering its tick: the one orange corner on the page marks the lead. It moves along the frame's box (`offset-path: border-box`); where that is unsupported, or the sheet was scrolled past, it simply sits on the corner.
+
+**The site mark.** FIG. 00 in little: a block of three plates seen from above, drawn on a 32 by 32 pixel grid with square edges, its top in the accent, its sides in `fg` and `subtle` cut by two gaps into three plates. In the header it stands on the page in the theme's colours; as the favicon, the .ico and the home-screen icon it sits on a near-black tile so it reads on any browser tab. Chosen by a vote of three reviewers over a monogram I, a dotted i and dithered tiles.
 
 ### Footer Wordmark
 The name in Geist Pixel Square capitals, sized to fill the field: three stacked words below 40rem, one line above. Decorative; the name is given as text beside it.
@@ -349,11 +354,11 @@ The name in Geist Pixel Square capitals, sized to fill the field: three stacked 
 
 ### Do:
 - **Do** treat both themes as the design. Check every new surface in dark and light, in English and Indonesian.
-- **Do** use `accent` (#2B59FF) as a fill and `accent-ink` for any blue text or thin stroke.
+- **Do** use `accent` (#FF5A1F) as a fill and `accent-ink` for any orange text or thin stroke.
 - **Do** draw anything a person needs to operate a control in `subtle` or stronger; keep `line` for rules and decoration.
 - **Do** keep every corner square and every rule 1px.
 - **Do** separate with a hairline or a change of ground, and show state by inverting ink and paper.
-- **Do** draw figures in code at one unit per pixel, shade them with 4x4 Bayer dots in the ink colour, and give a drawn figure a 576-unit and a 304-unit layout.
+- **Do** draw figures in code at one unit per pixel, shade them with Bayer dots (ramps where a face carries weight) in the ink or the accent, and give a drawn figure a 576-unit and a 304-unit layout.
 - **Do** number every figure in the pixel face and caption it in mono.
 - **Do** move in held steps: `steps()` or zero-duration changes on a delay, 110ms per step in a figure.
 - **Do** make every moving thing complete and still under `prefers-reduced-motion`, and complete without JavaScript.
