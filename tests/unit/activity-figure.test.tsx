@@ -34,7 +34,7 @@ describe('the year of work on GitHub, in About', () => {
 
   it('draws every day once in each layout, in its week and on its weekday', () => {
     const { container } = wrap(<About {...getAbout('en')} activity={activity} />)
-    for (const layout of ['wide', 'narrow']) {
+    for (const layout of ['full', 'wide', 'narrow']) {
       const days = [...container.querySelectorAll(`svg[data-layout="${layout}"] [data-day]`)]
       expect(days.map((day) => day.getAttribute('data-day'))).toEqual(activity.weeks.flat().map((day) => day.date))
       const at = (date: string) => days.find((day) => day.getAttribute('data-day') === date)!
@@ -53,6 +53,24 @@ describe('the year of work on GitHub, in About', () => {
     expect(wide.querySelectorAll('[data-busiest]')).toHaveLength(1)
     expect(wide.querySelector('[data-busiest]')!.getAttribute('data-day')).toBe('2026-02-04')
     expect(wide.querySelector('[data-busiest]')!.getAttribute('class')).toContain('fill-accent')
+  })
+
+  it('on a wide screen a day is sixteen units, eight dots of two, so its tone is a full Bayer screen', () => {
+    const { container } = wrap(<About {...getAbout('en')} activity={activity} />)
+    const full = container.querySelector('svg[data-layout="full"]')!
+    const at = (date: string) => full.querySelector(`[data-day="${date}"]`)!
+    expect(Number(at('2026-02-02').getAttribute('y')) - Number(at('2026-02-01').getAttribute('y'))).toBe(20)
+    expect(full.querySelector('[data-busiest]')!.getAttribute('width')).toBe('16')
+  })
+
+  it('names every day with its date and count, for the pointer, and rests on the busiest day', () => {
+    const { container } = wrap(<About {...getAbout('en')} activity={activity} />)
+    const wide = container.querySelector('svg[data-layout="wide"]')!
+    expect(wide.querySelector('[data-day="2026-02-02"]')!.getAttribute('data-label')).toBe('Feb 2: 4 contributions')
+    expect(wide.querySelector('[data-day="2026-01-31"]')!.getAttribute('data-label')).toBe('Jan 31: 2 contributions')
+    const readout = wide.querySelector('[data-readout]')!
+    expect(readout.textContent).toBe(readout.getAttribute('data-rest'))
+    expect(readout.textContent).toContain('19')
   })
 
   it('says the same thing in words: the totals in the label and as a short ruled list', () => {

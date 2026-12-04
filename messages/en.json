@@ -122,6 +122,7 @@
       "less": "Less",
       "more": "More",
       "busiest": "Busiest day: {count} ({date})",
+      "day": "{date}: {count, plural, one {# contribution} other {# contributions}}",
       "note": "The past 12 months, updated daily from GitHub.",
       "profile": "See my GitHub profile"
     }

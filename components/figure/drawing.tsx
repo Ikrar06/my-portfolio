@@ -1,4 +1,5 @@
-export type DrawingLayout = 'wide' | 'narrow'
+/** `full` is for the rare figure that spans the whole sheet on a wide screen. */
+export type DrawingLayout = 'full' | 'wide' | 'narrow'
 
 /** Narrow enough for a 360px phone with the page's side padding, and a multiple of the 4-unit dot tile. */
 export const NARROW_WIDTH = 304
@@ -12,17 +13,19 @@ type DrawingProps = {
   label: string
   /** Aliased edges, for drawings made of horizontals and verticals. */
   crisp?: boolean
+  /** Which screens show this layout, in place of the usual split at 40rem. */
+  shownOn?: string
   children: React.ReactNode
 }
 
-const VISIBILITY: Record<DrawingLayout, string> = { wide: 'hidden sm:block', narrow: 'sm:hidden' }
+const VISIBILITY: Record<DrawingLayout, string> = { full: 'hidden xl:block', wide: 'hidden sm:block', narrow: 'sm:hidden' }
 
 /**
  * One layout of a figure, drawn at one unit per screen pixel so its dot fills
  * and small labels stay sharp. A figure renders a wide and a narrow drawing;
  * CSS shows the one that fits, and the other is out of the accessibility tree.
  */
-export function Drawing({ layout, width, height, label, crisp = false, children }: DrawingProps) {
+export function Drawing({ layout, width, height, label, crisp = false, shownOn, children }: DrawingProps) {
   return (
     <svg
       role="img"
@@ -32,7 +35,7 @@ export function Drawing({ layout, width, height, label, crisp = false, children 
       height={height}
       viewBox={`0 0 ${width} ${height}`}
       shapeRendering={crisp ? 'crispEdges' : undefined}
-      className={`${VISIBILITY[layout]} h-auto max-w-full`}
+      className={`${shownOn ?? VISIBILITY[layout]} h-auto max-w-full`}
     >
       {children}
     </svg>

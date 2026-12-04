@@ -122,6 +122,7 @@
       "less": "Sedikit",
       "more": "Banyak",
       "busiest": "Hari tersibuk: {count} ({date})",
+      "day": "{date}: {count} kontribusi",
       "note": "12 bulan terakhir, diperbarui tiap hari dari GitHub.",
       "profile": "Lihat profil GitHub saya"
     }

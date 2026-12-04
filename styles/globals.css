@@ -605,15 +605,6 @@
     stroke: var(--fg);
   }
 
-  /*
-   * FIG. 05 opens by raising each week's column by that week's share of the
-   * busiest week's work (--w): the calendar stands up into the shape of the
-   * year. Fifty-odd columns move, not the days inside them.
-   */
-  .activity-week {
-    transform: translateY(calc(var(--open) * var(--w) * -6px));
-  }
-
   @keyframes figure-pop {
     from {
       opacity: 0;
