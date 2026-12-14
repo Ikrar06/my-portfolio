@@ -25,6 +25,11 @@
   border: 1px solid var(--line);
 }
 
+/* In the dark the two tones are nearer still, so the edge is drawn lighter than the other lines. */
+.dark .work-card-face[data-ground='surface'] {
+  border-color: var(--stone);
+}
+
 .work-card-body {
   display: grid;
   gap: 2.5rem clamp(2.5rem, 5vw, 5rem);
@@ -86,8 +91,7 @@
  */
 .work-row {
   position: relative;
-  isolation: isolate;
-  overflow: clip;
+  z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
@@ -114,42 +118,46 @@
   }
 }
 
-/* The fill: the brand orange, laid in from the left, and everything on it in ink. */
-.work-row::before {
-  content: '';
+/*
+ * One block behind the whole list marks the row that is pointed at or focused
+ * (components/landing/work-list.tsx moves it). It lies over the rules between
+ * the rows and under their words.
+ */
+.work-list {
+  position: relative;
+  isolation: isolate;
+}
+
+.work-highlight {
   position: absolute;
-  inset: 0;
-  z-index: -1;
+  inset-inline: 0;
+  pointer-events: none;
   background: var(--signal);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--dur-base) var(--ease-out);
+  opacity: 0;
+  transition: opacity var(--dur-fast) linear;
+}
+
+.work-highlight[data-on] {
+  opacity: 1;
 }
 
 .work-row > * {
   transition: color var(--dur-fast) linear;
 }
 
-.work-row:focus-visible {
-  outline-offset: -2px;
-  outline-color: var(--ink);
-}
-
-.work-row:focus-visible::before {
-  transform: none;
-}
-
-.work-row:focus-visible > * {
+[data-active] > .work-row > * {
   color: var(--ink);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .work-row:hover::before {
-    transform: none;
-  }
+.work-row:focus-visible {
+  outline-offset: -4px;
+  outline-color: var(--ink);
+}
 
-  .work-row:hover > * {
-    color: var(--ink);
+/* A finger has no highlight to follow: the row answers the press itself. */
+@media (hover: none) {
+  .work-row:active {
+    background: var(--line);
   }
 }
 
@@ -161,7 +169,7 @@
   }
 
   .work-card:has(:focus-visible) .arrow-slide,
-  .work-row:focus-visible .arrow-slide {
+  [data-active] > .work-row .arrow-slide {
     transform: translateX(var(--arrow-slide));
   }
 
@@ -170,8 +178,7 @@
       transform: translateY(var(--card-lift));
     }
 
-    .work-card:hover .arrow-slide,
-    .work-row:hover .arrow-slide {
+    .work-card:hover .arrow-slide {
       transform: translateX(var(--arrow-slide));
     }
   }

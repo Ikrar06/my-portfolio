@@ -3,6 +3,7 @@
 @import "./shell.css";
 @import "./hero.css";
 @import "./work.css";
+@import "./scene.css";
 
 @plugin "@tailwindcss/typography";
 

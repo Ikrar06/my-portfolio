@@ -30,3 +30,14 @@ export const selTiming = {
   eyeFollowMax: { x: 4, y: 3 },// geser mata maksimal, satuan grid Sel
   eyeFollowK: 10,              // konstanta smoothing eksponensial
 } as const;
+
+// Waktu bersama semua adegan di kartu (lib/scene, components/scene)
+export const sceneTiming = {
+  plop: 0.5,                        // muncul: membesar lewat ukurannya, lalu mengendap
+  rest: 1.5,                        // jeda diam di akhir tiap putaran
+  recede: 0.45,                     // semua surut sebelum putaran berikutnya
+  squash: { k: 9, turns: 4.5 },     // pegas setelah mendarat: redaman per detik, ayunan per detik
+  bob: { near: 1.5, far: 2.5 },     // gerak diam naik turun, px
+  tilt: { degrees: 2.4, k: 8 },     // miring mengikuti kursor, dan kelembutannya
+  longestFrame: 0.05,               // detik; jeda lebih panjang tidak membuat adegan melompat
+} as const;

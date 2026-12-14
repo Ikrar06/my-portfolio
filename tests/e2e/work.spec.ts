@@ -1,4 +1,4 @@
-import { expect, test, type Locator } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import en from '../../messages/en.json'
 import id from '../../messages/id.json'
 
@@ -63,9 +63,10 @@ test.describe('selected work', () => {
     })
   }
 
-  test('only Sulo has a picture, the mockup of its case study; the other two are drawn in code', async ({ page }) => {
+  test('every card has a scene, and only Sulo’s ends in a picture, the mockup of its case study', async ({ page }) => {
     await page.goto('/')
-    await expect(page.locator('#work figure')).toHaveCount(2)
+    await expect(page.locator('#work .work-card .scene')).toHaveCount(3)
+    await expect(page.locator('#work figure')).toHaveCount(0)
     const picture = page.locator('#work img')
     await expect(picture).toHaveCount(1)
     await picture.scrollIntoViewIfNeeded()
@@ -91,7 +92,7 @@ test.describe('selected work', () => {
       expect(cards[2]).toEqual(
         colorScheme === 'light'
           ? { ground: 'rgb(255, 255, 255)', border: '1px', line: 'rgb(207, 201, 188)' }
-          : { ground: 'rgb(26, 25, 23)', border: '1px', line: 'rgb(46, 44, 40)' },
+          : { ground: 'rgb(26, 25, 23)', border: '1px', line: 'rgb(95, 91, 83)' },
       )
     })
   }
@@ -155,8 +156,10 @@ test.describe('selected work', () => {
   })
 
   test('the dot of the assistant’s figure waits at the question, runs to the answer once, and stays there', async ({ page }) => {
-    await page.goto('/')
-    const figure = page.locator('#work figure').first()
+    // Low enough that the figure is below the fold when the page opens.
+    await page.setViewportSize({ width: 1024, height: 360 })
+    await page.goto('/project/pokja-ai-rag-assistant')
+    const figure = page.locator('figure:has([data-run])')
     const run = figure.locator('[data-run]')
     /** How much of the route is still ahead, from 1 at the question to 0 at the answer. */
     const ahead = () => run.evaluate((el) => Math.abs(new DOMMatrixReadOnly(getComputedStyle(el).transform).m42) / (el as HTMLElement).offsetHeight)
@@ -178,9 +181,10 @@ test.describe('selected work', () => {
 
   test('pointing at one complaint lights the five links it has and dims the rest', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
-    await page.goto('/')
-    const entry = page.locator('#work article').nth(2)
-    await entry.locator('figure').evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    // The drawing is on the case study now; the card on the landing page plays a scene instead.
+    await page.goto('/project/nyc-311-data-mining')
+    const entry = page.locator('main')
+    await entry.locator('figure:has(svg[data-layout])').evaluate((el) => el.scrollIntoView({ block: 'center' }))
     await page.waitForTimeout(4000)
     // The wide drawing is the one on a laptop; a level or upright link has no area, so it is not picked by visibility.
     const drawing = entry.locator('svg[data-layout="wide"]')
@@ -201,11 +205,11 @@ test.describe('selected work', () => {
   test.describe('for a person who asked for less motion', () => {
     test.use({ reducedMotion: 'reduce' })
 
-    test('cards and pictures are simply there, nothing lifts or slides, and the dot stands at the answer', async ({ page }) => {
+    test('cards and pictures are simply there, and nothing lifts or slides', async ({ page }) => {
       await page.goto('/')
       const still = () =>
         page.locator('#work').evaluate((section) =>
-          ['.work-card-face', '.work-card-visual', '.arrow-slide', '[data-run]', '.work-row'].flatMap((part) =>
+          ['.work-card-face', '.work-card-visual', '.arrow-slide', '.work-row'].flatMap((part) =>
             [...section.querySelectorAll(part)].filter((el) => {
               const style = getComputedStyle(el)
               return style.transform !== 'none' || style.clipPath !== 'none' || style.opacity !== '1'
@@ -219,8 +223,10 @@ test.describe('selected work', () => {
   })
 
   test('a figure below the fold waits out of sight, draws itself once as it scrolls into view, and is then simply complete', async ({ page }) => {
-    await page.goto('/')
-    const figure = page.locator('#work figure').nth(1)
+    // Low enough that the figure is below the fold when the page opens.
+    await page.setViewportSize({ width: page.viewportSize()!.width, height: 360 })
+    await page.goto('/project/nyc-311-data-mining')
+    const figure = page.locator('figure:has(svg[data-layout])')
     const parts = figure.locator('[data-step]')
     await expect(figure).toHaveAttribute('data-play', 'armed')
     expect(await figure.locator('[data-step]').last().evaluate((el) => getComputedStyle(el).opacity)).toBe('0')
@@ -241,10 +247,10 @@ test.describe('selected work', () => {
 
   test('on a touch screen every figure ends up complete once it is on screen', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'mobile', 'the phone profile only')
-    await page.goto('/')
-    const figures = page.locator('#work figure')
-    await expect(figures).toHaveCount(2)
-    for (let index = 1; index < 2; index += 1) {
+    await page.goto('/project/nyc-311-data-mining')
+    const figures = page.locator('figure:has(svg[data-layout])')
+    await expect(figures).toHaveCount(1)
+    for (let index = 0; index < 1; index += 1) {
       const figure = figures.nth(index)
       await figure.scrollIntoViewIfNeeded()
       const parts = figure.locator('[data-step]:visible')
@@ -255,14 +261,14 @@ test.describe('selected work', () => {
     }
   })
 
-  for (const [width, layout] of [[360, 'narrow'], [768, 'wide'], [1024, 'narrow'], [1440, 'wide']] as const) {
-    test(`at ${width}px the complaint graph is the ${layout} one, inside its card, with labels of at least 10px`, async ({ page }) => {
+  for (const [width, layout] of [[360, 'narrow'], [768, 'wide'], [1024, 'wide'], [1440, 'wide']] as const) {
+    test(`at ${width}px the complaint graph is the ${layout} one, inside its frame, with labels of at least 10px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
-      await page.goto('/')
-      const shown = await page.locator('#work figure svg[data-layout]').evaluateAll((all) =>
+      await page.goto('/project/nyc-311-data-mining')
+      const shown = await page.locator('figure svg[data-layout]').evaluateAll((all) =>
         all.filter((svg) => svg.getClientRects().length > 0).map((svg) => {
           const scale = svg.getBoundingClientRect().width / (svg as SVGSVGElement).viewBox.baseVal.width
-          const card = svg.closest('.work-card')!.getBoundingClientRect()
+          const card = svg.closest('figure')!.getBoundingClientRect()
           const texts = [...svg.querySelectorAll('text')].map((text) => ({ size: parseFloat(getComputedStyle(text).fontSize) * scale, box: text.getBoundingClientRect() }))
           return {
             layout: svg.getAttribute('data-layout'),
@@ -290,31 +296,112 @@ test.describe('selected work', () => {
     }
   })
 
-  for (const reach of ['pointer', 'keyboard'] as const) {
-    test(`a list row fills with the brand orange from the left under the ${reach}, in ink, and its arrow slides`, async ({ page }, testInfo) => {
-      test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
+  test.describe('the highlight of the list', () => {
+    /** The one block behind the rows: how visible it is, and which band of the list it shows. */
+    const block = (page: Page) =>
+      page.locator('.work-highlight').evaluate((el) => {
+        const { top, height } = el.getBoundingClientRect()
+        const list = el.parentElement!.getBoundingClientRect().top
+        const [above = 0, , below = 0] = [...getComputedStyle(el).clipPath.matchAll(/(-?[\d.]+)px/g)].map((match) => Number(match[1]))
+        return { opacity: Number(getComputedStyle(el).opacity), colour: getComputedStyle(el).backgroundColor, top: top - list + above, bottom: top - list + height - below }
+      })
+    const band = (page: Page, index: number) =>
+      page.locator('.work-list li').nth(index).evaluate((el) => {
+        const { top, bottom } = el.getBoundingClientRect()
+        const list = el.closest('.work-list')!.getBoundingClientRect().top
+        return { top: top - list, bottom: bottom - list }
+      })
+    const settled = async (page: Page, index: number) => {
+      const row = await band(page, index)
+      await expect.poll(async () => { const now = await block(page); return Math.max(Math.abs(now.top - row.top), Math.abs(now.bottom - row.bottom)) }).toBeLessThan(2)
+      await expect.poll(async () => (await block(page)).opacity).toBe(1)
+    }
+    const inked = (page: Page) => page.locator('.work-list li').evaluateAll((all) => all.flatMap((li, index) => (li.hasAttribute('data-active') ? [index] : [])))
+
+    test.beforeEach(async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 })
       await page.goto('/')
-      const row = page.getByRole('list', { name: en.work.moreLabel }).getByRole('link').first()
-      const fill = () =>
-        row.evaluate((el) => {
-          const style = getComputedStyle(el, '::before')
-          return { colour: style.backgroundColor, width: new DOMMatrixReadOnly(style.transform).a, from: style.transformOrigin.split(' ')[0], lasts: style.transitionDuration }
-        })
-      expect(await fill()).toEqual({ colour: 'rgb(255, 90, 31)', width: 0, from: '0px', lasts: '0.22s' })
-      await row.scrollIntoViewIfNeeded()
-      if (reach === 'pointer') await row.hover()
-      else {
-        await page.locator('.work-card').last().getByRole('link').last().focus()
-        await page.keyboard.press('Tab')
-        await expect(row).toBeFocused()
-      }
-      await expect.poll(async () => (await fill()).width).toBe(1)
-      await expect
-        .poll(() => row.evaluate((el) => [...new Set([...el.querySelectorAll(':scope > *, [data-chip]')].map((part) => getComputedStyle(part).color))]))
-        .toEqual(['rgb(14, 14, 14)'])
-      await expect.poll(() => row.locator('.arrow-slide').evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41)).toBe(6)
+      await page.locator('.work-list').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+      await page.waitForTimeout(900)
     })
-  }
+
+    test('appears on the row pointed at, slides as one block to the next, fits its height, and fades when the pointer leaves', async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
+      await expect(page.locator('.work-highlight')).toHaveCount(1)
+      expect((await block(page)).opacity).toBe(0)
+      const rows = page.locator('.work-row')
+      await rows.nth(0).hover()
+      await settled(page, 0)
+      expect((await block(page)).colour).toBe('rgb(255, 90, 31)')
+      await expect.poll(() => rows.nth(0).evaluate((el) => [...new Set([...el.querySelectorAll(':scope > *, [data-chip]')].map((part) => getComputedStyle(part).color))])).toEqual(['rgb(14, 14, 14)'])
+      await expect.poll(() => rows.nth(0).locator('.arrow-slide').evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41)).toBe(6)
+
+      const [from, to] = [await band(page, 0), await band(page, 4)]
+      const path = page.locator('.work-highlight').evaluate(async (el) => {
+        const tops: number[] = []
+        for (let n = 0; n < 30; n += 1) {
+          await new Promise(requestAnimationFrame)
+          tops.push(Number(getComputedStyle(el).clipPath.match(/-?[\d.]+/)![0]))
+        }
+        return tops
+      })
+      await rows.nth(4).hover()
+      const between = (await path).map((top) => top - 16).filter((top) => top > from.top + 10 && top < to.top - 10)
+      expect(between.length).toBeGreaterThan(3)
+      await settled(page, 4)
+      expect(await inked(page)).toEqual([4])
+
+      await page.mouse.move(2, 2)
+      await expect.poll(async () => (await block(page)).opacity).toBe(0)
+      expect(await inked(page)).toEqual([])
+    })
+
+    test('is the same block for the keyboard, and only one row is ever in ink', async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name === 'mobile', 'no keyboard')
+      await page.locator('.work-card').last().getByRole('link').last().focus()
+      await page.keyboard.press('Tab')
+      await settled(page, 0)
+      await page.keyboard.press('Tab')
+      await settled(page, 1)
+      await page.locator('.work-row').nth(3).hover()
+      await settled(page, 3)
+      expect(await inked(page)).toEqual([3])
+      // The pointer leaves; the row with the focus has the block again.
+      await page.mouse.move(2, 2)
+      await settled(page, 1)
+      expect(await inked(page)).toEqual([1])
+    })
+
+    test('stays away on a touch screen, where a row only answers the press', async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== 'mobile', 'the phone profile only')
+      await page.locator('.work-row').nth(1).evaluate((el) => {
+        for (const type of ['pointerover', 'pointerdown']) el.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: 'touch' }))
+      })
+      await page.waitForTimeout(300)
+      expect((await block(page)).opacity).toBe(0)
+      expect(await inked(page)).toEqual([])
+    })
+
+    test.describe('with less motion', () => {
+      test.use({ reducedMotion: 'reduce' })
+      test('moves without sliding', async ({ page }, testInfo) => {
+        test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
+        await page.locator('.work-row').nth(0).hover()
+        await settled(page, 0)
+        const ends = [(await band(page, 0)).top, (await band(page, 4)).top]
+        const path = page.locator('.work-highlight').evaluate(async (el) => {
+          const tops: number[] = []
+          for (let n = 0; n < 20; n += 1) {
+            await new Promise(requestAnimationFrame)
+            tops.push(Number(getComputedStyle(el).clipPath.match(/-?[\d.]+/)![0]) - 16)
+          }
+          return tops
+        })
+        await page.locator('.work-row').nth(4).hover()
+        for (const top of await path) expect(Math.min(...ends.map((end) => Math.abs(end - top)))).toBeLessThan(2)
+      })
+    })
+  })
 
   test('no middle dot separates anything in the section, in either language', async ({ page }) => {
     for (const path of ['/', '/id']) {
@@ -340,35 +427,33 @@ test.describe('selected work', () => {
 test.describe('selected work without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
 
-  test('still shows every project link, both figures and the mockup', async ({ page }) => {
+  test('still shows every project link and the end of every scene: the answer, the finding and the mockup', async ({ page }) => {
     await page.goto('/')
     const section = page.locator('#work')
     for (const slug of SLUGS) await expect(section.locator(`a[href="/project/${slug}"]`).first(), slug).toBeVisible()
-    const figures = section.locator('figure')
-    await expect(figures).toHaveCount(2)
+    const pictures = section.locator('.scene')
+    await expect(pictures).toHaveCount(3)
     await expect(section.locator('img')).toBeVisible()
-    for (let i = 0; i < 2; i += 1) {
-      const box = await figures.nth(i).boundingBox()
+    const part = (name: string) => section.locator(`[data-part="${name}"]`).evaluate((el) => getComputedStyle(el).opacity)
+    expect(await Promise.all(['reply', 'row-0', 'lit-6'].map(part))).toEqual(['1', '1', '1'])
+    expect(await Promise.all(['ask-answered', 'ask-stopped', 'stamp'].map(part))).toEqual(['0', '0', '0'])
+    expect(await Promise.all(['lift', 'count', 'marked-3', 'photo', 'diagram'].map(part))).toEqual(['1', '1', '1', '1', '0'])
+    await expect(section.locator('[data-part="count-text"]')).toHaveText('12 to 44x')
+    for (let i = 0; i < 3; i += 1) {
+      const box = await pictures.nth(i).boundingBox()
       expect(box?.width ?? 0).toBeGreaterThan(200)
       expect(box?.height ?? 0).toBeGreaterThan(150)
     }
-    const opacities = await section.locator('[data-step]').evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity))
-    expect(new Set(opacities), 'every stepped part is drawn without JavaScript').toEqual(new Set(['1']))
   })
 })
 
 test.describe('drawn figures with reduced motion', () => {
   test.use({ reducedMotion: 'reduce' })
 
-  test('are complete from the start and replay with no stepping', async ({ page }, testInfo) => {
-    await page.goto('/')
-    const figure = page.locator('#work figure').nth(1)
+  test('are complete from the start', async ({ page }) => {
+    await page.goto('/project/nyc-311-data-mining')
+    const figure = page.locator('figure:has(svg[data-layout])')
     await expect(figure).toHaveAttribute('data-play', 'shown')
     expect(await figure.locator('[data-step]:visible').last().evaluate((el) => getComputedStyle(el).opacity)).toBe('1')
-    test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
-    const entry = page.locator('#work article').nth(2)
-    await entry.hover()
-    const delays = await entry.locator('[data-step]:visible').evaluateAll((els) => els.map((el) => parseFloat(getComputedStyle(el).animationDelay)))
-    expect(Math.max(...delays)).toBeLessThanOrEqual(0.01)
   })
 })

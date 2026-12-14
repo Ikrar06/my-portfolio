@@ -1,0 +1,353 @@
+/*
+ * Scenes: small stories in the cards of Selected work that play over and over
+ * (lib/scene, components/scene). Here is only what they are made of; every
+ * movement is written by the engine, as a transform or an opacity, so nothing
+ * in this file may transition those.
+ */
+.scene {
+  /* What has not been reached yet: a quiet step up from the card. */
+  --scene-dim: color-mix(in oklab, var(--fg) 17%, var(--bg));
+  --scene-type: var(--text-small);
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 5 / 6;
+  width: 100%;
+  max-width: 28rem;
+  margin-inline: auto;
+  user-select: none;
+}
+
+/* Close to the ball the machine runs out of the frame above and below: it fades there instead of being cut. */
+.scene-stage {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  mask-image: linear-gradient(to bottom, transparent, #000 4%, #000 96%, transparent);
+}
+
+.scene-world {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.scene-track,
+.scene-spur,
+.scene-trail,
+.scene-cup {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.scene-track {
+  stroke: var(--scene-dim);
+  stroke-width: 10;
+}
+
+/* The way to the private API: there, and not taken. */
+.scene-spur {
+  stroke: var(--scene-dim);
+  stroke-width: 4;
+  stroke-dasharray: 0.1 9;
+}
+
+.scene-trail {
+  stroke: var(--accent);
+  stroke-width: 4;
+}
+
+.scene-house { fill: var(--scene-dim); }
+.scene-house-lit { fill: var(--fg); }
+.scene-socket { fill: var(--bg); }
+
+.scene-cup {
+  stroke: var(--scene-dim);
+  stroke-width: 7;
+  stroke-linejoin: round;
+}
+
+.scene-house-lit .scene-cup { stroke: var(--fg); }
+
+.scene-lever,
+.scene-gate,
+.scene-tag,
+.scene-doc-lit,
+.scene-scan { fill: var(--fg); }
+
+.scene-badge {
+  fill: var(--bg);
+  stroke: var(--fg);
+  stroke-width: 2;
+}
+
+.scene-mark,
+.scene-doc-lines {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.scene-doc { fill: color-mix(in oklab, var(--fg) 45%, var(--bg)); }
+
+.scene-doc-lines {
+  stroke: var(--bg);
+  stroke-width: 1.5;
+}
+
+.scene-tag-word {
+  fill: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+}
+
+.scene-ball { fill: var(--accent); }
+.scene-eye { fill: var(--on-accent); }
+
+/* Set in type over the drawing, at the size of the page whatever the camera does. */
+.scene-ask,
+.scene-caption,
+.scene-legend li,
+.scene-reply,
+.scene-stamp {
+  position: absolute;
+  margin: 0;
+  font-size: var(--scene-type);
+  line-height: 1.3;
+}
+
+.scene-ask {
+  padding: 0.75em 1.1em;
+  border-radius: var(--radius-button);
+  background: var(--fg);
+  color: var(--bg);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.scene-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: -0.2em;
+  background: var(--accent);
+}
+
+.scene-captions {
+  position: absolute;
+  inset: 6% auto auto 4%;
+  margin: 0;
+}
+
+.scene-caption {
+  left: 0;
+  top: 0;
+  display: flex;
+  gap: 0.75em;
+  padding: 0.5em 0.9em;
+  border-radius: var(--radius-chip);
+  background: var(--fg);
+  color: var(--bg);
+  font-weight: 500;
+  white-space: nowrap;
+  /* A gap of the card's own colour, so it parts from whatever passes behind it. */
+  box-shadow: 0 0 0 3px var(--bg);
+}
+
+.scene-count {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: inherit;
+  opacity: 0.6;
+}
+
+.scene-strike {
+  position: absolute;
+  inset: 50% -0.2em auto;
+  height: 2px;
+  border-radius: var(--radius-chip);
+  background: currentColor;
+  transform-origin: 0 50%;
+}
+
+.scene-legend li {
+  left: 46%;
+  right: 0;
+  display: flex;
+  gap: 0.75em;
+  text-wrap: balance;
+}
+
+.scene-reply {
+  left: 46%;
+  display: grid;
+  gap: 0.45em;
+  width: 46%;
+  padding: 0.8em 1em;
+  border-radius: var(--radius-button);
+  background: var(--fg);
+  transform-origin: 0 50%;
+}
+
+.scene-line {
+  height: 0.4em;
+  border-radius: var(--radius-chip);
+  background: var(--bg);
+  transform-origin: 0 50%;
+}
+
+.scene-line:nth-child(2) { width: 86%; }
+.scene-line:nth-child(3) { width: 54%; }
+
+/* Stamped in the card's own ink: ink on paper, paper on ink. */
+.scene-stamp {
+  left: 69%;
+  padding: 0.3em 0.75em;
+  border-radius: var(--radius-chip);
+  background: var(--fg);
+  color: var(--bg);
+  box-shadow: 0 0 0 3px var(--bg);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@container (max-width: 24rem) {
+  .scene-stage { --scene-type: var(--text-label); }
+}
+
+@container (max-width: 17rem) {
+  .scene-stage { --scene-type: 0.75rem; }
+}
+
+/* A scene whose machine never runs out of the frame has no edges to fade. */
+.scene-stage-whole { mask-image: none; }
+
+/* NYC 311: links between the kinds of complaint, their names, and the two numbers the study found. */
+.scene-link,
+.scene-link-strongest {
+  fill: none;
+  stroke: color-mix(in oklab, var(--fg) 34%, var(--bg));
+  stroke-linecap: round;
+}
+
+.scene-link-strongest {
+  stroke: var(--accent);
+  stroke-width: 7;
+}
+
+.scene-name,
+.scene-lift,
+.scene-count-chip {
+  position: absolute;
+  margin: 0;
+  font-size: var(--scene-type);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+/* On a plate of the card's own colour, so the links pass behind it. */
+.scene-name {
+  padding: 0.1em 0.4em;
+  border-radius: var(--radius-chip);
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+}
+
+.scene-lift,
+.scene-count-chip {
+  padding: 0.4em 0.85em;
+  border-radius: var(--radius-chip);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  box-shadow: 0 0 0 3px var(--bg);
+}
+
+.scene-lift {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.scene-count-chip {
+  background: var(--fg);
+  color: var(--bg);
+  font-variant-numeric: tabular-nums;
+}
+
+@container (max-width: 24rem) {
+  .scene-name {
+    max-width: 8.5em;
+    font-size: 0.75rem;
+    text-align: center;
+    white-space: normal;
+    text-wrap: balance;
+  }
+}
+
+/* Sulo: a drawing of one core and three apps, and over it the picture of the real thing, in the picture's own shape. */
+.scene[data-scene='sulo'] {
+  aspect-ratio: 1720 / 1070;
+  max-width: none;
+}
+
+.scene[data-scene='sulo'] .scene-stage { overflow: visible; }
+
+.scene-diagram,
+.scene-photo {
+  position: absolute;
+  inset: 0;
+}
+
+.scene-photo {
+  display: grid;
+  align-items: center;
+}
+
+.scene-shell-rule {
+  fill: none;
+  stroke: var(--bg);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* Beside its thing, not under it. */
+.scene-name-side { translate: 0 -50%; }
+
+/* The name at the top has the whole width to itself and no room above it for a second line. */
+.scene-name.scene-name-top {
+  max-width: none;
+  white-space: nowrap;
+}
+
+@container (max-width: 17rem) {
+  .scene-name { font-size: 0.71875rem; }
+
+  .scene-lift,
+  .scene-count-chip {
+    padding: 0.3em 0.65em;
+    font-size: 0.75rem;
+  }
+}
+
+/* The university's name at the opening of Sulo's scene: the one large thing on an empty card. */
+.scene-campus {
+  position: absolute;
+  padding: 0.55em 1.1em;
+  border-radius: var(--radius-chip);
+  background: var(--fg);
+  color: var(--bg);
+  /* It grows with the card, between the size of a caption and that of a small heading. */
+  font-size: clamp(var(--text-small), 4.2cqw, var(--text-h3));
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+/* Sulo's names on a phone: the plate is no wider than the words on it, so two neighbours never touch. */
+@container (max-width: 24rem) {
+  .scene[data-scene='sulo'] .scene-name:not(.scene-name-top) { max-width: 6em; }
+}

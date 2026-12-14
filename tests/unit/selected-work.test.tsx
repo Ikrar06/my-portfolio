@@ -124,12 +124,16 @@ describe('SelectedWork', () => {
     expect(document.querySelectorAll(`dl[aria-label="${en.work.leadFacts}"] dt`)).toHaveLength(6)
   })
 
-  it('shows the figures of the assistant and of NYC 311, and for Sulo the mockup it already has', () => {
+  it('gives every card a scene: the assistant, the complaints of NYC 311, and Sulo ending in the mockup it already has', () => {
     const section = renderWork()
     const [assistant, sulo, nyc] = within(section).getAllByRole('article')
-    expect(within(assistant).getByText('FIG. 01')).toBeInTheDocument()
-    expect(within(nyc).getByText('FIG. 03')).toBeInTheDocument()
-    expect(sulo.querySelector('figure')).toBeNull()
+    expect(assistant.querySelector('[data-scene="assistant"]')).not.toBeNull()
+    expect(section.querySelector('figure')).toBeNull()
+    // The finding of the study is told to a screen reader as one picture, in the words the figure had.
+    expect(within(nyc).getByRole('img', { name: en.work.figures.nyc.alt })).toHaveAttribute('data-scene', 'complaints')
+    expect(nyc).toHaveTextContent(en.work.figures.nyc.strongest)
+    expect(nyc).toHaveTextContent('12 to 44x')
+    expect(sulo.querySelector('[data-scene="sulo"]')).not.toBeNull()
     const picture = within(sulo).getByRole('img')
     expect(decodeURIComponent(picture.getAttribute('src') ?? '')).toContain('/images/sulo/hero.png')
     expect(picture).toHaveAccessibleName(/Name of sulo/)

@@ -33,7 +33,7 @@ export function glance(dx: number, dy: number, width: number): Look {
 }
 
 /** Exponential smoothing: the same speed at 60 and at 120 frames a second. */
-export const approach = (from: number, to: number, seconds: number) => from + (to - from) * (1 - Math.exp(-K * seconds))
+export const approach = (from: number, to: number, seconds: number, k: number = K) => from + (to - from) * (1 - Math.exp(-k * seconds))
 
 const arrived = ({ current, target }: Face) => Math.abs(target.x - current.x) < SETTLED && Math.abs(target.y - current.y) < SETTLED
 

@@ -5,7 +5,7 @@ import { Link } from '@/i18n/navigation'
 
 /**
  * One line of the list under the cards. The whole row is the link; pointed at
- * or focused, it fills with the brand orange from the left (styles/work.css).
+ * or focused, the list's one highlight slides under it (work-list.tsx).
  */
 export function WorkRow({ work }: { work: WorkEntry }) {
   return (

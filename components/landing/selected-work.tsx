@@ -1,10 +1,11 @@
-import Image from 'next/image'
 import { useLocale, useTranslations } from 'next-intl'
-import { ComplaintGraphFigure } from '@/components/figure/complaint-graph-figure'
-import { PipelineFigure } from '@/components/figure/pipeline-figure'
 import { Section } from '@/components/landing/section'
 import { WorkCard } from '@/components/landing/work-card'
+import { WorkList } from '@/components/landing/work-list'
 import { WorkRow } from '@/components/landing/work-row'
+import { AssistantScene } from '@/components/scene/assistant-scene'
+import { ComplaintsScene } from '@/components/scene/complaints-scene'
+import { SuloScene } from '@/components/scene/sulo-scene'
 import { Action } from '@/components/sheet/action'
 import type { WorkEntry } from '@/data/work'
 import type { Locale } from '@/i18n/routing'
@@ -17,22 +18,13 @@ type SelectedWorkProps = {
   total: number
 }
 
-/** Artwork on a transparent ground: a laptop with a phone before it. */
-const SULO_MOCKUP = { src: '/images/sulo/hero.png', width: 1720, height: 1070 }
-
-/** Sulo on its two kinds of screen, the cover of its case study. */
-function SuloMockup({ name }: { name: string }) {
-  const t = useTranslations('study')
-  return <Image {...SULO_MOCKUP} alt={t('coverAlt', { title: name })} sizes="(min-width: 64rem) 40rem, 100vw" className="h-auto w-full" />
-}
-
 type Card = { ground: React.ComponentProps<typeof WorkCard>['ground']; visual: (work: WorkEntry) => React.ReactNode }
 
 /** The ground of each featured project and the picture on it, by slug. */
 const CARDS: Record<string, Card> = {
-  'pokja-ai-rag-assistant': { ground: 'contrast', visual: () => <PipelineFigure number="FIG. 01" /> },
-  sulo: { ground: 'signal', visual: (work) => <SuloMockup name={work.name} /> },
-  'nyc-311-data-mining': { ground: 'surface', visual: () => <ComplaintGraphFigure number="FIG. 03" /> },
+  'pokja-ai-rag-assistant': { ground: 'contrast', visual: () => <AssistantScene /> },
+  sulo: { ground: 'signal', visual: (work) => <SuloScene name={work.name} /> },
+  'nyc-311-data-mining': { ground: 'surface', visual: () => <ComplaintsScene /> },
 }
 const PLAIN: Card = { ground: 'surface', visual: () => null }
 
@@ -49,11 +41,11 @@ export function SelectedWork({ featured, listed, total }: SelectedWorkProps) {
           return <WorkCard key={work.slug} work={work} ground={ground} visual={visual(work)} />
         })}
       </div>
-      <ol aria-label={t('moreLabel')} className="mt-16 border-t border-line md:mt-24">
+      <WorkList label={t('moreLabel')} className="mt-16 md:mt-24">
         {listed.map((work) => (
           <WorkRow key={work.slug} work={work} />
         ))}
-      </ol>
+      </WorkList>
       <p className="pt-10">
         <Action href={localizedPath(locale, '/project')} variant="secondary">
           {t('allWork', { count: total })}

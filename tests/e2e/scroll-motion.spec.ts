@@ -89,7 +89,9 @@ test.describe('arrival on scroll', () => {
         return animate.apply(this.classList.contains('sel-lids') ? document.createElement('i') : this, args)
       }
     })
-    await page.goto('/')
+    // A scene on a card moves parts of a drawing, and the browser lays a drawing out whenever one of them moves, however
+    // it is written. That is the scene's cost, not the scroll's, and scene.spec.ts bounds it; here every scene stands still.
+    await page.goto('/?t=3')
     await readThrough(page)
     await page.waitForTimeout(4500)
     // Inside the longest section: between two of them an edge is rising and the markers change, which is their moment.
