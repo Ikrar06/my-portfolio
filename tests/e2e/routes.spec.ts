@@ -160,3 +160,15 @@ test.describe('keyboard and assistive technology', () => {
     })
   }
 })
+
+// The renderer reads its fonts and the lockup from disk. On this machine they are always there; on the host only what the build packed is.
+test('every preview image is packed with the fonts and the lockup it reads', () => {
+  const root = path.join(process.cwd(), '.next/server/app')
+  const routes = fs.readdirSync(root, { recursive: true, encoding: 'utf8' }).filter((file) => /(opengraph|twitter)-image\/route\.js\.nft\.json$/.test(file))
+  expect(routes.length).toBeGreaterThan(0)
+  for (const route of routes) {
+    const { files } = JSON.parse(fs.readFileSync(path.join(root, route), 'utf8')) as { files: string[] }
+    for (const name of ['Geist-Regular.ttf', 'Geist-SemiBold.ttf', 'GeistMono-Regular.ttf', 'lockup-horizontal-ink.svg', 'lockup-horizontal-on-orange.svg'])
+      expect(files.some((file) => file.endsWith(`/${name}`)), `${route} has ${name}`).toBe(true)
+  }
+})

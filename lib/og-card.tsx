@@ -16,15 +16,16 @@ const LOCKUP_FILE = { paper: 'lockup-horizontal-ink.svg', signal: 'lockup-horizo
 /** Sizes and distances on the card, in its own pixels. */
 const CARD = { pad: 72, radius: 999, bar: 20, lockup: 56, label: 26, chipPad: '10px 24px' } as const
 
-const read = (...parts: string[]) => readFile(path.join(process.cwd(), ...parts))
-const FONT_DIR = ['node_modules', 'geist', 'dist', 'fonts']
-
-/** The site's two faces, since the renderer knows no font of its own that matches the pages. */
+/**
+ * The site's two faces, since the renderer knows no font of its own that
+ * matches the pages. Each path is written out in full: the build packs a file
+ * with the server only when it can read its whole name here.
+ */
 async function fonts() {
   const [regular, semibold, mono] = await Promise.all([
-    read(...FONT_DIR, 'geist-sans', 'Geist-Regular.ttf'),
-    read(...FONT_DIR, 'geist-sans', 'Geist-SemiBold.ttf'),
-    read(...FONT_DIR, 'geist-mono', 'GeistMono-Regular.ttf'),
+    readFile(path.join(process.cwd(), 'node_modules/geist/dist/fonts/geist-sans/Geist-Regular.ttf')),
+    readFile(path.join(process.cwd(), 'node_modules/geist/dist/fonts/geist-sans/Geist-SemiBold.ttf')),
+    readFile(path.join(process.cwd(), 'node_modules/geist/dist/fonts/geist-mono/GeistMono-Regular.ttf')),
   ])
   return [
     { name: 'Geist', data: regular, weight: 400 as const, style: 'normal' as const },
@@ -35,7 +36,7 @@ async function fonts() {
 
 /** Sel and the wordmark, as drawn for this ground, at this height. */
 export async function CardLockup({ height, ground }: { height: number; ground: keyof typeof LOCKUP_FILE }) {
-  const svg = (await read('public', 'brand', LOCKUP_FILE[ground])).toString('base64')
+  const svg = (await readFile(path.join(process.cwd(), 'public/brand', LOCKUP_FILE[ground]))).toString('base64')
   // A picture for next/og, not for the page: there is no next/image here.
   // eslint-disable-next-line @next/next/no-img-element
   return <img alt="" src={`data:image/svg+xml;base64,${svg}`} width={Math.round((height * LOCKUP_WIDTH) / WORDMARK.height)} height={height} />
