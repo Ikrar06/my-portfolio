@@ -1,39 +1,44 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page, type Route } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import en from '../../messages/en.json'
 import id from '../../messages/id.json'
 
 const EMAIL = 'ikrargempurtrn@gmail.com'
-const VALID = { name: 'Ada Lovelace', email: 'ada@example.com', message: 'Hello, I would like to talk about a role.' }
+const VALID = { name: 'Ada Lovelace', message: 'Hello, I would like to talk about a role.' }
 
-/** Every test answers /api/contact itself: no test may reach the mail provider. */
-async function answerContact(page: Page, status: number, body: unknown) {
-  const bodies: unknown[] = []
-  await page.route('**/api/contact', async (route: Route) => {
-    bodies.push(route.request().postDataJSON())
-    await route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
-  })
-  return bodies
-}
-
+/**
+ * The form sends nothing itself: it opens the visitor's mail app with the
+ * message written. A field is only usable once the page has woken up, so a
+ * test waits for that before it types or focuses.
+ */
 async function fill(page: Page, labels: typeof en.contact.form) {
   const form = page.locator('#contact form')
+  await expect(form.getByLabel(labels.name)).toBeEnabled()
   await form.getByLabel(labels.name).fill(VALID.name)
-  await form.getByLabel(labels.email).fill(VALID.email)
   await form.getByLabel(labels.message).fill(VALID.message)
   return form
 }
 
+/** No request may leave the page for a message: there is no endpoint any more. */
+function posts(page: Page) {
+  const seen: string[] = []
+  page.on('request', (request) => {
+    if (request.method() === 'POST') seen.push(request.url())
+  })
+  return seen
+}
+
 test.describe('contact', () => {
   for (const [path, messages] of [['/', en], ['/id', id]] as const) {
-    test(`${path} sends a message and confirms it`, async ({ page }) => {
-      const bodies = await answerContact(page, 200, { success: true })
+    test(`${path} hands a written message to the mail app and says so`, async ({ page }) => {
+      const sent = posts(page)
       await page.goto(`${path}#contact`)
       const form = await fill(page, messages.contact.form)
       await form.getByRole('button', { name: messages.contact.form.send }).click()
       await expect(form.getByRole('status')).toHaveText(messages.contact.form.sent)
-      expect(bodies).toEqual([{ ...VALID, trap: '' }])
-      await expect(form.getByLabel(messages.contact.form.message)).toHaveValue('')
+      expect(sent).toEqual([])
+      // The message stays, in case the mail app did not open.
+      await expect(form.getByLabel(messages.contact.form.message)).toHaveValue(VALID.message)
     })
 
     test(`${path} names the section and shows the address`, async ({ page }) => {
@@ -44,13 +49,13 @@ test.describe('contact', () => {
   }
 
   test('an empty form explains each field, sends nothing and puts the cursor in the first', async ({ page }) => {
-    const bodies = await answerContact(page, 200, { success: true })
+    const sent = posts(page)
     await page.goto('/#contact')
     const form = page.locator('#contact form')
     await form.getByRole('button', { name: en.contact.form.send }).click()
     for (const error of Object.values(en.contact.form.errors)) await expect(form.getByText(error)).toBeVisible()
     await expect(form.getByLabel(en.contact.form.name)).toBeFocused()
-    expect(bodies).toEqual([])
+    expect(sent).toEqual([])
   })
 
   test('the status region is rendered before anything is sent, so screen readers announce what arrives in it', async ({ page }) => {
@@ -63,52 +68,27 @@ test.describe('contact', () => {
 
   test('pressing Enter in an empty field raises its error as an alert, though focus does not move', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === 'mobile', 'no hardware keyboard')
-    await answerContact(page, 200, { success: true })
     await page.goto('/#contact')
     const form = page.locator('#contact form')
+    await expect(form.getByLabel(en.contact.form.name)).toBeEnabled()
     await form.getByLabel(en.contact.form.name).focus()
     await page.keyboard.press('Enter')
     await expect(form.getByRole('alert').filter({ hasText: en.contact.form.errors.name })).toBeVisible()
     await expect(form.getByLabel(en.contact.form.name)).toBeFocused()
   })
 
-  test('a refusal for too many messages is explained and keeps the message', async ({ page }) => {
-    await answerContact(page, 429, { success: false, error: 'rate_limited' })
-    await page.goto('/#contact')
-    const form = await fill(page, en.contact.form)
-    await form.getByRole('button', { name: en.contact.form.send }).click()
-    await expect(form.getByRole('alert')).toHaveText(en.contact.form.rateLimited)
-    await expect(form.getByLabel(en.contact.form.message)).toHaveValue(VALID.message)
-  })
-
-  test('a failed delivery points to email instead', async ({ page }) => {
-    await answerContact(page, 503, { success: false, error: 'unavailable' })
-    await page.goto('/#contact')
-    const form = await fill(page, en.contact.form)
-    await form.getByRole('button', { name: en.contact.form.send }).click()
-    await expect(form.getByRole('alert')).toHaveText(en.contact.form.unavailable)
-  })
-
   test('the form can be completed with the keyboard alone', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === 'mobile', 'no hardware keyboard')
-    await answerContact(page, 200, { success: true })
     await page.goto('/#contact')
+    await expect(page.locator('#contact form').getByLabel(en.contact.form.name)).toBeEnabled()
     await page.locator('#contact form').getByLabel(en.contact.form.name).focus()
     await page.keyboard.type(VALID.name)
-    await page.keyboard.press('Tab')
-    await page.keyboard.type(VALID.email)
     await page.keyboard.press('Tab')
     await page.keyboard.type(VALID.message)
     await page.keyboard.press('Tab')
     await expect(page.getByRole('button', { name: en.contact.form.send })).toBeFocused()
     await page.keyboard.press('Enter')
     await expect(page.locator('#contact form').getByRole('status')).toHaveText(en.contact.form.sent)
-  })
-
-  test('the real endpoint refuses a malformed message and says which fields', async ({ request }) => {
-    const response = await request.post('/api/contact', { data: { name: 'A', email: 'not-an-address', message: 'short' } })
-    expect(response.status()).toBe(400)
-    expect(await response.json()).toEqual({ success: false, error: 'invalid', fields: ['name', 'email', 'message'] })
   })
 
   test('the Contact link in the nav lands on the section', async ({ page }) => {
@@ -133,14 +113,14 @@ test.describe('contact', () => {
     })
   }
 
-  test('the last section keeps clear of the footer', async ({ page }) => {
+  test('the last section keeps clear of the closing band', async ({ page }) => {
     await page.goto('/')
     // Measured where a reader sees it: at the end of the page, with the form settled in place.
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await page.locator('#contact button[type=submit]').scrollIntoViewIfNeeded()
     await page.waitForTimeout(200)
     const gap = await page.evaluate(() => {
       const button = document.querySelector('#contact button[type=submit]') as HTMLElement
-      const footer = document.querySelector('footer') as HTMLElement
+      const footer = document.querySelector('.cta-band') as HTMLElement
       return footer.getBoundingClientRect().top - button.getBoundingClientRect().bottom
     })
     expect(gap).toBeGreaterThanOrEqual(64)

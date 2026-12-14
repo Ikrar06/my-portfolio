@@ -37,3 +37,12 @@ export function SlideArrow({ className = '' }: ArrowProps) {
     </svg>
   )
 }
+
+/** A round-ended arrow that points up and out, for a link that leaves the site. It leans a little further out under the pointer (styles/sections.css). */
+export function OutArrow({ className = '' }: ArrowProps) {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className={`arrow-out size-4 shrink-0 ${className}`}>
+      <path d="M4 12 12 4M5.5 4H12v6.5" />
+    </svg>
+  )
+}

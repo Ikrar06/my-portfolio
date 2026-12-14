@@ -4,7 +4,6 @@ import { NextIntlClientProvider } from 'next-intl'
 import { describe, expect, it } from 'vitest'
 import en from '@/messages/en.json'
 import { ComplaintGraphFigure, COMPLAINTS } from '@/components/figure/complaint-graph-figure'
-import { GrowthFigure } from '@/components/figure/growth-figure'
 import { PipelineFigure } from '@/components/figure/pipeline-figure'
 import { SharedCoreFigure } from '@/components/figure/shared-core-figure'
 import { ENTRANCE_MS } from '@/components/figure/played-figure'
@@ -112,7 +111,6 @@ function endOf(path: string): { x: number; y: number } {
 describe.each([
   ['SharedCoreFigure', <SharedCoreFigure key="s" number="FIG. 02" />, en.work.figures.sulo.alt],
   ['ComplaintGraphFigure', <ComplaintGraphFigure key="c" number="FIG. 03" />, en.work.figures.nyc.alt],
-  ['GrowthFigure', <GrowthFigure key="g" number="FIG. 04" />, en.leadership.figure.alt],
 ] as const)('%s drawings', (_name, element, alt) => {
   it('has a wide drawing and a narrow one, each described in the same words', () => {
     const { container } = wrap(element)

@@ -3,7 +3,7 @@
 import { AnimatePresence } from 'motion/react'
 import * as m from 'motion/react-m'
 import { useEffect, useId, useRef, type CSSProperties } from 'react'
-import { Brackets, Eyes, Star } from '@/components/brand/sel-shapes'
+import { Brackets, Eyes, Star, Tick } from '@/components/brand/sel-shapes'
 import { blink } from '@/lib/brand/blink'
 import { SEL } from '@/lib/brand/sel-geometry'
 import { followPointer } from '@/lib/motion/eye-follow'
@@ -11,8 +11,8 @@ import { ease, selTiming } from '@/lib/motion/tokens'
 import { FINE_POINTER, LESS_MOTION, useMedia } from '@/lib/motion/use-media'
 
 type SelProps = {
-  /** What stands between the brackets: nothing before its turn, the star while running, the eyes at rest, a number once done. */
-  content?: 'eyes' | 'running' | 'empty' | number
+  /** What stands between the brackets: nothing before its turn, the star while running, the eyes at rest, a tick or a number once done. */
+  content?: 'eyes' | 'running' | 'done' | 'empty' | number
   /** Height in CSS pixels. Not below 24. */
   size: number
   /** The brackets' colour. Left out, it follows the ground the mark stands on. */
@@ -156,6 +156,7 @@ export function Sel({ content = 'eyes', size, tone, followCursor = false, idleBl
                 <Star />
               </g>
             ) : null}
+            {content === 'done' ? <Tick /> : null}
             {typeof content === 'number' ? <Numeral value={content} /> : null}
           </m.g>
         </AnimatePresence>

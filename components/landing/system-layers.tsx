@@ -11,11 +11,11 @@ export function SystemLayers() {
   const t = useTranslations('hero')
 
   return (
-    <div data-reveal className="mb-10">
+    <div data-reveal>
       <p id="system-layers" className="font-mono text-label uppercase text-subtle">
         {t('figureCaption')}
       </p>
-      <ol aria-labelledby="system-layers" className="mt-4 grid gap-x-10 gap-y-4 sm:grid-flow-col sm:grid-cols-2 sm:grid-rows-3">
+      <ol aria-labelledby="system-layers" className="mt-4 grid gap-x-10 gap-y-4 sm:grid-flow-col sm:grid-cols-2 sm:grid-rows-3 lg:grid-flow-row lg:grid-cols-1 lg:grid-rows-none xl:grid-flow-col xl:grid-cols-2 xl:grid-rows-3">
         {LAYERS.map((layer) => (
           <li key={layer}>
             <span className="block text-small font-medium text-fg">{t(`layers.${layer}.name`)}</span>

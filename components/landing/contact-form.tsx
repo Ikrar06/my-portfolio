@@ -1,29 +1,25 @@
 'use client'
 
-import { useId, useState, type CSSProperties, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { useTranslations } from 'next-intl'
+import { Sel } from '@/components/brand/sel'
 import { actionClass } from '@/components/sheet/action'
 import { Marker } from '@/components/sheet/marker'
-import { invalidFields, LIMITS, type ContactField } from '@/lib/contact/schema'
-import { sendContact, type ContactOutcome, type ContactValues } from '@/lib/contact/submit'
+import { mailtoFor } from '@/lib/contact/compose'
+import { contactSchema, invalidFields, LIMITS, type ContactField } from '@/lib/contact/schema'
+import { CONTACT } from '@/data/profile'
+import { selTiming } from '@/lib/motion/tokens'
 import { useHydrated } from '@/lib/use-hydrated'
 
-type Status = 'idle' | 'sending' | Exclude<ContactOutcome['kind'], 'invalid'>
+type Status = 'idle' | 'opening' | 'opened'
 
-const CONTROL =
-  'mt-2 block w-full border border-subtle bg-transparent px-3 py-2.5 text-body text-fg aria-[invalid=true]:border-fg aria-[invalid=true]:shadow-[inset_0_0_0_1px_var(--fg)]'
+/** How long Sel runs before the tick, in ms: the time a mail app takes to come to the front. */
+const OPENING_MS = (selTiming.contentIn + selTiming.contentOut) * 1000 + 600
+
+const CONTROL = 'field mt-2 block w-full px-4 py-3 text-body'
 
 /** A marker and one or two lines of text beside it. */
 const NOTICE = 'flex max-w-[52ch] items-start gap-2 text-small text-fg'
-
-/** The hidden field's name: nothing an address book or a password manager would think to fill. */
-const TRAP_FIELD = 'contact_extra'
-
-const readValues = (form: HTMLFormElement): ContactValues => {
-  const data = new FormData(form)
-  const text = (name: keyof ContactValues) => String(data.get(name === 'trap' ? TRAP_FIELD : name) ?? '')
-  return { name: text('name'), email: text('email'), message: text('message'), trap: text('trap') }
-}
 
 const focusField = (form: HTMLFormElement, field: ContactField) => {
   const control = form.elements.namedItem(field)
@@ -59,90 +55,71 @@ function Field({ field, label, error, children }: FieldProps) {
 }
 
 /**
- * The three-field message form. It checks a message with the same schema the
- * API uses, shows what is wrong beside each field, and says in words whether
- * the message went. Until the page is interactive the fields are disabled, so
- * the browser can never submit the form on its own and put a message in a URL.
+ * The message form. Nothing is sent from the site: a message that is in
+ * order is handed to the writer's own mail app, addressed and signed, and
+ * leaves from there. What is wrong is shown beside each field. The button
+ * carries a small Sel, which runs while the mail app is called up and shows a
+ * tick once it has been. Until the page is interactive the fields are
+ * disabled, so the browser can never submit the form on its own and put a
+ * message in a URL.
  */
 export function ContactForm() {
   const t = useTranslations('contact.form')
   const hydrated = useHydrated()
   const [status, setStatus] = useState<Status>('idle')
   const [errors, setErrors] = useState<readonly ContactField[]>([])
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const errorFor = (field: ContactField) => (errors.includes(field) ? t(`errors.${field}`) : null)
 
-  const showErrors = (form: HTMLFormElement, fields: readonly ContactField[]) => {
-    setStatus('idle')
-    setErrors(fields)
-    focusField(form, fields[0])
-  }
+  useEffect(() => () => clearTimeout(timer.current), [])
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (status === 'sending') return
+    if (status === 'opening') return
     const form = event.currentTarget
-    const values = readValues(form)
+    const data = new FormData(form)
+    const values = { name: String(data.get('name') ?? ''), message: String(data.get('message') ?? '') }
     const invalid = invalidFields(values)
-    if (invalid.length > 0) return showErrors(form, invalid)
+    if (invalid.length > 0) {
+      setStatus('idle')
+      setErrors(invalid)
+      return focusField(form, invalid[0])
+    }
 
+    const message = contactSchema.parse(values)
     setErrors([])
-    setStatus('sending')
-    const outcome = await sendContact(values)
-    if (outcome.kind === 'invalid') return showErrors(form, outcome.fields)
-    if (outcome.kind === 'sent') form.reset()
-    setStatus(outcome.kind)
+    setStatus('opening')
+    window.location.assign(mailtoFor(message, CONTACT.email, t('subject', { name: message.name })))
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => setStatus('opened'), OPENING_MS)
   }
-
-  const failure = status === 'rate_limited' ? t('rateLimited') : status === 'unavailable' ? t('unavailable') : null
 
   return (
     <form noValidate onSubmit={handleSubmit}>
-      <fieldset disabled={!hydrated} className="flex min-w-0 flex-col gap-6">
+      <fieldset disabled={!hydrated} className="flex min-w-0 flex-col gap-5">
         <legend className="pb-6 text-h3">{t('legend')}</legend>
         <Field field="name" label={t('name')} error={errorFor('name')}>
-          {(props) => <input {...props} type="text" autoComplete="name" required maxLength={LIMITS.nameMax} className={`${CONTROL} min-h-11`} />}
-        </Field>
-        <Field field="email" label={t('email')} error={errorFor('email')}>
-          {(props) => (
-            <input {...props} type="email" autoComplete="email" inputMode="email" spellCheck={false} required maxLength={LIMITS.emailMax} className={`${CONTROL} min-h-11`} />
-          )}
+          {(props) => <input {...props} type="text" autoComplete="name" required maxLength={LIMITS.nameMax} className={`${CONTROL} min-h-12`} />}
         </Field>
         <Field field="message" label={t('message')} error={errorFor('message')}>
-          {(props) => <textarea {...props} rows={6} required maxLength={LIMITS.messageMax} className={`${CONTROL} resize-y`} />}
+          {(props) => <textarea {...props} rows={5} required maxLength={LIMITS.messageMax} className={`${CONTROL} resize-y`} />}
         </Field>
-        {/* A trap for automated senders: people never see, reach or hear this field. */}
-        <div aria-hidden="true" className="absolute left-[-9999px] size-px overflow-hidden">
-          <label>
-            Leave this empty
-            <input type="text" name={TRAP_FIELD} tabIndex={-1} autoComplete="off" defaultValue="" />
-          </label>
-        </div>
         <div className="flex flex-col items-start">
-          <button type="submit" disabled={status === 'sending'} className={`${actionClass('primary')} disabled:cursor-progress disabled:border-line disabled:bg-surface disabled:text-muted`}>
-            {status === 'sending' ? t('sending') : t('send')}
-            {status === 'sending' ? (
-              <span data-sending-ticks aria-hidden="true" className="send-ticks">
-                {[0, 1, 2].map((tick) => (
-                  <span key={tick} style={{ '--tick': String(tick) } as CSSProperties} />
-                ))}
-              </span>
-            ) : null}
+          <button type="submit" data-status={status} disabled={status === 'opening'} className={`${actionClass('primary')} send-button`}>
+            <span className="send-sel">
+              <Sel size={24} content={status === 'opening' ? 'running' : status === 'opened' ? 'done' : 'eyes'} idleBlink />
+            </span>
+            {status === 'opening' ? t('sending') : t('send')}
           </button>
           {/* Always on the page, empty or not: a live region is only announced if it was there before its text. */}
-          <p role="status" className={status === 'sent' ? `${NOTICE} mt-4` : NOTICE}>
-            {status === 'sent' ? (
+          <p role="status" className={status === 'opened' ? `${NOTICE} mt-4` : NOTICE}>
+            {status === 'opened' ? (
               <>
                 <Marker kind="done" />
                 <span>{t('sent')}</span>
               </>
             ) : null}
           </p>
-          {failure ? (
-            <p role="alert" className={`${NOTICE} mt-4`}>
-              <Marker kind="problem" />
-              <span>{failure}</span>
-            </p>
-          ) : null}
         </div>
       </fieldset>
     </form>

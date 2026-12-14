@@ -4,6 +4,8 @@
 @import "./hero.css";
 @import "./work.css";
 @import "./scene.css";
+@import "./sections.css";
+@import "./cta.css";
 
 @plugin "@tailwindcss/typography";
 

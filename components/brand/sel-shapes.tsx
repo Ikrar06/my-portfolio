@@ -46,3 +46,18 @@ export function Star() {
     />
   ))
 }
+
+/** A tick on the mark's axis, drawn with the star's stroke: the sign of a cell that ran. */
+export function Tick() {
+  const reach = star.length / 2
+  return (
+    <path
+      d={`M${axisX - reach} ${axisY + 2}l${reach * 0.7} ${reach * 0.7}L${axisX + reach} ${axisY - reach * 0.75}`}
+      stroke="var(--mark-content, var(--fg))"
+      strokeWidth={star.stroke}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      fill="none"
+    />
+  )
+}

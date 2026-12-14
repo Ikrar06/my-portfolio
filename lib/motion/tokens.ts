@@ -39,5 +39,7 @@ export const sceneTiming = {
   squash: { k: 9, turns: 4.5 },     // pegas setelah mendarat: redaman per detik, ayunan per detik
   bob: { near: 1.5, far: 2.5 },     // gerak diam naik turun, px
   tilt: { degrees: 2.4, k: 8 },     // miring mengikuti kursor, dan kelembutannya
+  // lompatan: detik per unit jarak, batas bawah dan atas, ancang-ancang, pantulan kecil, jeda, dan ruang di atas permukaan (kali tinggi benda)
+  hop: { perUnit: 0.0032, min: 0.3, max: 0.52, crouch: 0.08, settle: 0.14, pause: 0.12, clear: 0.6 },
   longestFrame: 0.05,               // detik; jeda lebih panjang tidak membuat adegan melompat
 } as const;

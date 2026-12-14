@@ -4,7 +4,6 @@ import { NextIntlClientProvider } from 'next-intl'
 import { describe, expect, it, vi } from 'vitest'
 import en from '@/messages/en.json'
 import id from '@/messages/id.json'
-import { GrowthFigure } from '@/components/figure/growth-figure'
 import { About } from '@/components/landing/about'
 import { Experience } from '@/components/landing/experience'
 import { Leadership } from '@/components/landing/leadership'
@@ -102,19 +101,24 @@ describe('About', () => {
     expect(screen.getByRole('region', { name: en.about.title })).toHaveAttribute('id', 'about')
   })
 
-  it('shows every bio paragraph', () => {
-    wrap(<About {...about} />)
-    for (const paragraph of about.bio) expect(screen.getByText(paragraph)).toBeInTheDocument()
+  it('shows every bio paragraph, word for word', () => {
+    const { container } = wrap(<About {...about} />)
+    const shown = [...container.querySelectorAll('p.bio')].map((paragraph) => paragraph.textContent?.trim())
+    expect(shown).toEqual(about.bio)
   })
 
-  it('lists the seven skill groups as terms with their items', () => {
+  it('shows the seven skill groups all at once, each with its count and every item as a chip', () => {
     wrap(<About {...about} />)
     const list = screen.getByRole('region', { name: en.about.title }).querySelector('dl') as HTMLElement
-    expect(list.querySelectorAll('dt')).toHaveLength(7)
-    for (const group of about.skills) {
-      expect(within(list).getByText(group.label)).toBeInTheDocument()
-      expect(list).toHaveTextContent(group.items.join(', '))
-    }
+    expect(list).toHaveAttribute('aria-label', en.about.skillsLabel)
+    const terms = [...list.querySelectorAll('dt')]
+    expect(terms.map((term) => term.textContent)).toEqual(about.skills.map((group) => `${group.label}${group.items.length}`))
+    about.skills.forEach((group, index) => {
+      const chips = [...list.querySelectorAll('dd')[index].querySelectorAll('li')]
+      expect(chips.map((chip) => chip.textContent)).toEqual([...group.items])
+      // Nothing is a control: there is nothing to open, and a chip is not a link.
+      expect(list.querySelector('button, a')).toBeNull()
+    })
   })
 })
 
@@ -127,6 +131,12 @@ describe('Leadership', () => {
     expect(section).toHaveAttribute('id', 'leadership')
     for (const role of roles) expect(section).toHaveTextContent(role.title)
     expect(within(section).getByRole('link', { name: en.leadership.archive })).toHaveAttribute('href', '/design')
+    // A card each, and the chart beside them.
+    expect(section.querySelectorAll('.lead-card')).toHaveLength(roles.length)
+    const out = within(section).getAllByRole('link').filter((link) => link.getAttribute('target') === '_blank')
+    expect(out.map((link) => link.getAttribute('href'))).toEqual(['https://www.instagram.com/gdgocunhas/', 'https://www.instagram.com/recursion.uh/'])
+    for (const link of out) expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+    expect(within(section).getByRole('img', { name: en.leadership.figure.alt })).toBeInTheDocument()
   })
 })
 
@@ -138,50 +148,5 @@ describe('the period of a role', () => {
     expect(current).toHaveTextContent('Feb 2026 – Present')
     expect([...ended.querySelectorAll('time')].map((time) => time.getAttribute('datetime'))).toEqual(['2026-02', '2026-04'])
     expect(ended).toHaveTextContent('Feb 2026 – Apr 2026')
-  })
-})
-
-describe('GrowthFigure', () => {
-  const LAYOUTS = ['wide', 'narrow'] as const
-  const drawing = (container: HTMLElement, layout: (typeof LAYOUTS)[number]) =>
-    container.querySelector(`svg[data-layout="${layout}"]`) as SVGSVGElement
-
-  it.each(LAYOUTS)('is a drawing with the real figures as text and no image, in the %s layout', (layout) => {
-    const { container } = wrap(<GrowthFigure number="FIG. 04" />)
-    const figure = en.leadership.figure
-    for (const text of [figure.before, figure.after, figure.change, figure.recordLabel, figure.recordValue]) {
-      expect(drawing(container, layout)).toHaveTextContent(text)
-    }
-    expect(container.querySelectorAll('img, picture, image')).toHaveLength(0)
-  })
-
-  it('sets the record month on two short lines, so neither language runs out of the drawing', () => {
-    for (const locale of ['en', 'id'] as const) {
-      const figure = (locale === 'en' ? en : id).leadership.figure
-      const { container, unmount } = wrap(<GrowthFigure number="FIG. 04" />, locale)
-      for (const layout of LAYOUTS) {
-        const lines = [...drawing(container, layout).querySelectorAll('[data-record] text')].map((line) => line.textContent)
-        expect(lines).toEqual([figure.recordLabel, figure.recordValue])
-        // 144 units are free beside the bars; a mono character at 13px is under 8 units wide.
-        for (const line of lines) expect((line ?? '').length).toBeLessThanOrEqual(17)
-      }
-      unmount()
-    }
-  })
-
-  it.each(LAYOUTS)('draws the two bars in proportion to the two counts in the %s layout', (layout) => {
-    const { container } = wrap(<GrowthFigure number="FIG. 04" />)
-    const [before, after] = ['before', 'after'].map((key) => Number(drawing(container, layout).querySelector(`[data-bar="${key}"]`)?.getAttribute('height')))
-    expect(before / after).toBeCloseTo(2800 / 4100, 2)
-  })
-
-  it('draws itself in order: the first bar rises, then the taller one, then the change and the record', () => {
-    const { container } = wrap(<GrowthFigure number="FIG. 04" />)
-    const wide = drawing(container, 'wide')
-    const beat = (selector: string) => Number(wide.querySelector(selector)?.closest('[data-step]')?.getAttribute('data-step'))
-    expect(wide.querySelector('[data-bar="before"]')?.closest('[data-step]')).toHaveAttribute('data-draw', 'grow')
-    expect(wide.querySelector('[data-bar="after"]')?.closest('[data-step]')).toHaveAttribute('data-draw', 'grow')
-    expect(beat('[data-bar="before"]')).toBeLessThan(beat('[data-bar="after"]'))
-    expect(beat('[data-bar="after"]')).toBeLessThan(beat('[data-record]'))
   })
 })

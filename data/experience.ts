@@ -90,6 +90,7 @@ const LEADERSHIP: readonly RoleSource[] = [
     id: 'gdgoc',
     title: { en: 'Head of Creative Media', id: 'Kepala Divisi Creative Media' },
     organisation: 'Google Developer Group on Campus, Hasanuddin University',
+    organisationUrl: 'https://www.instagram.com/gdgocunhas/',
     start: '2025-08',
     end: '2026-08',
     summary: {
@@ -104,6 +105,7 @@ const LEADERSHIP: readonly RoleSource[] = [
       id: 'Koordinator Publikasi, Desain, dan Dokumentasi',
     },
     organisation: 'Recursion UH',
+    organisationUrl: 'https://www.instagram.com/recursion.uh/',
     start: '2024-09',
     end: '2025-04',
     summary: {

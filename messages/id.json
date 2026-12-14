@@ -150,19 +150,18 @@
     "form": {
       "legend": "Atau tulis pesan di sini",
       "name": "Nama Anda",
-      "email": "Alamat email Anda",
       "message": "Pesan Anda",
-      "send": "Kirim pesan",
-      "sending": "Mengirim…",
+      "send": "Buka di aplikasi email",
+      "sending": "Membuka…",
+      "subject": "Pesan dari {name} lewat ikrar.dev",
       "errors": {
         "name": "Isi nama Anda, minimal 2 karakter.",
-        "email": "Isi alamat email, misalnya nama@contoh.com.",
         "message": "Tulis pesan minimal 10 karakter."
       },
-      "sent": "Pesan terkirim. Saya akan membalas ke alamat yang Anda berikan.",
-      "rateLimited": "Terlalu banyak pesan dari koneksi ini. Coba lagi beberapa menit lagi, atau kirim email langsung.",
-      "unavailable": "Form tidak dapat mengirim pesan Anda. Silakan kirim email langsung."
-    }
+      "sent": "Aplikasi email Anda seharusnya terbuka dengan pesan siap dikirim. Tidak terbuka? Salin alamatnya saja."
+    },
+    "copy": "Salin alamat",
+    "copied": "Tersalin"
   },
   "study": {
     "back": {
@@ -243,13 +242,27 @@
     "coverAlt": "{title}: gambar sampul"
   },
   "footer": {
-    "statement": "AI engineer di Makassar, membangun AI yang tetap jalan di luar notebook.",
+    "statement": "Butuh model yang dilatih, dibawa ke produksi, atau keduanya?",
     "explore": "Jelajahi",
     "allWork": "Semua karya",
     "designArchive": "Arsip desain",
     "elsewhere": "Di tempat lain",
     "write": "Tulis ke saya",
     "writeNote": "Terbuka untuk kerja penuh waktu, magang, freelance, dan riset.",
-    "cv": "Lihat CV (PDF)"
+    "cv": "Lihat CV (PDF)",
+    "top": "Kembali ke atas",
+    "scene": {
+      "to": "Kepada: Ikrar",
+      "lines": [
+        "Halo Ikrar, kami butuh",
+        "model yang dilatih dan",
+        "sampai ke produksi.",
+        "Bisa ngobrol?"
+      ],
+      "reply": [
+        "Bisa.",
+        "Ayo ngobrol."
+      ]
+    }
   }
 }

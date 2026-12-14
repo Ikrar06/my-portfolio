@@ -4,11 +4,11 @@ import { useEffect, useRef } from 'react'
 
 /**
  * Names the day under the pointer in FIG. 05. Each day carries its words in
- * `data-label`; the drawing has one line of text for them (`data-readout`,
- * which rests on the busiest day, `data-rest`) and one outline that frames the
- * day pointed at (`data-cursor`). Both are written straight into the drawing,
- * so pointing re-renders nothing. A tap names a day too, and the name stays
- * until another tap, since a finger does not leave the way a mouse does.
+ * `data-label`; the figure has one line of text for them (`data-readout`,
+ * which rests on the busiest day, `data-rest`), and the day pointed at is
+ * marked `data-pointed`, which rings it. Both are written straight into the
+ * page, so pointing re-renders nothing. A tap names a day too, and the name
+ * stays until another tap, since a finger does not leave the way a mouse does.
  */
 export function ActivityPointer({ children }: { children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -16,23 +16,15 @@ export function ActivityPointer({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const root = ref.current
     if (!root) return
+    let pointed: Element | null = null
 
     const show = (day: Element | null) => {
-      for (const svg of root.querySelectorAll('svg')) {
-        const here = day && svg.contains(day) ? day : null
-        const readout = svg.querySelector('[data-readout]')
-        if (readout) readout.textContent = here?.getAttribute('data-label') ?? readout.getAttribute('data-rest') ?? ''
-        const cursor = svg.querySelector('[data-cursor]')
-        if (!cursor) continue
-        if (!here) {
-          cursor.setAttribute('visibility', 'hidden')
-          continue
-        }
-        const reach = Number(cursor.getAttribute('data-reach'))
-        cursor.setAttribute('x', String(Number(here.getAttribute('x')) - reach))
-        cursor.setAttribute('y', String(Number(here.getAttribute('y')) - reach))
-        cursor.setAttribute('visibility', 'visible')
-      }
+      if (day === pointed) return
+      pointed?.removeAttribute('data-pointed')
+      day?.setAttribute('data-pointed', '')
+      pointed = day
+      const readout = root.querySelector('[data-readout]')
+      if (readout) readout.textContent = day?.getAttribute('data-label') ?? readout.getAttribute('data-rest') ?? ''
     }
 
     const over = (event: PointerEvent) => show((event.target as Element).closest('[data-day]'))

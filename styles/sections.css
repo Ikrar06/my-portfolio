@@ -1,0 +1,794 @@
+/*
+ * The sections after Selected work: Experience, About and skills, Leadership,
+ * Contact, the closing band and the footer. Colours come from the roles of the
+ * ground each stands on (styles/brand.css); what moves over and over is
+ * written by the scene engine (lib/scene), as transforms and opacities.
+ */
+:root {
+  /* How far an arrow or a chip moves under the pointer, and a block rises as it comes in. */
+  --out-slide: 2px;
+  /* How far the arrow of a chip moves when the chip is pointed at. */
+  --chip-slide: 6px;
+  --line-rise: 0.9em;
+  /* The line of time: its thickness, a marker on it, and where its tip stands in the window (from the foot). */
+  --rail: 4px;
+  --rail-node: 1.125rem;
+  --rail-tip: 8%;
+  --field-border: 2px;
+}
+
+/* A link out of the site, in the type of what it names: a line under it and an arrow that leans out. */
+.role-out {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--fg);
+}
+
+.role-out > span {
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+
+.role-out:hover > span,
+.role-out:focus-visible > span { text-decoration-color: var(--accent); }
+.role-out .arrow-out { color: var(--accent-text); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .arrow-out { transition: transform var(--dur-fast) var(--ease-out); }
+
+  a:hover > .arrow-out,
+  a:focus-visible > .arrow-out { transform: translate(var(--out-slide), calc(-1 * var(--out-slide))); }
+}
+
+/*
+ * Experience. A rail runs down the left of the roles and a line is drawn down
+ * it as the page is read: its tip stands at one height in the window, the
+ * height at which a role is let in (lib/motion/arrive.ts), so a role comes in
+ * as the line reaches it. Where the browser cannot tie the line to the
+ * scroll, or less motion was asked for, the line is whole.
+ */
+.timeline {
+  position: relative;
+  padding-left: calc(var(--rail-node) + clamp(1rem, 3vw, 2.5rem));
+}
+
+.timeline-rail {
+  position: absolute;
+  inset: 0.75rem auto 0.75rem calc((var(--rail-node) - var(--rail)) / 2);
+  width: var(--rail);
+  overflow: clip;
+  border-radius: var(--radius-chip);
+  background: var(--line);
+}
+
+.timeline-line {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent);
+  transform-origin: top;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .timeline {
+      view-timeline: --timeline block;
+      view-timeline-inset: 0% var(--rail-tip);
+    }
+
+    .timeline-line {
+      animation: timeline-draw 1ms linear both;
+      animation-timeline: --timeline;
+      animation-range: entry-crossing 0% entry-crossing 100%;
+    }
+  }
+}
+
+@keyframes timeline-draw {
+  from { transform: scaleY(0); }
+}
+
+.role {
+  position: relative;
+  display: grid;
+  gap: 0.75rem 2.5rem;
+  padding-block: clamp(2rem, 5vw, 3.5rem);
+  border-top: 1px solid var(--line);
+}
+
+.role:first-child { border-top: 0; padding-top: 0.25rem; }
+.role:last-child { padding-bottom: 0.5rem; }
+
+@media (min-width: 64rem) {
+  .role {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-areas: 'period period' 'head body';
+  }
+
+  .role-period { grid-area: period; }
+  .role-head { grid-area: head; }
+  .role-body { grid-area: body; padding-top: 0.5rem; }
+}
+
+/* The marker of a role on the rail: a ring until the line has come, then filled. */
+.timeline-node {
+  position: absolute;
+  top: clamp(2rem, 5vw, 3.5rem);
+  left: calc(-1 * (var(--rail-node) + clamp(1rem, 3vw, 2.5rem)));
+  width: var(--rail-node);
+  height: var(--rail-node);
+  border: var(--rail) solid var(--accent);
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+.role:first-child .timeline-node { top: 0.25rem; }
+
+/* Its period, as a chip: the first thing read of a role. */
+.role-period {
+  justify-self: start;
+  padding: 0.25rem 0.875rem;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-chip);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  text-transform: uppercase;
+}
+
+.role-title {
+  font-size: clamp(1.75rem, 4.4vw, 3.25rem);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+
+.role-place {
+  margin-top: 0.5rem;
+  font-size: var(--text-body);
+  font-weight: 500;
+}
+
+/* Work that came of a role: a chip that leads to its case study. */
+.role-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.625rem;
+  padding-inline: 1rem 0.875rem;
+  border: 1px solid var(--fg);
+  border-radius: var(--radius-chip);
+  font-size: var(--text-small);
+  font-weight: 500;
+}
+
+.role-link:hover,
+.role-link:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* On the filled chip the arrow takes the chip's own colour: in the accent it would be lost on it. */
+.role-link:hover .arrow-out,
+.role-link:focus-visible .arrow-out {
+  color: inherit;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .role-link:hover .arrow-slide,
+  .role-link:focus-visible .arrow-slide { transform: translateX(var(--chip-slide)); }
+
+  .role-link:hover .arrow-out,
+  .role-link:focus-visible .arrow-out { transform: translate(var(--chip-slide), 0); }
+
+  /* As the line reaches a role its marker lands on the rail: a plop, a little after the role itself. */
+  html[data-motion] .timeline-node {
+    transition: transform var(--dur-slow) var(--ease-back) calc(var(--arrive-delay, 0ms) + var(--dur-fast)), background-color 0s linear calc(var(--arrive-delay, 0ms) + var(--dur-base));
+  }
+
+  html[data-motion] .role:not([data-seen]) .timeline-node {
+    transform: scale(0);
+    background: var(--bg);
+  }
+}
+
+html[data-motion] .role[data-seen] .timeline-node,
+html:not([data-motion]) .timeline-node { background: var(--accent); }
+
+/* ── Bio: a paragraph arrives line by line (components/landing/bio-lines.tsx) ── */
+
+.bio-word {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The paragraph itself stays put; its words are what is held back. */
+  html[data-motion] p.bio[data-reveal='lines'],
+  html[data-motion] p.bio[data-reveal='lines']:not([data-seen]) {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  html[data-motion] .bio .bio-word {
+    transition:
+      opacity var(--dur-slow) linear calc(var(--arrive-delay, 0ms) + var(--line, 0) * var(--stagger-loose)),
+      transform var(--dur-hero) var(--ease-out) calc(var(--arrive-delay, 0ms) + var(--line, 0) * var(--stagger-loose));
+  }
+
+  html[data-motion] .bio:not([data-seen]) .bio-word {
+    opacity: 0;
+    transform: translateY(var(--line-rise));
+  }
+
+  html[data-motion] .bio[data-seen='passed'] .bio-word {
+    transition: none;
+  }
+}
+
+/* ── Skills: every group open, in one panel (components/landing/skill-blocks.tsx) ── */
+
+.skills {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 2vw, 1.375rem) clamp(1rem, 2.5vw, 1.75rem);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.skill-block {
+  display: grid;
+  gap: 0.5rem;
+  transform-origin: 50% 100%;
+}
+
+/* From 64rem a group is one row: its name in a column of fixed width, its chips beside it from one shared line. */
+@media (min-width: 64rem) {
+  .skills {
+    gap: 0.625rem;
+  }
+
+  .skill-block {
+    grid-template-columns: 13rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 1rem;
+  }
+}
+
+.skill-name {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-label, 0.75rem);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fg);
+}
+
+.skill-count {
+  font-variant-numeric: tabular-nums;
+  color: var(--subtle);
+}
+
+.skill-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.skill-items li {
+  padding: 0.1875rem 0.6875rem;
+  border: 1.5px solid var(--fg);
+  border-radius: var(--radius-chip);
+  font-size: var(--text-small);
+  color: var(--fg);
+  transition:
+    background-color var(--dur-base) linear,
+    border-color var(--dur-base) linear,
+    color var(--dur-base) linear;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .skill-items li:hover {
+    border-color: var(--signal);
+    background: var(--signal);
+    color: var(--ink);
+  }
+}
+
+/* ── FIG. 05: a year on GitHub in plain cells (components/figure/activity-calendar.tsx) ── */
+
+.activity {
+  --cell-gap: 2px;
+}
+
+.activity-sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 0.75rem;
+  padding-top: 1.5rem;
+}
+
+.activity-weekdays {
+  position: relative;
+  display: none;
+  width: 2rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--muted);
+}
+
+.activity-weekdays span {
+  position: absolute;
+  top: calc((var(--row) + 0.5) * 100% / 7);
+  right: 0;
+  line-height: 1;
+  transform: translateY(-50%);
+}
+
+/* Half a year to a band on a narrow screen, the whole year across from 48rem. */
+.activity-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--half), minmax(0, 1fr));
+  gap: 2rem var(--cell-gap);
+}
+
+@media (min-width: 48rem) {
+  .activity {
+    --cell-gap: 3px;
+  }
+
+  .activity-grid {
+    grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .activity {
+    --cell-gap: 4px;
+  }
+
+  .activity-sheet {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .activity-weekdays {
+    display: block;
+  }
+}
+
+.activity-col {
+  position: relative;
+  min-width: 0;
+}
+
+.activity-month {
+  position: absolute;
+  bottom: calc(100% + 0.375rem);
+  left: 0;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.activity-week {
+  position: relative;
+  display: grid;
+  gap: var(--cell-gap);
+  transform-origin: 50% 100%;
+}
+
+.activity-day {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 28%;
+  background: var(--level, transparent);
+}
+
+/* Five steps, from empty to the full accent, each mixed with the ground it stands on. */
+.activity-day[data-level='0'] {
+  --level: color-mix(in oklab, var(--fg) 9%, transparent);
+}
+
+.activity-day[data-level='1'] {
+  --level: color-mix(in oklab, var(--signal) 30%, var(--bg));
+}
+
+.activity-day[data-level='2'] {
+  --level: color-mix(in oklab, var(--signal) 54%, var(--bg));
+}
+
+.activity-day[data-level='3'] {
+  --level: color-mix(in oklab, var(--signal) 78%, var(--bg));
+}
+
+.activity-day[data-level='4'] {
+  --level: var(--signal);
+}
+
+.activity-day:is([data-busiest], [data-pointed]) {
+  outline: 2px solid var(--fg);
+  outline-offset: 1px;
+}
+
+.activity-glow {
+  position: absolute;
+  inset: -3px -2px;
+  border-radius: 0.375rem;
+  background: color-mix(in oklab, var(--fg) 16%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.activity-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin-top: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--muted);
+}
+
+.activity-legend {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.activity-legend .activity-day {
+  width: 0.75rem;
+}
+
+.activity-legend > :first-child {
+  margin-right: 0.25rem;
+}
+
+.activity-legend > :last-child {
+  margin-left: 0.25rem;
+}
+
+.activity-readout {
+  color: var(--accent-ink);
+}
+
+.activity-facts {
+  display: grid;
+  gap: 1rem 2.5rem;
+}
+
+@media (min-width: 40rem) {
+  .activity-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.activity-facts li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.activity-fact {
+  font-size: var(--text-h3);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+}
+
+/* ── FIG. 04: two plain bars (components/figure/growth-figure.tsx) ── */
+
+.growth-sheet {
+  --bar-h: clamp(11rem, 24vw, 17rem);
+  --bar-w: clamp(4.5rem, 11vw, 8rem);
+  --bar-gap: clamp(0.75rem, 2.5vw, 2rem);
+  --bar-inset: 1rem;
+}
+
+.growth-bars {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--bar-gap);
+  padding-inline: var(--bar-inset);
+}
+
+.growth-col {
+  display: flex;
+  width: var(--bar-w);
+  flex: none;
+  flex-direction: column;
+}
+
+.growth-num {
+  margin-bottom: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}
+
+.growth-track {
+  display: block;
+  height: calc(var(--bar-h) * var(--share));
+  overflow: hidden;
+  border-radius: var(--radius-button) var(--radius-button) 0 0;
+}
+
+.growth-gain + .growth-track {
+  border-radius: 0;
+}
+
+.growth-fill {
+  display: block;
+  height: 100%;
+  background: var(--fg);
+}
+
+.growth-gain {
+  position: relative;
+  display: block;
+  height: calc(var(--bar-h) * (1 - var(--share)));
+  border-radius: var(--radius-button) var(--radius-button) 0 0;
+  background: var(--signal);
+  transform-origin: 50% 100%;
+}
+
+.growth-eyes {
+  position: absolute;
+  top: 24%;
+  right: 0;
+  left: 0;
+}
+
+.growth-eyes > span {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.growth-eyes i {
+  display: block;
+  width: 0.4375rem;
+  height: 0.9375rem;
+  border-radius: 0.1875rem;
+  background: var(--ink);
+}
+
+.growth-level {
+  position: absolute;
+  bottom: calc(var(--bar-h) * var(--share));
+  left: var(--bar-inset);
+  width: calc(var(--bar-w) * 2 + var(--bar-gap));
+  border-top: 2px dashed var(--signal);
+  transform-origin: 0 50%;
+}
+
+.growth-notes {
+  display: grid;
+  align-self: center;
+  justify-items: start;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.growth-change {
+  display: inline-block;
+  padding: 0.125rem 0.75rem;
+  border: var(--field-border) solid var(--ink);
+  border-radius: var(--radius-chip);
+  background: var(--signal);
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.growth-record span {
+  display: block;
+}
+
+.growth-record span:first-child {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.growth-record span:last-child {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.growth-rule {
+  display: block;
+  height: 2px;
+  background: var(--fg);
+  transform-origin: 0 50%;
+}
+
+.growth-unit {
+  margin-top: 0.5rem;
+  padding-left: var(--bar-inset);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--muted);
+}
+
+.lead-card {
+  padding: clamp(1.25rem, 2.5vw, 1.75rem);
+  border-radius: var(--radius-card);
+}
+
+/* ── Contact: the address, a way to copy it, and the form ── */
+
+.contact-card {
+  align-self: start;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border-radius: var(--radius-card);
+}
+
+.field {
+  border: var(--field-border) solid var(--fg);
+  border-radius: var(--radius-button);
+  background: var(--white);
+  color: var(--ink);
+}
+
+.field[aria-invalid='true'] {
+  box-shadow: inset 0 0 0 1px var(--fg);
+}
+
+.send-button {
+  padding-left: 0.875rem;
+}
+
+.send-button:disabled {
+  cursor: progress;
+}
+
+/* Sel on the button is drawn in the button's own colour, whatever ground it is on. */
+.send-sel {
+  --mark-bracket: currentColor;
+  --mark-eye: currentColor;
+  --mark-content: currentColor;
+  display: inline-flex;
+}
+
+/* The address and its button share a line where there is room; on a phone the button is under it from the start. */
+.contact-address {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+@media (min-width: 64rem) {
+  .contact-address {
+    flex-wrap: nowrap;
+  }
+}
+
+.contact-field .contact-email {
+  min-width: 0;
+  font-size: clamp(1.125rem, 5.6cqi, 2rem);
+}
+
+.copy {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+/* The stamp hangs off the button's corner and takes no room, so striking it moves nothing. */
+.copy-said {
+  position: absolute;
+  top: -0.875rem;
+  right: -0.75rem;
+  pointer-events: none;
+}
+
+.copy-button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 1rem;
+  border: var(--field-border) solid var(--fg);
+  border-radius: var(--radius-button);
+  font-family: var(--font-mono);
+  font-size: var(--text-label, 0.75rem);
+  text-transform: uppercase;
+  color: var(--fg);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) linear, color var(--dur-fast) linear;
+}
+
+.copy-button svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.copy-button:hover {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.copy-button:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.copy-button:active {
+  transform: scale(0.97);
+}
+
+.copy-stamp {
+  display: inline-block;
+  padding: 0.125rem 0.625rem;
+  border: var(--field-border) solid var(--ink);
+  border-radius: var(--radius-chip);
+  background: var(--signal);
+  font-family: var(--font-mono);
+  font-size: var(--text-data);
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink);
+  transform: rotate(-6deg);
+  animation: stamp-slam 1600ms var(--ease-out) both;
+}
+
+/* Slammed down large and askew, it settles, stays to be read, and goes. */
+@keyframes stamp-slam {
+  0% {
+    opacity: 0;
+    transform: scale(1.8) rotate(-14deg);
+  }
+  12% {
+    opacity: 1;
+    transform: scale(0.94) rotate(-4deg);
+  }
+  18% {
+    transform: scale(1.05) rotate(-7deg);
+  }
+  24%,
+  86% {
+    opacity: 1;
+    transform: scale(1) rotate(-6deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1) rotate(-6deg) translateY(-0.25rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy-stamp {
+    animation: stamp-stay 1600ms linear both;
+  }
+}
+
+@keyframes stamp-stay {
+  0%,
+  86% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}

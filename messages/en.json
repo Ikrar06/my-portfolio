@@ -150,19 +150,18 @@
     "form": {
       "legend": "Or write to me here",
       "name": "Your name",
-      "email": "Your email address",
       "message": "Your message",
-      "send": "Send message",
-      "sending": "Sending…",
+      "send": "Open in mail app",
+      "sending": "Opening…",
+      "subject": "Message from {name} via ikrar.dev",
       "errors": {
         "name": "Enter your name, at least 2 characters.",
-        "email": "Enter an email address, like name@example.com.",
         "message": "Write a message of at least 10 characters."
       },
-      "sent": "Message sent. I'll reply to the address you gave.",
-      "rateLimited": "Too many messages from this connection. Try again in a few minutes, or email me directly.",
-      "unavailable": "The form could not send your message. Please email me directly instead."
-    }
+      "sent": "Your mail app should now be open with the message ready to send. Nothing opened? Copy the address instead."
+    },
+    "copy": "Copy address",
+    "copied": "Copied"
   },
   "study": {
     "back": {
@@ -243,13 +242,27 @@
     "coverAlt": "{title}: cover image"
   },
   "footer": {
-    "statement": "AI engineer in Makassar, building AI that works outside the notebook.",
+    "statement": "Need a model trained, shipped, or both?",
     "explore": "Explore",
     "allWork": "All work",
     "designArchive": "Design archive",
     "elsewhere": "Elsewhere",
     "write": "Write to me",
     "writeNote": "Open to full-time roles, internships, freelance and research.",
-    "cv": "View CV (PDF)"
+    "cv": "View CV (PDF)",
+    "top": "Back to top",
+    "scene": {
+      "to": "To: Ikrar",
+      "lines": [
+        "Hi Ikrar, we need a",
+        "model trained and",
+        "shipped. Are you",
+        "free to talk?"
+      ],
+      "reply": [
+        "Sure.",
+        "Let's talk."
+      ]
+    }
   }
 }

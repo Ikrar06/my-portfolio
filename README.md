@@ -15,7 +15,7 @@ I'm Ikrar Gempur Tirani, an AI engineer in my final year of Informatics Engineer
 
 ## Stack
 
-Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · next-intl · next-themes · MDX (next-mdx-remote) · zod · Resend for the contact form · Vitest · Playwright · deployed on Vercel.
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · next-intl · next-themes · MDX (next-mdx-remote) · zod · Vitest · Playwright · deployed on Vercel.
 
 ## Run it
 
@@ -47,8 +47,6 @@ All are optional. What is missing is left out of the page rather than breaking i
 | Variable | Used for | Without it |
 | --- | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Canonical links, the sitemap, social cards | Falls back to the production address |
-| `RESEND_API_KEY`, `CONTACT_TO` | Sending the contact form | The form reports that it cannot send |
-| `RESEND_FROM` | The sender of that mail | A default sender is used |
 | `GITHUB_TOKEN` | The contribution calendar and release downloads (a classic token with `read:user` is enough) | Those two blocks are not shown |
 
 ## Layout of the repository
