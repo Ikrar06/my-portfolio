@@ -30,7 +30,7 @@ export function WorkLead({ work, figure }: WorkLeadProps) {
         <span aria-hidden="true" className="plot-head" />
         <div className="grid items-center gap-x-10 gap-y-8 px-5 py-8 md:px-8 lg:grid-cols-12 lg:px-10 lg:py-12">
           <div className="flex flex-col lg:col-span-6">
-            <h3 data-reveal className="text-title text-balance lg:text-display">
+            <h3 data-reveal className="text-h2 text-balance">
               <Link href={work.href} className="hover:text-accent-ink">
                 {work.name}
               </Link>
@@ -38,7 +38,7 @@ export function WorkLead({ work, figure }: WorkLeadProps) {
             <p data-reveal className="mt-4 font-mono text-data text-muted">
               {work.kind} <span aria-hidden="true">·</span> {work.year}
             </p>
-            {work.blurb ? <p data-reveal className="mt-6 max-w-[52ch] text-lead text-muted text-pretty">{work.blurb}</p> : null}
+            {work.blurb ? <p data-reveal className="mt-6 max-w-[52ch] text-muted text-pretty">{work.blurb}</p> : null}
             <p data-reveal className="mt-4 max-w-[52ch] text-fg text-pretty">{work.fact}</p>
             <p data-reveal className="mt-8">
               <Link href={work.href} data-variant="primary" className={`group ${actionClass('primary')}`}>

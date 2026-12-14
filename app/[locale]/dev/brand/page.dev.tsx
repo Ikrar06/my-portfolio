@@ -62,7 +62,7 @@ function Samples() {
 
 export default function BrandPage() {
   return (
-    <div data-brand className="bg-[var(--bg)] text-[var(--fg)]">
+    <div>
       <div className="mx-auto grid max-w-page gap-12 px-gutter py-section">
         <h1 className="text-h2 font-semibold tracking-tight">Brand</h1>
 

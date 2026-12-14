@@ -18,11 +18,11 @@ export function About({ bio, skills, activity = null }: AboutProps) {
   const format = useFormatter()
 
   return (
-    <Section id="about" title={t('title')}>
-      <div className="grid gap-x-10 gap-y-10 border-t border-line pt-10 lg:grid-cols-12">
+    <Section id="about" title={t('title')} ground="page">
+      <div className="grid gap-x-10 gap-y-10 lg:grid-cols-12">
         <div className="flex flex-col gap-5 lg:col-span-6">
           {bio.map((paragraph, index) => (
-            <p key={paragraph} data-reveal className={index === 0 ? 'max-w-[52ch] text-lead text-fg text-pretty' : 'max-w-[58ch] text-muted text-pretty'}>
+            <p key={paragraph} data-reveal className={index === 0 ? 'max-w-[62ch] text-fg text-pretty' : 'max-w-[62ch] text-muted text-pretty'}>
               {paragraph}
             </p>
           ))}
@@ -50,7 +50,7 @@ export function About({ bio, skills, activity = null }: AboutProps) {
               ).map(([name, value]) => (
                 <li key={name} data-reveal className="flex items-baseline justify-between gap-6 border-b border-line py-3 sm:flex-col sm:items-start sm:gap-1 sm:border-b-0 sm:border-l sm:px-4 sm:first:border-l-0 sm:first:pl-0">
                   <span className="font-mono text-label uppercase text-subtle">{t(`activity.${name}`)}</span>
-                  <span className="font-mono text-data tabular-nums text-fg sm:text-heading sm:font-sans">{format.number(value)}</span>
+                  <span className="font-mono text-data tabular-nums text-fg sm:text-h3 sm:font-sans">{format.number(value)}</span>
                 </li>
               ))}
             </ul>

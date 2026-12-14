@@ -116,17 +116,6 @@ test.describe('site shell', () => {
     expect(faint).toBe(0)
   })
 
-  test('where the scale beside the sheet shows the reading position, the browser\'s own scrollbar is hidden, and only there', async ({ page }) => {
-    await page.setViewportSize({ width: 1600, height: 900 })
-    await page.goto('/')
-    test.skip(!(await page.evaluate(() => CSS.supports('animation-timeline: view()'))), 'no scroll-driven animations, so no scale')
-    expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollbarWidth)).toBe('none')
-    await page.evaluate(() => window.scrollTo(0, 800))
-    expect(await page.evaluate(() => window.scrollY)).toBe(800)
-    await page.setViewportSize({ width: 1280, height: 800 })
-    expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollbarWidth)).toBe('auto')
-  })
-
   test('the site icon is Sel, as a vector, in signal on ink', async ({ page, request }) => {
     await page.goto('/')
     const href = await page.locator('link[rel="icon"][type="image/svg+xml"]').getAttribute('href')

@@ -16,7 +16,7 @@ export function RoleRow({ role }: { role: Role }) {
         <Period role={role} locale={locale} present={t('present')} />
       </p>
       <div className="lg:col-span-4">
-        <h3 className="text-heading text-balance">{role.title}</h3>
+        <h3 className="text-h3 text-balance">{role.title}</h3>
         <p className="mt-1 text-small text-muted">{role.organisationUrl ? <OutLink href={role.organisationUrl}>{role.organisation}</OutLink> : role.organisation}</p>
         {role.note ? <p className="mt-1 font-mono text-data text-subtle">{role.note}</p> : null}
       </div>

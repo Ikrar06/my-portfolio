@@ -8,7 +8,7 @@ export function Experience({ roles }: { roles: readonly Role[] }) {
   const t = useTranslations('experience')
 
   return (
-    <Section id="experience" title={t('title')}>
+    <Section id="experience" title={t('title')} ground="contrast">
       <ol className="border-b border-line">
         {roles.map((role) => (
           <RoleRow key={role.id} role={role} />

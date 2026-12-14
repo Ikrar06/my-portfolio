@@ -10,22 +10,31 @@ import { ease, selTiming } from '@/lib/motion/tokens'
 import { FINE_POINTER, LESS_MOTION, useMedia } from '@/lib/motion/use-media'
 
 type SelProps = {
-  /** What stands between the brackets: the eyes at rest, the star while running, a number once done. */
-  content?: 'eyes' | 'running' | number
+  /** What stands between the brackets: nothing before its turn, the star while running, the eyes at rest, a number once done. */
+  content?: 'eyes' | 'running' | 'empty' | number
   /** Height in CSS pixels. Not below 24. */
   size: number
   /** The brackets' colour. Left out, it follows the ground the mark stands on. */
-  tone?: 'signal' | 'ink' | 'paper'
+  tone?: keyof typeof TONE
   /** The eyes follow a mouse or pen. */
   followCursor?: boolean
   /** The eyes blink now and then while nothing happens. */
   idleBlink?: boolean
+  /** The eyes blink once each time this number changes. */
+  blinks?: number
   /** A name for assistive technology. Without one the mark is decoration. */
   label?: string
 }
 
 const { bbox, eye, eyeBlinkH, axisX, axisY } = SEL
 const [SOONEST, LATEST] = selTiming.blinkEvery
+/** `muted` is for a mark that is not the one in use: brackets and number in the ground's quiet text colour. */
+const TONE = {
+  signal: { '--mark-bracket': 'var(--signal)' },
+  ink: { '--mark-bracket': 'var(--ink)' },
+  paper: { '--mark-bracket': 'var(--paper)' },
+  muted: { '--mark-bracket': 'var(--fg-muted)', '--mark-number': 'var(--fg-muted)' },
+} as const
 /** Grid units. One figure fills the space between the brackets; more are set smaller so the brackets need not move. */
 const NUMBER_SIZE = { most: 88, line: 144 } as const
 
@@ -43,17 +52,21 @@ const FADE = {
   exit: { opacity: 0, transition: { duration: selTiming.eyesOut } },
 }
 
+const SHUT = `scaleY(${eyeBlinkH / eye.h})`
+const blink = (lids: SVGGElement) =>
+  lids.animate?.([{ transform: 'none' }, { transform: SHUT }, { transform: 'none' }], { duration: selTiming.blink * 1000, easing: 'ease-in-out' })
+
 /** Blinks `lids` at random intervals while it is on screen and the tab is in front. */
 function watchAndBlink(lids: SVGGElement): () => void {
+  if (typeof IntersectionObserver !== 'function') return () => {}
   let timer: ReturnType<typeof setTimeout> | undefined
   let visible = false
 
-  const shut = `scaleY(${eyeBlinkH / eye.h})`
   const wait = () => {
     clearTimeout(timer)
     if (!visible || document.hidden) return
     timer = setTimeout(() => {
-      lids.animate?.([{ transform: 'none' }, { transform: shut }, { transform: 'none' }], { duration: selTiming.blink * 1000, easing: 'ease-in-out' })
+      blink(lids)
       wait()
     }, (SOONEST + Math.random() * (LATEST - SOONEST)) * 1000)
   }
@@ -72,13 +85,13 @@ function watchAndBlink(lids: SVGGElement): () => void {
 }
 
 /** The eyes: the outer group looks around, the inner one blinks, so the two never fight over one transform. */
-function LivingEyes({ followCursor, idleBlink }: { followCursor: boolean; idleBlink: boolean }) {
+function LivingEyes({ followCursor, idleBlink, blinks }: Required<Pick<SelProps, 'followCursor' | 'idleBlink' | 'blinks'>>) {
   const gaze = useRef<SVGGElement>(null)
   const lids = useRef<SVGGElement>(null)
   const calm = useMedia(LESS_MOTION)
   const fine = useMedia(FINE_POINTER)
   const follows = followCursor && fine && !calm
-  const blinks = idleBlink && !calm
+  const idles = idleBlink && !calm
 
   useEffect(() => {
     const el = gaze.current
@@ -90,8 +103,12 @@ function LivingEyes({ followCursor, idleBlink }: { followCursor: boolean; idleBl
   }, [follows])
 
   useEffect(() => {
-    if (blinks && lids.current) return watchAndBlink(lids.current)
-  }, [blinks])
+    if (idles && lids.current) return watchAndBlink(lids.current)
+  }, [idles])
+
+  useEffect(() => {
+    if (blinks > 0 && !calm && lids.current) blink(lids.current)
+  }, [blinks, calm])
 
   return (
     <g ref={gaze}>
@@ -106,7 +123,7 @@ function Numeral({ value }: { value: number }) {
   const size = Math.min(NUMBER_SIZE.most, NUMBER_SIZE.line / String(value).length)
   return (
     // Figures of Geist Mono are 0.71em tall: half of that below the axis stands them in the middle.
-    <text x={axisX} y={axisY + size * 0.355} textAnchor="middle" fill="var(--fg)" className="font-mono font-semibold" style={{ fontSize: size }}>
+    <text x={axisX} y={axisY + size * 0.355} textAnchor="middle" fill="var(--mark-number, var(--fg))" className="font-mono font-semibold" style={{ fontSize: size }}>
       {value}
     </text>
   )
@@ -116,9 +133,9 @@ function Numeral({ value }: { value: number }) {
  * Sel: a pair of square brackets with two eyes, the notebook cell that is the
  * site's mark and its mascot. Drawn from lib/brand/sel-geometry.ts.
  */
-export function Sel({ content = 'eyes', size, tone, followCursor = false, idleBlink = false, label }: SelProps) {
+export function Sel({ content = 'eyes', size, tone, followCursor = false, idleBlink = false, blinks = 0, label }: SelProps) {
   const mask = useId()
-  const style = tone ? ({ '--mark-bracket': `var(--${tone})` } as CSSProperties) : undefined
+  const style = tone ? (TONE[tone] as CSSProperties) : undefined
 
   return (
     <svg
@@ -138,7 +155,7 @@ export function Sel({ content = 'eyes', size, tone, followCursor = false, idleBl
       <g clipPath={`url(#${mask})`}>
         <AnimatePresence mode="wait" initial={false}>
           <m.g key={content} {...(content === 'eyes' ? FADE : RISE)}>
-            {content === 'eyes' ? <LivingEyes followCursor={followCursor} idleBlink={idleBlink} /> : null}
+            {content === 'eyes' ? <LivingEyes followCursor={followCursor} idleBlink={idleBlink} blinks={blinks} /> : null}
             {content === 'running' ? (
               <g className="sel-star">
                 <Star />

@@ -32,8 +32,4 @@ describe('brand tokens', () => {
   ] as const)('%s is readable as text on %s', (text, ground) => {
     expect(contrastRatio(BRAND[text], BRAND[ground])).toBeGreaterThanOrEqual(4.5)
   })
-
-  it('keeps the new role tokens away from the site until phase 2', () => {
-    for (const role of ['bg', 'fg', 'surface', 'accent', 'line', 'text-display']) expect(token(role), role).toBeUndefined()
-  })
 })

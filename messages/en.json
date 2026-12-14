@@ -10,6 +10,10 @@
     "about": "About",
     "contact": "Contact"
   },
+  "cells": {
+    "label": "Sections",
+    "intro": "Start"
+  },
   "locale": {
     "switchTo": "Baca dalam bahasa Indonesia"
   },

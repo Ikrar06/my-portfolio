@@ -111,7 +111,7 @@ test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
 
   for (const url of ['/', CASE_STUDY, '/id/project/nope', '/fr']) {
-    test(`${url} is readable and dark`, async ({ page }) => {
+    test(`${url} is readable`, async ({ page }) => {
       await page.goto(url)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       // The hero figure's CSS entrance (coarse dither, then fine) runs without
@@ -119,16 +119,16 @@ test.describe('without JavaScript', () => {
       await page.waitForTimeout(800)
       const state = await page.locator('body').evaluate((body) => ({
         background: getComputedStyle(body).backgroundColor,
-        // Hidden on purpose, and shown without JavaScript: the hero figure's
+        // Hidden on purpose, and shown without JavaScript: the names on the rail (on hover or focus), the hero figure's
         // labels (on hover, focus or scroll), the parts of a drawn figure that
         // appear step by step, and the rows of the work list, which CSS brings
         // in as they scroll into view, like every block marked data-reveal.
-        hidden: [...body.querySelectorAll('main *:not([aria-hidden="true"]):not([data-layer-label]):not([data-step]):not(.work-row):not([data-reveal]):not(.prose > h1):not(.prose > h2)')].filter((el) => {
+        hidden: [...body.querySelectorAll('main *:not([aria-hidden="true"]):not([data-layer-label]):not([data-step]):not(.work-row):not(.cell-name):not([data-reveal]):not(.prose > h1):not(.prose > h2)')].filter((el) => {
           const style = getComputedStyle(el)
           return style.opacity === '0' || style.visibility === 'hidden'
         }).length,
       }))
-      expect(state).toEqual({ background: 'rgb(10, 10, 10)', hidden: 0 })
+      expect(state).toEqual({ background: 'rgb(244, 241, 234)', hidden: 0 })
     })
   }
 })
@@ -147,6 +147,14 @@ test.describe('keyboard and assistive technology', () => {
   for (const url of ['/', '/id', '/project', '/id/project', '/design', CASE_STUDY, `/id${CASE_STUDY}`]) {
     test(`${url} has no serious accessibility violations`, async ({ page }) => {
       await page.goto(url)
+      // Judge what a reader ends up with: let every block and label arrive first, as the audit scrolls the page itself.
+      await page.evaluate(async () => {
+        for (let y = 0; y < document.documentElement.scrollHeight; y += 400) {
+          window.scrollTo(0, y)
+          await new Promise((done) => setTimeout(done, 60))
+        }
+      })
+      await page.waitForTimeout(1500)
       const { violations } = await new AxeBuilder({ page }).analyze()
       expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([])
     })

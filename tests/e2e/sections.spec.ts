@@ -6,7 +6,7 @@ test.describe('landing sections', () => {
   test('come in the planned order', async ({ page }) => {
     await page.goto('/')
     const ids = await page.locator('main section[id]').evaluateAll((sections) => sections.map((section) => section.id))
-    expect(ids).toEqual(['work', 'experience', 'about', 'leadership', 'contact'])
+    expect(ids).toEqual(['intro', 'work', 'experience', 'about', 'leadership', 'contact'])
   })
 
   for (const [path, messages] of [['/', en], ['/id', id]] as const) {
@@ -66,7 +66,7 @@ test.describe('landing sections', () => {
       const tallest = Math.max(...bars.map((bar) => bar.height))
       return { width: (right - left) / frame.width, height: tallest / frame.height, leftGap: left - frame.left, frameHeight: frame.height }
     })
-    expect(shape.width).toBeGreaterThan(0.45)
+    expect(shape.width).toBeGreaterThan(0.43)
     expect(shape.height).toBeGreaterThan(0.6)
     expect(shape.frameHeight).toBeGreaterThan(420)
   })

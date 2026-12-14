@@ -1,6 +1,5 @@
 import { Arrivals } from '@/components/motion/arrivals'
 import { MotionProvider } from '@/components/motion/motion-provider'
-import { SheetScale } from '@/components/sheet/sheet-scale'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { hasLocale, NextIntlClientProvider } from 'next-intl'
@@ -55,7 +54,6 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
             <MotionProvider>
               <SkipLink />
               <Nav />
-              <SheetScale />
               <Arrivals />
               <main id="content" tabIndex={-1} className="outline-none">
                 {children}

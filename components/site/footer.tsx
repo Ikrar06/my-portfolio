@@ -26,10 +26,10 @@ export function Footer() {
   ]
 
   return (
-    <footer className="border-t border-line">
-      <div className="mx-auto max-w-[80rem] px-6 pt-16 md:px-10 md:pt-24">
+    <footer data-ground="signal">
+      <div className="page-column pt-16 md:pt-24">
         <div className="grid gap-x-10 gap-y-12 lg:grid-cols-12">
-          <p className="max-w-[20ch] text-title text-balance lg:col-span-4">{t('statement')}</p>
+          <p className="max-w-[20ch] text-h3 text-balance lg:col-span-4">{t('statement')}</p>
 
           <nav aria-label={t('explore')} className="lg:col-span-2">
             <p aria-hidden="true" className={LABEL}>
@@ -77,11 +77,11 @@ export function Footer() {
 
       </div>
       {/* Outside the padded column, so the word runs the full width of the sheet. */}
-      <div className="mx-auto mt-8 max-w-[80rem] px-6 md:mt-10 md:px-10">
+      <div className="page-column mt-8 md:mt-10">
         <Wordmark />
       </div>
       <div className="border-t border-line">
-        <p className="mx-auto max-w-[80rem] px-6 py-5 text-small text-muted md:px-10">
+        <p className="page-column py-5 text-small text-muted">
           © {new Date().getFullYear()} {NAME}
         </p>
       </div>

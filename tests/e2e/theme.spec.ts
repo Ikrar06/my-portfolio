@@ -2,8 +2,8 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import en from '../../messages/en.json'
 
-const DARK_BG = 'rgb(10, 10, 10)'
-const LIGHT_BG = 'rgb(246, 245, 240)'
+const DARK_BG = 'rgb(14, 14, 14)'
+const LIGHT_BG = 'rgb(244, 241, 234)'
 
 const bodyBackground = (page: import('@playwright/test').Page) =>
   page.evaluate(() => getComputedStyle(document.body).backgroundColor)

@@ -11,10 +11,10 @@ export function Contact() {
   const t = useTranslations('contact')
 
   return (
-    <Section id="contact" title={t('title')}>
-      <div className="grid gap-x-10 gap-y-12 border-t border-line pt-10 lg:grid-cols-12">
+    <Section id="contact" title={t('title')} ground="signal">
+      <div className="grid gap-x-10 gap-y-12 lg:grid-cols-12">
         <div className="contact-field lg:col-span-7">
-          <p data-reveal className="max-w-[52ch] text-lead text-fg text-pretty">{t('lead')}</p>
+          <p data-reveal className="max-w-[62ch] text-fg text-pretty">{t('lead')}</p>
           <dl className="mt-10">
             <div data-reveal className="border-t border-line py-6">
               <dt className="font-mono text-label uppercase text-subtle">{t('emailLabel')}</dt>

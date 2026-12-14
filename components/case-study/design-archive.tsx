@@ -19,7 +19,7 @@ export function DesignArchive({ title, lead, archive }: DesignArchiveProps) {
   const t = useTranslations('index')
 
   return (
-    <div className="mx-auto max-w-[80rem] px-6 pb-20 pt-10 md:px-10 md:pb-28 md:pt-14">
+    <div className="page-column pb-20 pt-10 md:pb-28 md:pt-14">
       <h1 className="text-title">{title}</h1>
       <p className="mt-4 max-w-[58ch] text-lead text-muted text-pretty">{lead}</p>
 

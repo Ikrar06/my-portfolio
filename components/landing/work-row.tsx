@@ -18,7 +18,7 @@ export function WorkRow({ work }: { work: Work }) {
         <span className="work-row-glyph">
           <WorkGlyph slug={work.slug} />
         </span>
-        <span className="work-row-name text-heading">{work.name}</span>
+        <span className="work-row-name text-body font-semibold">{work.name}</span>
         <span className="work-row-kind font-mono text-data text-muted group-hover:text-bg group-focus-visible:text-bg">
           {work.kind}
         </span>

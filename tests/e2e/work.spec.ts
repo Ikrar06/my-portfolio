@@ -145,7 +145,7 @@ test.describe('selected work', () => {
 
   test('a keyboard user opens a figure by focusing a link in its entry', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === 'mobile', 'no hardware keyboard on the phone profile')
-    await page.goto('/')
+    await page.goto('/', { waitUntil: 'networkidle' })
     const entry = page.locator('#work article').nth(1)
     await entry.getByRole('heading', { level: 3 }).getByRole('link').focus()
     await expect(entry.locator('figure')).toHaveAttribute('data-open', '')
@@ -277,7 +277,7 @@ test.describe('selected work', () => {
       const style = getComputedStyle(el)
       return { background: style.backgroundColor, text: style.color }
     })
-    expect(colours).toEqual({ background: 'rgb(237, 237, 234)', text: 'rgb(10, 10, 10)' })
+    expect(colours).toEqual({ background: 'rgb(244, 241, 234)', text: 'rgb(14, 14, 14)' })
   })
 
   for (const path of ['/', '/id']) {

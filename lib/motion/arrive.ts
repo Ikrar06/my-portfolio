@@ -14,7 +14,7 @@
  * title), images and figures that resolve, rows, the wordmark, the plotter's
  * head on the lead project's frame.
  */
-export const ARRIVING = '[data-reveal]:not([data-reveal="print"]), .prose > h1, .prose > h2, main section > h2, .work-row, [data-resolve], .wordmark-field, .plot-head'
+export const ARRIVING = '[data-reveal]:not([data-reveal="print"]), .prose > h1, .prose > h2, main section > h2, .section-title, .work-row, [data-resolve], .wordmark-field, .plot-head'
 
 /** A block is let in when its top is this far inside the window. */
 export const ENTRY_MARGIN = '0px 0px -8% 0px'

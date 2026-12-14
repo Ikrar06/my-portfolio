@@ -14,8 +14,8 @@ export function Leadership({ roles }: { roles: readonly Role[] }) {
   const locale = useLocale() as Locale
 
   return (
-    <Section id="leadership" title={t('title')}>
-      <div data-figure-scope className="grid gap-x-10 gap-y-8 border-t border-line pt-10 lg:grid-cols-12">
+    <Section id="leadership" title={t('title')} ground="raised">
+      <div data-figure-scope className="grid gap-x-10 gap-y-8 lg:grid-cols-12">
         <div className="self-start lg:sticky lg:top-[calc(var(--header-height)+1.5rem)] lg:col-span-7">
           <GrowthFigure number="FIG. 04" />
         </div>
@@ -24,7 +24,7 @@ export function Leadership({ roles }: { roles: readonly Role[] }) {
           <ul className="mt-6">
             {roles.map((role) => (
               <li key={role.id} data-reveal className="border-t border-line py-5">
-                <h3 className="text-heading text-balance">{role.title}</h3>
+                <h3 className="text-h3 text-balance">{role.title}</h3>
                 <p className="mt-1 text-small text-muted">{role.organisation}</p>
                 <p className="mt-1 font-mono text-data text-subtle">
                   <Period role={role} locale={locale} present={tExperience('present')} />

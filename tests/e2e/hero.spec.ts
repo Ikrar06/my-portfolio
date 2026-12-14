@@ -9,30 +9,23 @@ const insideViewport = async (page: Page, locator: Locator) => {
 }
 
 test.describe('hero', () => {
-  test('a laptop shows the statement, the figure, the action and the title block', async ({ page }) => {
+  test('a laptop shows the statement and the action without scrolling', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/')
     expect(await insideViewport(page, page.getByRole('heading', { level: 1 }))).toBe(true)
-    expect(await insideViewport(page, page.locator('.exploded [data-plates]'))).toBe(true)
     expect(await insideViewport(page, page.getByRole('link', { name: en.hero.viewWork }))).toBe(true)
-    expect(await insideViewport(page, page.locator('dl').first())).toBe(true)
   })
 
   // The owner's ruling (2026-11-29): the first screen is the hero alone. "Selected work" must not show until the page is scrolled.
   for (const [path, messages] of [['/', en], ['/id', id]] as const) {
     for (const [width, height] of [[1440, 900], [1360, 885], [1280, 720], [1920, 1080]] as const) {
-      test(`${path} at ${width}x${height}: the hero sheet fills the first screen and the selected work starts below it`, async ({ page }) => {
+      test(`${path} at ${width}x${height}: the hero fills the first screen and the selected work starts below it`, async ({ page }) => {
         await page.setViewportSize({ width, height })
         await page.goto(path)
         const heading = await page.getByRole('heading', { level: 2, name: messages.work.title, exact: true }).boundingBox()
-        const frame = await page.locator('main section').first().locator('> div').first().boundingBox()
-        const block = await page.locator('main section dl').first().boundingBox()
+        const ground = await page.locator('#intro > [data-ground]').first().boundingBox()
         expect(heading?.y ?? 0).toBeGreaterThanOrEqual(height)
-        // On a window too short for the hero's content the sheet runs past the screen; the work still waits below it.
-        if (height < 860) return
-        expect((frame?.y ?? 0) + (frame?.height ?? 0)).toBeLessThanOrEqual(height)
-        // The title block closes the sheet near the foot of the screen, not somewhere in the middle of it.
-        expect((block?.y ?? 0) + (block?.height ?? 0)).toBeGreaterThanOrEqual(height - 64)
+        expect((ground?.y ?? 0) + (ground?.height ?? 0)).toBeGreaterThanOrEqual(height)
       })
     }
   }

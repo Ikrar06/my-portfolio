@@ -6,6 +6,8 @@ import { Experience } from '@/components/landing/experience'
 import { Hero } from '@/components/landing/hero'
 import { Leadership } from '@/components/landing/leadership'
 import { SelectedWork } from '@/components/landing/selected-work'
+import { CellRail } from '@/components/site/cell-rail'
+import { CellWatcher } from '@/components/site/cell-watcher'
 import { getAbout } from '@/data/about'
 import { getExperience } from '@/data/experience'
 import { getSelectedWork } from '@/data/work'
@@ -28,13 +30,15 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
   const experience = getExperience(locale)
 
   return (
-    <div className="pb-20 md:pb-28">
+    <>
+      <CellWatcher />
+      <CellRail />
       <Hero />
       <SelectedWork featured={work.featured} listed={work.listed} total={work.total} />
       <Experience roles={experience.engineering} />
       <About {...getAbout(locale)} activity={activity} />
       <Leadership roles={experience.leadership} />
       <Contact />
-    </div>
+    </>
   )
 }

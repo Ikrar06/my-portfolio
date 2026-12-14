@@ -63,7 +63,7 @@ test.describe('arrival on scroll', () => {
     expect(await stateOf(page, block)).toEqual({ seen: true, opacity: '1', y: 0 })
   })
 
-  test('scrolling itself drives nothing in the page: no block is tied to the scroll position', async ({ page }) => {
+  test('scrolling itself drives nothing but the edge of the block that is rising', async ({ page }) => {
     await readThrough(page)
     const tied = await page.evaluate(() =>
       [...document.querySelectorAll('body *')]
@@ -73,41 +73,46 @@ test.describe('arrival on scroll', () => {
           const after = getComputedStyle(el, '::after')
           return [style, before, after].some((s) => s.animationName !== 'none' && s.animationTimeline !== 'auto' && s.animationTimeline !== '')
         })
-        .map((el) => el.outerHTML.slice(0, 80)),
+        .map((el) => (el.hasAttribute('data-sweep') ? 'sweep' : el.outerHTML.slice(0, 80))),
     )
-    // Only the marker of the scale beside the sheet follows the scroll, and only where the scale is shown.
-    expect(tied.filter((html) => !html.includes('data-marker'))).toEqual([])
-    expect(tied.length).toBeLessThanOrEqual(1)
+    // Only the rounded top edge of each block that slides over the one before it.
+    expect(tied.filter((what) => what !== 'sweep')).toEqual([])
   })
 
-  test('once everything has arrived, scrolling costs the page almost nothing: no layout and next to no restyling', async ({ page }, testInfo) => {
+  test('once everything has arrived, reading through a section lays nothing out and restyles at most once a frame', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === 'mobile', 'measured once, on the laptop profile')
-    // Narrower than the scale beside the sheet, whose marker is the one thing that follows the scroll.
     await page.setViewportSize({ width: 1280, height: 800 })
+    // Sel blinks at random moments, and a blink lays its drawing out about five times. That is not the cost of scrolling.
+    await page.addInitScript(() => {
+      const animate = Element.prototype.animate
+      Element.prototype.animate = function (...args) {
+        return animate.apply(this.classList.contains('sel-lids') ? document.createElement('i') : this, args)
+      }
+    })
     await page.goto('/')
     await readThrough(page)
     await page.waitForTimeout(4500)
-    // Start below the hero: its figure opens once as the hero leaves, which is not scrolling cost.
-    await scrollTo(page, 1200)
-    await page.waitForTimeout(900)
+    // Inside the longest section: between two of them an edge is rising and the markers change, which is their moment.
+    const { from, to } = await page.locator('#work').evaluate((el: HTMLElement) => ({ from: el.offsetTop + 40, to: el.offsetTop + el.offsetHeight - innerHeight - 40 }))
+    await scrollTo(page, from)
+    await page.waitForTimeout(1500)
     const client = await page.context().newCDPSession(page)
     await client.send('Performance.enable')
     const count = async (name: string) => (await client.send('Performance.getMetrics')).metrics.find((metric) => metric.name === name)!.value
     const before = { layouts: await count('LayoutCount'), styles: await count('RecalcStyleCount') }
-    const frames = await page.evaluate(async () => {
-      const end = document.documentElement.scrollHeight - innerHeight
+    const frames = await page.evaluate(async ({ from, to }) => {
       let n = 0
-      for (let y = 1200; y < end; y += 40) {
+      for (let y = from; y < to; y += 20) {
         window.scrollTo(0, y)
         n += 1
         await new Promise((done) => requestAnimationFrame(done))
       }
       return n
-    })
+    }, { from, to })
     expect(frames).toBeGreaterThan(100)
     expect((await count('LayoutCount')) - before.layouts).toBeLessThanOrEqual(4)
-    // The mark in the header changes a few times on the way down; nothing else restyles.
-    expect((await count('RecalcStyleCount')) - before.styles).toBeLessThanOrEqual(12)
+    // The browser looks at the edges tied to the scroll once a frame, also while none of them is on screen.
+    expect((await count('RecalcStyleCount')) - before.styles).toBeLessThanOrEqual(frames + 24)
   })
 
   test('a section title is printed row by row as it arrives', async ({ page }) => {
@@ -116,13 +121,6 @@ test.describe('arrival on scroll', () => {
     expect(await title.evaluate((el) => getComputedStyle(el).transitionTimingFunction)).toMatch(/steps\(8/)
     await centre(page, '#about h2')
     await expect.poll(() => unfinished(page).then((left) => left.filter((html) => html.includes('data-reveal="print"') && html.includes('About'))), { timeout: 3000 }).toEqual([])
-  })
-
-  test('the rule under a section heading is drawn from the left when the heading arrives', async ({ page }) => {
-    const scale = () => page.locator('#experience h2').evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el, '::after').transform).a)
-    expect(await scale()).toBe(0)
-    await centre(page, '#experience h2')
-    await expect.poll(scale, { timeout: 4000 }).toBe(1)
   })
 
   test('a figure resolves out of an ordered dither when it arrives, in held steps, and is then whole', async ({ page }) => {
@@ -136,7 +134,7 @@ test.describe('arrival on scroll', () => {
   test('the rows of the work list arrive one after another', async ({ page }) => {
     const rows = page.locator('#work .work-row')
     expect(new Set(await rows.evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity)))).toEqual(new Set(['0']))
-    await centre(page, '#work > ol')
+    await centre(page, '#work ol:has(.work-row)')
     await expect.poll(async () => new Set(await rows.evaluateAll((els) => els.filter((el) => el.hasAttribute('data-seen')).map((el) => getComputedStyle(el).opacity))), { timeout: 3000 }).toEqual(new Set(['1']))
     const delays = await rows.evaluateAll((els) => els.filter((el) => el.hasAttribute('data-seen')).map((el) => (el as HTMLElement).style.getPropertyValue('--arrive-delay')))
     expect(new Set(delays).size).toBeGreaterThan(1)
@@ -210,31 +208,6 @@ test.describe('arrival on scroll', () => {
     await expect.poll(open, { timeout: 2000 }).toBe(0)
   })
 
-  test('an orange marker glides down the scale at the edge of the sheet with the reading position', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name === 'mobile', 'the scale only shows where there is room beside the sheet')
-    await page.setViewportSize({ width: 1600, height: 900 })
-    test.skip(!(await page.evaluate(() => CSS.supports('animation-timeline: scroll()'))), 'no scroll-driven animations: the scale is not shown')
-    const marker = page.locator('[data-sheet-scale] [data-marker]')
-    await expect(page.locator('[data-sheet-scale]')).toBeVisible()
-    await expect(page.locator('[data-sheet-scale]')).toHaveAttribute('aria-hidden', 'true')
-    const top = () => marker.evaluate((el) => el.getBoundingClientRect().top)
-    const start = await top()
-    await scrollTo(page, await page.evaluate(() => (document.documentElement.scrollHeight - innerHeight) / 2))
-    const middle = await top()
-    await scrollTo(page, await page.evaluate(() => document.documentElement.scrollHeight))
-    const end = await top()
-    expect(middle).toBeGreaterThan(start + 100)
-    expect(end).toBeGreaterThan(middle + 100)
-    // It is moved, not laid out again: its place in the layout never changes, so scrolling costs no layout.
-    expect(await marker.evaluate((el) => getComputedStyle(el).top)).toBe('0px')
-    expect(await marker.evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m42)).toBeGreaterThan(100)
-  })
-
-  test('the scale stays out of the way on a narrow window', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 })
-    await expect(page.locator('[data-sheet-scale]')).toBeHidden()
-  })
-
   test('images on a case study and in the archive resolve the same way', async ({ page }) => {
     await page.goto('/design')
     await centre(page, 'main [data-resolve]')
@@ -252,7 +225,6 @@ test.describe('for a person who asked for less motion', () => {
     await page.goto('/')
     await expect(page.locator('html')).not.toHaveAttribute('data-motion', '')
     expect(await maskOf(page, '#work [data-resolve]')).toBe('none')
-    expect(await page.locator('#experience h2').evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el, '::after').transform).a)).toBe(1)
     expect(new Set(await page.locator('main [data-reveal], main .work-row').evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity)))).toEqual(new Set(['1']))
   })
 })

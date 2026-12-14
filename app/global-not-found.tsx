@@ -10,10 +10,10 @@ export const metadata: Metadata = {
 }
 
 /**
- * Applies a stored or preferred light theme before first paint. The page is
- * dark without it, which is also what a visitor without JavaScript gets.
+ * Applies a stored or preferred dark theme before first paint. The page is
+ * light without it, which is also what a visitor without JavaScript gets.
  */
-const THEME_SCRIPT = `try{var t=localStorage.getItem('theme');if(t==='light'||((!t||t==='system')&&matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.classList.add('light')}catch(e){}`
+const THEME_SCRIPT = `try{var t=localStorage.getItem('theme');if(t==='dark'||((!t||t==='system')&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}`
 
 /**
  * The 404 page for every address the site does not have. It is one static

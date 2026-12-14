@@ -20,7 +20,7 @@ export function WorkEntry({ work, figure }: WorkEntryProps) {
     <article data-figure-scope className="grid gap-x-10 gap-y-6 border-t border-line py-10 lg:grid-cols-12 lg:py-14">
       <div className="lg:col-span-7">{figure}</div>
       <div className="flex flex-col lg:col-span-5">
-        <h3 data-reveal className="text-title text-balance">
+        <h3 data-reveal className="text-h3 text-balance">
           <Link href={work.href} className="hover:text-accent-ink">
             {work.name}
           </Link>

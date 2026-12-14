@@ -32,7 +32,7 @@ export function CaseStudy({ study, section }: CaseStudyProps) {
   const drawn = hasDrawnFigure(meta.slug)
 
   return (
-    <article lang={meta.locale} className="mx-auto max-w-[80rem] px-6 pb-20 pt-4 md:px-10 md:pb-28">
+    <article lang={meta.locale} className="page-column pb-20 pt-4 md:pb-28">
       <p lang={pageLocale}>
         <Link
           href={`/${section}`}

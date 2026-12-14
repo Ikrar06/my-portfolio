@@ -2,6 +2,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { ComplaintGraphFigure } from '@/components/figure/complaint-graph-figure'
 import { PipelineFigure } from '@/components/figure/pipeline-figure'
 import { SharedCoreFigure } from '@/components/figure/shared-core-figure'
+import { Section } from '@/components/landing/section'
 import { WorkEntry } from '@/components/landing/work-entry'
 import { WorkRow } from '@/components/landing/work-row'
 import { Action } from '@/components/sheet/action'
@@ -30,12 +31,7 @@ export function SelectedWork({ featured, listed, total }: SelectedWorkProps) {
   const locale = useLocale() as Locale
 
   return (
-    <section id="work" aria-labelledby="work-title" className="mx-auto max-w-[80rem] scroll-mt-6 px-6 pt-16 md:px-10 md:pt-20">
-      <h2 id="work-title" className="pb-8 text-title">
-        <span data-reveal="print" className="block">
-          {t('title')}
-        </span>
-      </h2>
+    <Section id="work" title={t('title')} ground="page">
       {featured.map((work) =>
         // The project with a sheet of facts is the one the page leads with.
         work.sheet ? (
@@ -49,11 +45,11 @@ export function SelectedWork({ featured, listed, total }: SelectedWorkProps) {
           <WorkRow key={work.slug} work={work} />
         ))}
       </ol>
-      <p className="py-10">
+      <p className="pt-10">
         <Action href={localizedPath(locale, '/project')} variant="secondary">
           {t('allWork', { count: total })}
         </Action>
       </p>
-    </section>
+    </Section>
   )
 }

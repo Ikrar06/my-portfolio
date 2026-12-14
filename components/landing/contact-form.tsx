@@ -98,7 +98,7 @@ export function ContactForm() {
   return (
     <form noValidate onSubmit={handleSubmit}>
       <fieldset disabled={!hydrated} className="flex min-w-0 flex-col gap-6">
-        <legend className="pb-6 text-heading">{t('legend')}</legend>
+        <legend className="pb-6 text-h3">{t('legend')}</legend>
         <Field field="name" label={t('name')} error={errorFor('name')}>
           {(props) => <input {...props} type="text" autoComplete="name" required maxLength={LIMITS.nameMax} className={`${CONTROL} min-h-11`} />}
         </Field>
