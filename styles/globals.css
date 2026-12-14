@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./tokens.css";
+@import "./brand.css";
 
 @plugin "@tailwindcss/typography";
 
@@ -16,6 +17,25 @@
   --color-accent-ink: var(--accent-ink);
   --color-on-accent: var(--on-accent);
   --color-accent-dot: var(--accent-dot);
+
+  /* Brand (styles/brand.css). */
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-paper: var(--paper);
+  --color-white: var(--white);
+  --color-signal: var(--signal);
+  --color-signal-deep: var(--signal-deep);
+  --color-stone: var(--stone);
+  --color-stone-on-ink: var(--stone-on-ink);
+  --color-line-on-ink: var(--line-on-ink);
+  --text-h2: var(--text-h2);
+  --text-h3: var(--text-h3);
+  --container-page: var(--page-max);
+  --spacing-gutter: var(--page-pad);
+  --spacing-section: var(--section-pad);
+  --radius-card: var(--radius-card);
+  --radius-button: var(--radius-button);
+  --radius-chip: var(--radius-chip);
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;

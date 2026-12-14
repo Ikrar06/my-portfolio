@@ -127,15 +127,16 @@ test.describe('site shell', () => {
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollbarWidth)).toBe('auto')
   })
 
-  test('the site icon is the pixel monogram, as a vector, with the model in the accent', async ({ page, request }) => {
+  test('the site icon is Sel, as a vector, in signal on ink', async ({ page, request }) => {
     await page.goto('/')
     const href = await page.locator('link[rel="icon"][type="image/svg+xml"]').getAttribute('href')
     expect(href).toBeTruthy()
     const response = await request.get(href ?? '')
     expect(response.status()).toBe(200)
     const svg = await response.text()
-    expect(svg).toContain('crispEdges')
-    expect(svg).toContain('#FF5A1F')
+    expect(svg).toContain('fill="#0E0E0E"')
+    expect(svg).toContain('stroke="#FF5A1F"')
+    expect(svg).toBe(await (await request.get('/brand/favicon.svg')).text())
   })
 
   test('browser surfaces are themed from the tokens', async ({ page }) => {

@@ -1,0 +1,27 @@
+// Satu sumber angka gerak untuk Motion, GSAP, dan loop rAF.
+export const dur = { instant: 0.08, fast: 0.15, base: 0.22, slow: 0.4, hero: 0.9 } as const;
+export const ease = {
+  out: [0.23, 1, 0.32, 1],
+  inOut: [0.77, 0, 0.175, 1],
+  exit: [0.4, 0.14, 1, 1],
+  back: [0.34, 1.56, 0.64, 1],
+} as const;
+export const gsapEase = { out: 'expo.out', inOut: 'power3.inOut', back: 'back.out(1.7)', exit: 'power2.in' } as const;
+export const spring = {
+  ui: { type: 'spring', visualDuration: 0.3, bounce: 0.15 },
+  playful: { type: 'spring', visualDuration: 0.45, bounce: 0.3 },   // kurung Sel melebar
+  effects: { type: 'spring', visualDuration: 0.2, bounce: 0 },      // opacity dan warna
+} as const;
+export const stagger = { tight: 0.03, base: 0.06, loose: 0.08 } as const;
+
+// Waktu khusus Sel
+export const selTiming = {
+  blink: 0.14,                 // durasi satu kedipan
+  blinkEvery: [3, 6] as const, // jeda acak antar kedipan, detik
+  eyesOut: 0.12,               // mata memudar sebelum isi masuk
+  contentIn: 0.5,              // isi naik dari balik mask
+  contentOut: 0.28,
+  hold: 2.2,                   // lama satu kata tampil di hero
+  eyeFollowMax: { x: 4, y: 3 },// geser mata maksimal, satuan grid Sel
+  eyeFollowK: 10,              // konstanta smoothing eksponensial
+} as const;

@@ -1,25 +1,27 @@
 /**
- * Renders the raster site icons from the vector mark (app/icon.svg).
+ * Renders the raster site icons from the brand files.
  *
  *   npm run icons
  *
- * Writes app/favicon.ico (16, 32 and 48 px, for browsers that ask for it) and
- * app/apple-icon.png (180 px). Each size is a whole multiple of the 16-pixel
- * drawing where possible, scaled without smoothing, so the pixels stay sharp.
+ * Writes app/icon.svg (the favicon drawing, whose strokes are heavier so it
+ * holds at 16 px), app/favicon.ico (16, 32 and 48 px, for browsers that ask
+ * for it) and app/apple-icon.png (180 px, Sel as drawn for app icons).
  */
 import fs from 'node:fs/promises'
 import sharp from 'sharp'
+import { BRAND } from '../lib/brand/colors.ts'
 
-const SOURCE = 'app/icon.svg'
+const FAVICON = 'public/brand/favicon.svg'
+const APP_ICON = 'public/brand/sel-icon-dark.svg'
 const ICO_SIZES = [16, 32, 48] as const
 const APPLE_SIZE = 180
-/** The mark is drawn on a 16-pixel grid; render it large, then scale without smoothing. */
-const DRAWING = 16
 
-async function renderPng(size: number): Promise<Buffer> {
-  const base = await sharp(SOURCE, { density: 72 * (DRAWING * 8) / DRAWING }).resize(DRAWING * 8, DRAWING * 8).png().toBuffer()
-  return sharp(base).resize(size, size, { kernel: 'nearest' }).png({ compressionLevel: 9 }).toBuffer()
-}
+const renderPng = (size: number): Promise<Buffer> =>
+  sharp(FAVICON, { density: 300 }).resize(size, size).png({ compressionLevel: 9 }).toBuffer()
+
+/** iOS rounds the corners itself, so the tile fills the whole square. */
+const renderAppleIcon = (): Promise<Buffer> =>
+  sharp(APP_ICON, { density: 300 }).resize(APPLE_SIZE, APPLE_SIZE).flatten({ background: BRAND.ink }).png({ compressionLevel: 9 }).toBuffer()
 
 /** Packs PNG images into an ICO container (each entry stores its PNG as is). */
 function packIco(images: ReadonlyArray<{ size: number; png: Buffer }>): Buffer {
@@ -47,8 +49,9 @@ function packIco(images: ReadonlyArray<{ size: number; png: Buffer }>): Buffer {
 async function main() {
   const images = await Promise.all(ICO_SIZES.map(async (size) => ({ size, png: await renderPng(size) })))
   await fs.writeFile('app/favicon.ico', packIco(images))
-  await fs.writeFile('app/apple-icon.png', await renderPng(APPLE_SIZE))
-  process.stdout.write('Rendered app/favicon.ico and app/apple-icon.png\n')
+  await fs.writeFile('app/apple-icon.png', await renderAppleIcon())
+  await fs.copyFile(FAVICON, 'app/icon.svg')
+  process.stdout.write('Rendered app/icon.svg, app/favicon.ico and app/apple-icon.png\n')
 }
 
 main().catch((error: unknown) => {

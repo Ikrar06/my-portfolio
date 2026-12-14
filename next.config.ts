@@ -31,8 +31,13 @@ async function fileNameAliasRedirects(): Promise<Redirect[]> {
   )
 }
 
+/** Files ending in .dev.tsx are routes under `next dev` only; a production build does not know them. */
+const PAGE_EXTENSIONS = ['tsx', 'ts', 'jsx', 'js']
+const isDev = process.env.NODE_ENV === 'development'
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  pageExtensions: isDev ? ['dev.tsx', ...PAGE_EXTENSIONS] : PAGE_EXTENSIONS,
   experimental: {
     // One static 404 document for unmatched addresses; see app/global-not-found.tsx.
     globalNotFound: true,
