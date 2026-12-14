@@ -122,12 +122,6 @@
   clip-path: inset(0 round var(--radius-card) var(--radius-card) 0 0);
 }
 
-/* In the dark white becomes a raised ink, close to the page's own: an edge tells the two apart. */
-.dark [data-ground='raised'][data-sweep] {
-  border-top: 1px solid var(--border);
-  border-radius: var(--radius-card) var(--radius-card) 0 0;
-}
-
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     [data-sweep] {
@@ -142,7 +136,6 @@
 @keyframes sweep {
   to {
     clip-path: inset(0 round 0);
-    border-radius: 0;
   }
 }
 

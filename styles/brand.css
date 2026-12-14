@@ -61,7 +61,7 @@
  *
  *   page      the page's own ground: paper, or ink in the dark
  *   contrast  always the opposite of the page
- *   raised    white, or the raised ink in the dark
+ *   raised    white, or paper in the dark, so it never runs into the page beside it
  *   signal    the brand orange, in both themes
  *   paper, white, ink   that colour, in both themes
  */
@@ -94,8 +94,7 @@
 .dark,
 [data-ground='ink'],
 [data-ground='contrast'],
-.dark [data-ground='page'],
-.dark [data-ground='raised'] {
+.dark [data-ground='page'] {
   color-scheme: dark;
   --bg: var(--ink);
   --surface: var(--ink-2);
@@ -109,8 +108,8 @@
 }
 
 .dark [data-ground='raised'] {
-  --bg: var(--ink-2);
-  --surface: var(--ink);
+  --bg: var(--paper);
+  --surface: var(--white);
 }
 
 /* Text on orange is ink, always; what is orange elsewhere is ink here. */

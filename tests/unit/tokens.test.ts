@@ -54,6 +54,6 @@ describe('the grounds of the landing page', () => {
 
   it('trade ink and paper in the dark, and keep signal', () => {
     expect([ground('page', false), ground('contrast', false), ground('raised', false), ground('signal', false)]).toEqual(['#F4F1EA', '#0E0E0E', '#FFFFFF', '#FF5A1F'])
-    expect([ground('page', true), ground('contrast', true), ground('raised', true), ground('signal', true)]).toEqual(['#0E0E0E', '#F4F1EA', '#1A1917', '#FF5A1F'])
+    expect([ground('page', true), ground('contrast', true), ground('raised', true), ground('signal', true)]).toEqual(['#0E0E0E', '#F4F1EA', '#F4F1EA', '#FF5A1F'])
   })
 })
