@@ -20,8 +20,9 @@ const hovers = () => typeof window.matchMedia === 'function' && window.matchMedi
  * that entry has keyboard focus. A screen without hover opens and closes it
  * with a tap on the figure. The figure says what opening does to its parts,
  * in CSS, from --open; parts that lean with the pointer read --px and --py.
+ * A figure that does not open listens to nothing.
  */
-export function useFigureOpen(ref: RefObject<HTMLElement | null>): FigureOpen {
+export function useFigureOpen(ref: RefObject<HTMLElement | null>, opens = true): FigureOpen {
   const still = useReducedMotion()
   const open = useSpring(0, PART)
   const rawX = useMotionValue(0)
@@ -31,7 +32,7 @@ export function useFigureOpen(ref: RefObject<HTMLElement | null>): FigureOpen {
 
   useEffect(() => {
     const figure = ref.current
-    if (!figure) return
+    if (!figure || !opens) return
     const scope = (figure.closest('[data-figure-scope]') as HTMLElement | null) ?? figure
     let pointed = false
     let focused = false
@@ -94,7 +95,7 @@ export function useFigureOpen(ref: RefObject<HTMLElement | null>): FigureOpen {
       figure.removeEventListener('pointermove', lean)
       figure.removeEventListener('pointerleave', straighten)
     }
-  }, [ref, open, rawX, rawY, still])
+  }, [ref, opens, open, rawX, rawY, still])
 
   return { open, px, py }
 }

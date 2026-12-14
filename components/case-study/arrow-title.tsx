@@ -1,4 +1,4 @@
-import { Arrow } from '@/components/landing/work-entry'
+import { Arrow } from '@/components/sheet/arrow'
 
 const UNDERLINE = 'underline decoration-line underline-offset-[0.25em] group-hover:decoration-fg'
 

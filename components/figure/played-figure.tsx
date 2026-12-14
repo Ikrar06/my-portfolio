@@ -12,6 +12,8 @@ export const ENTRANCE_MS = 3600
 
 type PlayedFigureProps = {
   className?: string
+  /** Whether it comes apart while its entry is pointed at. */
+  opens?: boolean
   children: React.ReactNode
 }
 
@@ -23,10 +25,10 @@ type PlayedFigureProps = {
  * --open, --px and --py this sets. Once the entrance has run the figure is
  * marked `played` and is simply complete.
  */
-export function PlayedFigure({ className, children }: PlayedFigureProps) {
+export function PlayedFigure({ className, opens = true, children }: PlayedFigureProps) {
   const [ref, phase] = usePlayOnEnter<HTMLElement>()
   const [finished, setFinished] = useState(false)
-  const { open, px, py } = useFigureOpen(ref)
+  const { open, px, py } = useFigureOpen(ref, opens)
 
   useEffect(() => {
     if (phase !== 'entered') return

@@ -1,0 +1,328 @@
+/*
+ * Selected work (components/landing/work-card.tsx, work-row.tsx) and the
+ * figures of its projects, which their case studies show as well.
+ */
+:root {
+  --card-pad: clamp(1.25rem, 4vw, 3.5rem);
+  /* How far things move: a card under the pointer, an arrow, a picture on its way in. */
+  --card-lift: -4px;
+  --arrow-slide: 6px;
+  --visual-rise: 40px;
+}
+
+.work-card-face {
+  position: relative;
+  display: grid;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  overflow: clip;
+  padding: var(--card-pad);
+  border-radius: var(--radius-card);
+}
+
+/* The only card that is close to the page in tone. Its border is part of it, not a frame laid around it. */
+.work-card-face[data-ground='surface'] {
+  padding: calc(var(--card-pad) - 1px);
+  border: 1px solid var(--line);
+}
+
+.work-card-body {
+  display: grid;
+  gap: 2.5rem clamp(2.5rem, 5vw, 5rem);
+  align-items: center;
+}
+
+/* The whole card leads to the case study: its name is the link, and the link is as large as the card. */
+.work-card-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.work-card-link:focus-visible {
+  outline: none;
+}
+
+.work-card-link:focus-visible::after {
+  outline: 2px solid var(--accent-text);
+  outline-offset: -6px;
+  border-radius: var(--radius-card);
+}
+
+/* Over that link, only what answers the pointer itself. */
+.work-card-visual {
+  min-width: 0;
+  position: relative;
+  pointer-events: none;
+}
+
+.work-card-visual .graph-node {
+  pointer-events: auto;
+}
+
+/* Set like the strip of facts under the hero: columns given, no rule between the cells. */
+.work-card-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 1.25rem;
+  padding-top: 0.5rem;
+}
+
+@media (min-width: 40rem) {
+  .work-card-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.75rem 2.5rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .work-card-body {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/*
+ * A row of the list. On a phone: name and year, the chips, then the sentence
+ * with the arrow at its side. On a wide screen: one line.
+ */
+.work-row {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'name year'
+    'kind kind'
+    'fact arrow';
+  gap: 0.625rem 1.5rem;
+  align-items: center;
+  padding: 1.25rem 0.75rem;
+  border-radius: var(--radius-button);
+}
+
+.work-row-name { grid-area: name; min-width: 0; overflow-wrap: anywhere; }
+.work-row-kind { grid-area: kind; }
+.work-row-fact { grid-area: fact; }
+.work-row-year { grid-area: year; }
+.work-row-arrow { grid-area: arrow; padding-right: var(--arrow-slide); }
+
+@media (min-width: 64rem) {
+  .work-row {
+    grid-template-columns: minmax(0, 13rem) minmax(0, 19rem) minmax(0, 1fr) auto auto;
+    grid-template-areas: 'name kind fact year arrow';
+    padding-inline: 1.25rem;
+  }
+}
+
+/* The fill: the brand orange, laid in from the left, and everything on it in ink. */
+.work-row::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--signal);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.work-row > * {
+  transition: color var(--dur-fast) linear;
+}
+
+.work-row:focus-visible {
+  outline-offset: -2px;
+  outline-color: var(--ink);
+}
+
+.work-row:focus-visible::before {
+  transform: none;
+}
+
+.work-row:focus-visible > * {
+  color: var(--ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .work-row:hover::before {
+    transform: none;
+  }
+
+  .work-row:hover > * {
+    color: var(--ink);
+  }
+}
+
+/* Movement under the pointer: a card lifts, an arrow slides ahead. */
+@media (prefers-reduced-motion: no-preference) {
+  .work-card-face,
+  .arrow-slide {
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+
+  .work-card:has(:focus-visible) .arrow-slide,
+  .work-row:focus-visible .arrow-slide {
+    transform: translateX(var(--arrow-slide));
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .work-card:hover .work-card-face {
+      transform: translateY(var(--card-lift));
+    }
+
+    .work-card:hover .arrow-slide,
+    .work-row:hover .arrow-slide {
+      transform: translateX(var(--arrow-slide));
+    }
+  }
+}
+
+/*
+ * Arrival. A card opens from a rounded inset to its whole size over the first
+ * half window of its way up, tied to the scroll, and its picture comes up a
+ * little behind it, at rest once all of it is on screen. The card is measured
+ * in windows, not by its own height, so a tall one opens no slower. Where the
+ * browser cannot tie this to scrolling, and for a person who asked for less
+ * motion, the cards are simply there.
+ */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .work-card-face {
+      animation: card-open 1ms linear backwards;
+      animation-timeline: view();
+      animation-range: cover 0% cover 50svh;
+    }
+
+    .work-card-visual {
+      animation: visual-rise 1ms linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+
+  /* The rows come in one after another (lib/motion/arrive.ts), each at once and whole, rising a little. */
+  html[data-motion] .work-row {
+    transition:
+      opacity 0s linear var(--arrive-delay, 0ms),
+      transform var(--dur-slow) var(--ease-out) var(--arrive-delay, 0ms);
+  }
+
+  html[data-motion] .work-row:not([data-seen]) {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+@keyframes card-open {
+  from {
+    /* No deeper than the card's own padding, so nothing written on it is ever cut. */
+    clip-path: inset(var(--card-pad) round calc(2 * var(--radius-card)));
+  }
+
+  to {
+    clip-path: inset(0 round var(--radius-card));
+  }
+}
+
+@keyframes visual-rise {
+  from {
+    transform: translateY(var(--visual-rise));
+  }
+}
+
+/*
+ * FIG. 01. The layers are the same solid bars on every ground; the question
+ * and the answer are in the colour of the text. The route runs through the
+ * middles of the two ends, and the dot stands at its foot.
+ */
+.pipeline-layer {
+  background: var(--stone);
+  color: var(--paper);
+}
+
+.pipeline-route {
+  --dot: 1.125rem;
+  position: absolute;
+  inset: 1.375rem 1.75rem 1.375rem auto;
+  width: 2px;
+  border-radius: var(--radius-chip);
+  /* In the bars at both ends the line is the colour of the ground, so it is drawn only between them. */
+  background: linear-gradient(var(--fg), var(--fg)) no-repeat center / 100% calc(100% - 2.75rem);
+}
+
+.pipeline-run {
+  position: absolute;
+  inset: 0;
+}
+
+.pipeline-run::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: var(--radius-chip);
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--bg);
+  transform: translate(-50%, 50%);
+}
+
+/* Before the figure is reached the dot waits at the question; then it travels the route once. */
+.drawn-figure[data-play='armed'] .pipeline-run {
+  transform: translateY(-100%);
+}
+
+.drawn-figure[data-play='entered'] .pipeline-run {
+  animation: pipeline-run calc(2 * var(--dur-hero)) var(--ease-in-out) var(--dur-slow) backwards;
+}
+
+@keyframes pipeline-run {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+/*
+ * FIG. 03. Pointing at one complaint lights its five links and dims the rest;
+ * its node grows. Colours only: nothing else in the drawing moves.
+ */
+/* A label drawn over lines keeps a margin of ground around its letters. */
+.figure-label {
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.drawn-figure [data-link='pair'] {
+  stroke: var(--fg-muted);
+  transition: stroke var(--dur-fast) linear;
+}
+
+.graph-node {
+  cursor: default;
+}
+
+.graph-node [data-node-mark] {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.graph-node:hover [data-node-mark] {
+  transform: scale(1.3);
+}
+
+.drawn-figure svg:has([data-node]:hover) [data-link='pair'] {
+  stroke: var(--line);
+}
+
+.drawn-figure svg:has([data-node='0']:hover) [data-link='pair'][data-ends~='0'],
+.drawn-figure svg:has([data-node='1']:hover) [data-link='pair'][data-ends~='1'],
+.drawn-figure svg:has([data-node='2']:hover) [data-link='pair'][data-ends~='2'],
+.drawn-figure svg:has([data-node='3']:hover) [data-link='pair'][data-ends~='3'],
+.drawn-figure svg:has([data-node='4']:hover) [data-link='pair'][data-ends~='4'],
+.drawn-figure svg:has([data-node='5']:hover) [data-link='pair'][data-ends~='5'] {
+  stroke: var(--fg);
+}

@@ -1,6 +1,6 @@
 import { useLocale, useTranslations } from 'next-intl'
 import { ArrowTitle } from '@/components/case-study/arrow-title'
-import { BackArrow } from '@/components/landing/work-entry'
+import { BackArrow } from '@/components/sheet/arrow'
 import { Link } from '@/i18n/navigation'
 import type { Neighbour, StudySection } from '@/lib/content/study'
 

@@ -7,12 +7,14 @@ type FigureFrameProps = {
   caption: string
   children: React.ReactNode
   className?: string
+  /** Whether it comes apart while its entry is pointed at (use-figure-open.ts). */
+  opens?: boolean
 }
 
 /** A numbered figure: the drawing, then its number in the pixel face and a caption. */
-export function FigureFrame({ number, caption, children, className }: FigureFrameProps) {
+export function FigureFrame({ number, caption, children, className, opens }: FigureFrameProps) {
   return (
-    <PlayedFigure className={className}>
+    <PlayedFigure className={className} opens={opens}>
       {children}
       <figcaption className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <span className="font-pixel text-figure text-fg">{number}</span>

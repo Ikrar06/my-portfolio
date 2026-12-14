@@ -28,7 +28,7 @@ const hex = (tokens: Record<string, string>, name: string): string => {
   return reference ? hex(tokens, reference) : value
 }
 
-const GROUNDS = [null, 'page', 'contrast', 'raised', 'signal', 'paper', 'white', 'ink'] as const
+const GROUNDS = [null, 'page', 'contrast', 'raised', 'surface', 'signal', 'paper', 'white', 'ink'] as const
 const CASES = GROUNDS.flatMap((ground) => [false, true].map((dark) => [ground ?? 'the page itself', dark ? 'dark' : 'light', tokensOn(ground, dark)] as const))
 
 describe.each(CASES)('on %s in the %s theme', (ground, _theme, tokens) => {
@@ -54,6 +54,7 @@ describe('the grounds of the landing page', () => {
 
   it('trade ink and paper in the dark, and keep signal', () => {
     expect([ground('page', false), ground('contrast', false), ground('raised', false), ground('signal', false)]).toEqual(['#F4F1EA', '#0E0E0E', '#FFFFFF', '#FF5A1F'])
+    expect([ground('surface', false), ground('surface', true)]).toEqual(['#FFFFFF', '#1A1917'])
     expect([ground('page', true), ground('contrast', true), ground('raised', true), ground('signal', true)]).toEqual(['#0E0E0E', '#F4F1EA', '#F4F1EA', '#FF5A1F'])
   })
 })

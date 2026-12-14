@@ -51,121 +51,129 @@ test.describe('selected work', () => {
   })
 
   for (const width of [360, 1440] as const) {
-    test(`at ${width}px every listed project is led by a drawing of the same size, and every name starts on the same line`, async ({ page }) => {
+    test(`at ${width}px every listed project starts on the same line, and its arrow ends on the same line`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
       await page.goto('/')
       const rows = page.locator('#work .work-row')
-      await rows.last().scrollIntoViewIfNeeded()
-      const glyphs = await rows.locator('svg[data-glyph]').evaluateAll((all) => all.map((svg) => { const box = svg.getBoundingClientRect(); return `${Math.round(box.width)}x${Math.round(box.height)}@${Math.round(box.left)}` }))
-      expect(glyphs).toHaveLength(6)
-      expect(new Set(glyphs).size).toBe(1)
-      const names = await rows.locator('.work-row-name').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)))
-      expect(new Set(names).size).toBe(1)
-      // On a wide screen a drawing is at one unit per pixel, so its dots stay sharp.
-      if (width >= 1024) expect(glyphs[0]).toMatch(/^146x90@/)
-      // Under the pointer the row turns to ink; the drawing keeps its own ground and stays readable.
-      const grounds = await rows.first().evaluate((row) => {
-        const svg = row.querySelector('svg[data-glyph]')!
-        return { row: getComputedStyle(row).backgroundColor, glyph: getComputedStyle(svg).backgroundColor }
-      })
-      expect(grounds.glyph).toMatch(/^rgb\(/)
+      await expect(rows).toHaveCount(6)
+      const edges = await rows.evaluateAll((all) =>
+        all.map((row) => ['.work-row-name', '.arrow-slide'].map((part) => Math.round(row.querySelector(part)!.getBoundingClientRect().left)).join(' ')),
+      )
+      expect(new Set(edges).size).toBe(1)
     })
   }
 
-  test('every figure is drawn in code: the section loads no raster image', async ({ page }) => {
-    const images: string[] = []
-    page.on('request', (request) => {
-      if (request.resourceType() === 'image') images.push(request.url())
-    })
+  test('only Sulo has a picture, the mockup of its case study; the other two are drawn in code', async ({ page }) => {
     await page.goto('/')
-    await page.locator('#work').scrollIntoViewIfNeeded()
-    await expect(page.locator('#work figure')).toHaveCount(3)
-    await expect(page.locator('#work img')).toHaveCount(0)
-    expect(images.filter((url) => !/favicon|icon/.test(url))).toEqual([])
+    await expect(page.locator('#work figure')).toHaveCount(2)
+    const picture = page.locator('#work img')
+    await expect(picture).toHaveCount(1)
+    await picture.scrollIntoViewIfNeeded()
+    await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true)
   })
 
-  /** How far a figure has come apart, read from one part that moves or changes as it opens. */
-  const OPENING = [
-    { name: 'pipeline', part: '[data-slab="7"]', read: 'y' },
-    { name: 'shared core', part: '[data-lift="iphone"]', read: 'x' },
-    { name: 'complaint graph', part: '[data-link="strongest"]', read: 'width' },
-  ] as const
-  const opening = (entry: Locator, { part, read }: (typeof OPENING)[number]) =>
-    entry.locator(`${part}:visible`).first().evaluate((el, how) => {
-      const style = getComputedStyle(el)
-      if (how === 'width') return Math.round((parseFloat(style.strokeWidth) - 3) * 50)
-      const matrix = new DOMMatrixReadOnly(style.transform)
-      // A lifted plate also leans with the pointer, so its lift is read as the whole distance it has moved.
-      return Math.round((how === 'y' ? Math.abs(matrix.m42) : Math.hypot(matrix.m41, matrix.m42)) * 10)
-    }, read)
-
-  OPENING.forEach((figure, index) => {
-    test(`the ${figure.name} figure is whole at rest, comes apart while its entry is pointed at, and goes back together`, async ({ page }, testInfo) => {
-      test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover; see the touch test')
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`in the ${colorScheme} every card stands apart from the section it is on`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme })
       await page.goto('/')
-      const entry = page.locator('#work article').nth(index)
-      await entry.locator('figure').evaluate((el) => el.scrollIntoView({ block: 'center' }))
-      await expect(entry.locator('figure')).toHaveAttribute('data-play', /shown|played/, { timeout: 8000 })
-      await page.mouse.move(2, 2)
-      await expect.poll(() => unfinished(entry.locator('[data-step]')), { timeout: 8000 }).toEqual([])
-      expect(await opening(entry, figure)).toBe(0)
-
-      await entry.hover()
-      await expect(entry.locator('figure')).toHaveAttribute('data-open', '')
-      await expect.poll(() => opening(entry, figure), { timeout: 3000 }).toBeGreaterThan(20)
-
-      await page.mouse.move(2, 2)
-      await expect(entry.locator('figure')).not.toHaveAttribute('data-open')
-      await expect.poll(() => opening(entry, figure), { timeout: 3000 }).toBe(0)
+      const section = await page.locator('#work').evaluate((el) => getComputedStyle(el).backgroundColor)
+      const cards = await page.locator('#work .work-card-face').evaluateAll((faces) =>
+        faces.map((face) => {
+          const style = getComputedStyle(face)
+          return { ground: style.backgroundColor, border: style.borderTopWidth, line: style.borderTopColor }
+        }),
+      )
+      const ink = 'rgb(14, 14, 14)'
+      const paper = 'rgb(244, 241, 234)'
+      expect(section).toBe(colorScheme === 'light' ? paper : ink)
+      expect(cards[0].ground).toBe(colorScheme === 'light' ? ink : paper)
+      expect(cards[1].ground).toBe('rgb(255, 90, 31)')
+      expect(cards[2]).toEqual(
+        colorScheme === 'light'
+          ? { ground: 'rgb(255, 255, 255)', border: '1px', line: 'rgb(207, 201, 188)' }
+          : { ground: 'rgb(26, 25, 23)', border: '1px', line: 'rgb(46, 44, 40)' },
+      )
     })
-  })
+  }
 
-  test('a figure comes apart smoothly, through positions in between, not in a jump', async ({ page }, testInfo) => {
+  test('a card lifts under the pointer and its arrow slides ahead; the whole card leads to the case study', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
     await page.goto('/')
-    const entry = page.locator('#work article').first()
-    await entry.locator('figure').evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    const card = page.locator('.work-card').nth(1)
+    const moved = (selector: string) =>
+      card.locator(selector).evaluate((el) => {
+        const { m41, m42 } = new DOMMatrixReadOnly(getComputedStyle(el).transform)
+        return [m41, m42]
+      })
+    await card.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 100))
+    await card.hover({ position: { x: 40, y: 200 } })
+    await expect.poll(() => moved('.work-card-face')).toEqual([0, -4])
+    await expect.poll(() => moved('.arrow-slide')).toEqual([6, 0])
+    // The lowest pixels of the card are still the card once it has lifted: it never flickers at its edge.
+    const box = (await card.boundingBox())!
+    await page.mouse.move(box.x + 200, box.y + box.height - 1)
+    await page.waitForTimeout(400)
+    expect(await moved('.work-card-face')).toEqual([0, -4])
     await page.mouse.move(2, 2)
-    await entry.hover()
-    const seen = await page.evaluate(
-      () =>
-        new Promise<number[]>((resolve) => {
-          const slab = document.querySelector('#work article [data-slab="7"]') as Element
-          const out: number[] = []
-          const sample = () => {
-            out.push(Math.round(new DOMMatrixReadOnly(getComputedStyle(slab).transform).m42))
-            if (out.length < 40) requestAnimationFrame(sample)
-            else resolve(out)
-          }
-          requestAnimationFrame(sample)
-        }),
-    )
-    expect(new Set(seen.filter((y) => y > 0 && y < 42)).size, `positions seen: ${[...new Set(seen)].join(', ')}`).toBeGreaterThanOrEqual(5)
+    await expect.poll(() => moved('.work-card-face')).toEqual([0, 0])
+    await card.click({ position: { x: 40, y: 200 } })
+    await expect(page).toHaveURL(/\/project\/sulo$/)
   })
 
-  test('a keyboard user opens a figure by focusing a link in its entry', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name === 'mobile', 'no hardware keyboard on the phone profile')
-    await page.goto('/', { waitUntil: 'networkidle' })
-    const entry = page.locator('#work article').nth(1)
-    await entry.getByRole('heading', { level: 3 }).getByRole('link').focus()
-    await expect(entry.locator('figure')).toHaveAttribute('data-open', '')
-    await expect.poll(() => opening(entry, OPENING[1]), { timeout: 3000 }).toBeGreaterThan(20)
-    await page.keyboard.press('Shift+Tab')
-    await expect(entry.locator('figure')).not.toHaveAttribute('data-open')
-  })
-
-  test('on a touch screen a tap on a figure opens it, and a second tap closes it', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== 'mobile', 'the phone profile only')
+  test('a card opens with the scroll from a rounded inset to its whole size, and its picture comes up behind it', async ({ page }) => {
     await page.goto('/')
-    const entry = page.locator('#work article').nth(1)
-    const figure = entry.locator('figure')
+    const face = page.locator('.work-card-face').nth(1)
+    const at = async (share: number) => {
+      await face.evaluate((el, share) => window.scrollTo(0, el.parentElement!.getBoundingClientRect().top + window.scrollY - innerHeight * share), share)
+      await page.waitForTimeout(150)
+      return face.evaluate((el) => {
+        const clip = getComputedStyle(el).clipPath
+        return { inset: clip === 'none' ? 0 : parseFloat(clip.replace('inset(', '')), pad: parseFloat(getComputedStyle(el).paddingTop) }
+      })
+    }
+    const early = await at(0.9)
+    const later = await at(0.7)
+    expect(early.inset).toBeGreaterThan(later.inset)
+    expect(later.inset).toBeGreaterThan(0)
+    // Never deeper than the padding: no word is cut on the way.
+    expect(early.inset).toBeLessThanOrEqual(early.pad)
+    expect((await at(0.2)).inset).toBe(0)
+
+    const visual = page.locator('.work-card-visual').nth(1)
+    const rise = async (share: number) => {
+      await visual.evaluate((el, share) => {
+        const rest = el.parentElement!.getBoundingClientRect().bottom - (el as HTMLElement).offsetHeight
+        window.scrollTo(0, rest + window.scrollY - innerHeight * share)
+      }, share)
+      await page.waitForTimeout(150)
+      return visual.evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m42)
+    }
+    const low = await rise(0.9)
+    expect(low).toBeGreaterThan(15)
+    expect(low).toBeLessThanOrEqual(40)
+    expect(await rise(0)).toBe(0)
+  })
+
+  test('the dot of the assistant’s figure waits at the question, runs to the answer once, and stays there', async ({ page }) => {
+    await page.goto('/')
+    const figure = page.locator('#work figure').first()
+    const run = figure.locator('[data-run]')
+    /** How much of the route is still ahead, from 1 at the question to 0 at the answer. */
+    const ahead = () => run.evaluate((el) => Math.abs(new DOMMatrixReadOnly(getComputedStyle(el).transform).m42) / (el as HTMLElement).offsetHeight)
+    await expect(figure).toHaveAttribute('data-play', 'armed')
+    expect(await ahead()).toBe(1)
     await figure.evaluate((el) => el.scrollIntoView({ block: 'center' }))
-    await figure.tap()
-    await expect(figure).toHaveAttribute('data-open', '')
-    await expect.poll(() => opening(entry, OPENING[1]), { timeout: 3000 }).toBeGreaterThan(20)
-    await figure.tap()
-    await expect(figure).not.toHaveAttribute('data-open')
-    await expect.poll(() => opening(entry, OPENING[1]), { timeout: 3000 }).toBe(0)
+    const seen: number[] = []
+    for (let n = 0; n < 60 && seen.at(-1) !== 0; n += 1) {
+      seen.push(await ahead())
+      await page.waitForTimeout(50)
+    }
+    expect(seen.at(-1)).toBe(0)
+    expect(seen.filter((value) => value > 0.02 && value < 0.98).length).toBeGreaterThanOrEqual(3)
+    expect(seen).toEqual(seen.toSorted((a, b) => b - a))
+    await expect(figure).toHaveAttribute('data-play', 'played', { timeout: 8000 })
+    expect(await run.evaluate((el) => getComputedStyle(el).animationName)).toBe('none')
+    expect(await ahead()).toBe(0)
   })
 
   test('pointing at one complaint lights the five links it has and dims the rest', async ({ page }, testInfo) => {
@@ -177,6 +185,8 @@ test.describe('selected work', () => {
     // The wide drawing is the one on a laptop; a level or upright link has no area, so it is not picked by visibility.
     const drawing = entry.locator('svg[data-layout="wide"]')
     await drawing.locator('[data-node="1"] [data-node-mark]').hover()
+    // The colours change over a moment; they are read once it has passed.
+    await page.waitForTimeout(400)
     const strokes = await drawing.locator('[data-link="pair"]').evaluateAll((els) =>
       els.map((el) => ({ mine: (el.getAttribute('data-ends') ?? '').split(' ').includes('1'), stroke: getComputedStyle(el).stroke })),
     )
@@ -191,21 +201,26 @@ test.describe('selected work', () => {
   test.describe('for a person who asked for less motion', () => {
     test.use({ reducedMotion: 'reduce' })
 
-    test('a figure opens at once, with nothing in between', async ({ page }, testInfo) => {
-      test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
+    test('cards and pictures are simply there, nothing lifts or slides, and the dot stands at the answer', async ({ page }) => {
       await page.goto('/')
-      const entry = page.locator('#work article').first()
-      await entry.locator('figure').evaluate((el) => el.scrollIntoView({ block: 'center' }))
-      await page.mouse.move(2, 2)
-      await entry.hover()
-      await page.waitForTimeout(50)
-      expect(await opening(entry, OPENING[0])).toBe(420)
+      const still = () =>
+        page.locator('#work').evaluate((section) =>
+          ['.work-card-face', '.work-card-visual', '.arrow-slide', '[data-run]', '.work-row'].flatMap((part) =>
+            [...section.querySelectorAll(part)].filter((el) => {
+              const style = getComputedStyle(el)
+              return style.transform !== 'none' || style.clipPath !== 'none' || style.opacity !== '1'
+            }).map(() => part),
+          ),
+        )
+      expect(await still()).toEqual([])
+      await page.locator('.work-card').first().hover({ position: { x: 40, y: 200 } })
+      expect(await still()).toEqual([])
     })
   })
 
   test('a figure below the fold waits out of sight, draws itself once as it scrolls into view, and is then simply complete', async ({ page }) => {
     await page.goto('/')
-    const figure = page.locator('#work figure').nth(2)
+    const figure = page.locator('#work figure').nth(1)
     const parts = figure.locator('[data-step]')
     await expect(figure).toHaveAttribute('data-play', 'armed')
     expect(await figure.locator('[data-step]').last().evaluate((el) => getComputedStyle(el).opacity)).toBe('0')
@@ -228,8 +243,8 @@ test.describe('selected work', () => {
     test.skip(testInfo.project.name !== 'mobile', 'the phone profile only')
     await page.goto('/')
     const figures = page.locator('#work figure')
-    await expect(figures).toHaveCount(3)
-    for (let index = 0; index < 3; index += 1) {
+    await expect(figures).toHaveCount(2)
+    for (let index = 1; index < 2; index += 1) {
       const figure = figures.nth(index)
       await figure.scrollIntoViewIfNeeded()
       const parts = figure.locator('[data-step]:visible')
@@ -240,44 +255,72 @@ test.describe('selected work', () => {
     }
   })
 
-  for (const [width, layout] of [[390, 'narrow'], [768, 'wide'], [1440, 'wide']] as const) {
-    test(`at ${width}px each drawing is the ${layout} one, at one unit per pixel, inside a frame that spans the column`, async ({ page }) => {
+  for (const [width, layout] of [[360, 'narrow'], [768, 'wide'], [1024, 'narrow'], [1440, 'wide']] as const) {
+    test(`at ${width}px the complaint graph is the ${layout} one, inside its card, with labels of at least 10px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
       await page.goto('/')
-      const sizes = await page.locator('#work figure, #leadership figure').evaluateAll((figures) =>
-        figures.flatMap((figure) => {
-          const shown = [...figure.querySelectorAll('svg[data-layout]')].filter((svg) => svg.getClientRects().length > 0)
-          return shown.map((svg) => {
-            const sheet = svg.parentElement as HTMLElement
-            return {
-              layout: svg.getAttribute('data-layout'),
-              drawn: Math.round(svg.getBoundingClientRect().width),
-              units: (svg as SVGSVGElement).viewBox.baseVal.width,
-              sheet: Math.round(sheet.getBoundingClientRect().width),
-              column: Math.round(figure.getBoundingClientRect().width),
-            }
-          })
+      const shown = await page.locator('#work figure svg[data-layout]').evaluateAll((all) =>
+        all.filter((svg) => svg.getClientRects().length > 0).map((svg) => {
+          const scale = svg.getBoundingClientRect().width / (svg as SVGSVGElement).viewBox.baseVal.width
+          const card = svg.closest('.work-card')!.getBoundingClientRect()
+          const texts = [...svg.querySelectorAll('text')].map((text) => ({ size: parseFloat(getComputedStyle(text).fontSize) * scale, box: text.getBoundingClientRect() }))
+          return {
+            layout: svg.getAttribute('data-layout'),
+            small: texts.filter(({ size }) => size < 10).length,
+            outside: texts.filter(({ box }) => box.left < card.left || box.right > card.right).length,
+          }
         }),
       )
-      expect(sizes).toHaveLength(3)
-      for (const size of sizes) {
-        expect(size.layout).toBe(layout)
-        expect(size.drawn).toBe(size.units)
-        expect(size.sheet).toBe(size.column)
-      }
+      expect(shown).toEqual([{ layout, small: 0, outside: 0 }])
     })
   }
 
-  test('a list row inverts under the pointer and stays readable', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
+  test('a picture has come to rest by the time all of it is on screen, so it never runs into the foot of its card', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/')
-    const row = page.getByRole('list', { name: en.work.moreLabel }).getByRole('link').first()
-    await row.hover()
-    const colours = await row.evaluate((el) => {
-      const style = getComputedStyle(el)
-      return { background: style.backgroundColor, text: style.color }
+    for (const index of [0, 1, 2]) {
+      const visual = page.locator('.work-card-visual').nth(index)
+      await visual.evaluate((el: HTMLElement) => {
+        let top = 0
+        for (let node: HTMLElement | null = el; node; node = node.offsetParent as HTMLElement | null) top += node.offsetTop
+        window.scrollTo(0, top + el.offsetHeight - innerHeight + 2)
+      })
+      await page.waitForTimeout(150)
+      expect(await visual.evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m42), `card ${index + 1}`).toBe(0)
+    }
+  })
+
+  for (const reach of ['pointer', 'keyboard'] as const) {
+    test(`a list row fills with the brand orange from the left under the ${reach}, in ink, and its arrow slides`, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
+      await page.goto('/')
+      const row = page.getByRole('list', { name: en.work.moreLabel }).getByRole('link').first()
+      const fill = () =>
+        row.evaluate((el) => {
+          const style = getComputedStyle(el, '::before')
+          return { colour: style.backgroundColor, width: new DOMMatrixReadOnly(style.transform).a, from: style.transformOrigin.split(' ')[0], lasts: style.transitionDuration }
+        })
+      expect(await fill()).toEqual({ colour: 'rgb(255, 90, 31)', width: 0, from: '0px', lasts: '0.22s' })
+      await row.scrollIntoViewIfNeeded()
+      if (reach === 'pointer') await row.hover()
+      else {
+        await page.locator('.work-card').last().getByRole('link').last().focus()
+        await page.keyboard.press('Tab')
+        await expect(row).toBeFocused()
+      }
+      await expect.poll(async () => (await fill()).width).toBe(1)
+      await expect
+        .poll(() => row.evaluate((el) => [...new Set([...el.querySelectorAll(':scope > *, [data-chip]')].map((part) => getComputedStyle(part).color))]))
+        .toEqual(['rgb(14, 14, 14)'])
+      await expect.poll(() => row.locator('.arrow-slide').evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41)).toBe(6)
     })
-    expect(colours).toEqual({ background: 'rgb(244, 241, 234)', text: 'rgb(14, 14, 14)' })
+  }
+
+  test('no middle dot separates anything in the section, in either language', async ({ page }) => {
+    for (const path of ['/', '/id']) {
+      await page.goto(path)
+      expect(await page.locator('#work').textContent()).not.toContain('·')
+    }
   })
 
   for (const path of ['/', '/id']) {
@@ -297,13 +340,14 @@ test.describe('selected work', () => {
 test.describe('selected work without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
 
-  test('still shows every project link and all three figures', async ({ page }) => {
+  test('still shows every project link, both figures and the mockup', async ({ page }) => {
     await page.goto('/')
     const section = page.locator('#work')
     for (const slug of SLUGS) await expect(section.locator(`a[href="/project/${slug}"]`).first(), slug).toBeVisible()
     const figures = section.locator('figure')
-    await expect(figures).toHaveCount(3)
-    for (let i = 0; i < 3; i += 1) {
+    await expect(figures).toHaveCount(2)
+    await expect(section.locator('img')).toBeVisible()
+    for (let i = 0; i < 2; i += 1) {
       const box = await figures.nth(i).boundingBox()
       expect(box?.width ?? 0).toBeGreaterThan(200)
       expect(box?.height ?? 0).toBeGreaterThan(150)
@@ -318,7 +362,7 @@ test.describe('drawn figures with reduced motion', () => {
 
   test('are complete from the start and replay with no stepping', async ({ page }, testInfo) => {
     await page.goto('/')
-    const figure = page.locator('#work figure').nth(2)
+    const figure = page.locator('#work figure').nth(1)
     await expect(figure).toHaveAttribute('data-play', 'shown')
     expect(await figure.locator('[data-step]:visible').last().evaluate((el) => getComputedStyle(el).opacity)).toBe('1')
     test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
@@ -326,23 +370,5 @@ test.describe('drawn figures with reduced motion', () => {
     await entry.hover()
     const delays = await entry.locator('[data-step]:visible').evaluateAll((els) => els.map((el) => parseFloat(getComputedStyle(el).animationDelay)))
     expect(Math.max(...delays)).toBeLessThanOrEqual(0.01)
-  })
-})
-
-test.describe('the lead project is plotted', () => {
-  test('an accent square runs once round its frame as it arrives and rests on the top left corner', async ({ page }) => {
-    await page.goto('/')
-    const lead = page.locator('[data-lead]')
-    const head = lead.locator('.plot-head')
-    // Arrive at the card the way a reader does: its top comes into view first.
-    await lead.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 200))
-    await expect(head).toHaveAttribute('data-seen', '')
-    expect(await head.evaluate((el) => getComputedStyle(el).animationName)).toBe('plot-trace')
-    await expect.poll(() => head.evaluate((el) => el.getAnimations().every((a) => a.playState === 'finished')), { timeout: 4000 }).toBe(true)
-    const frame = await lead.locator('> div').first().boundingBox()
-    const box = await head.boundingBox()
-    expect(Math.abs((box?.x ?? 0) + (box?.width ?? 0) / 2 - (frame?.x ?? 0))).toBeLessThanOrEqual(1)
-    expect(Math.abs((box?.y ?? 0) + (box?.height ?? 0) / 2 - (frame?.y ?? 0))).toBeLessThanOrEqual(1)
-    expect(await head.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(255, 90, 31)')
   })
 })

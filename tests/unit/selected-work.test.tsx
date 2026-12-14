@@ -4,7 +4,7 @@ import { NextIntlClientProvider } from 'next-intl'
 import { describe, expect, it, vi } from 'vitest'
 import en from '@/messages/en.json'
 import { SelectedWork } from '@/components/landing/selected-work'
-import type { WorkEntry } from '@/data/work'
+import { getSelectedWork, type WorkEntry } from '@/data/work'
 
 vi.mock('next/navigation', () => ({
   usePathname: () => '/',
@@ -20,7 +20,7 @@ const entry = (slug: string, extra: Partial<WorkEntry> = {}): WorkEntry => ({
   href: `/project/${slug}`,
   year: 2026,
   name: `Name of ${slug}`,
-  kind: `Kind of ${slug}`,
+  chips: [`kind of ${slug}`, 'Second chip'],
   fact: `Fact about ${slug}.`,
   ...extra,
 })
@@ -58,7 +58,40 @@ describe('SelectedWork', () => {
     })
   })
 
-  it('sets the first project apart as the lead: framed, with its facts in ruled cells and its way in as the primary action', () => {
+  it('stands each card on its own ground: the opposite of the page, the brand orange, and a surface', () => {
+    const section = renderWork()
+    const grounds = within(section).getAllByRole('article').map((card) => card.querySelector('[data-ground]')?.getAttribute('data-ground'))
+    expect(grounds).toEqual(['contrast', 'signal', 'surface'])
+  })
+
+  it('reads in order: the chips and the year, the name, the result, the description, the way in, then the picture', () => {
+    const section = renderWork()
+    within(section).getAllByRole('article').forEach((card, index) => {
+      const work = featured[index]
+      const parts = [
+        within(card).getByText(work.chips[0]),
+        within(card).getByText('2026'),
+        within(card).getByRole('heading', { level: 3 }),
+        within(card).getByText(work.fact),
+        within(card).getByText(work.blurb ?? ''),
+        within(card).getByRole('link', { name: new RegExp(en.work.readCaseStudy) }),
+        card.querySelector('[data-visual]') as HTMLElement,
+      ]
+      parts.slice(1).forEach((part, at) => {
+        expect(parts[at].compareDocumentPosition(part) & Node.DOCUMENT_POSITION_FOLLOWING, `part ${at + 1} of ${work.slug}`).toBeTruthy()
+      })
+    })
+  })
+
+  it('sets each word on the kind of work in a chip of its own, which is no control', () => {
+    const section = renderWork()
+    const chips = [...section.querySelectorAll('[data-chip]')]
+    expect(chips).toHaveLength(2 * (featured.length + listed.length))
+    for (const chip of chips) expect(chip.matches('button, a, [tabindex], [role]')).toBe(false)
+    expect(section.textContent).not.toContain('·')
+  })
+
+  it('sets the facts of the assistant in one grid, with the institute as a link that can be checked', () => {
     const lead = entry('pokja-ai-rag-assistant', {
       blurb: 'Blurb for the lead.',
       sheet: [
@@ -72,76 +105,43 @@ describe('SelectedWork', () => {
         <SelectedWork featured={[lead, ...featured.slice(1)]} listed={listed} total={16} />
       </NextIntlClientProvider>,
     )
-    const articles = [...document.querySelectorAll('#work article')]
-    expect(articles.filter((article) => article.hasAttribute('data-lead'))).toEqual([articles[0]])
-    const cells = within(articles[0] as HTMLElement).getByRole('group', { name: en.work.leadFacts })
-    expect(cells).toHaveTextContent('Universitas Hasanuddin')
-    expect(cells).toHaveTextContent('In development')
-    // A cell that can be checked is a link to the institution's own site, in a new tab.
-    const institute = within(cells).getByRole('link', { name: 'Pokja AI, LTDKA' })
+    const lists = [...document.querySelectorAll(`dl[aria-label="${en.work.leadFacts}"]`)]
+    expect(lists).toHaveLength(1)
+    expect([...lists[0].querySelectorAll('dt')].map((term) => term.textContent)).toEqual(['For', 'Built at', 'Status'])
+    const institute = within(lists[0] as HTMLElement).getByRole('link', { name: 'Pokja AI, LTDKA' })
     expect(institute).toHaveAttribute('href', 'https://ltdka.unhas.ac.id')
     expect(institute).toHaveAttribute('target', '_blank')
     expect(institute).toHaveAttribute('rel', 'noopener noreferrer')
-    // It reads as a link: in the link colour, underlined, with the arrow that leads out.
-    expect(institute.className).toContain('text-accent-ink')
-    expect(institute.querySelector('svg')).not.toBeNull()
-    const way = within(articles[0] as HTMLElement).getByRole('link', { name: new RegExp(en.work.readCaseStudy) })
-    expect(way).toHaveAttribute('data-variant', 'primary')
-    expect(way).toHaveAttribute('href', lead.href)
-    // Still one heading that names it, and still its drawn figure.
-    expect(within(articles[0] as HTMLElement).getAllByRole('heading', { level: 3 })).toHaveLength(1)
-    expect(articles[0].querySelector('figure')).not.toBeNull()
   })
 
-  it('puts nothing above a featured heading in its text column', () => {
-    const section = renderWork()
-    for (const article of within(section).getAllByRole('article')) {
-      const heading = within(article).getByRole('heading', { level: 3 })
-      expect(heading.previousElementSibling).toBeNull()
-    }
-  })
-
-  it('numbers the three figures', () => {
-    const section = renderWork()
-    for (const number of ['FIG. 01', 'FIG. 02', 'FIG. 03']) {
-      expect(within(section).getByText(number)).toBeInTheDocument()
-    }
-  })
-
-  it('leads each listed row with its small drawing, which adds no words for a screen reader', () => {
-    const real = ['smartfarm-tonasa', 'chatbot-pustu'].map((slug) => entry(slug))
+  it.each(['en', 'id'] as const)('keeps all six facts the assistant has, in %s', async (locale) => {
+    const work = await getSelectedWork(locale)
     render(
       <NextIntlClientProvider locale="en" messages={en}>
-        <SelectedWork featured={featured} listed={real} total={16} />
+        <SelectedWork {...work} />
       </NextIntlClientProvider>,
     )
-    for (const work of real) {
-      const glyph = document.querySelector(`a[href="${work.href}"] svg[data-glyph="${work.slug}"]`)
-      expect(glyph).not.toBeNull()
-      expect(glyph).toHaveAttribute('aria-hidden', 'true')
+    expect(document.querySelectorAll(`dl[aria-label="${en.work.leadFacts}"] dt`)).toHaveLength(6)
+  })
+
+  it('shows the figures of the assistant and of NYC 311, and for Sulo the mockup it already has', () => {
+    const section = renderWork()
+    const [assistant, sulo, nyc] = within(section).getAllByRole('article')
+    expect(within(assistant).getByText('FIG. 01')).toBeInTheDocument()
+    expect(within(nyc).getByText('FIG. 03')).toBeInTheDocument()
+    expect(sulo.querySelector('figure')).toBeNull()
+    const picture = within(sulo).getByRole('img')
+    expect(decodeURIComponent(picture.getAttribute('src') ?? '')).toContain('/images/sulo/hero.png')
+    expect(picture).toHaveAccessibleName(/Name of sulo/)
+    // No picture stands in for a screenshot that was never made.
+    expect(section.querySelectorAll('img')).toHaveLength(1)
+  })
+
+  it('gives the rows of the list no drawing but their arrow', () => {
+    const section = renderWork()
+    for (const row of within(within(section).getByRole('list', { name: en.work.moreLabel })).getAllByRole('listitem')) {
+      expect([...row.querySelectorAll('svg')].map((svg) => svg.getAttribute('class'))).toEqual([expect.stringContaining('arrow-slide')])
     }
-  })
-
-  it('draws every figure in code: the section has no raster image', () => {
-    const section = renderWork()
-    expect(section.querySelectorAll('img, picture')).toHaveLength(0)
-    expect(section.querySelectorAll('figure')).toHaveLength(3)
-  })
-
-  it('lets hovering anywhere in an entry play its figure', () => {
-    const section = renderWork()
-    for (const article of within(section).getAllByRole('article')) {
-      expect(article).toHaveAttribute('data-figure-scope')
-      expect(article.querySelector('[data-step]')).not.toBeNull()
-    }
-  })
-
-  it('draws the first figure instead of showing a screenshot that does not exist', () => {
-    const section = renderWork()
-    const first = within(section).getAllByRole('article')[0]
-    expect(first.querySelectorAll('img')).toHaveLength(0)
-    const steps = within(within(first).getByRole('list', { name: en.work.figures.pipeline.label })).getAllByRole('listitem')
-    expect(steps.map((step) => step.textContent)).toEqual(en.work.figures.pipeline.steps.map((s, i) => `${i + 1}${s}`))
   })
 
   it('lists the others as rows that are links', () => {

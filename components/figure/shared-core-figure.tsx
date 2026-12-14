@@ -1,8 +1,5 @@
-import type { CSSProperties } from 'react'
 import { useTranslations } from 'next-intl'
-import { DotPattern } from '@/components/figure/dot-pattern'
-import { RampPattern } from '@/components/figure/ramp-pattern'
-import { Drawing, NARROW_WIDTH, Sheet, WIDE_WIDTH, type DrawingLayout } from '@/components/figure/drawing'
+import { Drawing, Field, FITTED, NARROW_WIDTH, WIDE_WIDTH } from '@/components/figure/drawing'
 import { FigureFrame, step } from '@/components/figure/figure-frame'
 
 type DeviceId = 'extension' | 'android' | 'iphone'
@@ -22,17 +19,18 @@ type Device = {
 }
 
 type Layout = {
-  id: DrawingLayout
+  id: 'wide' | 'narrow'
   width: number
   height: number
-  core: { x: number; y: number; size: number }
-  coreLabel: { x: number; y: number }
+  core: { x: number; y: number; width: number; height: number }
   /** How much shorter each row of content is than the one above it. */
   rowStep: number
   devices: readonly Device[]
 }
 
 const ROWS = 3
+const LINE = 2
+const ROUND = { core: 20, device: 14, row: 4 }
 
 /**
  * The core on the left, the apps on the right. The browser is reached from
@@ -42,14 +40,13 @@ const ROWS = 3
 const WIDE: Layout = {
   id: 'wide',
   width: WIDE_WIDTH,
-  height: 320,
-  core: { x: 32, y: 96, size: 128 },
-  coreLabel: { x: 32, y: 246 },
+  height: 304,
+  core: { x: 8, y: 96, width: 152, height: 128 },
   rowStep: 12,
   devices: [
-    { id: 'extension', x: 304, y: 28, width: 240, height: 84, bar: 14, label: { x: 304, y: 20 }, connector: 'M160 160H248V70H304' },
-    { id: 'android', x: 304, y: 148, width: 96, height: 144, bar: 0, label: { x: 304, y: 140 }, connector: 'M160 160H248V124H376V148' },
-    { id: 'iphone', x: 448, y: 148, width: 96, height: 144, bar: 0, label: { x: 448, y: 140 }, connector: 'M160 160H248V124H520V148' },
+    { id: 'extension', x: 304, y: 28, width: 264, height: 84, bar: 16, label: { x: 304, y: 18 }, connector: 'M160 160H248V70H304' },
+    { id: 'android', x: 304, y: 154, width: 112, height: 144, bar: 0, label: { x: 304, y: 144 }, connector: 'M160 160H248V124H392V154' },
+    { id: 'iphone', x: 456, y: 154, width: 112, height: 144, bar: 0, label: { x: 456, y: 144 }, connector: 'M160 160H248V124H544V154' },
   ],
 }
 
@@ -57,26 +54,25 @@ const WIDE: Layout = {
 const NARROW: Layout = {
   id: 'narrow',
   width: NARROW_WIDTH,
-  height: 304,
-  core: { x: 104, y: 16, size: 96 },
-  coreLabel: { x: 212, y: 68 },
+  height: 288,
+  core: { x: 76, y: 4, width: 152, height: 88 },
   rowStep: 6,
   devices: [
-    { id: 'extension', x: 16, y: 156, width: 120, height: 84, bar: 14, label: { x: 16, y: 258 }, connector: 'M152 112V134H76V156' },
-    { id: 'android', x: 148, y: 156, width: 64, height: 112, bar: 0, label: { x: 148, y: 286 }, connector: 'M152 112V134H180V156' },
-    { id: 'iphone', x: 224, y: 156, width: 64, height: 112, bar: 0, label: { x: 224, y: 286 }, connector: 'M152 112V134H256V156' },
+    { id: 'extension', x: 4, y: 140, width: 132, height: 84, bar: 16, label: { x: 4, y: 246 }, connector: 'M152 92V116H70V140' },
+    { id: 'android', x: 152, y: 140, width: 66, height: 112, bar: 0, label: { x: 152, y: 274 }, connector: 'M152 92V116H185V140' },
+    { id: 'iphone', x: 234, y: 140, width: 66, height: 112, bar: 0, label: { x: 234, y: 274 }, connector: 'M152 92V116H267V140' },
   ],
 }
 
-function DeviceRows({ device, rowStep, pattern }: { device: Device; rowStep: number; pattern: string }) {
+function DeviceRows({ device, rowStep }: { device: Device; rowStep: number }) {
   const pitch = (device.height - device.bar - 28) / ROWS
 
   return Array.from({ length: ROWS }, (_, row) => {
     const top = device.y + device.bar + 14 + row * pitch
     return (
       <g key={row} {...step(8 + row * 1.5, 'wipe')}>
-        <rect x={device.x + 12} y={top} width={8} height={8} className="fill-accent" />
-        <rect data-row x={device.x + 28} y={top} width={device.width - 40 - row * rowStep} height={8} fill={`url(#${pattern})`} />
+        <circle cx={device.x + 16} cy={top + 4} r={4} className="fill-fg" />
+        <rect data-row x={device.x + 28} y={top} width={device.width - 40 - row * rowStep} height={8} rx={ROUND.row} className="fill-muted" />
       </g>
     )
   })
@@ -86,40 +82,45 @@ function SharedCoreDrawing({ layout }: { layout: Layout }) {
   const t = useTranslations('work.figures.sulo')
   const apps = t.raw('apps') as string[]
   const { core } = layout
-  const pattern = (name: string) => `${name}-fill-${layout.id}`
 
   return (
-    <Drawing layout={layout.id} width={layout.width} height={layout.height} label={t('alt')} crisp>
-      <defs>
-        <RampPattern id={pattern('core')} y={core.y} height={core.size} from={0.85} to={0.12} className="fill-fg" />
-        <DotPattern id={pattern('row')} density={12} />
-      </defs>
-
+    <Drawing layout={layout.id} width={layout.width} height={layout.height} label={t('alt')} shownOn={FITTED[layout.id]}>
       {layout.devices.map((device) => (
-        <path key={device.id} data-connector={device.id} d={device.connector} fill="none" className="stroke-fg" strokeWidth={1} {...step(0, 'line', 720)} />
+        <path
+          key={device.id}
+          data-connector={device.id}
+          d={device.connector}
+          fill="none"
+          className="stroke-muted"
+          strokeWidth={LINE}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          {...step(0, 'line', 720)}
+        />
       ))}
 
-      <rect x={core.x} y={core.y} width={core.size} height={core.size} className="fill-fg" />
-      <g data-lift="core" className="lifted-plate" style={{ '--k': 0 } as CSSProperties}>
-        <rect x={core.x} y={core.y} width={core.size} height={core.size} className="fill-bg stroke-fg" strokeWidth={1} />
-        <rect x={core.x} y={core.y} width={core.size} height={core.size} fill={`url(#${pattern('core')})`} />
-        <rect x={core.x + core.size / 2 - 16} y={core.y + core.size / 2 - 16} width={32} height={32} className="fill-accent" />
-      </g>
-      <text x={layout.coreLabel.x} y={layout.coreLabel.y} className="fill-fg font-mono text-[11px]">
+      <rect data-accent x={core.x} y={core.y} width={core.width} height={core.height} rx={ROUND.core} className="fill-accent" />
+      <text x={core.x + core.width / 2} y={core.y + core.height / 2 + 5} textAnchor="middle" className="fill-on-accent font-mono text-[13px] font-medium">
         {t('core')}
       </text>
 
       {layout.devices.map((device, index) => (
         <g key={device.id}>
-          <rect x={device.x} y={device.y} width={device.width} height={device.height} className="fill-fg" />
-          <g data-lift={device.id} className="lifted-plate" style={{ '--k': index + 1 } as CSSProperties}>
-            <rect data-device={device.id} x={device.x} y={device.y} width={device.width} height={device.height} className="fill-bg stroke-fg" strokeWidth={1} />
-            {device.bar > 0 ? (
-              <line x1={device.x} y1={device.y + device.bar} x2={device.x + device.width} y2={device.y + device.bar} className="stroke-fg" strokeWidth={1} />
-            ) : null}
-            <DeviceRows device={device} rowStep={layout.rowStep} pattern={pattern('row')} />
-          </g>
-          <text x={device.label.x} y={device.label.y} className="fill-muted font-mono text-[11px]">
+          <rect
+            data-device={device.id}
+            x={device.x}
+            y={device.y}
+            width={device.width}
+            height={device.height}
+            rx={ROUND.device}
+            className="fill-surface stroke-fg"
+            strokeWidth={LINE}
+          />
+          {device.bar > 0 ? (
+            <line x1={device.x} y1={device.y + device.bar} x2={device.x + device.width} y2={device.y + device.bar} className="stroke-fg" strokeWidth={LINE} />
+          ) : null}
+          <DeviceRows device={device} rowStep={layout.rowStep} />
+          <text x={device.label.x} y={device.label.y} className="fill-fg font-mono text-[12px]">
             {apps[index]}
           </text>
         </g>
@@ -129,21 +130,20 @@ function SharedCoreDrawing({ layout }: { layout: Layout }) {
 }
 
 /**
- * Sulo's architecture as a drawing: one shared core feeding a browser
- * extension, an Android app and an iPhone app. Played in steps, the
- * connections are drawn, then the same three rows of content arrive in each app.
- * Every plate lies on a dark base of its own size; opened, the core and then
- * each app lift off their bases in turn and lean with the pointer.
+ * Sulo's architecture as a drawing: one shared core, the one block in the
+ * accent, feeding a browser extension, an Android app and an iPhone app. The
+ * connections are drawn first, then the same three rows of content arrive in
+ * each app.
  */
 export function SharedCoreFigure({ number }: { number: string }) {
   const t = useTranslations('work.figures.sulo')
 
   return (
-    <FigureFrame number={number} caption={t('caption')}>
-      <Sheet>
+    <FigureFrame number={number} caption={t('caption')} opens={false}>
+      <Field>
         <SharedCoreDrawing layout={WIDE} />
         <SharedCoreDrawing layout={NARROW} />
-      </Sheet>
+      </Field>
     </FigureFrame>
   )
 }

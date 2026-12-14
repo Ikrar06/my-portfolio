@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Arrow, BackArrow } from '@/components/landing/work-entry'
+import { Arrow, BackArrow } from '@/components/sheet/arrow'
 import { useHydrated } from '@/lib/use-hydrated'
 
 type GalleryStripProps = {

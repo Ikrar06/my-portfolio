@@ -6,7 +6,7 @@ import { StudyHeader } from '@/components/case-study/study-header'
 import { StudyClip } from '@/components/case-study/study-clip'
 import { StudyDownloads } from '@/components/case-study/study-downloads'
 import { StudyPoints, StudyStack } from '@/components/case-study/study-summary'
-import { BackArrow } from '@/components/landing/work-entry'
+import { BackArrow } from '@/components/sheet/arrow'
 import { Link } from '@/i18n/navigation'
 import type { Study, StudySection } from '@/lib/content/study'
 

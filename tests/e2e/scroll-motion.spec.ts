@@ -63,7 +63,7 @@ test.describe('arrival on scroll', () => {
     expect(await stateOf(page, block)).toEqual({ seen: true, opacity: '1', y: 0 })
   })
 
-  test('scrolling itself drives nothing but the edge of the block that is rising', async ({ page }) => {
+  test('scrolling itself drives nothing but the edges of rising blocks, and the cards with their pictures', async ({ page }) => {
     await readThrough(page)
     const tied = await page.evaluate(() =>
       [...document.querySelectorAll('body *')]
@@ -73,10 +73,10 @@ test.describe('arrival on scroll', () => {
           const after = getComputedStyle(el, '::after')
           return [style, before, after].some((s) => s.animationName !== 'none' && s.animationTimeline !== 'auto' && s.animationTimeline !== '')
         })
-        .map((el) => (el.hasAttribute('data-sweep') ? 'sweep' : el.outerHTML.slice(0, 80))),
+        .map((el) => (el.matches('[data-sweep], .work-card-face, .work-card-visual') ? 'known' : el.outerHTML.slice(0, 80))),
     )
-    // Only the rounded top edge of each block that slides over the one before it.
-    expect(tied.filter((what) => what !== 'sweep')).toEqual([])
+    // The rounded top edge of each block that slides over the one before it, three cards and what is pictured on them.
+    expect(tied.filter((what) => what !== 'known')).toEqual([])
   })
 
   test('once everything has arrived, reading through a section lays nothing out and restyles at most once a frame', async ({ page }, testInfo) => {
@@ -124,7 +124,7 @@ test.describe('arrival on scroll', () => {
   })
 
   test('a figure resolves out of an ordered dither when it arrives, in held steps, and is then whole', async ({ page }) => {
-    const figure = '#work figure >> nth=2 >> [data-resolve]'
+    const figure = '#leadership figure [data-resolve]'
     expect(await maskOf(page, figure)).toContain('url(')
     await centre(page, figure)
     expect(await page.locator(figure).first().evaluate((el) => getComputedStyle(el).animationTimingFunction)).toMatch(/^(step-end|steps\(1(, end)?\))$/)
@@ -192,7 +192,7 @@ test.describe('arrival on scroll', () => {
   test('on paper the page is whole', async ({ page }) => {
     await page.emulateMedia({ media: 'print' })
     expect(new Set(await page.locator('main [data-reveal], main .work-row').evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity)))).toEqual(new Set(['1']))
-    expect(await maskOf(page, '#work [data-resolve]')).toBe('none')
+    expect(await maskOf(page, '#leadership [data-resolve]')).toBe('none')
   })
 
   test('images on a case study and in the archive resolve the same way', async ({ page }) => {
@@ -211,7 +211,7 @@ test.describe('for a person who asked for less motion', () => {
   test('nothing is held back, masked, drawn or moved', async ({ page }) => {
     await page.goto('/')
     await expect(page.locator('html')).not.toHaveAttribute('data-motion', '')
-    expect(await maskOf(page, '#work [data-resolve]')).toBe('none')
+    expect(await maskOf(page, '#leadership [data-resolve]')).toBe('none')
     expect(new Set(await page.locator('main [data-reveal], main .work-row').evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity)))).toEqual(new Set(['1']))
   })
 })
@@ -226,6 +226,6 @@ test.describe('without JavaScript', () => {
     expect(rows.length).toBe(6)
     expect(new Set(rows)).toEqual(new Set(['1']))
     expect(new Set(await page.locator('main [data-reveal]').evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity)))).toEqual(new Set(['1']))
-    expect(await maskOf(page, '#work [data-resolve]')).toBe('none')
+    expect(await maskOf(page, '#leadership [data-resolve]')).toBe('none')
   })
 })

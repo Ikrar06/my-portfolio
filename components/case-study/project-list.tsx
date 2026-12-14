@@ -1,4 +1,4 @@
-import { Arrow } from '@/components/landing/work-entry'
+import { Arrow } from '@/components/sheet/arrow'
 import { Link } from '@/i18n/navigation'
 import type { ProjectMeta } from '@/lib/projects'
 

@@ -36,6 +36,23 @@ describe.each([
     expect(container.querySelectorAll('img, picture, image')).toHaveLength(0)
   })
 
+  it('is filled plainly: no pattern of dots, every line at least two units wide', () => {
+    const { container } = wrap(element)
+    expect(container.querySelectorAll('pattern, [fill^="url("]')).toHaveLength(0)
+    for (const line of container.querySelectorAll('[stroke-width]')) expect(Number(line.getAttribute('stroke-width'))).toBeGreaterThanOrEqual(2)
+  })
+
+  it('has one accent in each drawing', () => {
+    const { container } = wrap(element)
+    const drawings = container.querySelectorAll('svg').length || 1
+    expect(container.querySelectorAll('[data-accent]')).toHaveLength(drawings)
+  })
+})
+
+describe.each([
+  ['SharedCoreFigure', <SharedCoreFigure key="s" number="FIG. 02" />],
+  ['ComplaintGraphFigure', <ComplaintGraphFigure key="c" number="FIG. 03" />],
+] as const)('%s', (_name, element) => {
   it('draws itself in a sequence: several beats, starting at once, each part arriving in a known way', () => {
     const { container } = wrap(element)
     const found = [...new Set(steps(container))].sort((a, b) => a - b)
@@ -63,6 +80,13 @@ describe.each([
 })
 
 describe('PipelineFigure', () => {
+  it('has one dot, which stands at the answer and runs there from the question', () => {
+    const { container } = wrap(<PipelineFigure number="FIG. 01" />)
+    const dots = container.querySelectorAll('[data-run]')
+    expect(dots).toHaveLength(1)
+    expect(dots[0].closest('[aria-hidden="true"]')).not.toBeNull()
+  })
+
   it('lists the six layers in order between the question and the answer', () => {
     wrap(<PipelineFigure number="FIG. 01" />)
     const items = within(screen.getByRole('list', { name: en.work.figures.pipeline.label })).getAllByRole('listitem')
@@ -110,10 +134,10 @@ describe.each([
     expect(Number(drawing(container, 'narrow').getAttribute('width'))).toBeLessThanOrEqual(304)
   })
 
-  it('shows only the drawing that fits the screen', () => {
+  it('shows only one of the two at a time', () => {
     const { container } = wrap(element)
-    expect(drawing(container, 'wide').getAttribute('class')).toMatch(/\bhidden\b.*\bsm:block\b/)
-    expect(drawing(container, 'narrow').getAttribute('class')).toMatch(/\bsm:hidden\b/)
+    expect(drawing(container, 'wide').getAttribute('class')).toMatch(/\bhidden\b.*:block\b/)
+    expect(drawing(container, 'narrow').getAttribute('class')).toMatch(/:hidden\b/)
   })
 
   it('gives each drawing its own pattern names', () => {

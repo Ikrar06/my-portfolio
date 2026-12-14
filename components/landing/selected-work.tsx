@@ -1,46 +1,55 @@
+import Image from 'next/image'
 import { useLocale, useTranslations } from 'next-intl'
 import { ComplaintGraphFigure } from '@/components/figure/complaint-graph-figure'
 import { PipelineFigure } from '@/components/figure/pipeline-figure'
-import { SharedCoreFigure } from '@/components/figure/shared-core-figure'
 import { Section } from '@/components/landing/section'
-import { WorkEntry } from '@/components/landing/work-entry'
+import { WorkCard } from '@/components/landing/work-card'
 import { WorkRow } from '@/components/landing/work-row'
 import { Action } from '@/components/sheet/action'
-import type { WorkEntry as Work } from '@/data/work'
-import { localizedPath } from '@/lib/seo'
+import type { WorkEntry } from '@/data/work'
 import type { Locale } from '@/i18n/routing'
-import { WorkLead } from '@/components/landing/work-lead'
+import { localizedPath } from '@/lib/seo'
 
 type SelectedWorkProps = {
-  featured: readonly Work[]
-  listed: readonly Work[]
+  featured: readonly WorkEntry[]
+  listed: readonly WorkEntry[]
   /** How many engineering studies there are in all, for the link to the index. */
   total: number
 }
 
-/** The figure that stands beside each featured project, by slug. All are drawn in code. */
-const FIGURES: Record<string, React.ReactNode> = {
-  'pokja-ai-rag-assistant': <PipelineFigure number="FIG. 01" />,
-  sulo: <SharedCoreFigure number="FIG. 02" />,
-  'nyc-311-data-mining': <ComplaintGraphFigure number="FIG. 03" />,
+/** Artwork on a transparent ground: a laptop with a phone before it. */
+const SULO_MOCKUP = { src: '/images/sulo/hero.png', width: 1720, height: 1070 }
+
+/** Sulo on its two kinds of screen, the cover of its case study. */
+function SuloMockup({ name }: { name: string }) {
+  const t = useTranslations('study')
+  return <Image {...SULO_MOCKUP} alt={t('coverAlt', { title: name })} sizes="(min-width: 64rem) 40rem, 100vw" className="h-auto w-full" />
 }
 
-/** The work section: three projects shown large, then the rest as an indexed list. */
+type Card = { ground: React.ComponentProps<typeof WorkCard>['ground']; visual: (work: WorkEntry) => React.ReactNode }
+
+/** The ground of each featured project and the picture on it, by slug. */
+const CARDS: Record<string, Card> = {
+  'pokja-ai-rag-assistant': { ground: 'contrast', visual: () => <PipelineFigure number="FIG. 01" /> },
+  sulo: { ground: 'signal', visual: (work) => <SuloMockup name={work.name} /> },
+  'nyc-311-data-mining': { ground: 'surface', visual: () => <ComplaintGraphFigure number="FIG. 03" /> },
+}
+const PLAIN: Card = { ground: 'surface', visual: () => null }
+
+/** The work section: three projects as cards, then six more as a list, then the way to all of them. */
 export function SelectedWork({ featured, listed, total }: SelectedWorkProps) {
   const t = useTranslations('work')
   const locale = useLocale() as Locale
 
   return (
     <Section id="work" title={t('title')} ground="page">
-      {featured.map((work) =>
-        // The project with a sheet of facts is the one the page leads with.
-        work.sheet ? (
-          <WorkLead key={work.slug} work={work} figure={FIGURES[work.slug] ?? null} />
-        ) : (
-          <WorkEntry key={work.slug} work={work} figure={FIGURES[work.slug] ?? null} />
-        ),
-      )}
-      <ol aria-label={t('moreLabel')} className="border-t border-line">
+      <div className="grid gap-5 md:gap-8">
+        {featured.map((work) => {
+          const { ground, visual } = CARDS[work.slug] ?? PLAIN
+          return <WorkCard key={work.slug} work={work} ground={ground} visual={visual(work)} />
+        })}
+      </div>
+      <ol aria-label={t('moreLabel')} className="mt-16 border-t border-line md:mt-24">
         {listed.map((work) => (
           <WorkRow key={work.slug} work={work} />
         ))}

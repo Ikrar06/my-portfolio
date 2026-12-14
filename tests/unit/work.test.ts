@@ -52,7 +52,7 @@ describe('selected work', () => {
       expect(text).toContain('Universitas Hasanuddin')
       expect(text).toContain('LTDKA')
       // It is official and it is not finished: both are said, and the load figure is called a target.
-      expect(lead.kind).toMatch(locale === 'en' ? /official/i : /resmi/i)
+      expect(lead.chips.join(' ')).toMatch(locale === 'en' ? /official/i : /resmi/i)
       expect(lead.sheet!.find((cell) => cell.id === 'status')!.value).toMatch(locale === 'en' ? /in development/i : /dalam pengembangan/i)
       expect(lead.sheet!.find((cell) => cell.id === 'target')!.value).toMatch(/500/)
       // The institute can be checked: its cell leads to its own site on the university's domain.
@@ -77,7 +77,8 @@ describe('selected work', () => {
     const { featured, listed } = await getSelectedWork(locale)
     for (const project of [...featured, ...listed]) {
       expect(project.name.trim(), project.slug).not.toBe('')
-      expect(project.kind.trim(), project.slug).not.toBe('')
+      expect(project.chips.length, project.slug).toBeGreaterThanOrEqual(1)
+      for (const chip of project.chips) expect(chip, project.slug).toMatch(/^[^·]+$/)
       expect(project.fact.length, project.slug).toBeGreaterThan(20)
       expect(project.fact.length, project.slug).toBeLessThanOrEqual(160)
       expect(project.fact, project.slug).toMatch(/\.$/)

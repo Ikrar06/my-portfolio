@@ -8,10 +8,10 @@ test.describe('feedback', () => {
     expect(duration).toBe(0)
   })
 
-  test('the arrow of a case-study link steps forward under the pointer and the link itself stays put', async ({ page }, testInfo) => {
+  test('in the index of projects the arrow of a row steps forward under the pointer and the link itself stays put', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
-    await page.goto('/')
-    const link = page.locator('#work article').first().getByRole('link', { name: new RegExp(en.work.readCaseStudy) })
+    await page.goto('/project')
+    const link = page.locator('main .study-row').first()
     // Bring it to the middle of the screen and let its block finish arriving.
     await link.evaluate((el) => el.scrollIntoView({ block: 'center' }))
     await page.waitForTimeout(1200)

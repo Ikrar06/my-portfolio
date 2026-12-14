@@ -12,13 +12,13 @@ type Localized = Record<Locale, string>
 type Selection = {
   slug: string
   name: Localized
-  /** What kind of work it is, and for whom or at what scale. */
-  kind: Localized
+  /** What kind of work it is, and for whom or at what scale: a word or two to a chip. */
+  chips: Record<Locale, readonly string[]>
   /** One sentence that carries the project's strongest fact. */
   fact: Localized
   /** A longer description, for the three featured projects. */
   blurb?: Localized
-  /** Facts set in ruled cells, for the project the page leads with. */
+  /** Facts set in a grid, for the project the page leads with. */
   sheet?: ReadonlyArray<{ id: string; label: Localized; value: Localized; href?: string }>
 }
 
@@ -27,7 +27,7 @@ export type WorkEntry = {
   href: string
   year: number
   name: string
-  kind: string
+  chips: readonly string[]
   fact: string
   blurb?: string
   /** A cell with an address is a link to where the fact can be checked. */
@@ -46,7 +46,7 @@ const FEATURED_WORK: readonly Selection[] = [
   {
     slug: 'pokja-ai-rag-assistant',
     name: { en: "Hasanuddin University's academic assistant", id: 'Asisten akademik Universitas Hasanuddin' },
-    kind: { en: 'Official university system · LLM and retrieval', id: 'Sistem resmi universitas · LLM dan retrieval' },
+    chips: { en: ['Official university system', 'LLM and retrieval'], id: ['Sistem resmi universitas', 'LLM dan retrieval'] },
     // The page leads with this one: it is the university's own system. Every cell is stated in the case study,
     // and the load figure is named as a target because it is not yet a result.
     sheet: [
@@ -69,7 +69,7 @@ const FEATURED_WORK: readonly Selection[] = [
   {
     slug: 'sulo',
     name: { en: 'Sulo', id: 'Sulo' },
-    kind: { en: 'Product · extension, Android, iPhone', id: 'Produk · ekstensi, Android, iPhone' },
+    chips: { en: ['Product', 'extension, Android, iPhone'], id: ['Produk', 'ekstensi, Android, iPhone'] },
     blurb: {
       en: 'A study companion for Hasanuddin University students. It puts tasks, deadlines and attendance from the campus learning system next to the academic calendar, and reminds you before things are due.',
       id: 'Teman belajar untuk mahasiswa Universitas Hasanuddin. Tugas, tenggat, dan presensi dari sistem pembelajaran kampus tampil di samping kalender akademik, lengkap dengan pengingat sebelum jatuh tempo.',
@@ -82,7 +82,7 @@ const FEATURED_WORK: readonly Selection[] = [
   {
     slug: 'nyc-311-data-mining',
     name: { en: 'NYC 311 pattern mining', id: 'Penambangan pola NYC 311' },
-    kind: { en: 'Data mining · 21.3M records', id: 'Data mining · 21,3 juta data' },
+    chips: { en: ['Data mining', '21.3M records'], id: ['Data mining', '21,3 juta data'] },
     blurb: {
       en: 'Association mining and clustering on six years of New York City service requests, checked against independent housing inspection records so the findings are not just an echo of the complaints.',
       id: 'Association mining dan clustering pada enam tahun laporan layanan Kota New York, diuji dengan data inspeksi perumahan independen agar temuannya bukan sekadar gema dari laporan itu sendiri.',
@@ -104,7 +104,7 @@ const LISTED_WORK: readonly Selection[] = [
   {
     slug: 'iconnet-opex-dashboard',
     name: { en: 'ICONNET finance dashboard', id: 'Dashboard keuangan ICONNET' },
-    kind: { en: 'Full stack · PLN Icon Plus', id: 'Full stack · PLN Icon Plus' },
+    chips: { en: ['Full stack', 'PLN Icon Plus'], id: ['Full stack', 'PLN Icon Plus'] },
     fact: {
       en: 'Four finance workflows moved out of spreadsheets, and every penetration-test finding fixed before rollout.',
       id: 'Empat alur kerja keuangan pindah dari spreadsheet, dan semua temuan uji penetrasi diperbaiki sebelum rilis.',
@@ -113,7 +113,7 @@ const LISTED_WORK: readonly Selection[] = [
   {
     slug: 'cirebon-kuring-cafe',
     name: { en: 'Cirebon Kuring Cafe', id: 'Cirebon Kuring Cafe' },
-    kind: { en: 'Full stack · client work', id: 'Full stack · proyek klien' },
+    chips: { en: ['Full stack', 'client work'], id: ['Full stack', 'proyek klien'] },
     fact: {
       en: 'Four apps on one backend: QR ordering, staff tablet, employee portal and owner dashboard.',
       id: 'Empat aplikasi di satu backend: pemesanan QR, tablet staf, portal karyawan, dan dashboard pemilik.',
@@ -122,7 +122,7 @@ const LISTED_WORK: readonly Selection[] = [
   {
     slug: 'smartfarm-tonasa',
     name: { en: 'Smartfarm Tonasa', id: 'Smartfarm Tonasa' },
-    kind: { en: 'IoT and ML · greenhouse', id: 'IoT dan ML · greenhouse' },
+    chips: { en: ['IoT and ML', 'greenhouse'], id: ['IoT dan ML', 'greenhouse'] },
     fact: {
       en: 'Sensor readings become recommendations that state their reasons.',
       id: 'Bacaan sensor diubah menjadi rekomendasi yang menyertakan alasannya.',
@@ -131,7 +131,7 @@ const LISTED_WORK: readonly Selection[] = [
   {
     slug: 'chatbot-pustu',
     name: { en: 'Medical anamnesis chatbot', id: 'Chatbot anamnesis medis' },
-    kind: { en: 'NLP · healthcare', id: 'NLP · kesehatan' },
+    chips: { en: ['NLP', 'healthcare'], id: ['NLP', 'kesehatan'] },
     fact: {
       en: '92.61% intent accuracy across 14 classes of Indonesian patient language.',
       id: 'Akurasi intent 92,61% pada 14 kelas bahasa pasien Indonesia.',
@@ -140,7 +140,7 @@ const LISTED_WORK: readonly Selection[] = [
   {
     slug: 'absa-financial-news',
     name: { en: 'Financial news sentiment', id: 'Sentimen berita keuangan' },
-    kind: { en: 'NLP · fine-tuning', id: 'NLP · fine-tuning' },
+    chips: { en: ['NLP', 'fine-tuning'], id: ['NLP', 'fine-tuning'] },
     fact: {
       en: 'RoBERTa fine-tuned to 86.67% accuracy on 10,686 headlines, with leakage-free splits.',
       id: 'RoBERTa di-fine-tune hingga akurasi 86,67% pada 10.686 judul berita, dengan pembagian data bebas kebocoran.',
@@ -149,7 +149,7 @@ const LISTED_WORK: readonly Selection[] = [
   {
     slug: 'self-driving-car-rl',
     name: { en: 'Self-driving car, DQN and PPO', id: 'Mobil otonom, DQN dan PPO' },
-    kind: { en: 'Reinforcement learning', id: 'Reinforcement learning' },
+    chips: { en: ['Reinforcement learning'], id: ['Reinforcement learning'] },
     fact: {
       en: 'Two agents learn side by side from seven distance sensors, on tracks you draw yourself.',
       id: 'Dua agen belajar berdampingan dari tujuh sensor jarak, di lintasan yang bisa digambar sendiri.',
@@ -179,7 +179,7 @@ export async function getSelectedWork(
       href: `/project/${work.slug}`,
       year,
       name: work.name[locale],
-      kind: work.kind[locale],
+      chips: work.chips[locale],
       fact: work.fact[locale],
       blurb: work.blurb?.[locale],
       ...(work.sheet ? { sheet: work.sheet.map((cell) => ({ id: cell.id, label: cell.label[locale], value: cell.value[locale], ...(cell.href ? { href: cell.href } : {}) })) } : {}),

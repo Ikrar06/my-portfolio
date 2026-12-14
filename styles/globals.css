@@ -2,6 +2,7 @@
 @import "./brand.css";
 @import "./shell.css";
 @import "./hero.css";
+@import "./work.css";
 
 @plugin "@tailwindcss/typography";
 
@@ -177,44 +178,6 @@
 }
 
 /*
- * A row of the indexed work list. On a phone: name and year on the first
- * line, then the kind, then the fact. On a wide screen: one ruled line of
- * name, kind, fact, year and arrow.
- */
-@layer components {
-  .work-row {
-    grid-template-columns: 4.5rem minmax(0, 1fr) auto;
-    grid-template-areas:
-      'glyph name year'
-      'glyph kind kind'
-      'fact fact fact';
-  }
-
-  .work-row-glyph { grid-area: glyph; align-self: start; }
-  /* Beside the drawing the name has less room on a phone: a long word breaks rather than run out of its cell. */
-  .work-row-name { grid-area: name; min-width: 0; overflow-wrap: anywhere; }
-  .work-row-kind { grid-area: kind; }
-  .work-row-fact { grid-area: fact; margin-top: 0.5rem; }
-  .work-row-year { grid-area: year; }
-  .work-row-arrow { display: none; }
-
-  @media (min-width: 64rem) {
-    .work-row {
-      /* The drawing at one unit per pixel: 144 wide plus its hairline. */
-      grid-template-columns: calc(9rem + 2px) minmax(0, 14rem) minmax(0, 13rem) minmax(0, 1fr) 3rem 1rem;
-      grid-template-areas: 'glyph name kind fact year arrow';
-    }
-
-    .work-row-fact { margin-top: 0; }
-
-    .work-row-arrow {
-      display: block;
-      grid-area: arrow;
-    }
-  }
-}
-
-/*
  * Drawn figures (components/figure/*-figure.tsx).
  *
  * A part marked data-step arrives on that beat, in the way its data-draw
@@ -230,14 +193,6 @@
  * what opening does to its parts. Only transforms and colours follow it.
  */
 @layer components {
-  /* A label drawn over lines keeps a margin of ground around its letters. */
-  .figure-label {
-    paint-order: stroke;
-    stroke: var(--bg);
-    stroke-width: 5px;
-    stroke-linejoin: round;
-  }
-
   /* Out of sight and waiting: every part that arrives is held back. */
   .drawn-figure[data-play='armed'] [data-step] {
     opacity: 0;
@@ -302,38 +257,6 @@
   }
 
   /*
-   * FIG. 01 comes apart into its slabs: each moves down by its place in the
-   * stack, so the gaps open evenly, and leans a little with the pointer about
-   * the middle of the column. The caption moves with the last slab. A wire
-   * that joins the slab above reaches up through the gap, so the line from
-   * question to answer is never broken.
-   */
-  .pipeline-figure {
-    --slab-gap: 6px;
-  }
-
-  .pipeline-slab {
-    transform: translate(
-      calc(var(--px) * var(--open) * (var(--n) - 3.5) * 1.5px),
-      calc(var(--open) * var(--n) * var(--slab-gap))
-    );
-  }
-
-  .pipeline-figure figcaption {
-    transform: translateY(calc(var(--open) * 7 * var(--slab-gap)));
-  }
-
-  .pipeline-wire[data-joined]::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    bottom: 100%;
-    width: 1px;
-    height: calc(var(--slab-gap) + 2px);
-    background: inherit;
-  }
-
-  /*
    * FIG. 04 opens by lifting the growth off the taller bar, with its count,
    * and ruling the old level across both bars in the accent.
    */
@@ -346,76 +269,6 @@
     transform-box: fill-box;
     transform-origin: left center;
     transform: scaleX(var(--open));
-  }
-
-  /*
-   * FIG. 02 and FIG. 03 open by lifting plates off their dark bases, one after
-   * another (--k is a plate's turn): each plate's own share of the opening,
-   * --lift, starts a little after the one before it. A lifted plate also leans
-   * with the pointer, so its base shows on the side away from it.
-   */
-  .lifted-plate {
-    --lift: clamp(0, var(--open) * 1.6 - var(--k) * 0.2, 1);
-    transform: translate(
-      calc(var(--lift) * (-4px + var(--px) * 2px)),
-      calc(var(--lift) * (-4px + var(--py) * 2px))
-    );
-  }
-
-  /*
-   * FIG. 03. Opened, the fourteen ordinary links recede to the colour of a
-   * rule and the strongest pair thickens, so the finding stands out of the
-   * web. Pointing at one complaint lights its five links and dims the rest;
-   * its square grows. Colours and widths only: nothing in the drawing moves.
-   */
-  .drawn-figure [data-link='pair'] {
-    stroke: color-mix(in oklab, var(--subtle) calc((1 - var(--open)) * 100%), var(--line));
-  }
-
-  .drawn-figure [data-link='strongest'] {
-    stroke-width: calc(3px + var(--open) * 2px);
-  }
-
-  .graph-node {
-    cursor: default;
-  }
-
-  .graph-node [data-node-mark] {
-    transform-box: fill-box;
-    transform-origin: center;
-    transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .graph-node:hover [data-node-mark] {
-    transform: scale(1.5);
-  }
-
-  .drawn-figure svg:has([data-node]:hover) [data-link='pair'] {
-    stroke: var(--line);
-  }
-
-  .drawn-figure svg:has([data-node="0"]:hover) [data-link][data-ends~="0"] {
-    stroke: var(--fg);
-  }
-
-  .drawn-figure svg:has([data-node="1"]:hover) [data-link][data-ends~="1"] {
-    stroke: var(--fg);
-  }
-
-  .drawn-figure svg:has([data-node="2"]:hover) [data-link][data-ends~="2"] {
-    stroke: var(--fg);
-  }
-
-  .drawn-figure svg:has([data-node="3"]:hover) [data-link][data-ends~="3"] {
-    stroke: var(--fg);
-  }
-
-  .drawn-figure svg:has([data-node="4"]:hover) [data-link][data-ends~="4"] {
-    stroke: var(--fg);
-  }
-
-  .drawn-figure svg:has([data-node="5"]:hover) [data-link][data-ends~="5"] {
-    stroke: var(--fg);
   }
 
   @keyframes figure-pop {
@@ -752,48 +605,6 @@ a:focus-visible .arrow-step {
 }
 
 /*
- * The lead project's frame is plotted once (components/landing/work-lead.tsx):
- * an accent square, the size of a corner tick, runs round the frame from its
- * top left corner when the sheet arrives, and rests there, marking the lead.
- * Where the browser cannot move along a box, or the head was passed rather
- * than reached, it is simply on the corner.
- */
-.plot-head {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 1;
-  width: 0.5rem;
-  height: 0.5rem;
-  background: var(--accent);
-  pointer-events: none;
-  translate: -50% -50%;
-}
-
-@supports (offset-path: border-box) {
-  .plot-head {
-    translate: none;
-    offset-path: border-box;
-    offset-anchor: center;
-    offset-rotate: 0deg;
-    offset-distance: 100%;
-  }
-
-  html[data-motion] .plot-head:not([data-seen]) {
-    offset-distance: 0%;
-  }
-
-  html[data-motion] .plot-head[data-seen=''] {
-    animation: plot-trace 2400ms cubic-bezier(0.65, 0, 0.35, 1) 240ms both;
-  }
-}
-
-@keyframes plot-trace {
-  from { offset-distance: 0%; }
-  to { offset-distance: 100%; }
-}
-
-/*
  * Changing the theme grows the new one over the old from the switch, as a
  * circle whose edge frays into coarse dithered pixels, in held steps like
  * every other motion here. lib/theme/transition.ts marks <html> and supplies
@@ -931,15 +742,6 @@ html[data-theme-wipe]::view-transition-new(root) {
 
   html[data-motion] main section > h2:not([data-seen])::after {
     transform: scaleX(0);
-  }
-
-  /* Rows of the list arrive one after another, each in one step. */
-  html[data-motion] .work-row {
-    transition: opacity 0s linear var(--arrive-delay, 0ms);
-  }
-
-  html[data-motion] .work-row:not([data-seen]) {
-    opacity: 0;
   }
 
   /* A figure or image resolves out of the ordered dither, once, in held steps. */

@@ -1,4 +1,4 @@
-import { Arrow } from '@/components/landing/work-entry'
+import { Arrow } from '@/components/sheet/arrow'
 
 type OutLinkProps = {
   href: string
