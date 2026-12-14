@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CONTACT, CV_PATH, getFacts, PROFILES } from '@/data/profile'
 
-const IDS = ['role', 'currently', 'education', 'basedIn', 'openTo']
+const IDS = ['currently', 'education', 'gpa', 'basedIn', 'openTo']
 
 describe('getFacts', () => {
   it.each(['en', 'id'] as const)('lists the five facts in order in %s', (locale) => {
@@ -16,9 +16,9 @@ describe('getFacts', () => {
   })
 
   it('states the confirmed GPA in both languages', () => {
-    const education = (locale: 'en' | 'id') => getFacts(locale).find((fact) => fact.id === 'education')?.value
-    expect(education('en')).toContain('3.93')
-    expect(education('id')).toMatch(/3[.,]93/)
+    const gpa = (locale: 'en' | 'id') => getFacts(locale).find((fact) => fact.id === 'gpa')
+    expect(gpa('en')).toMatchObject({ label: 'GPA', value: '3.93' })
+    expect(gpa('id')).toMatchObject({ label: 'IPK', value: '3,93' })
   })
 
   it('names the employer the way the owner asked', () => {

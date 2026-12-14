@@ -1,0 +1,53 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import { Sel } from '@/components/brand/sel'
+import { ENTRY_MARGIN } from '@/lib/motion/arrive'
+import { selTiming } from '@/lib/motion/tokens'
+import { LESS_MOTION, useMedia } from '@/lib/motion/use-media'
+
+/** `server` is the page as it is sent: the number is in it, for whoever has no script or wants less motion. */
+type Phase = 'server' | 'empty' | 'running' | 'done'
+
+/** The star has left by the end of `cellRun`, so it starts to leave that much sooner. */
+const RUN_MS = (selTiming.cellRun - selTiming.contentOut) * 1000
+
+/**
+ * The marker beside a section's title: empty brackets until the title comes
+ * into the window, a star while the section makes its entrance, then the
+ * section's number for good. It is decoration and leads nowhere.
+ */
+export function SectionMark({ number }: { number: number }) {
+  const mark = useRef<HTMLSpanElement>(null)
+  const calm = useMedia(LESS_MOTION)
+  const [phase, setPhase] = useState<Phase>('server')
+
+  useEffect(() => {
+    if (calm || !mark.current || typeof IntersectionObserver !== 'function') return
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries.at(-1)
+        if (!entry) return
+        // Already above the window: it was passed, not reached.
+        const passed = !entry.isIntersecting && entry.boundingClientRect.bottom < 0
+        if (!entry.isIntersecting && !passed) return setPhase('empty')
+        observer.disconnect()
+        setPhase(passed ? 'done' : 'running')
+        if (!passed) timer = setTimeout(() => setPhase('done'), RUN_MS)
+      },
+      { rootMargin: ENTRY_MARGIN },
+    )
+    observer.observe(mark.current)
+    return () => {
+      clearTimeout(timer)
+      observer.disconnect()
+    }
+  }, [calm])
+
+  return (
+    <span ref={mark} aria-hidden="true" data-phase={calm ? 'done' : phase} className="section-mark text-h2">
+      <Sel content={calm || phase === 'server' || phase === 'done' ? number : phase} size={28} />
+    </span>
+  )
+}

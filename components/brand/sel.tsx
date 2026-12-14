@@ -4,6 +4,7 @@ import { AnimatePresence } from 'motion/react'
 import * as m from 'motion/react-m'
 import { useEffect, useId, useRef, type CSSProperties } from 'react'
 import { Brackets, Eyes, Star } from '@/components/brand/sel-shapes'
+import { blink } from '@/lib/brand/blink'
 import { SEL } from '@/lib/brand/sel-geometry'
 import { followPointer } from '@/lib/motion/eye-follow'
 import { ease, selTiming } from '@/lib/motion/tokens'
@@ -14,10 +15,6 @@ type SelProps = {
   content?: 'eyes' | 'running' | 'empty' | number
   /** Height in CSS pixels. Not below 24. */
   size: number
-  /** `open` holds the brackets apart, further than at rest. */
-  pose?: 'rest' | 'open'
-  /** Makes an entrance: it appears open, closes to rest with a small rebound and blinks once. CSS alone, so it never waits for the page's script. */
-  enters?: boolean
   /** The brackets' colour. Left out, it follows the ground the mark stands on. */
   tone?: keyof typeof TONE
   /** The eyes follow a mouse or pen. */
@@ -30,14 +27,12 @@ type SelProps = {
   label?: string
 }
 
-const { bbox, eye, eyeBlinkH, axisX, axisY, openOffset } = SEL
+const { bbox, axisX, axisY } = SEL
 const [SOONEST, LATEST] = selTiming.blinkEvery
-/** `muted` is for a mark that is not the one in use: brackets and number in the ground's quiet text colour. */
 const TONE = {
   signal: { '--mark-bracket': 'var(--signal)' },
   ink: { '--mark-bracket': 'var(--ink)' },
   paper: { '--mark-bracket': 'var(--paper)' },
-  muted: { '--mark-bracket': 'var(--fg-muted)', '--mark-number': 'var(--fg-muted)' },
 } as const
 /** Grid units. One figure fills the space between the brackets; more are set smaller so the brackets need not move. */
 const NUMBER_SIZE = { most: 88, line: 144 } as const
@@ -55,10 +50,6 @@ const FADE = {
   animate: { opacity: 1, transition: { duration: selTiming.eyesOut } },
   exit: { opacity: 0, transition: { duration: selTiming.eyesOut } },
 }
-
-const SHUT = `scaleY(${eyeBlinkH / eye.h})`
-const blink = (lids: SVGGElement) =>
-  lids.animate?.([{ transform: 'none' }, { transform: SHUT }, { transform: 'none' }], { duration: selTiming.blink * 1000, easing: 'ease-in-out' })
 
 /** Blinks `lids` at random intervals while it is on screen and the tab is in front. */
 function watchAndBlink(lids: SVGGElement): () => void {
@@ -127,7 +118,7 @@ function Numeral({ value }: { value: number }) {
   const size = Math.min(NUMBER_SIZE.most, NUMBER_SIZE.line / String(value).length)
   return (
     // Figures of Geist Mono are 0.71em tall: half of that below the axis stands them in the middle.
-    <text x={axisX} y={axisY + size * 0.355} textAnchor="middle" fill="var(--mark-number, var(--fg))" className="font-mono font-semibold" style={{ fontSize: size }}>
+    <text x={axisX} y={axisY + size * 0.355} textAnchor="middle" fill="var(--mark-content, var(--fg))" className="font-mono font-semibold" style={{ fontSize: size }}>
       {value}
     </text>
   )
@@ -137,9 +128,9 @@ function Numeral({ value }: { value: number }) {
  * Sel: a pair of square brackets with two eyes, the notebook cell that is the
  * site's mark and its mascot. Drawn from lib/brand/sel-geometry.ts.
  */
-export function Sel({ content = 'eyes', size, pose = 'rest', enters = false, tone, followCursor = false, idleBlink = false, blinks = 0, label }: SelProps) {
+export function Sel({ content = 'eyes', size, tone, followCursor = false, idleBlink = false, blinks = 0, label }: SelProps) {
   const mask = useId()
-  const style = { ...(tone ? TONE[tone] : {}), ...(pose === 'open' || enters ? { '--sel-open': `${openOffset}px` } : {}) } as CSSProperties
+  const style = tone ? (TONE[tone] as CSSProperties) : undefined
 
   return (
     <svg
@@ -147,8 +138,7 @@ export function Sel({ content = 'eyes', size, pose = 'rest', enters = false, ton
       width={(size * bbox.w) / bbox.h}
       height={size}
       style={style}
-      data-pose={pose}
-      className={enters ? 'sel sel-enters shrink-0' : 'sel shrink-0'}
+      className="shrink-0"
       {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
     >
       <defs>

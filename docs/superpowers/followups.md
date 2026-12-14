@@ -317,3 +317,11 @@ DESIGN.md records the build as it is. These are left for the phase 5 quality pas
 - Site icon: the owner rejected a pixel "I"; three reviewers voted among six drawings, two for a block of plates with an orange top (FIG. 00 in little). Its checkered top was replaced by a solid one for the same reason as above.
 - Lead project: instead of a looping border beam (rejected as likely too much), a one-time plotter head traces the frame and rests on its top left corner.
 - Header from 40rem: 3.5rem row, 32px mark, 15px name. Below 40rem the stuck row stays 2.875rem.
+
+## Redesign "Sel", hero and section markers (2026-12-14)
+
+- Ruling (owner): header, hero and fact strip fill exactly one screen on every device (svh), unlocked under 560px of height. Open until the owner decides: with the headline at 2.25rem or more it does not fit at 360x640 (both languages) and, in Indonesian, at 375x667 and 390x664; there the strip is slightly cut. The distances in the hero are fixed and the height to spare is above the name label. Replaces the ruling of the same morning that the hero is as tall as what it holds.
+- Ruling (owner): the bracket in the headline is the mascot and the pause button; the big Sel and the separate button are gone. Its eyes play a fixed sequence and do not follow the pointer.
+- Ruling (owner): the rail of section markers is gone; each section after the hero has a marker by its title, numbered from 1.
+- Ruling (owner): no middle dot as a separator in anything made or changed from now on.
+- For phase 6: the footer's "reduce motion" button must also stop the turns in the headline; DESIGN.md still describes the old look.

@@ -2,7 +2,7 @@
 
 import { Link, usePathname } from '@/i18n/navigation'
 import { CELLS, type CellId } from '@/lib/motion/cells'
-import { useCells } from '@/lib/motion/use-cells'
+import { useActiveCell } from '@/lib/motion/use-active-cell'
 
 export const NAV_SECTIONS = ['work', 'about', 'contact'] as const
 export type NavSection = (typeof NAV_SECTIONS)[number]
@@ -32,7 +32,7 @@ const LINK =
  */
 export function NavSections({ labels }: { labels: Readonly<Record<NavSection, string>> }) {
   const pathname = usePathname()
-  const { active } = useCells()
+  const active = useActiveCell()
   const inView = pathname === '/' ? OWNER[CELLS[active]] : null
   const owner = ownerOfPath(pathname)
 

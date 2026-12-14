@@ -176,19 +176,6 @@
   }
 }
 
-/* The strip of facts under the hero: one column on a small phone, two from there, five on a wide screen. */
-@layer components {
-  .title-block {
-    grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
-  }
-
-  @media (min-width: 64rem) {
-    .title-block {
-      grid-template-columns: 0.7fr 1.5fr 1.5fr 1fr 1.5fr;
-    }
-  }
-}
-
 /*
  * A row of the indexed work list. On a phone: name and year on the first
  * line, then the kind, then the fact. On a wide screen: one ruled line of

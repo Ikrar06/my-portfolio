@@ -1,7 +1,5 @@
 import { useLocale, useTranslations } from 'next-intl'
 import type { CSSProperties } from 'react'
-import { Sel } from '@/components/brand/sel'
-import { HeroActions } from '@/components/landing/hero-actions'
 import { HeroTitle } from '@/components/landing/hero-title'
 import { TitleBlock } from '@/components/landing/title-block'
 import { Action } from '@/components/sheet/action'
@@ -12,9 +10,9 @@ import type { Locale } from '@/i18n/routing'
 const after = (place: number) => ({ '--place': place }) as CSSProperties
 
 /**
- * The first section: who he is, the headline with its changing word, and the
- * two actions, with Sel large beside the headline (above it on a phone); then
- * the facts on a strip of the opposite ground. It is as tall as what it holds.
+ * The first section: who he is, the headline, where Sel and the words take
+ * turns, and the two actions; then the facts on a strip of the opposite
+ * ground. Together with the header they fill the first screen.
  */
 export function Hero() {
   const t = useTranslations('hero')
@@ -22,31 +20,25 @@ export function Hero() {
 
   return (
     <section id="intro">
-      <div data-ground="page">
+      <div data-ground="page" className="hero-ground">
         <div className="hero page-column">
-          <div className="hero-sel">
-            {/* Its size is set by the stylesheet, from the size of the headline. */}
-            <Sel size={128} enters followCursor idleBlink />
-          </div>
-          <p className="font-mono text-label uppercase text-muted">
-            {NAME} · {ROLE}
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-label uppercase text-muted">
+            <span>{NAME}</span> <span className="rounded-full border border-fg px-2.5 py-0.5 text-fg">{ROLE}</span>
           </p>
           <HeroTitle />
-          <p className="hero-follow mt-5 text-h3 text-balance text-muted md:mt-6" style={after(0)}>
+          <p className="hero-follow hero-sub text-h3 text-balance text-muted" style={after(0)}>
             {t('statementRest')}
           </p>
-          <p className="hero-follow mt-3 max-w-[62ch] text-pretty text-muted md:mt-4" style={after(1)}>
+          <p className="hero-follow hero-body max-w-[62ch] text-pretty text-muted" style={after(1)}>
             {t('sentence')}
           </p>
-          <div className="hero-follow mt-5 md:mt-7" style={after(2)}>
-            <HeroActions>
-              <Action href="#work" variant="primary">
-                {t('viewWork')}
-              </Action>
-              <Action href={CV_PATH} variant="secondary" external>
-                {t('viewCv')}
-              </Action>
-            </HeroActions>
+          <div className="hero-follow hero-actions flex flex-wrap gap-3" style={after(2)}>
+            <Action href="#work" variant="primary">
+              {t('viewWork')}
+            </Action>
+            <Action href={CV_PATH} variant="secondary" external>
+              {t('viewCv')}
+            </Action>
           </div>
         </div>
       </div>

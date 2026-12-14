@@ -1,38 +1,42 @@
 import { useEffect, useState } from 'react'
 import { dur, selTiming } from '@/lib/motion/tokens'
 
-/** Between two words the brackets close around the eyes, which blink once. */
+/** The eyes have their turn before every word; `index` is then the word to come. */
 export type WordTurn = { index: number; phase: 'word' | 'eyes' }
 
-const FIRST: WordTurn = { index: 0, phase: 'word' }
+const FIRST: WordTurn = { index: 0, phase: 'eyes' }
 
 /** What comes after a turn. */
 export const nextTurn = ({ index, phase }: WordTurn, count: number): WordTurn =>
-  phase === 'word' ? { index, phase: 'eyes' } : { index: (index + 1) % count, phase: 'word' }
+  phase === 'eyes' ? { index, phase: 'word' } : { index: (index + 1) % count, phase: 'eyes' }
 
-/** Seconds a turn lasts. The very first word also waits for the headline to rise. */
-export const turnLength = (turn: WordTurn, opening: boolean) =>
-  turn.phase === 'eyes' ? selTiming.eyesTurn : selTiming.contentIn + selTiming.hold + (opening ? dur.hero : 0)
+/** Seconds before what a turn shows is in its place. The very first one waits for the headline to rise. */
+export const arrival = (phase: WordTurn['phase'], opening: boolean) => {
+  if (phase === 'word') return selTiming.eyesOut + selTiming.bracketLead + selTiming.contentIn
+  return opening ? dur.hero : selTiming.eyesIn
+}
+
+const held = (phase: WordTurn['phase']) => (phase === 'word' ? selTiming.hold : selTiming.eyesHold)
 
 /**
- * Whose turn it is. While `running` is false no word leaves; a change already
- * under way is finished first, so it always comes to rest on a whole word.
+ * Whose turn it is, and whether it is still the first. While `running` is
+ * false whatever is shown stays; running again gives it a whole turn.
  */
-export function useWordCycle(count: number, running: boolean): WordTurn {
+export function useWordCycle(count: number, running: boolean): WordTurn & { opening: boolean } {
   const [turn, setTurn] = useState(FIRST)
   const [opening, setOpening] = useState(true)
 
   useEffect(() => {
-    if (turn.phase === 'word' && !running) return
+    if (!running) return
     const timer = setTimeout(
       () => {
         setOpening(false)
         setTurn(nextTurn(turn, count))
       },
-      turnLength(turn, opening) * 1000,
+      (arrival(turn.phase, opening) + held(turn.phase)) * 1000,
     )
     return () => clearTimeout(timer)
   }, [turn, count, running, opening])
 
-  return turn
+  return { ...turn, opening }
 }

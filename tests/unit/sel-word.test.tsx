@@ -1,43 +1,61 @@
 // @vitest-environment jsdom
-import { render } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
 import { SelWord } from '@/components/brand/sel-word'
 import { MotionProvider } from '@/components/motion/motion-provider'
 import { leftBracketPath, rightBracketPath, SEL } from '@/lib/brand/sel-geometry'
 
 const WORDS = ['AI', 'retrieval', 'NLP'] as const
-const draw = (turn: { index: number; phase: 'word' | 'eyes' }, onMeasure?: (em: number) => void) =>
-  render(<MotionProvider><SelWord words={WORDS} turn={turn} onMeasure={onMeasure} /></MotionProvider>).container
+
+function draw(turn: { index: number; phase: 'word' | 'eyes' }, paused = false) {
+  const on = { onToggle: vi.fn(), onHold: vi.fn(), onReady: vi.fn() }
+  const { container } = render(
+    <MotionProvider>
+      <SelWord words={WORDS} turn={{ ...turn, opening: false }} running={!paused} paused={paused} label="Pause" {...on} />
+    </MotionProvider>,
+  )
+  return { root: container, button: screen.getByRole('button', { name: 'Pause' }), ...on }
+}
 const shown = (root: Element) => [...root.querySelectorAll('.sel-word-text')].map((el) => el.textContent)
 
 describe('SelWord', () => {
-  afterEach(() => vi.restoreAllMocks())
-
   it('stands between the brackets of Sel, unchanged', () => {
-    const halves = [...draw({ index: 0, phase: 'word' }).querySelectorAll('.sel-word-half')]
+    const halves = [...draw({ index: 0, phase: 'word' }).button.querySelectorAll('.sel-word-half')]
     expect(halves.map((svg) => svg.querySelector('path')?.getAttribute('d'))).toEqual([leftBracketPath, rightBracketPath])
     for (const svg of halves) expect(svg.getAttribute('viewBox')?.split(' ').slice(2)).toEqual([String(SEL.footLength), String(SEL.bbox.h)])
   })
 
-  it('shows the word whose turn it is, and the eyes when it is theirs', () => {
-    expect(shown(draw({ index: 0, phase: 'word' }))).toEqual(['AI'])
-    expect(shown(draw({ index: 2, phase: 'word' }))).toEqual(['NLP'])
-    const eyes = draw({ index: 1, phase: 'eyes' })
-    expect(shown(eyes)).toEqual([])
-    expect(eyes.querySelectorAll('.sel-word-eyes rect')).toHaveLength(2)
+  it.each([[0, 'AI'], [2, 'NLP']])('shows the word whose turn it is (%i), once the words are measured', async (index, text) => {
+    const { root, onReady } = draw({ index, phase: 'word' })
+    await waitFor(() => expect(shown(root)).toEqual([text]))
+    expect(onReady).toHaveBeenCalled()
   })
 
-  it('tells how wide its widest word makes it, in em', async () => {
-    // Ten pixels to a letter, in text of ten pixels.
-    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
-      const width = this.classList.contains('sel-word-half') ? 4 : this.classList.contains('sel-word-gap') ? 30 : (this.textContent ?? '').length * 10
-      return { width } as DOMRect
-    })
-    vi.spyOn(window, 'getComputedStyle').mockReturnValue({ fontSize: '10px' } as CSSStyleDeclaration)
-    const told = vi.fn()
-    draw({ index: 0, phase: 'word' }, told)
-    await vi.waitFor(() => expect(told).toHaveBeenCalledTimes(1))
-    // Two brackets of 0.4em, a gap of 3em for two letters, and seven letters more.
-    expect(told.mock.calls[0][0]).toBeCloseTo(0.8 + 3 + 7)
+  it('shows the eyes, and no word, when it is their turn', () => {
+    const { root, button } = draw({ index: 1, phase: 'eyes' })
+    expect(button).toHaveAttribute('data-turn', 'eyes')
+    expect(shown(root)).toEqual([])
+    expect(root.querySelectorAll('.sel-word-eyes rect')).toHaveLength(2)
+  })
+
+  it('keeps the room of every word from the start', () => {
+    expect([...draw({ index: 0, phase: 'eyes' }).root.querySelectorAll('.sel-word-ruler > span')].map((el) => el.textContent)).toEqual([...WORDS])
+  })
+
+  it('is a button: pressed it toggles, and it tells when a mouse rests on it, not a finger', () => {
+    const { button, onToggle, onHold } = draw({ index: 0, phase: 'eyes' })
+    fireEvent.click(button)
+    expect(onToggle).toHaveBeenCalledTimes(1)
+    fireEvent.pointerEnter(button, { pointerType: 'mouse' })
+    expect(onHold).toHaveBeenLastCalledWith('pointer', true)
+    fireEvent.pointerLeave(button)
+    expect(onHold).toHaveBeenLastCalledWith('pointer', false)
+    onHold.mockClear()
+    fireEvent.pointerEnter(button, { pointerType: 'touch' })
+    expect(onHold).not.toHaveBeenCalled()
+  })
+
+  it('says that it is stopped', () => {
+    expect(draw({ index: 0, phase: 'eyes' }, true).button).toHaveAttribute('data-paused', 'true')
   })
 })

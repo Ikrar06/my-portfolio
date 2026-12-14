@@ -5,17 +5,27 @@ import { HERO_WORDS } from '../../lib/brand/hero-title'
 
 const PAGES = [['/', en], ['/id', id]] as const
 const WIDTHS = [375, 1440] as const
-/** One whole round of the four words, with room to spare. */
-const ROUND = 16_000
+/** One whole round of the eyes and the four words, with room to spare. */
+const ROUND = 25_000
 
-const word = (page: Page) => page.locator('.sel-word-text').last()
 const button = (page: Page, messages: typeof en | typeof id, name: 'pauseWords' | 'playWords' = 'pauseWords') => page.getByRole('button', { name: messages.hero[name] })
-const turn = (page: Page) => page.locator('.sel-word').getAttribute('data-turn')
+const reach = (page: Page, phase: 'eyes' | 'word') => expect(page.locator('.sel-word-live')).toHaveAttribute('data-turn', phase, { timeout: 8000 })
+/** The phase shown and the word in it. */
+const state = (page: Page) => page.locator('.sel-word-live').evaluate((el) => `${el.getAttribute('data-turn')} ${[...el.querySelectorAll('.sel-word-text')].at(-1)?.textContent ?? ''}`)
+/** Whatever is shown after a moment is still shown after more than a whole phase. */
+const expectStill = async (page: Page) => {
+  await page.waitForTimeout(700)
+  const held = await state(page)
+  await page.waitForTimeout(4000)
+  expect(await state(page)).toBe(held)
+  return held
+}
+const expectMoving = (page: Page, held: string) => expect.poll(() => state(page), { timeout: 8000 }).not.toBe(held)
 
-test.describe('the word that changes in the headline', () => {
+test.describe('the brackets in the headline', () => {
   for (const [path, messages] of PAGES) {
     for (const width of WIDTHS) {
-      test(`${path} at ${width}: no word moves a line, the layout or the page`, async ({ page }) => {
+      test(`${path} at ${width}: no turn moves a line, the layout or the page`, async ({ page }) => {
         test.setTimeout(60_000)
         await page.setViewportSize({ width, height: 900 })
         await page.goto(path)
@@ -24,7 +34,7 @@ test.describe('the word that changes in the headline', () => {
         await page.waitForTimeout(1800)
         const seen = await page.evaluate(async (length) => {
           const still = () =>
-            [...document.querySelectorAll('.rise-mask, .hero-slot, .hero-follow, .hero-pause, .sel-word, .hero-sel')]
+            [...document.querySelectorAll('.rise-mask, .hero-follow, .sel-word, #intro dl')]
               .map((el) => { const box = el.getBoundingClientRect(); return [box.x, box.y, box.width, box.height].map((n) => n.toFixed(1)).join() })
               .join(' ')
           const shifts: number[] = []
@@ -42,24 +52,40 @@ test.describe('the word that changes in the headline', () => {
             furthest = Math.max(furthest, document.querySelector('.sel-word-right')!.getBoundingClientRect().right)
           }
           observer.disconnect()
-          return { words: [...words], layouts: layouts.size, shifts, furthest, icon: document.querySelector('.hero-pause svg')!.getBoundingClientRect().left, over: document.documentElement.scrollWidth - document.documentElement.clientWidth }
+          return { words: [...words], layouts: layouts.size, shifts, furthest, over: document.documentElement.scrollWidth - document.documentElement.clientWidth }
         }, ROUND)
-        expect(seen.words.sort()).toEqual([...HERO_WORDS].sort())
+        expect(seen.words).toEqual([...HERO_WORDS])
         expect(seen.layouts).toBe(1)
         expect(seen.shifts).toEqual([])
-        // Even at the height of its rebound the bracket stays short of the button's icon.
-        expect(seen.furthest).toBeLessThan(seen.icon)
+        // Even at the height of its rebound the bracket is inside the window.
+        expect(seen.furthest).toBeLessThan(width)
         expect(seen.over).toBe(0)
       })
 
-      test(`${path} at ${width}: the lines rise in the order they stand in`, async ({ page }) => {
+      test(`${path} at ${width}: the lines rise from the top down`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 })
         await page.goto(path)
         const lines = await page.locator('.rise-mask').evaluateAll((els) => els.map((el) => ({ top: Math.round(el.getBoundingClientRect().top), line: Number(getComputedStyle(el).getPropertyValue('--line')) })))
-        const tops = [...new Set(lines.map((line) => line.top))].sort((a, b) => a - b)
-        expect(lines.map((line) => line.line)).toEqual(lines.map((line) => tops.indexOf(line.top)))
+        for (const [i, line] of lines.slice(1).entries()) {
+          expect(line.top).toBeGreaterThanOrEqual(lines[i].top)
+          expect(line.line).toBeGreaterThanOrEqual(lines[i].line)
+        }
       })
     }
+
+    test(`${path}: from 1024 up the headline is three lines, the brackets ending the first with room for the widest word`, async ({ page }) => {
+      for (const [width, height] of [[1024, 768], [1280, 720], [1440, 900], [1512, 600], [1920, 1080]] as const) {
+        await page.setViewportSize({ width, height })
+        await page.goto(path)
+        await page.waitForTimeout(1500)
+        const seen = await page.evaluate(() => {
+          const parts = [...document.querySelectorAll('.rise-mask')].map((el) => el.getBoundingClientRect())
+          return { tops: new Set(parts.map((part) => Math.round(part.top))).size, sameLine: Math.abs(parts[0].top - parts[1].top) < 1, slot: document.querySelector('.sel-word')!.getBoundingClientRect().right, column: document.querySelector('.hero-title')!.getBoundingClientRect().right }
+        })
+        expect(seen, `${width}`).toMatchObject({ tops: 3, sameLine: true })
+        expect(seen.slot).toBeLessThanOrEqual(seen.column)
+      }
+    })
 
     test(`${path} gives a screen reader the sentence as it is written, once`, async ({ page }) => {
       await page.goto(path)
@@ -68,88 +94,114 @@ test.describe('the word that changes in the headline', () => {
     })
   }
 
-  test('a window dragged to the narrowest phone and back keeps the brackets around the eyes and the button in line', async ({ page }) => {
+  test('the eyes look left and right in one turn, up and down in the next, whatever the pointer does', async ({ page }) => {
+    test.setTimeout(40_000)
+    await page.goto('/')
+    await reach(page, 'eyes')
+    const turns = await page.evaluate(async () => {
+      const gaze = document.querySelector('.sel-word-eyes > g')!
+      const live = document.querySelector('.sel-word-live')!
+      const seen: string[][] = []
+      let before = ''
+      const end = performance.now() + 14_000
+      while (performance.now() < end && seen.length < 4) {
+        await new Promise(requestAnimationFrame)
+        window.dispatchEvent(new PointerEvent('pointermove', { clientX: 900, clientY: 700, pointerType: 'mouse' }))
+        const phase = live.getAttribute('data-turn')!
+        if (phase === 'eyes' && before !== 'eyes') seen.push([])
+        before = phase
+        const { m41, m42 } = new DOMMatrixReadOnly(getComputedStyle(gaze).transform)
+        const look = m41 === -4 ? 'left' : m41 === 4 ? 'right' : m42 === -3 ? 'up' : m42 === 3 ? 'down' : ''
+        if (look && seen.at(-1)?.at(-1) !== look) seen.at(-1)?.push(look)
+      }
+      return seen
+    })
+    expect(turns.slice(0, 2)).toEqual([['left', 'right'], ['up', 'down']])
+  })
+
+  test('a window dragged to the narrowest phone and back keeps the brackets around the eyes', async ({ page }) => {
     test.setTimeout(60_000)
     await page.setViewportSize({ width: 375, height: 740 })
     await page.goto('/')
-    await expect(button(page, en)).toBeVisible()
     for (const width of [320, 375]) {
       await page.setViewportSize({ width, height: 740 })
-      await page.waitForFunction(() => document.querySelector('.sel-word')?.getAttribute('data-turn') === 'word')
-      await page.waitForFunction(() => document.querySelector('.sel-word')?.getAttribute('data-turn') === 'eyes')
+      await reach(page, 'word')
+      await reach(page, 'eyes')
       await page.waitForTimeout(900)
       const box = await page.evaluate(() => {
-        const of = (selector: string) => document.querySelector(selector)!.getBoundingClientRect()
-        const [mark, right, button, line] = ['.sel-word-eyes', '.sel-word-right', '.hero-pause', '.sel-word'].map(of)
-        return { mark: mark.right, bracket: right.right, button: button.top + button.height / 2, line: line.top + line.height / 2 }
+        const [mark, right] = ['.sel-word-eyes', '.sel-word-right'].map((selector) => document.querySelector(selector)!.getBoundingClientRect())
+        return { mark: mark.right, bracket: right.right }
       })
       // Closed around the eyes it is Sel at rest, to the pixel.
       expect(Math.abs(box.mark - box.bracket)).toBeLessThan(1)
-      expect(Math.abs(box.button - box.line)).toBeLessThan(1.5)
     }
   })
 
-  test('the button stops the words on a whole word and starts them again', async ({ page }) => {
+  test('pressing the brackets stops the turns where they are and starts them again', async ({ page }) => {
     await page.goto('/')
+    await reach(page, 'word')
     await button(page, en).click()
     await page.mouse.move(0, 0)
-    await page.waitForTimeout(1500)
-    const held = await word(page).textContent()
-    expect(await turn(page)).toBe('word')
-    await page.waitForTimeout(4000)
-    await expect(word(page)).toHaveText(held ?? '')
+    await expect(button(page, en, 'playWords')).toBeVisible()
+    const held = await expectStill(page)
     await button(page, en, 'playWords').click()
     await page.mouse.move(0, 0)
-    await expect(word(page)).not.toHaveText(held ?? '', { timeout: 6000 })
+    await expectMoving(page, held)
   })
 
-  test('the words wait under the pointer', async ({ page }, testInfo) => {
+  test('the turns wait under the pointer, and the eyes look ahead', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
     await page.goto('/')
-    await expect(button(page, en)).toBeVisible()
-    await page.locator('.hero-slot').hover()
-    await page.waitForTimeout(1500)
-    const held = await word(page).textContent()
-    await page.waitForTimeout(4000)
-    await expect(word(page)).toHaveText(held ?? '')
+    await reach(page, 'word')
+    await reach(page, 'eyes')
+    await button(page, en).hover()
+    // For as long as the glances would have taken, not one is seen.
+    const looks = await page.locator('.sel-word-eyes > g').evaluate(async (el) => {
+      const seen = new Set<string>()
+      const end = performance.now() + 2500
+      while (performance.now() < end) {
+        await new Promise(requestAnimationFrame)
+        seen.add(getComputedStyle(el).transform)
+      }
+      return [...seen]
+    })
+    expect(looks).toEqual(['none'])
+    const held = await expectStill(page)
     await page.mouse.move(0, 0)
-    await expect(word(page)).not.toHaveText(held ?? '', { timeout: 6000 })
+    await expectMoving(page, held)
   })
 
-  test('the words wait while their button holds the keyboard focus, and play when it is asked to', async ({ page }) => {
+  test('the turns wait while the brackets hold the keyboard focus, which shows, and go on when asked to', async ({ page }) => {
     await page.goto('/')
-    await expect(button(page, en)).toBeVisible()
     await page.keyboard.press('Tab')
     await button(page, en).focus()
-    await page.waitForTimeout(1500)
-    const held = await word(page).textContent()
-    await page.waitForTimeout(4000)
-    await expect(word(page)).toHaveText(held ?? '')
+    expect(await button(page, en).evaluate((el) => [getComputedStyle(el).outlineStyle, parseFloat(getComputedStyle(el).outlineWidth) >= 2])).toEqual(['solid', true])
+    const held = await expectStill(page)
     await page.keyboard.press('Enter')
     await expect(button(page, en, 'playWords')).toBeFocused()
-    await page.keyboard.press('Enter')
-    await expect(word(page)).not.toHaveText(held ?? '', { timeout: 6000 })
+    await page.keyboard.press('Space')
+    await expectMoving(page, held)
   })
 
-  test('the words wait while the hero is off screen', async ({ page }) => {
+  test('the turns wait in a tab that is not in front', async ({ page }) => {
     await page.goto('/')
-    await expect(button(page, en)).toBeVisible()
+    await reach(page, 'eyes')
+    const setHidden = (hidden: boolean) =>
+      page.evaluate((value) => {
+        Object.defineProperty(document, 'hidden', { value, configurable: true })
+        document.dispatchEvent(new Event('visibilitychange'))
+      }, hidden)
+    await setHidden(true)
+    const held = await expectStill(page)
+    await setHidden(false)
+    await expectMoving(page, held)
+  })
+
+  test('the turns wait while the hero is off screen', async ({ page }) => {
+    await page.goto('/')
+    await reach(page, 'eyes')
     await page.evaluate(() => window.scrollTo({ top: 3000, behavior: 'instant' }))
-    await page.waitForTimeout(1500)
-    const held = await word(page).textContent()
-    await page.waitForTimeout(4000)
-    expect(await word(page).textContent()).toBe(held)
-    expect(await turn(page)).toBe('word')
-  })
-
-  test('the big Sel looks at the first action when the keyboard reaches it', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name === 'mobile', 'the eyes follow only where there is a fine pointer')
-    await page.goto('/')
-    await expect(button(page, en)).toBeVisible()
-    const gaze = page.locator('.hero-sel .sel-lids').locator('..')
-    await page.keyboard.press('Tab')
-    await page.locator('main').getByRole('link', { name: en.hero.viewWork }).focus()
-    await expect.poll(() => gaze.evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m42)).toBeGreaterThan(1)
+    await expectStill(page)
   })
 })
 
@@ -161,7 +213,8 @@ test.describe('for a person who asked for less motion', () => {
     const moves = await page.locator('#intro').evaluate((el) => el.getAnimations({ subtree: true }).map((a) => (a as CSSAnimation).animationName).filter((name) => name !== 'appear'))
     expect(moves).toEqual([])
     await page.waitForTimeout(4500)
-    await expect(word(page)).toHaveText(HERO_WORDS[0])
+    await expect(page.locator('.sel-word-calm')).toBeVisible()
+    await expect(page.locator('.sel-word-calm')).toHaveText(HERO_WORDS[0])
     await expect(button(page, en)).toHaveCount(0)
     expect(await page.locator('.rise, .hero-follow').evaluateAll((els) => els.every((el) => getComputedStyle(el).opacity === '1' && ['none', 'matrix(1, 0, 0, 1, 0, 0)'].includes(getComputedStyle(el).transform)))).toBe(true)
   })
@@ -174,7 +227,8 @@ test.describe('without JavaScript', () => {
     test(`${path} opens with the whole headline and both actions`, async ({ page }) => {
       await page.goto(path)
       await page.waitForTimeout(1800)
-      await expect(page.locator('.sel-word-text')).toHaveText(HERO_WORDS[0])
+      await expect(page.locator('.sel-word-calm')).toBeVisible()
+      await expect(page.locator('.sel-word-calm')).toHaveText(HERO_WORDS[0])
       await expect(page.locator('main').getByRole('link', { name: messages.hero.viewWork })).toBeVisible()
       expect(await page.locator('.rise, .hero-follow').evaluateAll((els) => els.map((el) => [getComputedStyle(el).opacity, new DOMMatrixReadOnly(getComputedStyle(el).transform).m42]).every(([opacity, y]) => opacity === '1' && y === 0))).toBe(true)
       await expect(page.getByRole('button', { name: messages.hero.pauseWords })).toHaveCount(0)

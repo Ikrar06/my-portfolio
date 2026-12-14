@@ -1,58 +1,122 @@
 /*
- * The hero (components/landing/hero.tsx). Everything in it that opens the page
- * is CSS alone, so it starts with the first paint and ends without a script.
- * In order: Sel closes and blinks, the lines of the headline rise from behind
- * their own edge, and the rest follows with a short fade.
+ * The hero (components/landing/hero.tsx). What opens the page is CSS alone, so
+ * it starts with the first paint and ends without a script: the lines of the
+ * headline rise from behind their own edge, and the rest follows with a short
+ * fade.
  */
+.hero-ground {
+  display: flex;
+}
+
 .hero {
-  position: relative;
-  padding-top: 1rem;
-  padding-bottom: calc(var(--radius-card) + 2.5rem);
-}
-
-/* On a phone Sel stands above his name, a little under a third of the window wide. */
-.hero-sel {
-  width: 26vw;
-  margin-bottom: 1rem;
-}
-
-.hero-sel > svg {
-  display: block;
   width: 100%;
-  height: auto;
-}
-
-/* The words may not be wider than the longest line they are meant to break into. */
-.hero-title {
-  position: relative;
-  margin-top: 0.75rem;
-}
-
-.hero-title h1 {
-  max-width: 9.2em;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  /* The strip's rounded edge lies over the last --radius-card of it. */
+  padding-block: var(--hero-head) calc(var(--radius-card) + var(--hero-foot));
 }
 
 /*
- * From tablet width up Sel hangs in the corner the headline leaves free: beside
- * its first words and the brackets, above the line that needs the whole width.
- * Both are measured in the headline's own size, so they keep clear of each
- * other at every width.
+ * The first screen is the header, the hero and the facts, on every device.
+ * The hero takes what the other two leave: its parts stand together on the
+ * strip, and the height to spare is above them.
+ * It is a minimum: larger text makes it taller rather than cutting anything.
+ * A window too low for all three, such as a phone on its side, just scrolls.
  */
+@media (min-height: 35rem) {
+  #intro {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100svh - var(--header-full));
+  }
+
+  .hero-ground {
+    flex: 1;
+  }
+}
+
+.hero-title {
+  margin-top: var(--hero-label);
+  font-size: var(--text-hero);
+  container-type: inline-size;
+}
+
+/* Never larger than lets the first line, with the widest word in it, fit the column. */
+@media (min-width: 64rem) {
+  .hero-title h1 {
+    font-size: min(var(--text-hero), 100cqi / var(--first-line));
+  }
+}
+
+.hero-sub {
+  margin-top: var(--hero-sub);
+  font-size: var(--text-hero-sub);
+}
+
+.hero-body {
+  margin-top: var(--hero-body);
+  font-size: var(--text-hero-body);
+  line-height: 1.4;
+}
+
+.hero-actions {
+  margin-top: var(--hero-actions);
+}
+
+/*
+ * The strip of facts. Its columns are given, never made by what is in them: on
+ * a wide screen they are those of the page's own grid of twelve. The next
+ * section's rounded edge covers the last --radius-card of the strip, so the
+ * room under the facts starts above it and is as large as the room over them.
+ */
+.title-block {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* On a phone the two figures of a few characters stand one above the other, beside the long one. */
+  grid-template-areas: 'currently currently' 'education gpa' 'education basedIn' 'openTo openTo';
+  gap: var(--fact-gap) 1.25rem;
+  padding-block: var(--fact-pad) calc(var(--radius-card) + var(--fact-pad));
+}
+
+/* The values come in one after another, after the hero's own parts. */
+.title-block dd {
+  margin-top: 0.125rem;
+  animation: follow var(--dur-slow) var(--ease-out) calc(var(--dur-hero) + var(--place) * var(--stagger)) both;
+  font-size: var(--text-fact);
+  line-height: 1.3;
+}
+
+/* The one number among them. It is larger but stands on the same line as the rest. */
+.title-block [data-fact='gpa'] dd {
+  font-size: calc(var(--text-fact) * 1.2);
+  font-weight: 600;
+  line-height: calc(1.3 / 1.2);
+}
+
 @media (min-width: 40rem) {
-  .hero {
-    padding-top: 2.5rem;
+  .title-block {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-areas: 'currently currently education education gpa gpa' 'basedIn basedIn openTo openTo openTo openTo';
+    column-gap: 2.5rem;
   }
 
-  .hero-title {
-    margin-top: 1.25rem;
+  .title-block dd {
+    margin-top: 0.375rem;
   }
+}
 
-  .hero-sel {
-    position: absolute;
-    top: 2rem;
-    right: var(--page-pad);
-    width: calc(3 * var(--text-display));
-    margin: 0;
+@media (min-width: 64rem) {
+  .title-block {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-areas: 'currently currently currently education education education gpa basedIn basedIn openTo openTo openTo';
+  }
+}
+
+/* Shares that leave about the same gap from the end of one text to the start of the next. */
+@media (min-width: 80rem) {
+  .title-block {
+    grid-template-areas: 'currently currently currently education education gpa basedIn basedIn openTo openTo openTo openTo';
   }
 }
 
@@ -104,133 +168,114 @@
 
 @media (prefers-reduced-motion: reduce) {
   .rise,
-  .hero-follow {
+  .hero-follow,
+  .title-block dd {
     animation: appear var(--dur-hero) linear both;
   }
 }
 
 /*
- * The word between the brackets (components/brand/sel-word.tsx). The brackets
- * are Sel's own, a little taller than the capitals; only the space between
- * them changes.
+ * Sel with a word or its eyes between the brackets (components/brand/sel-word.tsx).
+ * It is as tall as a capital and stands on the line of the text. The ruler
+ * keeps the room of the widest word; everything else lies over it.
  */
-.hero-slot {
-  --sel-word-height: 0.98em;
-  --sel-word-pad: 0.5em;
-  display: block;
-  width: fit-content;
-  /* Clear of the g above and of the tall letters below. */
-  margin-block: 0.17em 0.1em;
-}
-
-/* The narrowest phones: the longest word would not fit with its full space. */
-@media (max-width: 22.49rem) {
-  .hero-slot {
-    --sel-word-pad: 0.3em;
-  }
-}
-
-.hero-slot > .rise-mask {
-  display: block;
-  /* The brackets, not the line of text, set its height. */
-  padding: 0;
-  margin: 0;
-}
-
-.hero-slot .rise {
-  display: block;
-}
-
 .sel-word {
   position: relative;
-  display: flex;
-  height: var(--sel-word-height);
-  line-height: 1;
+  display: inline-block;
+  height: var(--sel-cap);
+  line-height: var(--sel-cap);
+}
+
+.sel-word-ruler {
+  display: grid;
+  justify-items: start;
+  padding-inline: calc(var(--sel-half) + var(--sel-pad));
+  visibility: hidden;
+}
+
+.sel-word-ruler > span {
+  grid-area: 1 / 1;
 }
 
 .sel-word-half {
   display: block;
   flex: none;
-  height: 100%;
-  width: auto;
-  overflow: visible;
+  width: var(--sel-half);
+  height: var(--sel-cap);
 }
 
-.sel-word-right {
-  flex: none;
-  height: 100%;
+.sel-word-live {
+  position: absolute;
+  inset: 0 auto 0 0;
+  cursor: pointer;
+  text-align: start;
 }
 
-.sel-word-gap {
-  position: relative;
-  display: flex;
-  align-items: center;
-  padding-inline: var(--sel-word-pad);
+/* Easy to hit with a finger where the capitals are smaller than one. */
+.sel-word-live::after {
+  content: '';
+  position: absolute;
+  inset: min(0px, (var(--sel-cap) - var(--touch)) / 2) 0;
+}
+
+/* Stopped: the brackets go quiet, as the markers of the sections that are not being read do. */
+.sel-word-live[data-paused] {
+  --mark-bracket: var(--fg-muted);
+}
+
+.sel-word-live:focus-visible {
+  outline-offset: 0.04em;
 }
 
 /*
  * A window and what is seen through it move by the same amount in opposite
  * directions: the word stands still, and the edge that cuts it travels with
- * the right bracket. It reaches far to the left, where nothing is to be cut.
+ * the right bracket. It reaches far to the left, where nothing is to be cut,
+ * and a little past the brackets' height, for the round letters.
  */
 .sel-word-window {
   position: absolute;
-  inset: 0 0 0 -10em;
+  inset: -0.05em auto -0.05em -10em;
+  width: 10em;
   overflow: clip;
 }
 
 .sel-word-still {
   position: absolute;
-  inset: 0 0 0 calc(10em + var(--sel-word-pad));
+  inset: 0.05em 0 0.05em calc(10em + var(--sel-half) + var(--sel-pad));
 }
 
 .sel-word-text {
   position: absolute;
   inset: 0 auto 0 0;
-  display: flex;
-  align-items: center;
+}
+
+.sel-word-right {
+  position: absolute;
+  inset: 0 auto 0 0;
 }
 
 .sel-word-eyes {
   position: absolute;
   inset: 0 auto 0 0;
-  height: 100%;
   width: auto;
-  overflow: visible;
+  height: 100%;
 }
 
-/* One blink while the eyes have their turn. */
-@media (prefers-reduced-motion: no-preference) {
-  .sel-word-lids {
-    animation: sel-blink var(--sel-blink) ease-in-out calc(2 * var(--dur-slow)) 1;
+.sel-word-calm {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: none;
+  gap: var(--sel-pad);
+}
+
+/* With less motion, or without a script to take turns: the sentence as it is written. */
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .sel-word-live {
+    display: none;
   }
-}
 
-.sel-word-ruler {
-  position: absolute;
-  visibility: hidden;
-  display: grid;
-  justify-items: start;
-  height: 0;
-  overflow: hidden;
-}
-
-/*
- * Stops and starts the words. It stands on their line, past the widest of
- * them and the bracket's overshoot, so it never moves and is never covered.
- */
-.hero-pause {
-  position: absolute;
-  top: calc(0.95em + 0.17em + 0.49em - var(--touch) / 2);
-  left: min(var(--widest) + 0.15em, 100% - var(--touch));
-  display: grid;
-  place-items: center;
-  width: var(--touch);
-  height: var(--touch);
-  border-radius: var(--radius-chip);
-  color: var(--fg-muted);
-}
-
-.hero-pause:hover {
-  color: var(--fg);
+  .sel-word-calm {
+    display: flex;
+  }
 }

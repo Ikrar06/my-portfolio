@@ -1,6 +1,6 @@
 /*
  * The shell of the site: the column everything stands in, the header that
- * stays, the rail of section markers, and how one block of the landing page
+ * stays, the markers beside the section titles, and how one block of the landing page
  * slides over the one before it.
  */
 :root {
@@ -8,9 +8,17 @@
   --header-height: 3.5rem;
   /* The row of sections under it on a phone, which draws up into it. */
   --header-sections: 2.75rem;
+  /* Both, as the page opens. */
+  --header-full: calc(var(--header-height) + var(--header-sections));
   /* A control a finger can hit. */
   --touch: 2.75rem;
   scroll-padding-top: var(--header-height);
+}
+
+@media (min-width: 40rem) {
+  :root {
+    --header-full: var(--header-height);
+  }
 }
 
 /* The content is at most --page-max wide, inside the side padding. */
@@ -140,56 +148,49 @@
 }
 
 /*
- * The rail: one marker for each section, in the side padding, from the width
- * at which that has room. On a narrower screen the marker stands beside each
- * section's title instead.
+ * The marker of a section (components/landing/section-mark.tsx). It has a line
+ * of its own above the title, so it never takes room from it. Where the side
+ * padding holds it, it hangs there instead, as the label of a notebook cell
+ * does, and the title still has the edge of the column: at three fifths of the
+ * height of the capitals, its middle at the middle of those of the first line.
  */
-.cell-rail {
-  display: none;
+.section-mark {
+  --mark-content: var(--mark-bracket);
+  display: block;
+  width: max-content;
+  margin-bottom: var(--mark-gap);
 }
 
-@media screen and (min-width: 64rem) {
-  .cell-rail {
-    display: block;
-    position: fixed;
-    z-index: 10;
-    top: 50%;
-    left: calc((var(--page-pad) - var(--touch)) / 2);
-    transform: translateY(-50%);
+/* From 80rem: 5vw of padding, less a marker of 2.7vw and its gap, leaves the edge of the window clear. */
+@media (min-width: 80rem) {
+  .section-mark {
+    --cap: 0.71em;
+    position: absolute;
+    top: 0;
+    right: 100%;
+    height: 1lh;
+    margin: 0 var(--mark-gap-hung) 0 0;
+  }
+
+  .section-mark > svg {
+    display: inline;
+    width: auto;
+    height: calc(0.6 * var(--cap));
+    aspect-ratio: 5 / 4;
+    /* It stands on the text's line, raised by half of what the capitals are taller. */
+    vertical-align: calc(0.2 * var(--cap));
   }
 }
 
-.cell-link {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: var(--touch);
-  height: var(--touch);
-  border-radius: var(--radius-button);
+/* Not reached yet: the brackets are quiet, and the number the page was sent with waits. */
+.section-mark[data-phase='empty'],
+html[data-motion] .section-mark[data-phase='server'] {
+  --mark-bracket: var(--fg-muted);
 }
 
-.cell-link:focus-visible {
-  outline-offset: -2px;
-}
-
-/* The section's name, beside its marker, for whoever points at it or tabs to it. */
-.cell-name {
-  position: absolute;
-  left: 100%;
-  padding: 0.5em 0.9em;
-  border-radius: var(--radius-chip);
-  background: var(--fg);
-  color: var(--bg);
-  font-size: var(--text-label);
-  font-weight: 500;
-  line-height: 1.3;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--dur-fast) linear;
-}
-
-.cell-link:hover .cell-name,
-.cell-link:focus-visible .cell-name {
-  opacity: 1;
+/* On its way out while the star comes in, as when the page opens at the section. */
+.section-mark[data-phase='running'] text,
+.section-mark[data-phase='empty'] text,
+html[data-motion] .section-mark[data-phase='server'] text {
+  visibility: hidden;
 }

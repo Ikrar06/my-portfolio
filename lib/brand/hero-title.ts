@@ -8,14 +8,21 @@ import type { Locale } from '@/i18n/routing'
  */
 export const HERO_WORDS = ['AI', 'retrieval', 'NLP', 'vision'] as const
 
-/** A run of words that stays on one line, and the line it lands on: on a phone, and from tablet width up. */
+/**
+ * How wide the first line is with the widest word in it, in em of the headline
+ * ("Building [retrieval]"). From laptop width up the headline is set as large
+ * as its column lets this line be. tests/e2e/hero-title.spec.ts measures it.
+ */
+export const FIRST_LINE: Readonly<Record<Locale, number>> = { en: 8.7, id: 10.7 }
+
+/** A run of words that stays on one line, and its place in the order of rising: on a phone, and from tablet width up. */
 type Run = { words: number; narrow: number; wide: number }
 
 /**
- * Where the headline breaks after the brackets, which have a line of their own
- * (line 1, under the first words on line 0). It only sets the order in which
- * the lines rise: where a window breaks them elsewhere, nothing but that order
- * differs. tests/e2e/hero-title.spec.ts checks it at 375 and 1440 pixels.
+ * Where the headline breaks after the brackets, which rise second (1), after
+ * the first words (0), whether or not they share a line. From laptop width up
+ * `wide` is also where the lines break; below that it only sets the order in
+ * which they rise (tests/e2e/hero-title.spec.ts).
  */
 const RUNS: Readonly<Record<Locale, readonly Run[]>> = {
   en: [

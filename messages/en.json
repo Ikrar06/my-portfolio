@@ -10,10 +10,6 @@
     "about": "About",
     "contact": "Contact"
   },
-  "cells": {
-    "label": "Sections",
-    "intro": "Start"
-  },
   "locale": {
     "switchTo": "Baca dalam bahasa Indonesia"
   },
@@ -42,10 +38,7 @@
     "viewWork": "View work",
     "viewCv": "View CV (PDF)",
     "factsLabel": "At a glance",
-    "figureLabel": "An AI system taken apart into six layers, from the data at the bottom to the product on top",
     "figureCaption": "An AI system, from data to product",
-    "figureHint": "Hover or scroll to take it apart",
-    "layersLabel": "Layers, top to bottom",
     "layers": {
       "product": {
         "name": "Product",

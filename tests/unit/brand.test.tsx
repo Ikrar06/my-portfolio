@@ -2,15 +2,12 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { act, render } from '@testing-library/react'
-import { spring } from 'motion'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Lockup } from '@/components/brand/lockup'
 import { Sel } from '@/components/brand/sel'
 import { Wordmark } from '@/components/brand/wordmark'
 import { MotionProvider } from '@/components/motion/motion-provider'
 import { LOCKUP, SEL, WORDMARK } from '@/lib/brand/sel-geometry'
-import { selTiming, spring as motionSpring } from '@/lib/motion/tokens'
-
 
 type Shape = Record<string, string>
 const GEOMETRY = ['d', 'x', 'y', 'width', 'height', 'rx', 'cx', 'cy', 'r', 'points', 'stroke-width', 'stroke-linejoin', 'stroke-linecap', 'transform']
@@ -66,37 +63,6 @@ describe('Sel', () => {
     const named = svgOf(<Sel size={64} label="Sel" />)
     expect(named).toHaveAttribute('role', 'img')
     expect(named).toHaveAccessibleName('Sel')
-  })
-})
-
-describe('Sel, open', () => {
-  const css = fs.readFileSync(path.join(process.cwd(), 'styles/brand.css'), 'utf8')
-
-  it('is the open pose of the brand, its brackets carried apart by the stylesheet', () => {
-    const svg = svgOf(<Sel size={64} pose="open" />)
-    expect(svg).toHaveAttribute('data-pose', 'open')
-    const offset = parseFloat(svg.style.getPropertyValue('--sel-open'))
-    const carry = (d: string, by: number) => {
-      const [x, y, outer, bottom, back] = (d.match(/[\d.]+/g) as string[]).map(Number)
-      return `M${x + by} ${y}H${outer + by}V${bottom}H${back + by}`
-    }
-    const [left, right, ...eyes] = shapes(svg)
-    expect([{ ...left, d: carry(left.d, -offset) }, { ...right, d: carry(right.d, offset) }, ...eyes]).toEqual(shapes(asset('poses/sel-terbuka.svg')))
-    expect(css).toMatch(/\[data-pose='open'\] \.sel-bracket-left \{\s*transform: translateX\(calc\(-1 \* var\(--sel-open\)\)\);/)
-    expect(css).toMatch(/\[data-pose='open'\] \.sel-bracket-right \{\s*transform: translateX\(var\(--sel-open\)\);/)
-  })
-
-  it('makes its entrance with the numbers the script uses for the same movements', () => {
-    const token = (name: string) => css.match(new RegExp(`${name}: ([^;]+);`))?.[1]
-    const generated = String(spring({ keyframes: [0, 1], visualDuration: motionSpring.playful.visualDuration, bounce: motionSpring.playful.bounce }))
-    expect(`${token('--dur-spring')} ${token('--ease-spring')}`).toBe(generated)
-    expect(token('--sel-blink')).toBe(`${selTiming.blink * 1000}ms`)
-    expect(Number(css.match(/@keyframes sel-blink \{\s*50% \{\s*transform: scaleY\(([\d.]+)\)/)?.[1])).toBeCloseTo(SEL.eyeBlinkH / SEL.eye.h, 3)
-  })
-
-  it('carries its offset only when it needs one', () => {
-    expect(svgOf(<Sel size={64} />).style.getPropertyValue('--sel-open')).toBe('')
-    expect(svgOf(<Sel size={64} enters />).style.getPropertyValue('--sel-open')).toBe(`${SEL.openOffset}px`)
   })
 })
 

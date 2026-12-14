@@ -6,7 +6,6 @@ const { eye, star, stroke, axisX, axisY } = SEL
 export const BRACKET = 'var(--mark-bracket, var(--signal))'
 export const EYE = 'var(--mark-eye, var(--fg))'
 
-/** The class lets the two move apart (styles/brand.css, "Open"); their shapes never change. */
 export function Bracket({ side }: { side: 'left' | 'right' }) {
   return (
     <path
@@ -15,7 +14,6 @@ export function Bracket({ side }: { side: 'left' | 'right' }) {
       strokeWidth={stroke}
       strokeLinejoin="round"
       fill="none"
-      className={`sel-bracket-${side}`}
     />
   )
 }
@@ -41,7 +39,7 @@ export function Star() {
     <path
       key={arm}
       d={`M${axisX} ${axisY - star.length / 2}V${axisY + star.length / 2}`}
-      stroke="var(--fg)"
+      stroke="var(--mark-content, var(--fg))"
       strokeWidth={star.stroke}
       strokeLinecap="round"
       transform={`rotate(${(arm * 180) / star.arms} ${axisX} ${axisY})`}

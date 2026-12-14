@@ -22,8 +22,11 @@ export const selTiming = {
   contentIn: 0.5,              // isi naik dari balik mask
   contentOut: 0.28,
   bracketLead: 0.08,           // kurung bergerak lebih dulu, isi menyusul
-  eyesTurn: 1.1,               // giliran mata di antara dua kata: kata keluar, kurung menutup, satu kedipan
+  eyesIn: 0.55,                // kata keluar dan kurung menutup; sesudah ini mata utuh terlihat
+  eyesHold: 2,                 // lama fase mata di hero
+  glance: { rest: 0.3, hold: 0.35 }, // fase mata: diam di tengah, lalu dua lirikan yang masing-masing ditahan
   hold: 2.2,                   // lama satu kata tampil di hero
+  cellRun: 1.2,                // paling lama bintang "[*]" berputar di samping judul section
   eyeFollowMax: { x: 4, y: 3 },// geser mata maksimal, satuan grid Sel
   eyeFollowK: 10,              // konstanta smoothing eksponensial
 } as const;

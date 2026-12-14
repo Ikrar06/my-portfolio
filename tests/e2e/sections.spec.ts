@@ -34,7 +34,7 @@ test.describe('landing sections', () => {
       // Every label must sit inside its drawing with a little air, in whichever language is longer.
       const cutOff = await page.evaluate(() => {
         const MARGIN = 8
-        return [...document.querySelectorAll('svg')].flatMap((svg) => {
+        return [...document.querySelectorAll<SVGSVGElement>('svg:not(.section-mark svg)')].flatMap((svg) => {
           const frame = svg.viewBox.baseVal
           // A figure carries a wide and a narrow drawing; only the one on screen can be measured.
           if (frame.width === 0 || svg.getClientRects().length === 0) return []

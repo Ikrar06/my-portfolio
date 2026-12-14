@@ -1,11 +1,11 @@
 'use client'
 
 import { useLocale, useTranslations } from 'next-intl'
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import { SelWord } from '@/components/brand/sel-word'
 import { NAME } from '@/data/profile'
 import type { Locale } from '@/i18n/routing'
-import { HERO_WORDS, titleParts } from '@/lib/brand/hero-title'
+import { FIRST_LINE, HERO_WORDS, titleParts } from '@/lib/brand/hero-title'
 import { LESS_MOTION, useMedia } from '@/lib/motion/use-media'
 import { useWordCycle } from '@/lib/motion/use-word-cycle'
 
@@ -32,53 +32,67 @@ function useWatched(ref: React.RefObject<Element | null>): boolean {
   return watched
 }
 
-/** The line a part of the headline rises with, on a phone and on a wider window. */
+/** The place of a part in the order in which the lines rise, on a phone and on a wider window. */
 const line = (narrow: number, wide = narrow) => ({ '--line-narrow': narrow, '--line-wide': wide }) as CSSProperties
+
+const FREE = { pointer: false, focus: false }
 
 /**
  * The headline. One word of it stands between the brackets of Sel and takes
- * turns with others, on a line of its own, so no word can move the rest. What
- * moves is hidden from assistive technology, which is given the sentence as it
- * is written. The button beside it stops the words and starts them again.
+ * turns with Sel's eyes and with other words. The brackets have the end of
+ * their line to themselves, so no word can move the rest. Assistive technology
+ * is given the sentence as it is written, and the brackets as a button that
+ * stops the turns and starts them again.
  */
 export function HeroTitle() {
   const t = useTranslations('hero')
   const locale = useLocale() as Locale
-  const slot = useRef<HTMLSpanElement>(null)
+  const name = useId()
+  const title = useRef<HTMLHeadingElement>(null)
   const calm = useMedia(LESS_MOTION)
-  const watched = useWatched(slot)
+  const watched = useWatched(title)
+  const [ready, setReady] = useState(false)
   const [paused, setPaused] = useState(false)
-  const [pointed, setPointed] = useState(false)
-  const [focused, setFocused] = useState(false)
-  const [widest, setWidest] = useState<number | null>(null)
-  const turn = useWordCycle(HERO_WORDS.length, widest !== null && watched && !calm && !paused && !pointed && !focused)
+  const [held, setHeld] = useState(FREE)
+  const running = ready && watched && !calm && !paused && !held.pointer && !held.focus
+  const turn = useWordCycle(HERO_WORDS.length, running)
 
   const { before, after } = titleParts(t('statementLead'), locale)
-  const onMeasure = useCallback((em: number) => setWidest(em), [])
+  const onReady = useCallback(() => setReady(true), [])
 
   return (
     <div className="hero-title text-display">
-      <h1>
-        <span className="sr-only">
+      <h1 ref={title} aria-labelledby={name} style={{ '--first-line': FIRST_LINE[locale] } as CSSProperties}>
+        <span id={name} className="sr-only">
           {NAME}: {t('statementLead')}
         </span>
-        <span aria-hidden="true" data-title>
-          <span className="rise-mask" style={line(0)}>
+        <span className="block">
+          <span aria-hidden="true" className="rise-mask" style={line(0)}>
             <span className="rise">{before}</span>
-          </span>
-          <span
-            ref={slot}
-            className="hero-slot"
-            onPointerEnter={(event) => setPointed(event.pointerType !== 'touch')}
-            onPointerLeave={() => setPointed(false)}
-          >
-            <span className="rise-mask" style={line(1)}>
-              <span className="rise">
-                <SelWord words={HERO_WORDS} turn={calm ? { index: 0, phase: 'word' } : turn} onMeasure={onMeasure} />
-              </span>
+          </span>{' '}
+          <span className="rise-mask" style={line(1)}>
+            <span className="rise">
+              <SelWord
+                words={HERO_WORDS}
+                turn={turn}
+                running={running}
+                paused={paused}
+                label={paused ? t('playWords') : t('pauseWords')}
+                onReady={onReady}
+                onHold={(by, holds) => setHeld((now) => ({ ...now, [by]: holds }))}
+                onToggle={() => {
+                  setPaused(!paused)
+                  // Asked to go on, it goes on, though the pointer or the focus is still there.
+                  setHeld(FREE)
+                }}
+              />
             </span>
           </span>
-          {after.map((run) => [
+        </span>
+        <span aria-hidden="true">
+          {after.map((run, index) => [
+            // From laptop width up the lines always break in the same places, however short the window makes the headline.
+            index > 0 && run.wide > after[index - 1].wide ? <br key={`${run.text}-break`} className="max-lg:hidden" /> : null,
             <span key={run.text} className="rise-mask" style={line(run.narrow, run.wide)}>
               <span className="rise">{run.text}</span>
             </span>,
@@ -86,25 +100,6 @@ export function HeroTitle() {
           ])}
         </span>
       </h1>
-      {widest !== null && !calm ? (
-        <button
-          type="button"
-          className="hero-pause"
-          style={{ '--widest': `${widest}em` } as CSSProperties}
-          aria-label={paused ? t('playWords') : t('pauseWords')}
-          onClick={() => {
-            setPaused(!paused)
-            // Asked to play, it plays, though the button still holds the focus.
-            setFocused(false)
-          }}
-          onFocus={(event) => setFocused(event.currentTarget.matches(':focus-visible'))}
-          onBlur={() => setFocused(false)}
-        >
-          <svg viewBox="0 0 16 16" width={16} height={16} aria-hidden="true" fill="currentColor">
-            {paused ? <path d="M4 2.5v11a1 1 0 0 0 1.5.87l9-5.5a1 1 0 0 0 0-1.74l-9-5.5A1 1 0 0 0 4 2.5Z" /> : <path d="M3 3a1 1 0 0 1 1-1h1.5a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1ZM9.5 3a1 1 0 0 1 1-1H12a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1Z" />}
-          </svg>
-        </button>
-      ) : null}
     </div>
   )
 }

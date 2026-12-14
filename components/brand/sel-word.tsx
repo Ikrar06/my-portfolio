@@ -2,43 +2,40 @@
 
 import { AnimatePresence } from 'motion/react'
 import * as m from 'motion/react-m'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Bracket, Eyes } from '@/components/brand/sel-shapes'
+import { blink } from '@/lib/brand/blink'
+import { BLINK_AT, playGlance } from '@/lib/brand/glance'
 import { SEL } from '@/lib/brand/sel-geometry'
 import { dur, ease, selTiming, spring } from '@/lib/motion/tokens'
-import type { WordTurn } from '@/lib/motion/use-word-cycle'
+import { arrival, type WordTurn } from '@/lib/motion/use-word-cycle'
 
 const { bbox, footLength, innerGap } = SEL
+/** In em of the headline: as tall as a capital of Geist, with this much room on each side of a word. */
+const CAP = 0.71
+const PAD = 0.25
+const UNIT = CAP / bbox.h
+const HALF = footLength * UNIT
 /** How far the eyes step aside as they go, in grid units (REDESIGN.md, 7.3). */
 const ASIDE = 6
 
-/** Widths in em, so they hold at every size of the headline. */
-type Measure = { gap: number; words: readonly number[]; eyes: number }
-
-/** Reads the space the first word gives the brackets, and how wide each word is. */
-function measure(root: HTMLElement): Measure {
-  const em = parseFloat(getComputedStyle(root).fontSize)
-  const widthOf = (selector: string) => [...root.querySelectorAll<HTMLElement>(selector)].map((el) => el.getBoundingClientRect().width / em)
-  const half = root.querySelector('.sel-word-half')?.getBoundingClientRect().width ?? 0
-  return { gap: widthOf('.sel-word-gap')[0], words: widthOf('.sel-word-ruler > span'), eyes: ((half / footLength) * innerGap) / em }
-}
+const em = (value: number) => `${value.toFixed(4)}em`
+const SIZES = { '--sel-cap': em(CAP), '--sel-half': em(HALF), '--sel-pad': em(PAD) } as CSSProperties
 
 /** One bracket on its own: the half of the mark up to the tips of its feet. */
 function Half({ side }: { side: 'left' | 'right' }) {
   return (
-    <svg viewBox={`${side === 'left' ? bbox.x : bbox.x + bbox.w - footLength} ${bbox.y} ${footLength} ${bbox.h}`} className="sel-word-half">
+    <svg viewBox={`${side === 'left' ? bbox.x : bbox.x + bbox.w - footLength} ${bbox.y} ${footLength} ${bbox.h}`} aria-hidden="true" className="sel-word-half">
       <Bracket side={side} />
     </svg>
   )
 }
 
-const em = (value: number) => `${value}em`
-
 /** The word waits for the brackets to set off, then rises from under the edge; it leaves upwards, quicker than it came. */
 const WORD = {
-  initial: { y: '110%' },
+  initial: { y: '125%' },
   animate: { y: '0%', transition: { duration: selTiming.contentIn, ease: ease.out, delay: selTiming.eyesOut + selTiming.bracketLead } },
-  exit: { y: '-110%', transition: { duration: selTiming.contentOut, ease: ease.exit } },
+  exit: { y: '-125%', transition: { duration: selTiming.contentOut, ease: ease.exit } },
 }
 
 /** The eyes come once the word has gone, and step aside as they fade for the next. */
@@ -48,94 +45,135 @@ const EYES = {
   exit: { opacity: 0, x: -ASIDE, transition: { duration: selTiming.eyesOut } },
 }
 
+/** The eyes' turn: they rest, look one way, then the other, ahead again, and blink (lib/brand/glance.ts). Always the same, whatever the pointer does. */
+function useLivelyEyes({ index, phase, opening }: WordTurn & { opening: boolean }, running: boolean) {
+  const gaze = useRef<SVGGElement>(null)
+
+  useEffect(() => {
+    const el = gaze.current
+    if (!el || !running || phase !== 'eyes') return
+    const start = arrival('eyes', opening)
+    const stop = playGlance(el, index, start)
+    const timer = setTimeout(() => {
+      const lids = el.querySelector<SVGGElement>('.sel-lids')
+      if (lids) blink(lids)
+    }, (start + BLINK_AT) * 1000)
+    return () => {
+      clearTimeout(timer)
+      stop()
+    }
+  }, [index, phase, opening, running])
+
+  return gaze
+}
+
 type SelWordProps = {
   words: readonly string[]
-  turn: WordTurn
-  /** How wide the widest word makes it, in em. Told when it has been measured. */
-  onMeasure?: (widest: number) => void
+  turn: WordTurn & { opening: boolean }
+  /** Whether the turns are going on by themselves. */
+  running: boolean
+  paused: boolean
+  /** What pressing it does, for assistive technology and as a tooltip. */
+  label: string
+  onToggle: () => void
+  /** The pointer or the keyboard's focus came to rest on it, or left. */
+  onHold: (by: 'pointer' | 'focus', holds: boolean) => void
+  /** Called once the words have been measured, before which none can be shown. */
+  onReady: () => void
 }
 
 /**
- * Sel with a word between its brackets, set in a line of text. The left
- * bracket stays where the line begins; the right one travels, and the word is
- * seen through a window that ends at it. As drawn by the server it holds the
- * first word, laid out as ordinary text: everything after that is moved with
- * transforms only, so nothing around it is ever laid out again.
+ * Sel in a line of text, with the eyes and the words taking turns between its
+ * brackets; pressing it stops and starts the turns. The room for the widest
+ * word is kept from the start. Inside it the left bracket stays and the right
+ * one travels, and a word is seen through a window that ends at it: everything
+ * moves with transforms, so nothing around it is ever laid out again.
+ *
+ * Without a script, and for a person who asked for less motion, the stylesheet
+ * shows the first word between still brackets instead (styles/hero.css).
  */
-export function SelWord({ words, turn, onMeasure }: SelWordProps) {
-  const root = useRef<HTMLSpanElement>(null)
-  const [size, setSize] = useState<Measure | null>(null)
+export function SelWord({ words, turn, running, paused, label, onToggle, onHold, onReady }: SelWordProps) {
+  const ruler = useRef<HTMLSpanElement>(null)
+  const [widths, setWidths] = useState<readonly number[] | null>(null)
+  const gaze = useLivelyEyes(turn, running)
 
   useEffect(() => {
     let gone = false
-    let observer: ResizeObserver | undefined
     const read = () => {
-      if (gone || !root.current) return
-      const next = measure(root.current)
-      setSize(next)
-      const brackets = (2 * footLength * next.eyes) / innerGap
-      onMeasure?.(brackets + next.gap - next.words[0] + Math.max(...next.words))
-    }
-    const start = () => {
-      read()
-      const gap = root.current?.querySelector('.sel-word-gap')
-      if (gone || !gap || typeof ResizeObserver !== 'function') return
-      // The narrowest phones give the word less room (styles/hero.css), so a turned phone is read again.
-      observer = new ResizeObserver(read)
-      observer.observe(gap, { box: 'border-box' })
+      if (gone || !ruler.current) return
+      const size = parseFloat(getComputedStyle(ruler.current).fontSize)
+      setWidths([...ruler.current.children].map((word) => word.getBoundingClientRect().width / size))
+      onReady()
     }
     // Before the font is there the words have other widths.
-    if (document.fonts) void document.fonts.ready.then(start)
-    else start()
+    if (document.fonts) void document.fonts.ready.then(read)
+    else read()
     return () => {
       gone = true
-      observer?.disconnect()
     }
-  }, [onMeasure])
+  }, [onReady])
 
-  const showsEyes = turn.phase === 'eyes'
-  const shift = size ? (showsEyes ? size.eyes - size.gap : size.words[turn.index] - size.words[0]) : 0
+  const showsWord = turn.phase === 'word' && widths !== null
+  const right = HALF + (showsWord ? 2 * PAD + widths[turn.index] : innerGap * UNIT)
   // Opening, the bracket waits for the eyes to be gone and may overshoot. Closing, it waits for the
   // word to be nearly out and comes to rest without a rebound, which would press it against the eyes.
-  const travel = showsEyes ? { ...spring.ui, delay: selTiming.contentOut - selTiming.bracketLead } : { ...spring.playful, delay: selTiming.eyesOut }
+  const travel = showsWord ? { ...spring.playful, delay: selTiming.eyesOut } : { ...spring.ui, delay: selTiming.contentOut - selTiming.bracketLead }
 
   return (
-    <span ref={root} className="sel-word" data-turn={turn.phase}>
-      <Half side="left" />
-      <span className="sel-word-gap">
-        {/* Holds the space of the first word; what is seen is drawn over it. */}
-        <span className="invisible">{words[0]}</span>
-        <m.span className="sel-word-window" initial={false} animate={{ x: em(shift) }} transition={travel}>
-          <m.span className="sel-word-still" initial={false} animate={{ x: em(-shift) }} transition={travel}>
-            <AnimatePresence initial={false}>
-              {showsEyes ? null : (
-                <m.span key={words[turn.index]} {...WORD} className="sel-word-text">
-                  {words[turn.index]}
-                </m.span>
-              )}
-            </AnimatePresence>
-          </m.span>
-        </m.span>
-      </span>
-      <m.span className="sel-word-right" initial={false} animate={{ x: em(shift) }} transition={travel}>
-        <Half side="right" />
-      </m.span>
-      <svg viewBox={`${bbox.x} ${bbox.y} ${bbox.w} ${bbox.h}`} className="sel-word-eyes">
-        <AnimatePresence initial={false}>
-          {showsEyes ? (
-            <m.g key="eyes" {...EYES}>
-              <g className="sel-lids sel-word-lids">
-                <Eyes />
-              </g>
-            </m.g>
-          ) : null}
-        </AnimatePresence>
-      </svg>
-      <span className="sel-word-ruler">
+    <span className="sel-word" style={SIZES}>
+      <span ref={ruler} aria-hidden="true" className="sel-word-ruler">
         {words.map((word) => (
           <span key={word}>{word}</span>
         ))}
       </span>
+      <span aria-hidden="true" className="sel-word-calm">
+        <Half side="left" />
+        <span>{words[0]}</span>
+        <Half side="right" />
+      </span>
+      <button
+        type="button"
+        className="sel-word-live"
+        style={{ width: em(right + HALF) }}
+        data-turn={turn.phase}
+        data-paused={paused || undefined}
+        aria-label={label}
+        title={label}
+        onClick={onToggle}
+        onPointerEnter={(event) => event.pointerType !== 'touch' && onHold('pointer', true)}
+        onPointerLeave={() => onHold('pointer', false)}
+        onFocus={(event) => onHold('focus', event.currentTarget.matches(':focus-visible'))}
+        onBlur={() => onHold('focus', false)}
+      >
+        <Half side="left" />
+        <m.span aria-hidden="true" className="sel-word-window" initial={false} animate={{ x: em(right) }} transition={travel}>
+          <m.span className="sel-word-still" initial={false} animate={{ x: em(-right) }} transition={travel}>
+            <AnimatePresence initial={false}>
+              {showsWord ? (
+                <m.span key={words[turn.index]} {...WORD} className="sel-word-text">
+                  {words[turn.index]}
+                </m.span>
+              ) : null}
+            </AnimatePresence>
+          </m.span>
+        </m.span>
+        <m.span className="sel-word-right" initial={false} animate={{ x: em(right) }} transition={travel}>
+          <Half side="right" />
+        </m.span>
+        <svg viewBox={`${bbox.x} ${bbox.y} ${bbox.w} ${bbox.h}`} aria-hidden="true" className="sel-word-eyes">
+          <g ref={gaze}>
+            <AnimatePresence initial={false}>
+              {showsWord ? null : (
+                <m.g key="eyes" {...EYES}>
+                  <g className="sel-lids">
+                    <Eyes />
+                  </g>
+                </m.g>
+              )}
+            </AnimatePresence>
+          </g>
+        </svg>
+      </button>
     </span>
   )
 }

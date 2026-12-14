@@ -119,11 +119,11 @@ test.describe('without JavaScript', () => {
       await page.waitForTimeout(1600)
       const state = await page.locator('body').evaluate((body) => ({
         background: getComputedStyle(body).backgroundColor,
-        // Hidden on purpose, and shown without JavaScript: the names on the rail (on hover or focus), what holds the
+        // Hidden on purpose, and shown without JavaScript: what holds the
         // space of the changing word (inside aria-hidden), the parts of a drawn figure that
         // appear step by step, and the rows of the work list, which CSS brings
         // in as they scroll into view, like every block marked data-reveal.
-        hidden: [...body.querySelectorAll('main *:not([aria-hidden="true"]):not([aria-hidden="true"] *):not([data-step]):not(.work-row):not(.cell-name):not([data-reveal]):not(.prose > h1):not(.prose > h2)')].filter((el) => {
+        hidden: [...body.querySelectorAll('main *:not([aria-hidden="true"]):not([aria-hidden="true"] *):not([data-step]):not(.work-row):not([data-reveal]):not(.prose > h1):not(.prose > h2)')].filter((el) => {
           const style = getComputedStyle(el)
           return style.opacity === '0' || style.visibility === 'hidden'
         }).length,

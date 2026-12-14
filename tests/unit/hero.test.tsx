@@ -29,14 +29,20 @@ describe('Hero', () => {
 
   it.each(['en', 'id'] as const)('%s: names him and what he does above the heading', (locale) => {
     renderHero(locale)
-    const label = screen.getByText('Ikrar Gempur Tirani · AI Engineer')
+    const label = screen.getByText('Ikrar Gempur Tirani').closest('p') as HTMLElement
+    expect([...label.children].map((part) => part.textContent)).toEqual(['Ikrar Gempur Tirani', 'AI Engineer'])
+    expect(label.textContent).not.toContain('·')
+    expect(within(label).queryByRole('link')).toBeNull()
     expect(label.compareDocumentPosition(screen.getByRole('heading', { level: 1 })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
-  it('shows Sel as decoration, in place of the old figure', () => {
+  it('has one Sel, in the headline, which is the button that stops the turns', () => {
     const { container } = renderHero()
-    expect(container.querySelector('.hero-sel svg')).toHaveAttribute('aria-hidden', 'true')
+    const button = within(screen.getByRole('heading', { level: 1 })).getByRole('button', { name: en.hero.pauseWords })
+    expect(button).toHaveAttribute('data-turn', 'eyes')
+    expect(screen.getAllByRole('button')).toEqual([button])
     expect(container.querySelector('figure')).toBeNull()
+    for (const svg of container.querySelectorAll('h1 svg')) expect(svg).toHaveAttribute('aria-hidden', 'true')
   })
 
   it('offers the work and the CV', () => {

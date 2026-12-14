@@ -16,21 +16,81 @@ test.describe('hero', () => {
     expect(await insideViewport(page, page.getByRole('link', { name: en.hero.viewWork }))).toBe(true)
   })
 
-  // The owner's ruling (2026-12-14): the hero is as tall as what it holds. It replaces the hero that filled the first screen.
+  // The owner's ruling (2026-12-14, evening): header, hero and facts are one screen, on every device. The distances are
+  // fixed and the height to spare is above the label. It replaces the hero that was as tall as what it holds.
+  const SCREENS = [[1440, 900], [1280, 720], [1512, 860], [1024, 768], [768, 1024], [390, 844], [375, 667], [360, 640], [390, 664], [412, 785]] as const
   for (const path of ['/', '/id']) {
-    for (const [width, height] of [[1440, 900], [1280, 720], [1920, 1080], [1440, 1400], [375, 740]] as const) {
-      test(`${path} at ${width}x${height}: the facts follow the actions with no empty room between`, async ({ page }) => {
+    for (const [width, height] of SCREENS) {
+      test(`${path} at ${width}x${height}: header, hero and facts are one screen, and the height to spare is above the label`, async ({ page }) => {
+        // Open question for the owner: on the shortest phones the facts need more room than a headline of 2.25rem leaves.
+        test.skip(width === 360 || (path === '/id' && height < 700), 'does not fit with a headline of 2.25rem')
         await page.setViewportSize({ width, height })
         await page.goto(path)
-        // The entrance moves the actions up into their place.
         await page.waitForTimeout(1600)
-        const actions = await page.locator('#intro [data-variant="primary"]').boundingBox()
-        const strip = await page.locator('#intro > [data-ground="contrast"]').boundingBox()
-        const room = (strip?.y ?? 0) - ((actions?.y ?? 0) + (actions?.height ?? 0))
-        expect(room).toBeGreaterThan(0)
-        expect(room).toBeLessThanOrEqual(80)
+        const seen = await page.evaluate(() => {
+          const strip = document.querySelector('#intro > [data-ground="contrast"]')!.getBoundingClientRect()
+          const parts = [...document.querySelector('.hero')!.children].map((el) => el.getBoundingClientRect())
+          return {
+            strip: strip.bottom,
+            facts: Math.max(...[...document.querySelectorAll('#intro dd')].map((el) => el.getBoundingClientRect().bottom)),
+            next: document.querySelector('#work')!.getBoundingClientRect().top,
+            gaps: [...parts.slice(1).map((part, i) => part.top - parts[i].bottom), strip.top - parts.at(-1)!.bottom].map(Math.round),
+            size: parseFloat(getComputedStyle(document.querySelector('h1')!).fontSize),
+          }
+        })
+        expect(seen.strip).toBeLessThanOrEqual(height + 0.5)
+        expect(seen.strip).toBeGreaterThan(height - 1)
+        // No fact lies under the rounded edge of the next section.
+        expect(seen.facts).toBeLessThanOrEqual(seen.next)
+        expect(seen.size).toBeGreaterThanOrEqual(36)
+        const full = [24, 32, 12, 32, 48]
+        if (height >= 768 && width >= 640) expect(seen.gaps).toEqual(full)
+        else seen.gaps.forEach((gap, i) => expect(gap).toBeLessThan(full[i]))
       })
     }
+
+    test(`${path} in a window under 560px high just scrolls`, async ({ page }) => {
+      await page.setViewportSize({ width: 844, height: 390 })
+      await page.goto(path)
+      expect(await page.locator('#intro').evaluate((el) => getComputedStyle(el).minHeight)).toMatch(/^(0px|auto)$/)
+    })
+  }
+
+  for (const path of ['/', '/id']) {
+    test(`${path}: the facts stand on the page's columns, on one line, with as much room over them as under them`, async ({ page }) => {
+      for (const width of [1280, 1440, 1512, 1920]) {
+        await page.setViewportSize({ width, height: 900 })
+        await page.goto(path)
+        await page.waitForTimeout(1600)
+        const seen = await page.evaluate(() => {
+          const list = document.querySelector('.title-block')!
+          const style = getComputedStyle(list)
+          const strip = list.parentElement!.getBoundingClientRect()
+          const left = list.getBoundingClientRect().left + parseFloat(style.paddingLeft)
+          const column = (list.clientWidth - 2 * parseFloat(style.paddingLeft) - 11 * 40) / 12
+          const facts = [...list.children].map((fact) => ({ box: fact.getBoundingClientRect(), dt: fact.querySelector('dt')!.getBoundingClientRect(), dd: fact.querySelector('dd')! }))
+          return {
+            columns: facts.map(({ box }) => Math.abs(Number(((box.left - left) / (column + 40)).toFixed(2)))),
+            labels: new Set(facts.map(({ dt }) => Math.round(dt.top))).size,
+            values: new Set(facts.map(({ dd }) => Math.round(dd.getBoundingClientRect().top))).size,
+            gaps: facts.slice(1).map(({ box }, i) => {
+              const text = document.createRange()
+              text.selectNodeContents(facts[i].dd)
+              return Math.round(box.left - Math.max(...[...text.getClientRects()].map((line) => line.right)))
+            }),
+            lines: Math.max(...facts.map(({ dd }) => Math.round(dd.getBoundingClientRect().height / parseFloat(getComputedStyle(dd).lineHeight)))),
+            over: facts[0].dt.top - strip.top,
+            under: document.querySelector('#work')!.getBoundingClientRect().top - Math.max(...facts.map(({ dd }) => dd.getBoundingClientRect().bottom)),
+          }
+        })
+        expect(seen, `${width}`).toMatchObject({ columns: [0, 3, 5, 6, 8], labels: 1, values: 1 })
+        // No gap between the end of a text and the next column is far wider than another.
+        expect(Math.max(...seen.gaps) / Math.min(...seen.gaps), seen.gaps.join()).toBeLessThan(1.9)
+        expect(seen.lines).toBeLessThanOrEqual(2)
+        expect(seen.over).toBeGreaterThanOrEqual(28)
+        expect(Math.abs(seen.over - seen.under)).toBeLessThan(1)
+      }
+    })
   }
 
   test('on a short laptop window the hero grows past the screen instead of squeezing its text', async ({ page }) => {

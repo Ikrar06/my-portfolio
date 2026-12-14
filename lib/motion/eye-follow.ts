@@ -21,8 +21,6 @@ const FULL_TURN = 2
 const faces = new Map<Element, Face>()
 let observer: IntersectionObserver | null = null
 let pointer: Look | null = null
-/** What holds the eyes instead of the pointer, for as long as it has the keyboard's focus. */
-let held: Element | null = null
 let frame = 0
 let last = 0
 
@@ -58,21 +56,15 @@ function wake() {
   if (!frame && !document.hidden) frame = requestAnimationFrame(step)
 }
 
-const middleOf = (el: Element): Look => {
-  const box = el.getBoundingClientRect()
-  return { x: box.left + box.width / 2, y: box.top + box.height / 2 }
-}
-
 /** Reads where every visible face is, once, before any eye is moved. */
 function aim() {
   let travelling = false
-  const goal = held ? middleOf(held) : pointer
   for (const [el, face] of faces) {
     if (!face.visible) continue
-    if (!goal) face.target = AHEAD
+    if (!pointer) face.target = AHEAD
     else {
       const box = el.getBoundingClientRect()
-      face.target = glance(goal.x - box.left - box.width / 2, goal.y - box.top - box.height / 2, box.width || 1)
+      face.target = glance(pointer.x - box.left - box.width / 2, pointer.y - box.top - box.height / 2, box.width || 1)
     }
     if (!arrived(face)) travelling = true
   }
@@ -119,13 +111,6 @@ function stop() {
   frame = 0
   last = 0
   pointer = null
-  held = null
-}
-
-/** Every following face looks at `el` until this is called with null: what a pointer over it does, for the keyboard. */
-export function lookAt(el: Element | null) {
-  held = el
-  aim()
 }
 
 /** Calls `look` with where the eyes of `el` should be, in grid units, until the returned function is called. */
