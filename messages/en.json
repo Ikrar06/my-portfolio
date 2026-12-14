@@ -36,7 +36,9 @@
   "hero": {
     "statementLead": "Building AI that works outside the notebook.",
     "statementRest": "From data and training to deployment.",
-    "sentence": "I work across language models, retrieval, computer vision and data science, and build the full-stack products around my models. Final-year Informatics student at Hasanuddin University.",
+    "sentence": "I build the model and the product around it. Final-year Informatics student at Hasanuddin University.",
+    "pauseWords": "Pause the changing word",
+    "playWords": "Play the changing word",
     "viewWork": "View work",
     "viewCv": "View CV (PDF)",
     "factsLabel": "At a glance",

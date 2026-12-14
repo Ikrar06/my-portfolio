@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 import { usePathname } from '@/i18n/navigation'
-import { watchArrivals, watchHero } from '@/lib/motion/arrive'
+import { watchArrivals } from '@/lib/motion/arrive'
 
 declare global {
   interface Window {
@@ -20,12 +20,7 @@ export function Arrivals() {
 
   useEffect(() => {
     window.__arriving = true
-    const stopArrivals = watchArrivals()
-    const stopHero = watchHero()
-    return () => {
-      stopArrivals()
-      stopHero()
-    }
+    return watchArrivals()
   }, [pathname])
 
   return null

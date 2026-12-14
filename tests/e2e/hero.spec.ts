@@ -16,16 +16,19 @@ test.describe('hero', () => {
     expect(await insideViewport(page, page.getByRole('link', { name: en.hero.viewWork }))).toBe(true)
   })
 
-  // The owner's ruling (2026-11-29): the first screen is the hero alone. "Selected work" must not show until the page is scrolled.
-  for (const [path, messages] of [['/', en], ['/id', id]] as const) {
-    for (const [width, height] of [[1440, 900], [1360, 885], [1280, 720], [1920, 1080]] as const) {
-      test(`${path} at ${width}x${height}: the hero fills the first screen and the selected work starts below it`, async ({ page }) => {
+  // The owner's ruling (2026-12-14): the hero is as tall as what it holds. It replaces the hero that filled the first screen.
+  for (const path of ['/', '/id']) {
+    for (const [width, height] of [[1440, 900], [1280, 720], [1920, 1080], [1440, 1400], [375, 740]] as const) {
+      test(`${path} at ${width}x${height}: the facts follow the actions with no empty room between`, async ({ page }) => {
         await page.setViewportSize({ width, height })
         await page.goto(path)
-        const heading = await page.getByRole('heading', { level: 2, name: messages.work.title, exact: true }).boundingBox()
-        const ground = await page.locator('#intro > [data-ground]').first().boundingBox()
-        expect(heading?.y ?? 0).toBeGreaterThanOrEqual(height)
-        expect((ground?.y ?? 0) + (ground?.height ?? 0)).toBeGreaterThanOrEqual(height)
+        // The entrance moves the actions up into their place.
+        await page.waitForTimeout(1600)
+        const actions = await page.locator('#intro [data-variant="primary"]').boundingBox()
+        const strip = await page.locator('#intro > [data-ground="contrast"]').boundingBox()
+        const room = (strip?.y ?? 0) - ((actions?.y ?? 0) + (actions?.height ?? 0))
+        expect(room).toBeGreaterThan(0)
+        expect(room).toBeLessThanOrEqual(80)
       })
     }
   }

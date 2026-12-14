@@ -139,13 +139,6 @@
   }
 }
 
-/* The hero is the first screen on a laptop. It is a minimum: a short window gets a taller hero. */
-@media (min-width: 64rem) {
-  .hero-screen {
-    min-height: calc(100svh - var(--header-height));
-  }
-}
-
 /*
  * The rail: one marker for each section, in the side padding, from the width
  * at which that has room. On a narrower screen the marker stands beside each

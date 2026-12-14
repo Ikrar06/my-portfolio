@@ -1,6 +1,7 @@
 import { useFormatter, useTranslations } from 'next-intl'
 import { ActivityFigure } from '@/components/figure/activity-figure'
 import { Section } from '@/components/landing/section'
+import { SystemLayers } from '@/components/landing/system-layers'
 import type { SkillGroup } from '@/data/about'
 import { CONTACT } from '@/data/profile'
 import type { Activity } from '@/lib/github/activity'
@@ -12,7 +13,7 @@ type AboutProps = {
   activity?: Activity | null
 }
 
-/** Who he is, in his own words, beside what he works with. */
+/** Who he is, in his own words, beside the layers he works across and what he works with. */
 export function About({ bio, skills, activity = null }: AboutProps) {
   const t = useTranslations('about')
   const format = useFormatter()
@@ -27,14 +28,17 @@ export function About({ bio, skills, activity = null }: AboutProps) {
             </p>
           ))}
         </div>
-        <dl aria-label={t('skillsLabel')} className="lg:col-span-6">
-          {skills.map((group) => (
-            <div key={group.id} data-reveal className="grid gap-x-6 gap-y-1 border-b border-line py-3 first:border-t sm:grid-cols-[11rem_minmax(0,1fr)]">
-              <dt className="font-mono text-label uppercase text-subtle sm:pt-0.5">{group.label}</dt>
-              <dd className="text-small text-fg">{group.items.join(', ')}</dd>
-            </div>
-          ))}
-        </dl>
+        <div className="lg:col-span-6">
+          <SystemLayers />
+          <dl aria-label={t('skillsLabel')}>
+            {skills.map((group) => (
+              <div key={group.id} data-reveal className="grid gap-x-6 gap-y-1 border-b border-line py-3 first:border-t sm:grid-cols-[11rem_minmax(0,1fr)]">
+                <dt className="font-mono text-label uppercase text-subtle sm:pt-0.5">{group.label}</dt>
+                <dd className="text-small text-fg">{group.items.join(', ')}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </div>
       {activity ? (
         <div data-activity className="mt-14">

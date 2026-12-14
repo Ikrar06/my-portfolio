@@ -6,7 +6,7 @@ I'm Ikrar Gempur Tirani, an AI engineer in my final year of Informatics Engineer
 
 ## What is worth a look in this repository
 
-- **Every figure is drawn in code.** The diagrams on the landing page (the system figure in the hero, the pipeline, the shared core, the complaint graph, the growth chart, the year of GitHub activity) are SVG and HTML built from data, with tone carried by 4×4 Bayer dot patterns. Nothing in the work section is an image file. See [components/figure/](components/figure/).
+- **Every figure is drawn in code.** The diagrams on the landing page (the pipeline, the shared core, the complaint graph, the growth chart, the year of GitHub activity) are SVG and HTML built from data, with tone carried by 4×4 Bayer dot patterns. Nothing in the work section is an image file. See [components/figure/](components/figure/).
 - **It reads whole without JavaScript, under reduced motion and in print.** Motion is layered on: a block arrives once when it comes into view and is then static, so scrolling itself drives nothing. See [lib/motion/arrive.ts](lib/motion/arrive.ts).
 - **Content is data.** Case studies are MDX files with typed frontmatter in [content/](content/), one per language. A missing image, a mistyped link or a study with no translation is handled at build time, not left to break a page. See [lib/content/](lib/content/) and [lib/mdx.ts](lib/mdx.ts).
 - **Live numbers come from the source.** The contribution calendar and the release downloads on the Sulo study are read from GitHub on the server and cached; without a token the page simply leaves them out. See [lib/github/](lib/github/).

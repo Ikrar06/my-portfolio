@@ -85,6 +85,18 @@ describe('Experience', () => {
 describe('About', () => {
   const about = getAbout('en')
 
+  it('names the six layers from the data to the product, above the skills', () => {
+    wrap(<About {...about} />)
+    const layers = screen.getByRole('list', { name: en.hero.figureCaption })
+    const items = within(layers).getAllByRole('listitem')
+    const order = ['data', 'training', 'model', 'evaluation', 'serving', 'product'] as const
+    expect(items.map((item) => item.textContent)).toEqual(order.map((key) => en.hero.layers[key].name + en.hero.layers[key].detail))
+    // The general life of a model, not one kind of system.
+    expect(layers.textContent).not.toMatch(/retrieval|RAG|Qdrant|rerank|Llama Guard/i)
+    const skills = document.querySelector(`dl[aria-label="${en.about.skillsLabel}"]`) as HTMLElement
+    expect(layers.compareDocumentPosition(skills) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   it('is the section the nav links to', () => {
     wrap(<About {...about} />)
     expect(screen.getByRole('region', { name: en.about.title })).toHaveAttribute('id', 'about')

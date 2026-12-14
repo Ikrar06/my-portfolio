@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { approach, followPointer, glance } from '@/lib/motion/eye-follow'
+import { approach, followPointer, glance, lookAt } from '@/lib/motion/eye-follow'
 import { selTiming } from '@/lib/motion/tokens'
 
 const { x: MAX_X, y: MAX_Y } = selTiming.eyeFollowMax
@@ -102,6 +102,22 @@ describe('the loop', () => {
     expect(frames).toHaveLength(1)
     stop()
     hidden.mockRestore()
+  })
+
+  it('looks at what holds the keyboard focus instead of the pointer, and back when it lets go', () => {
+    const face = document.body.appendChild(document.createElement('div'))
+    const target = document.body.appendChild(document.createElement('a'))
+    vi.spyOn(target, 'getBoundingClientRect').mockReturnValue({ left: -5000, top: 0, width: 10, height: 10 } as DOMRect)
+    const look = vi.fn()
+    const stop = followPointer(face, look)
+    move(5000)
+    lookAt(target)
+    run(400)
+    expect(look.mock.lastCall?.[0]).toBeCloseTo(-MAX_X, 1)
+    lookAt(null)
+    run(400)
+    expect(look.mock.lastCall?.[0]).toBeCloseTo(MAX_X, 1)
+    stop()
   })
 
   it('looks at a pointer that is already there when a face scrolls into view', () => {

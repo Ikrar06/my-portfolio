@@ -1,53 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import en from '../../messages/en.json'
 
-const BEAT = 0.07
-
-const plotted = (page: Page) =>
-  page.locator('[data-plot]').evaluateAll((parts) =>
-    parts.map((part) => {
-      const style = getComputedStyle(part)
-      // A plate of the system figure also carries a second, scroll-driven animation; the entrance is the first.
-      return { beat: Number(part.getAttribute('data-plot')), name: style.animationName.split(',')[0].trim(), delay: parseFloat(style.animationDelay), opacity: style.opacity }
-    }),
-  )
-
-test.describe('the sheet plots itself when the page opens', () => {
-  test('each part arrives on its own held beat, and the first line of the statement never waits', async ({ page }) => {
-    await page.goto('/')
-    const parts = await plotted(page)
-    expect(parts.length).toBeGreaterThanOrEqual(14)
-    for (const part of parts) {
-      expect(part.name).toBe('plot-in')
-      expect(part.delay).toBeCloseTo(part.beat * BEAT, 2)
-    }
-    const lead = page.locator('h1 > span.block').first()
-    expect(await lead.evaluate((el) => getComputedStyle(el).animationName)).toBe('none')
-    expect(await lead.evaluate((el) => getComputedStyle(el).opacity)).toBe('1')
-    await expect.poll(async () => new Set((await plotted(page)).map((part) => part.opacity)), { timeout: 3000 }).toEqual(new Set(['1']))
-  })
-
-  test.describe('without JavaScript', () => {
-    test.use({ javaScriptEnabled: false })
-
-    test('everything still arrives: the entrance is CSS alone', async ({ page }) => {
-      await page.goto('/')
-      await expect.poll(async () => new Set((await plotted(page)).map((part) => part.opacity)), { timeout: 3000 }).toEqual(new Set(['1']))
-    })
-  })
-
-  test.describe('for a person who asked for less motion', () => {
-    test.use({ reducedMotion: 'reduce' })
-
-    test('the whole sheet is there at once', async ({ page }) => {
-      await page.goto('/')
-      const parts = await plotted(page)
-      expect(Math.max(...parts.map((part) => part.delay))).toBeLessThanOrEqual(0.01)
-      await expect.poll(async () => new Set((await plotted(page)).map((part) => part.opacity))).toEqual(new Set(['1']))
-    })
-  })
-})
-
 test.describe('feedback', () => {
   test('an action changes colour at once', async ({ page }) => {
     await page.goto('/')

@@ -21,6 +21,8 @@ export const selTiming = {
   eyesOut: 0.12,               // mata memudar sebelum isi masuk
   contentIn: 0.5,              // isi naik dari balik mask
   contentOut: 0.28,
+  bracketLead: 0.08,           // kurung bergerak lebih dulu, isi menyusul
+  eyesTurn: 1.1,               // giliran mata di antara dua kata: kata keluar, kurung menutup, satu kedipan
   hold: 2.2,                   // lama satu kata tampil di hero
   eyeFollowMax: { x: 4, y: 3 },// geser mata maksimal, satuan grid Sel
   eyeFollowK: 10,              // konstanta smoothing eksponensial

@@ -1,3 +1,5 @@
+import { stagger } from './tokens'
+
 /**
  * Arrival on scroll, without tying anything to the scroll position.
  *
@@ -20,7 +22,7 @@ export const ARRIVING = '[data-reveal]:not([data-reveal="print"]), .prose > h1, 
 export const ENTRY_MARGIN = '0px 0px -8% 0px'
 
 /** Blocks that come into view together are let in this far apart, up to a limit. */
-export const STAGGER_MS = 70
+export const STAGGER_MS = stagger.base * 1000
 export const STAGGER_LIMIT = 4
 
 /** If the page's script has not taken over by then, the holding back is lifted. */
@@ -61,24 +63,5 @@ export function watchArrivals(root: Root = document): () => void {
     { rootMargin: ENTRY_MARGIN, threshold: 0.01 },
   )
   for (const block of root.querySelectorAll(ARRIVING)) if (!block.hasAttribute('data-seen')) observer.observe(block)
-  return () => observer.disconnect()
-}
-
-/** How much of the hero must have scrolled away before the system figure opens by itself. */
-export const HERO_OPEN_RATIO = 0.7
-
-/** Marks the system figure as scrolled past while less than that share of the hero is on screen. */
-export function watchHero(root: Pick<Document, 'querySelector'> = document): () => void {
-  const hero = root.querySelector('.hero-screen')
-  const figure = root.querySelector('.exploded')
-  if (!hero || !figure || typeof IntersectionObserver !== 'function') return () => {}
-  const observer = new IntersectionObserver(
-    (entries) => {
-      const ratio = entries.at(-1)?.intersectionRatio ?? 1
-      figure.toggleAttribute('data-scrolled', ratio < HERO_OPEN_RATIO)
-    },
-    { threshold: [HERO_OPEN_RATIO] },
-  )
-  observer.observe(hero)
   return () => observer.disconnect()
 }

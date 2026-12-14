@@ -14,6 +14,10 @@ type SelProps = {
   content?: 'eyes' | 'running' | 'empty' | number
   /** Height in CSS pixels. Not below 24. */
   size: number
+  /** `open` holds the brackets apart, further than at rest. */
+  pose?: 'rest' | 'open'
+  /** Makes an entrance: it appears open, closes to rest with a small rebound and blinks once. CSS alone, so it never waits for the page's script. */
+  enters?: boolean
   /** The brackets' colour. Left out, it follows the ground the mark stands on. */
   tone?: keyof typeof TONE
   /** The eyes follow a mouse or pen. */
@@ -26,7 +30,7 @@ type SelProps = {
   label?: string
 }
 
-const { bbox, eye, eyeBlinkH, axisX, axisY } = SEL
+const { bbox, eye, eyeBlinkH, axisX, axisY, openOffset } = SEL
 const [SOONEST, LATEST] = selTiming.blinkEvery
 /** `muted` is for a mark that is not the one in use: brackets and number in the ground's quiet text colour. */
 const TONE = {
@@ -133,9 +137,9 @@ function Numeral({ value }: { value: number }) {
  * Sel: a pair of square brackets with two eyes, the notebook cell that is the
  * site's mark and its mascot. Drawn from lib/brand/sel-geometry.ts.
  */
-export function Sel({ content = 'eyes', size, tone, followCursor = false, idleBlink = false, blinks = 0, label }: SelProps) {
+export function Sel({ content = 'eyes', size, pose = 'rest', enters = false, tone, followCursor = false, idleBlink = false, blinks = 0, label }: SelProps) {
   const mask = useId()
-  const style = tone ? (TONE[tone] as CSSProperties) : undefined
+  const style = { ...(tone ? TONE[tone] : {}), ...(pose === 'open' || enters ? { '--sel-open': `${openOffset}px` } : {}) } as CSSProperties
 
   return (
     <svg
@@ -143,7 +147,8 @@ export function Sel({ content = 'eyes', size, tone, followCursor = false, idleBl
       width={(size * bbox.w) / bbox.h}
       height={size}
       style={style}
-      className="shrink-0"
+      data-pose={pose}
+      className={enters ? 'sel sel-enters shrink-0' : 'sel shrink-0'}
       {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
     >
       <defs>

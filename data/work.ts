@@ -58,8 +58,8 @@ const FEATURED_WORK: readonly Selection[] = [
       { id: 'status', label: { en: 'Status', id: 'Status' }, value: { en: 'In development', id: 'Dalam pengembangan' } },
     ],
     blurb: {
-      en: "Hasanuddin University's academic assistant, which I build end to end, from the interface and backend to the AI pipeline: document ingestion with three tiers of OCR, dense retrieval with reranking, and a vision-language model served on a single GPU.",
-      id: 'Asisten akademik Universitas Hasanuddin, yang saya bangun dari ujung ke ujung, dari antarmuka dan backend sampai pipeline AI: ingesti dokumen dengan tiga tingkat OCR, dense retrieval dengan reranking, dan model vision-language yang disajikan di satu GPU.',
+      en: "I build it end to end, from the interface and backend to the AI pipeline: document ingestion with three tiers of OCR, dense retrieval with reranking, and a vision-language model served on a single GPU.",
+      id: 'Saya membangunnya dari ujung ke ujung, dari antarmuka dan backend sampai pipeline AI: ingesti dokumen dengan tiga tingkat OCR, dense retrieval dengan reranking, dan model vision-language yang disajikan di satu GPU.',
     },
     fact: {
       en: 'A six-layer safety and routing pipeline sits in front of every answer.',

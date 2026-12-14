@@ -35,8 +35,10 @@
   },
   "hero": {
     "statementLead": "Membangun AI yang tetap jalan di luar notebook.",
-    "statementRest": "Dari data dan training sampai deployment.",
-    "sentence": "Saya mengerjakan model bahasa, retrieval, computer vision, dan data science, serta membangun produk full-stack di sekitar model saya. Mahasiswa tingkat akhir Teknik Informatika, Universitas Hasanuddin.",
+    "statementRest": "Dari data dan pelatihan sampai deployment.",
+    "sentence": "Saya membangun modelnya sekaligus produk di sekitarnya. Mahasiswa tingkat akhir Teknik Informatika, Universitas Hasanuddin.",
+    "pauseWords": "Jeda kata yang berganti",
+    "playWords": "Jalankan kata yang berganti",
     "viewWork": "Lihat karya",
     "viewCv": "Lihat CV (PDF)",
     "factsLabel": "Sekilas",

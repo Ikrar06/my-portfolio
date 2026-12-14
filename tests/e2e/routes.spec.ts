@@ -114,16 +114,16 @@ test.describe('without JavaScript', () => {
     test(`${url} is readable`, async ({ page }) => {
       await page.goto(url)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-      // The hero figure's CSS entrance (coarse dither, then fine) runs without
-      // JavaScript too; judge the page once it has settled.
-      await page.waitForTimeout(800)
+      // The hero's entrance is CSS and runs without JavaScript too; judge the
+      // page once it is over (tests/e2e/hero-title.spec.ts checks how it ends).
+      await page.waitForTimeout(1600)
       const state = await page.locator('body').evaluate((body) => ({
         background: getComputedStyle(body).backgroundColor,
-        // Hidden on purpose, and shown without JavaScript: the names on the rail (on hover or focus), the hero figure's
-        // labels (on hover, focus or scroll), the parts of a drawn figure that
+        // Hidden on purpose, and shown without JavaScript: the names on the rail (on hover or focus), what holds the
+        // space of the changing word (inside aria-hidden), the parts of a drawn figure that
         // appear step by step, and the rows of the work list, which CSS brings
         // in as they scroll into view, like every block marked data-reveal.
-        hidden: [...body.querySelectorAll('main *:not([aria-hidden="true"]):not([data-layer-label]):not([data-step]):not(.work-row):not(.cell-name):not([data-reveal]):not(.prose > h1):not(.prose > h2)')].filter((el) => {
+        hidden: [...body.querySelectorAll('main *:not([aria-hidden="true"]):not([aria-hidden="true"] *):not([data-step]):not(.work-row):not(.cell-name):not([data-reveal]):not(.prose > h1):not(.prose > h2)')].filter((el) => {
           const style = getComputedStyle(el)
           return style.opacity === '0' || style.visibility === 'hidden'
         }).length,

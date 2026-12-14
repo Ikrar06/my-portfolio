@@ -1,4 +1,4 @@
-import { PROFILES } from '@/data/profile'
+import { PROFILES, ROLE } from '@/data/profile'
 import { SITE_NAME, SITE_URL } from '@/lib/seo'
 
 const PERSON = {
@@ -6,7 +6,7 @@ const PERSON = {
   '@type': 'Person',
   name: SITE_NAME,
   url: SITE_URL,
-  jobTitle: 'AI Engineer',
+  jobTitle: ROLE,
   alumniOf: {
     '@type': 'CollegeOrUniversity',
     name: 'Hasanuddin University',

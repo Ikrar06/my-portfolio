@@ -48,8 +48,8 @@ const ENGINEERING: readonly RoleSource[] = [
     start: '2026-02',
     end: null,
     summary: {
-      en: "I build the university's academic assistant end to end, from the interface and backend to the AI pipeline: OCR ingestion, embeddings and reranking, a vector database with semantic caching, six layers of safety and routing, and a vision-language model served with vLLM on one GPU.",
-      id: 'Saya membangun asisten akademik kampus dari ujung ke ujung, dari antarmuka dan backend sampai pipeline AI: ingesti OCR, embedding dan reranking, vector database dengan semantic caching, enam lapis keamanan dan routing, serta model vision-language yang disajikan dengan vLLM di satu GPU.',
+      en: "I build and run the university's academic assistant, from the interface and backend to model serving. The target is 500 concurrent users on a single GPU.",
+      id: 'Saya membangun dan menjalankan asisten akademik kampus, dari antarmuka dan backend sampai model serving. Targetnya 500 pengguna bersamaan di satu GPU.',
     },
     links: [{ label: { en: 'Academic assistant', id: 'Asisten akademik' }, href: '/project/pokja-ai-rag-assistant' }],
   },

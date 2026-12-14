@@ -1,0 +1,236 @@
+/*
+ * The hero (components/landing/hero.tsx). Everything in it that opens the page
+ * is CSS alone, so it starts with the first paint and ends without a script.
+ * In order: Sel closes and blinks, the lines of the headline rise from behind
+ * their own edge, and the rest follows with a short fade.
+ */
+.hero {
+  position: relative;
+  padding-top: 1rem;
+  padding-bottom: calc(var(--radius-card) + 2.5rem);
+}
+
+/* On a phone Sel stands above his name, a little under a third of the window wide. */
+.hero-sel {
+  width: 26vw;
+  margin-bottom: 1rem;
+}
+
+.hero-sel > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The words may not be wider than the longest line they are meant to break into. */
+.hero-title {
+  position: relative;
+  margin-top: 0.75rem;
+}
+
+.hero-title h1 {
+  max-width: 9.2em;
+}
+
+/*
+ * From tablet width up Sel hangs in the corner the headline leaves free: beside
+ * its first words and the brackets, above the line that needs the whole width.
+ * Both are measured in the headline's own size, so they keep clear of each
+ * other at every width.
+ */
+@media (min-width: 40rem) {
+  .hero {
+    padding-top: 2.5rem;
+  }
+
+  .hero-title {
+    margin-top: 1.25rem;
+  }
+
+  .hero-sel {
+    position: absolute;
+    top: 2rem;
+    right: var(--page-pad);
+    width: calc(3 * var(--text-display));
+    margin: 0;
+  }
+}
+
+/* A part of the headline, seen only inside its own line: it has room below for a g, and its width is left alone. */
+.rise-mask {
+  --line: var(--line-narrow);
+  display: inline-block;
+  overflow-x: visible;
+  overflow-y: clip;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+  white-space: nowrap;
+  vertical-align: top;
+}
+
+@media (min-width: 40rem) {
+  .rise-mask {
+    --line: var(--line-wide);
+  }
+}
+
+.rise {
+  display: inline-block;
+  animation: rise var(--dur-hero) var(--ease-out) calc(2 * var(--dur-fast) + var(--line) * var(--stagger-loose)) both;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(115%);
+  }
+}
+
+.hero-follow {
+  animation: follow var(--dur-slow) var(--ease-out) calc(var(--dur-hero) + var(--place) * var(--stagger-loose)) both;
+}
+
+@keyframes follow {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .hero-follow {
+    animation: appear var(--dur-hero) linear both;
+  }
+}
+
+/*
+ * The word between the brackets (components/brand/sel-word.tsx). The brackets
+ * are Sel's own, a little taller than the capitals; only the space between
+ * them changes.
+ */
+.hero-slot {
+  --sel-word-height: 0.98em;
+  --sel-word-pad: 0.5em;
+  display: block;
+  width: fit-content;
+  /* Clear of the g above and of the tall letters below. */
+  margin-block: 0.17em 0.1em;
+}
+
+/* The narrowest phones: the longest word would not fit with its full space. */
+@media (max-width: 22.49rem) {
+  .hero-slot {
+    --sel-word-pad: 0.3em;
+  }
+}
+
+.hero-slot > .rise-mask {
+  display: block;
+  /* The brackets, not the line of text, set its height. */
+  padding: 0;
+  margin: 0;
+}
+
+.hero-slot .rise {
+  display: block;
+}
+
+.sel-word {
+  position: relative;
+  display: flex;
+  height: var(--sel-word-height);
+  line-height: 1;
+}
+
+.sel-word-half {
+  display: block;
+  flex: none;
+  height: 100%;
+  width: auto;
+  overflow: visible;
+}
+
+.sel-word-right {
+  flex: none;
+  height: 100%;
+}
+
+.sel-word-gap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding-inline: var(--sel-word-pad);
+}
+
+/*
+ * A window and what is seen through it move by the same amount in opposite
+ * directions: the word stands still, and the edge that cuts it travels with
+ * the right bracket. It reaches far to the left, where nothing is to be cut.
+ */
+.sel-word-window {
+  position: absolute;
+  inset: 0 0 0 -10em;
+  overflow: clip;
+}
+
+.sel-word-still {
+  position: absolute;
+  inset: 0 0 0 calc(10em + var(--sel-word-pad));
+}
+
+.sel-word-text {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  align-items: center;
+}
+
+.sel-word-eyes {
+  position: absolute;
+  inset: 0 auto 0 0;
+  height: 100%;
+  width: auto;
+  overflow: visible;
+}
+
+/* One blink while the eyes have their turn. */
+@media (prefers-reduced-motion: no-preference) {
+  .sel-word-lids {
+    animation: sel-blink var(--sel-blink) ease-in-out calc(2 * var(--dur-slow)) 1;
+  }
+}
+
+.sel-word-ruler {
+  position: absolute;
+  visibility: hidden;
+  display: grid;
+  justify-items: start;
+  height: 0;
+  overflow: hidden;
+}
+
+/*
+ * Stops and starts the words. It stands on their line, past the widest of
+ * them and the bracket's overshoot, so it never moves and is never covered.
+ */
+.hero-pause {
+  position: absolute;
+  top: calc(0.95em + 0.17em + 0.49em - var(--touch) / 2);
+  left: min(var(--widest) + 0.15em, 100% - var(--touch));
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  border-radius: var(--radius-chip);
+  color: var(--fg-muted);
+}
+
+.hero-pause:hover {
+  color: var(--fg);
+}

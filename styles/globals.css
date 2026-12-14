@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./brand.css";
 @import "./shell.css";
+@import "./hero.css";
 
 @plugin "@tailwindcss/typography";
 
@@ -187,170 +188,6 @@
     }
   }
 }
-
-/*
- * Figure zero, the system taken apart (components/figure/exploded-system.tsx).
- *
- * Each plate is drawn at its open position and carries --rest, the distance to
- * its place in the closed block. On a wide screen with a pointer that can
- * hover, the figure rests closed and opens on hover or keyboard focus, in held
- * steps with no easing. On a touch screen or a narrow window it is simply open. Labels sit beside their plates on a
- * wide screen and in a plain list below the drawing on a narrow one.
- */
-/* Registered as numbers so they can be transitioned and animated. */
-@property --open-hover {
-  syntax: '<number>';
-  inherits: true;
-  initial-value: 0;
-}
-
-@property --open-scroll {
-  syntax: '<number>';
-  inherits: true;
-  initial-value: 0;
-}
-
-@layer components {
-  .exploded {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    outline-offset: 8px;
-  }
-
-  /* On a phone narrower than the drawing, scale it down rather than overflow. */
-  .exploded > svg {
-    max-width: 100%;
-    height: auto;
-    /* A plate that shifts with the pointer may pass the drawing's edge by a few pixels; it is not cut there. */
-    overflow: visible;
-  }
-
-
-  /* On a phone: one ruled column in the order of the stack, name then what it is. */
-  .exploded-labels > li {
-    display: grid;
-    grid-template-columns: 6.5rem minmax(0, 1fr);
-    align-items: baseline;
-    gap: 0 1rem;
-    border-top: 1px solid var(--line);
-    padding-block: 0.625rem;
-  }
-
-  .exploded-labels > li:last-child {
-    border-bottom: 1px solid var(--line);
-  }
-
-  .exploded-hint {
-    display: none;
-  }
-
-  /* From tablet width up the names sit beside their plates, each on a leader line. */
-  @media (min-width: 40rem) {
-    /* The caption wraps inside the figure's width instead of widening its column. */
-    .exploded-figure {
-      width: 33.75rem;
-    }
-
-    .exploded {
-      position: relative;
-      flex-direction: row;
-      gap: 0;
-    }
-
-    .exploded-labels {
-      position: relative;
-      display: block;
-      flex: 1;
-      height: calc(var(--figure-height) * 1px);
-    }
-
-    .exploded-labels > li,
-    .exploded-labels > li:last-child {
-      position: absolute;
-      top: calc(var(--y) * 1px);
-      left: 1.25rem;
-      right: 0;
-      display: block;
-      border: 0;
-      padding: 0;
-      translate: 0 -0.6rem;
-    }
-
-    .exploded-labels .layer-name,
-    .exploded-labels .layer-detail {
-      display: block;
-    }
-
-    .exploded-labels .layer-detail {
-      margin-top: 0.25rem;
-    }
-
-    /* The leader line from the plate's right corner to its label. */
-    .exploded-labels > li::before {
-      content: '';
-      position: absolute;
-      top: 0.6rem;
-      right: calc(100% + 0.5rem);
-      width: calc(var(--lead) * 1px - 0.5rem);
-      border-top: 1px solid var(--subtle);
-    }
-  }
-
-  /*
-   * Closed at rest only where it can be opened by hovering and the figure has
-   * its own column beside the statement. In one column a closed stack would
-   * leave most of its field empty, so there it stays open, as on a touch screen.
-   */
-  @media (hover: hover) and (min-width: 64rem) {
-    /*
-     * How far the figure is open, from 0 to 1, comes from two sources: the
-     * pointer or keyboard focus (--open-hover, which glides) and the scroll
-     * position (--open-scroll, see "Scroll-driven motion"). The larger wins.
-     * Opening under the pointer is the one eased motion on the site, by the
-     * owner's choice: it should come apart smoothly, not jump.
-     */
-    .exploded {
-      --open-hover: 0;
-      --open-scroll: 0;
-      --open: max(var(--open-hover), var(--open-scroll));
-      /* It closes faster than it opens: leaving should not make anyone wait. */
-      transition:
-        --open-hover 360ms cubic-bezier(0.22, 1, 0.36, 1),
-        --open-scroll 360ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .exploded:hover,
-    .exploded:focus,
-    .exploded[data-scrolled] {
-      transition-duration: 620ms;
-      --open-hover: 1;
-    }
-
-    .exploded [data-plate] {
-      transform: translateY(calc(var(--rest) * (1 - var(--open)) * 1px));
-      /* While open, each plate shifts with the pointer by its depth: the stack turns a little under the hand. */
-      translate: calc(var(--px, 0) * var(--open) * var(--depth) * 3px) calc(var(--py, 0) * var(--open) * var(--depth) * 1.5px);
-    }
-
-    .exploded-labels > li {
-      transform: translate(
-        calc(var(--px, 0) * var(--open) * var(--depth) * 3px),
-        calc(var(--py, 0) * var(--open) * var(--depth) * 1.5px)
-      );
-    }
-
-    .exploded-hint {
-      display: inline;
-    }
-
-    /* The names appear over the last third of the opening. */
-    .exploded-labels > li {
-      opacity: calc((var(--open) - 0.66) * 3);
-    }
-  }
-}
-
 
 /*
  * A row of the indexed work list. On a phone: name and year on the first
@@ -877,19 +714,6 @@
   --tw-prose-td-borders: var(--line);
 }
 
-/*
- * The sheet plots itself. When the page opens, the parts of the hero marked
- * data-plot arrive on their beat, 70 ms apart, with no fade: the rest of the
- * statement, the sentence, the actions, the title block cell by cell, and the
- * system figure plate by plate from the data up. It is CSS alone, so it runs
- * and ends without JavaScript, and the first line of the statement is never
- * held back. Under reduced motion every part is simply there.
- */
-[data-plot] {
-  /* One held step: with a linear millisecond a frame could catch the part faint, which fails contrast while it lasts. */
-  animation: plot-in 1ms step-end calc(var(--plot) * 70ms) both;
-}
-
 /* Held at nothing through its delay, then shown. */
 @keyframes plot-in {
   from {
@@ -1029,8 +853,8 @@ html[data-theme-wipe]::view-transition-new(root) {
  * and the person has not asked for less motion, the page answers the scroll
  * in the same held steps as everything else: figures and images resolve out
  * of an ordered dither as they arrive, the rule under a section heading is
- * drawn from the left, the rows of the work list arrive one at a time, the
- * system figure comes apart as the hero scrolls away, and a marker steps down
+ * drawn from the left, the rows of the work list arrive one at a time, and a
+ * marker steps down
  * a scale at the edge of the sheet. It is CSS alone. Anywhere else the page
  * is simply whole.
  *
@@ -1153,13 +977,6 @@ html[data-theme-wipe]::view-transition-new(root) {
 
   html[data-motion] .wordmark-field[data-seen]:not([data-seen='passed']) {
     animation: gather 800ms step-end both;
-  }
-}
-
-@media (hover: hover) and (min-width: 64rem) {
-  /* The system figure comes apart once the hero has mostly scrolled away, and closes when it is back. */
-  .exploded[data-scrolled] {
-    --open-scroll: 1;
   }
 }
 

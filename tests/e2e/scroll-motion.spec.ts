@@ -195,19 +195,6 @@ test.describe('arrival on scroll', () => {
     expect(await maskOf(page, '#work [data-resolve]')).toBe('none')
   })
 
-  test('on a laptop the system figure comes apart once the hero has mostly scrolled away, and closes when it is back', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name === 'mobile', 'on a touch screen the figure is shown open')
-    const figure = page.locator('.exploded')
-    const open = () => figure.evaluate((el) => Number(getComputedStyle(el).getPropertyValue('--open-scroll')))
-    expect(await open()).toBe(0)
-    await scrollTo(page, 420)
-    await expect(figure).toHaveAttribute('data-scrolled', '')
-    await expect.poll(open, { timeout: 2000 }).toBe(1)
-    await scrollTo(page, 0)
-    await expect(figure).not.toHaveAttribute('data-scrolled', '')
-    await expect.poll(open, { timeout: 2000 }).toBe(0)
-  })
-
   test('images on a case study and in the archive resolve the same way', async ({ page }) => {
     await page.goto('/design')
     await centre(page, 'main [data-resolve]')
