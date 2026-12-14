@@ -28,7 +28,7 @@
   #intro {
     display: flex;
     flex-direction: column;
-    min-height: calc(100svh - var(--header-full));
+    min-height: calc(100svh - var(--header-height));
   }
 
   .hero-ground {
@@ -73,8 +73,7 @@
 .title-block {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  /* On a phone the two figures of a few characters stand one above the other, beside the long one. */
-  grid-template-areas: 'currently currently' 'education gpa' 'education basedIn' 'openTo openTo';
+  grid-template-areas: 'currently currently' 'education gpa' 'basedIn openTo';
   gap: var(--fact-gap) 1.25rem;
   padding-block: var(--fact-pad) calc(var(--radius-card) + var(--fact-pad));
 }
@@ -141,6 +140,33 @@
 .rise {
   display: inline-block;
   animation: rise var(--dur-hero) var(--ease-out) calc(2 * var(--dur-fast) + var(--line) * var(--stagger-loose)) both;
+}
+
+/*
+ * The brackets: a finger's reach around them is taller than their line, so
+ * here the edge is part of the rise and is gone when it ends.
+ */
+.rise-open {
+  position: relative;
+  z-index: 1;
+  overflow: visible;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise-open > .rise {
+    animation-name: rise-open;
+    animation-fill-mode: backwards;
+  }
+}
+
+@keyframes rise-open {
+  from {
+    transform: translateY(115%);
+    clip-path: inset(-1em -100vw calc(115% - 0.12em) -100vw);
+  }
+  to {
+    clip-path: inset(-1em -100vw -0.12em -100vw);
+  }
 }
 
 @keyframes rise {
@@ -211,11 +237,11 @@
   text-align: start;
 }
 
-/* Easy to hit with a finger where the capitals are smaller than one. */
+/* Easy to hit with a finger where the mark is smaller than one. The measure is that of the eyes' turn, a fixed one, so no turn moves it. */
 .sel-word-live::after {
   content: '';
   position: absolute;
-  inset: min(0px, (var(--sel-cap) - var(--touch)) / 2) 0;
+  inset: min(0px, (var(--sel-cap) - var(--touch)) / 2) min(0px, (var(--sel-cap) * 1.25 - var(--touch)) / 2);
 }
 
 /* Stopped: the brackets go quiet, as the markers of the sections that are not being read do. */

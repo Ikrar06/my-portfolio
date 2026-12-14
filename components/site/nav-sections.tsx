@@ -21,7 +21,7 @@ const OWNER: Readonly<Record<CellId, NavSection | null>> = {
 const ownerOfPath = (pathname: string): NavSection | null => (pathname.startsWith('/project') ? 'work' : null)
 
 const LINK =
-  'relative inline-flex min-h-11 min-w-11 items-center px-2 hover:text-fg aria-[current]:text-fg sm:min-h-14 sm:px-4 ' +
+  'relative inline-flex min-h-11 min-w-11 items-center justify-center px-[var(--nav-pad)] hover:text-fg aria-[current]:text-fg sm:min-h-14 ' +
   // The mark of the current entry: the site's orange square, in the link's own padding so showing it moves nothing.
   "before:absolute before:left-0.5 before:top-1/2 before:size-1 before:-translate-y-1/2 before:bg-accent before:opacity-0 before:content-[''] aria-[current]:before:opacity-100 sm:before:left-1.5 sm:before:size-1.5"
 
@@ -37,7 +37,7 @@ export function NavSections({ labels }: { labels: Readonly<Record<NavSection, st
   const owner = ownerOfPath(pathname)
 
   return (
-    <ul className="nav-sections order-last flex items-center text-small text-muted max-sm:-ml-2 sm:order-none sm:gap-1">
+    <ul className="flex items-center text-small text-muted sm:gap-1">
       {NAV_SECTIONS.map((section) => (
         <li key={section}>
           <Link href={`/#${section}`} aria-current={inView === section ? 'location' : owner === section ? 'true' : undefined} className={LINK}>

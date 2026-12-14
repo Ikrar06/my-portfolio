@@ -70,7 +70,7 @@ export function HeroTitle() {
           <span aria-hidden="true" className="rise-mask" style={line(0)}>
             <span className="rise">{before}</span>
           </span>{' '}
-          <span className="rise-mask" style={line(1)}>
+          <span className="rise-mask rise-open" style={line(1)}>
             <span className="rise">
               <SelWord
                 words={HERO_WORDS}

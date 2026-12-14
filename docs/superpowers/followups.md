@@ -320,8 +320,10 @@ DESIGN.md records the build as it is. These are left for the phase 5 quality pas
 
 ## Redesign "Sel", hero and section markers (2026-12-14)
 
-- Ruling (owner): header, hero and fact strip fill exactly one screen on every device (svh), unlocked under 560px of height. Open until the owner decides: with the headline at 2.25rem or more it does not fit at 360x640 (both languages) and, in Indonesian, at 375x667 and 390x664; there the strip is slightly cut. The distances in the hero are fixed and the height to spare is above the name label. Replaces the ruling of the same morning that the hero is as tall as what it holds.
+- Ruling (owner): header, hero and fact strip fill exactly one screen on every device (svh), unlocked under 560px of height. Where it does not fit with a headline of 2.25rem or more, the headline keeps its size and the strip is cut a little (owner, 2026-12-14); since the phone header became one row that is only Indonesian at 360x640, by 52px. The distances in the hero are fixed and the height to spare is above the name label. Replaces the ruling of the same morning that the hero is as tall as what it holds.
 - Ruling (owner): the bracket in the headline is the mascot and the pause button; the big Sel and the separate button are gone. Its eyes play a fixed sequence and do not follow the pointer.
 - Ruling (owner): the rail of section markers is gone; each section after the hero has a marker by its title, numbered from 1.
 - Ruling (owner): no middle dot as a separator in anything made or changed from now on.
 - For phase 6: the footer's "reduce motion" button must also stop the turns in the headline; DESIGN.md still describes the old look.
+- Ruling (owner, 2026-12-14, after the phase 3 rework): on a phone the header is one row of 56px with Sel alone, the three sections and the two switches; the facts are a grid of three rows (Currently; Education and GPA; Based in and Open to); the brackets in the headline can be hit on 44 x 44px; a marker that a jump went past is its number at once.
+- A block on a ground of its own takes the page's colour while the last empty pixels of it pass under the header (`leave` in `styles/shell.css`), so no bright line shows there. It needs scroll-driven animations; a browser without them still shows the line.

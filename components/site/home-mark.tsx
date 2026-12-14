@@ -8,7 +8,7 @@ import { HOME_MARK } from '@/lib/brand/home-mark'
 
 /**
  * The way home: the horizontal lockup, set from its two parts so the wordmark
- * can shrink away and leave Sel. Sel blinks when a mouse comes near, which is
+ * can shrink away and leave Sel. On a phone it is Sel alone. Sel blinks when a mouse comes near, which is
  * when it enters the space kept clear around the lockup.
  */
 export function HomeMark({ label }: { label: string }) {
@@ -16,12 +16,12 @@ export function HomeMark({ label }: { label: string }) {
 
   return (
     <div
-      className="-ml-3 mr-auto pl-3 pr-8"
+      className="mr-auto sm:-ml-3 sm:pl-3 sm:pr-8"
       onPointerEnter={(event) => {
         if (event.pointerType !== 'touch') setVisits((count) => count + 1)
       }}
     >
-      <Link href="/" aria-label={label} className="inline-flex h-[var(--header-height)] items-center">
+      <Link href="/" aria-label={label} className="inline-flex h-[var(--header-height)] min-w-11 items-center">
         <span className="flex items-end" style={{ gap: HOME_MARK.gap }}>
           <Sel size={HOME_MARK.sel} blinks={visits} />
           <span className="home-word">

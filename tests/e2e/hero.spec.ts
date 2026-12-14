@@ -22,8 +22,8 @@ test.describe('hero', () => {
   for (const path of ['/', '/id']) {
     for (const [width, height] of SCREENS) {
       test(`${path} at ${width}x${height}: header, hero and facts are one screen, and the height to spare is above the label`, async ({ page }) => {
-        // Open question for the owner: on the shortest phones the facts need more room than a headline of 2.25rem leaves.
-        test.skip(width === 360 || (path === '/id' && height < 700), 'does not fit with a headline of 2.25rem')
+        // The owner's ruling: where a headline of 2.25rem leaves too little room, the strip is cut a little.
+        test.skip(path === '/id' && width === 360, 'does not fit with a headline of 2.25rem')
         await page.setViewportSize({ width, height })
         await page.goto(path)
         await page.waitForTimeout(1600)
@@ -89,6 +89,20 @@ test.describe('hero', () => {
         expect(seen.lines).toBeLessThanOrEqual(2)
         expect(seen.over).toBeGreaterThanOrEqual(28)
         expect(Math.abs(seen.over - seen.under)).toBeLessThan(1)
+      }
+    })
+  }
+
+  for (const path of ['/', '/id']) {
+    test(`${path}: on a phone the facts are a grid of three rows, with the labels of a row on one line`, async ({ page }) => {
+      for (const width of [320, 360, 390, 600]) {
+        await page.setViewportSize({ width, height: 844 })
+        await page.goto(path)
+        const tops = await page.locator('.title-block > div').evaluateAll((els) => Object.fromEntries(els.map((el) => [(el as HTMLElement).dataset.fact, Math.round(el.querySelector('dt')!.getBoundingClientRect().top)])))
+        expect(tops.gpa, `${width}`).toBe(tops.education)
+        expect(tops.openTo).toBe(tops.basedIn)
+        expect(tops.currently).toBeLessThan(tops.education)
+        expect(tops.education).toBeLessThan(tops.basedIn)
       }
     })
   }

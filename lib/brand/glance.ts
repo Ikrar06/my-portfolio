@@ -1,10 +1,11 @@
 import { dur, ease, selTiming } from '@/lib/motion/tokens'
 
-const { eyeFollowMax: MAX, glance: TIMES, eyesHold } = selTiming
+const { glance: TIMES, eyesHold } = selTiming
+const { x: X, y: Y } = TIMES.reach
 const bezier = `cubic-bezier(${ease.out.join(', ')})`
 
-/** The two looks of a turn, in grid units: left and right, or up and down, in turns. */
-export const looks = (turn: number) => (turn % 2 === 0 ? [{ x: -MAX.x, y: 0 }, { x: MAX.x, y: 0 }] : [{ x: 0, y: -MAX.y }, { x: 0, y: MAX.y }])
+/** The two looks of a turn, in grid units, so they grow and shrink with the brackets: left and right, or up and down, in turns. */
+export const looks = (turn: number) => (turn % 2 === 0 ? [{ x: -X, y: 0 }, { x: X, y: 0 }] : [{ x: 0, y: -Y }, { x: 0, y: Y }])
 
 /** Seconds from the start of a turn: each look is reached with a short move and held. */
 const first = TIMES.rest

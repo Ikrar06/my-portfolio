@@ -94,6 +94,31 @@ test.describe('the brackets in the headline', () => {
     })
   }
 
+  test('the brackets are as tall as a capital of the headline, and easy to hit, at every width', async ({ page }) => {
+    for (const width of [320, 360, 375, 390, 640, 768, 1024, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto('/')
+      // While the line rises, the brackets are still cut at its edge.
+      await page.waitForTimeout(1600)
+      const seen = await page.evaluate(() => {
+        const title = getComputedStyle(document.querySelector('h1')!)
+        const pen = document.createElement('canvas').getContext('2d')!
+        pen.font = `${title.fontWeight} ${title.fontSize} ${title.fontFamily}`
+        const button = document.querySelector('.sel-word-live')!
+        const box = button.getBoundingClientRect()
+        const [x, y] = [box.left + box.width / 2, box.top + box.height / 2]
+        const hit = (dx: number, dy: number) => document.elementFromPoint(x + dx, y + dy)?.closest('.sel-word-live') === button
+        return {
+          capital: pen.measureText('B').actualBoundingBoxAscent,
+          brackets: [...button.querySelectorAll('.sel-word-half')].map((half) => half.getBoundingClientRect().height),
+          hits: [hit(-21.5, 0), hit(21.5, 0), hit(0, -21.5), hit(0, 21.5)],
+        }
+      })
+      for (const height of seen.brackets) expect(Math.abs(height - seen.capital), `${width}`).toBeLessThan(0.5)
+      expect(seen.hits, `${width}`).toEqual([true, true, true, true])
+    }
+  })
+
   test('the eyes look left and right in one turn, up and down in the next, whatever the pointer does', async ({ page }) => {
     test.setTimeout(40_000)
     await page.goto('/')
@@ -111,7 +136,7 @@ test.describe('the brackets in the headline', () => {
         if (phase === 'eyes' && before !== 'eyes') seen.push([])
         before = phase
         const { m41, m42 } = new DOMMatrixReadOnly(getComputedStyle(gaze).transform)
-        const look = m41 === -4 ? 'left' : m41 === 4 ? 'right' : m42 === -3 ? 'up' : m42 === 3 ? 'down' : ''
+        const look = m41 === -12 ? 'left' : m41 === 12 ? 'right' : m42 === -9 ? 'up' : m42 === 9 ? 'down' : ''
         if (look && seen.at(-1)?.at(-1) !== look) seen.at(-1)?.push(look)
       }
       return seen
@@ -210,7 +235,7 @@ test.describe('for a person who asked for less motion', () => {
 
   test('the first word stays, nothing moves and there is nothing to pause', async ({ page }) => {
     await page.goto('/')
-    const moves = await page.locator('#intro').evaluate((el) => el.getAnimations({ subtree: true }).map((a) => (a as CSSAnimation).animationName).filter((name) => name !== 'appear'))
+    const moves = await page.locator('#intro').evaluate((el) => el.getAnimations({ subtree: true }).map((a) => (a as CSSAnimation).animationName).filter((name) => !['appear', 'leave'].includes(name)))
     expect(moves).toEqual([])
     await page.waitForTimeout(4500)
     await expect(page.locator('.sel-word-calm')).toBeVisible()

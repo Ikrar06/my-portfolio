@@ -5,16 +5,16 @@ import { selTiming } from '@/lib/motion/tokens'
 
 describe('the looks of the eyes', () => {
   it('go left then right, and in the next turn up then down, as far as the token allows', () => {
-    expect(selTiming.eyeFollowMax).toEqual({ x: 4, y: 3 })
-    expect(looks(0)).toEqual([{ x: -4, y: 0 }, { x: 4, y: 0 }])
-    expect(looks(1)).toEqual([{ x: 0, y: -3 }, { x: 0, y: 3 }])
+    expect(selTiming.glance.reach).toEqual({ x: 12, y: 9 })
+    expect(looks(0)).toEqual([{ x: -12, y: 0 }, { x: 12, y: 0 }])
+    expect(looks(1)).toEqual([{ x: 0, y: -9 }, { x: 0, y: 9 }])
     expect(looks(2)).toEqual(looks(0))
   })
 
   it('rest 300 ms ahead, hold each look 350 ms, and are ahead again to blink before the turn is over', () => {
     const frames = glanceFrames(0)
     const at = (i: number) => Math.round((frames[i].offset as number) * selTiming.eyesHold * 1000)
-    expect(frames.map((frame) => frame.transform)).toEqual(['0px', '0px', '-4px', '-4px', '4px', '4px', '0px', '0px'].map((x) => `translate(${x}, 0px)`))
+    expect(frames.map((frame) => frame.transform)).toEqual(['0px', '0px', '-12px', '-12px', '12px', '12px', '0px', '0px'].map((x) => `translate(${x}, 0px)`))
     expect(at(1)).toBe(300)
     expect(at(3) - at(2)).toBe(350)
     expect(at(5) - at(4)).toBe(350)

@@ -90,6 +90,24 @@ test.describe('the markers beside the section titles', () => {
     expect(seen.filter(Boolean)).toEqual(['*', '1'])
   })
 
+  for (const [name, go] of [
+    ['a press on Contact in the header', async (page: Page) => { await page.goto('/'); await page.waitForTimeout(400); await page.locator('header a[href$="#contact"]').click() }],
+    ['a page opened at its last section', async (page: Page) => { await page.goto('/#contact') }],
+  ] as const) {
+    test(`${name} leaves no empty marker above, and no star in one that was passed`, async ({ page }) => {
+      await go(page)
+      const passed = page.locator('.section-mark').nth(0)
+      await expect(passed).toHaveAttribute('data-phase', 'done', { timeout: 1000 })
+      expect((await shown(page)).slice(0, 4)).toEqual(['1', '2', '3', '4'])
+      await expect.poll(async () => (await shown(page))[4], { timeout: 5000 }).toBe('5')
+      await page.evaluate(() => window.scrollBy({ top: -1500, behavior: 'instant' }))
+      for (let i = 0; i < 5; i += 1) {
+        expect(await shown(page)).toEqual(['1', '2', '3', '4', '5'])
+        await page.waitForTimeout(60)
+      }
+    })
+  }
+
   test('are signal once reached, ink on the signal ground, and have no eyes', async ({ page }) => {
     await page.goto('/')
     for (const [id, colour] of [['work', 'rgb(255, 90, 31)'], ['contact', 'rgb(14, 14, 14)']] as const) {
@@ -186,4 +204,35 @@ test.describe('one block slides over the one before it', () => {
       expect(edge).toEqual({ name: 'none', clip: 'inset(0px round 28px 28px 0px 0px)' })
     })
   })
+})
+
+test.describe('under the header', () => {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+      test(`no block leaves a line of another colour as it goes (${colorScheme}, ${reducedMotion})`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme, reducedMotion })
+        for (const [width, height] of [[1440, 900], [375, 667]] as const) {
+          await page.setViewportSize({ width, height })
+          await page.goto('/')
+          test.skip(!(await page.evaluate(() => CSS.supports('animation-timeline: view()'))), 'no scroll-driven animations')
+          for (const next of ['work', 'about', 'contact']) {
+            for (const left of [1, 4, 8]) {
+              // So much of the block before it is still to be seen between the header and the next one.
+              await page.evaluate(([id, rest]) => window.scrollTo({ top: document.getElementById(String(id))!.offsetTop - 56 - Number(rest), behavior: 'instant' }), [next, left] as const)
+              await page.waitForTimeout(80)
+              const seen = await page.evaluate((id) => {
+                const block = document.getElementById(id)!
+                const before = id === 'work' ? document.querySelector('#intro > [data-sweep]')! : block.previousElementSibling!
+                const header = document.querySelector('.site-header')!
+                return { header: getComputedStyle(header).backgroundColor, line: getComputedStyle(before).backgroundColor, gap: block.getBoundingClientRect().top - header.getBoundingClientRect().bottom }
+              }, next)
+              expect(seen.gap).toBeCloseTo(left, 0)
+              expect(seen.line, `${width} ${next} ${left}`).toBe(seen.header)
+              expect(seen.header).toMatch(/^rgb\(/)
+            }
+          }
+        }
+      })
+    }
+  }
 })

@@ -18,8 +18,11 @@ import { stagger } from './tokens'
  */
 export const ARRIVING = '[data-reveal]:not([data-reveal="print"]), .prose > h1, .prose > h2, main section > h2, .section-title, .work-row, [data-resolve], .wordmark-field, .plot-head'
 
-/** A block is let in when its top is this far inside the window. */
-export const ENTRY_MARGIN = '0px 0px -8% 0px'
+/**
+ * A block is let in when its top is this far inside the window. Upwards the
+ * margin has no end, so a block that a jump went past is reported as well.
+ */
+export const ENTRY_MARGIN = '1000000px 0px -8% 0px'
 
 /** Blocks that come into view together are let in this far apart, up to a limit. */
 export const STAGGER_MS = stagger.base * 1000
@@ -50,9 +53,9 @@ export function watchArrivals(root: Root = document): () => void {
       let arriving = 0
       for (const entry of entries) {
         const block = entry.target as HTMLElement
-        const passed = !entry.isIntersecting && entry.boundingClientRect.bottom < 0
+        const passed = entry.boundingClientRect.bottom < 0
         if (!entry.isIntersecting && !passed) continue
-        if (entry.isIntersecting) {
+        if (!passed) {
           block.style.setProperty('--arrive-delay', `${Math.min(arriving, STAGGER_LIMIT) * STAGGER_MS}ms`)
           arriving += 1
         }

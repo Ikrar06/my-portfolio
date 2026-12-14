@@ -29,7 +29,7 @@
    * The first screen: header, hero and fact strip are together as tall as the
    * window (styles/hero.css), so these follow its height as well as its width.
    */
-  --text-hero: clamp(2.25rem, min(10.2vw, 5.2svh), 3rem);
+  --text-hero: clamp(2.25rem, min(10.2vw, 5.5svh), 3rem);
   --text-hero-sub: clamp(1rem, min(5.6vw, 2.4svh), 1.5rem);
   --text-hero-body: clamp(0.875rem, 1.95svh, var(--text-body));
   --text-fact: clamp(0.8125rem, 1.8svh, var(--text-small));
@@ -93,7 +93,7 @@
 }
 
 /* A phone whose browser keeps its bars: what the rounded edges cover, and half of every distance, is worth more as text. */
-@media (max-width: 39.99rem) and (max-height: 50rem) {
+@media (max-width: 39.99rem) and (max-height: 47.99rem) {
   :root {
     --radius-card: 16px;
     --fact-gap: 0.5rem;
@@ -101,7 +101,7 @@
     --hero-label: 0.75rem;
     --hero-sub: 1rem;
     --hero-actions: 1rem;
-    --hero-foot: 1.25rem;
+    --hero-foot: 1.125rem;
   }
 }
 
@@ -207,6 +207,11 @@
   --mark-bracket: var(--signal);
   --mark-eye: var(--fg);
   --mark-tittle: var(--signal);
+}
+
+/* The page's own ground, by a name that a block on another ground leaves alone. */
+:root {
+  --page: var(--bg);
 }
 
 [data-ground='signal'] {

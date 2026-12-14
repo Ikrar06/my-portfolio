@@ -4,13 +4,8 @@ import en from '../../messages/en.json'
 const header = (page: Page) => page.locator('body > header, header').first()
 const nav = (page: Page) => page.getByRole('navigation', { name: en.nav.label })
 
-/** How much of the window the header covers: its ground, which on a phone draws up over the second row. */
-const stuck = (page: Page) =>
-  header(page).evaluate((el) => {
-    const box = el.getBoundingClientRect()
-    const drawn = new DOMMatrixReadOnly(getComputedStyle(el, '::before').transform).m42
-    return { top: box.top, bottom: box.bottom + drawn }
-  })
+/** How much of the window the header covers. */
+const stuck = (page: Page) => header(page).evaluate((el) => ({ top: el.getBoundingClientRect().top, bottom: el.getBoundingClientRect().bottom }))
 
 const wordmark = (page: Page) => page.locator('.home-word')
 const opacityOf = (page: Page) => wordmark(page).evaluate((el) => Number(getComputedStyle(el).opacity))
@@ -30,7 +25,7 @@ test.describe('the header stays with the reader', () => {
     expect(box.bottom).toBe(56)
     await expect(nav(page).getByRole('link', { name: en.nav.contact })).toBeInViewport()
     // Text scrolls under it: the ground has to be opaque, with no blur standing in for one.
-    const ground = await header(page).evaluate((el) => ({ color: getComputedStyle(el, '::before').backgroundColor, blur: getComputedStyle(el, '::before').backdropFilter }))
+    const ground = await header(page).evaluate((el) => ({ color: getComputedStyle(el).backgroundColor, blur: getComputedStyle(el).backdropFilter }))
     expect(ground.color).toMatch(/^rgb\(/)
     expect(ground.blur).toBe('none')
   })
@@ -53,7 +48,7 @@ test.describe('the header stays with the reader', () => {
   })
 
   test('it opens for the keyboard', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name === 'mobile', 'no hardware keyboard on the phone profile')
+    test.skip(testInfo.project.name === 'mobile', 'a phone never shows the wordmark')
     await page.goto('/')
     // Until the page has started, scrolling it does not reach the header: keep on until it answers.
     await expect(async () => {
@@ -77,33 +72,34 @@ test.describe('the header stays with the reader', () => {
     await expect.poll(() => lids.evaluate((el) => el.getAnimations().length), { intervals: [10] }).toBe(1)
   })
 
-  for (const [path, width] of [['/', 360], ['/id', 360], ['/', 390]] as const) {
-    test(`on a phone ${path} at ${width}px draws in to one row: Sel, the sections and the two switches, none touching another`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 844 })
-      await page.goto(path)
-      const full = await stuck(page)
-      expect(full.bottom).toBe(100)
-      await scrollTo(page, '#about')
-      await expect.poll(async () => (await stuck(page)).bottom).toBe(56)
-      await page.waitForTimeout(500)
-      const boxes = await page.locator('header').first().locator('.sel-lids, .nav-sections a, nav > div:last-child > *').evaluateAll((els) =>
-        els.map((el) => (el.closest('svg')?.querySelector('.sel-lids') ? el.closest('svg')! : el).getBoundingClientRect()).map(({ left, right, top, bottom }) => ({ left, right, middle: (top + bottom) / 2 })),
-      )
-      expect(boxes).toHaveLength(6)
-      const inOrder = [...boxes].sort((a, b) => a.left - b.left)
-      inOrder.slice(1).forEach((box, index) => expect(box.left).toBeGreaterThanOrEqual(inOrder[index].right - 0.5))
-      for (const box of boxes) expect(Math.abs(box.middle - 28)).toBeLessThanOrEqual(2)
-      // The moved row neither widens the page nor lies over the switches.
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
-      const covered = await page.locator('nav > div:last-child button, nav > div:last-child a').evaluateAll((els) =>
-        els.filter((el) => {
-          const box = el.getBoundingClientRect()
-          return ![0.1, 0.5, 0.9].every((share) => el.contains(document.elementFromPoint(box.left + box.width * share, box.top + box.height / 2)))
-        }).map((el) => el.outerHTML.slice(0, 80)),
-      )
-      expect(covered).toEqual([])
-      // What lies under the empty second row can be pressed.
-      expect(await page.evaluate(() => Boolean(document.elementFromPoint(150, 80)?.closest('header')))).toBe(false)
+  for (const path of ['/', '/id']) {
+    test(`on a phone ${path} has one row: Sel, the sections and the two switches, each easy to hit and none touching another`, async ({ page }) => {
+      for (const width of [320, 360, 375, 390, 600]) {
+        await page.setViewportSize({ width, height: 844 })
+        await page.goto(path)
+        expect(await stuck(page)).toEqual({ top: 0, bottom: 56 })
+        await expect(wordmark(page)).toBeHidden()
+        const targets = await header(page).locator('a, button').evaluateAll((els) =>
+          els.map((el) => {
+            const { left, right, top, bottom } = el.getBoundingClientRect()
+            const ink = document.createRange()
+            ink.selectNodeContents([...el.childNodes].find((node) => node.nodeType === Node.TEXT_NODE) ?? el)
+            const shown = el.querySelector('svg')?.getBoundingClientRect() ?? ink.getBoundingClientRect()
+            return { left, right, height: bottom - top, width: right - left, ink: [shown.left, shown.right] }
+          }),
+        )
+        expect(targets).toHaveLength(6)
+        targets.forEach((target, index) => {
+          expect(target.height).toBeGreaterThanOrEqual(44)
+          expect(target.width).toBeGreaterThanOrEqual(43.9)
+          if (index === 0) return
+          expect(target.left, `${width}`).toBeGreaterThanOrEqual(targets[index - 1].right - 0.1)
+          // What is seen of two neighbours is further apart than two words of a sentence.
+          expect(target.ink[0] - targets[index - 1].ink[1], `${width}`).toBeGreaterThanOrEqual(8)
+        })
+        expect(targets.at(-1)!.right).toBeLessThanOrEqual(width)
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
+      }
     })
   }
 

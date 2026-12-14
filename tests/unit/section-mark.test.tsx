@@ -9,7 +9,8 @@ import { selTiming } from '@/lib/motion/tokens'
 type Entry = { isIntersecting: boolean; boundingClientRect: { bottom: number } }
 const BELOW: Entry = { isIntersecting: false, boundingClientRect: { bottom: 2000 } }
 const INSIDE: Entry = { isIntersecting: true, boundingClientRect: { bottom: 400 } }
-const ABOVE: Entry = { isIntersecting: false, boundingClientRect: { bottom: -10 } }
+/** The margin of the observer has no end upwards, so what was passed is reported as inside it. */
+const ABOVE: Entry = { isIntersecting: true, boundingClientRect: { bottom: -10 } }
 
 describe('SectionMark', () => {
   let calm = false
@@ -54,6 +55,15 @@ describe('SectionMark', () => {
     const { container } = render(node)
     say(ABOVE)
     expect(mark(container)).toHaveAttribute('data-phase', 'done')
+    expect(mark(container)).toHaveTextContent('2')
+  })
+
+  it('has its number at once when a jump goes past it, with no star', () => {
+    const { container } = render(node)
+    say(BELOW)
+    say(ABOVE)
+    expect(mark(container)).toHaveAttribute('data-phase', 'done')
+    expect(container.querySelector('.sel-star')).toBeNull()
     expect(mark(container)).toHaveTextContent('2')
   })
 

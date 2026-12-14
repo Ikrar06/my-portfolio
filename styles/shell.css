@@ -6,10 +6,8 @@
 :root {
   /* What stays of the header at the top of the window. Anything the page scrolls to starts below it. */
   --header-height: 3.5rem;
-  /* The row of sections under it on a phone, which draws up into it. */
-  --header-sections: 2.75rem;
-  /* Both, as the page opens. */
-  --header-full: calc(var(--header-height) + var(--header-sections));
+  /* Beside the name of a section in the header: all the room a phone can give, and it can give less the narrower it is. */
+  --nav-pad: clamp(0.25rem, 5vw - 0.75rem, 0.5rem);
   /* A control a finger can hit. */
   --touch: 2.75rem;
   scroll-padding-top: var(--header-height);
@@ -17,7 +15,7 @@
 
 @media (min-width: 40rem) {
   :root {
-    --header-full: var(--header-height);
+    --nav-pad: 1rem;
   }
 }
 
@@ -30,31 +28,23 @@
 }
 
 /*
- * The header. On the way down the page the wordmark shrinks into Sel, which
- * stays; on the way up it comes back (components/site/header-shell.tsx sets
- * data-compact). A header holding the keyboard focus is never drawn in. Only
- * transforms and opacity move, so nothing is laid out again.
+ * The header: one row on ground of its own, which nothing shows through. On
+ * the way down the page the wordmark shrinks into Sel, which stays; on the way
+ * up it comes back (components/site/header-shell.tsx sets data-compact). A
+ * header holding the keyboard focus keeps it. Only transforms and opacity
+ * move, so nothing is laid out again. A phone has room for Sel alone.
  */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 20;
-  pointer-events: none;
-}
-
-.site-header > * {
-  pointer-events: auto;
-}
-
-/* The ground is a layer of its own, so on a phone it can draw up without the header changing height. */
-.site-header::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
   background: var(--bg);
-  pointer-events: auto;
-  transition: transform var(--dur-slow) var(--ease-out);
+}
+
+@media (max-width: 39.99rem) {
+  .home-word {
+    display: none;
+  }
 }
 
 .home-word {
@@ -75,50 +65,6 @@
 }
 
 /*
- * On a phone the three sections are a second row. Drawn in, that row moves up
- * into the place the wordmark leaves, and the header is one row: Sel, the
- * sections, the two switches. Narrower than 22.5rem they would not fit there.
- */
-@media (max-width: 39.99rem) {
-  .site-header nav {
-    pointer-events: none;
-  }
-
-  .site-header nav > * {
-    pointer-events: auto;
-  }
-
-  /*
-   * Still a row of its own, but short by the distance it moves to the right, so
-   * it never reaches past the window; and only its links take a touch, so it
-   * does not lie over the switches beside it.
-   */
-  .nav-sections {
-    flex-basis: calc(100% - var(--home-sel) - 0.25rem);
-    margin-right: auto;
-    transition: transform var(--dur-slow) var(--ease-out);
-  }
-
-  .site-header nav > .nav-sections {
-    pointer-events: none;
-  }
-
-  .nav-sections a {
-    pointer-events: auto;
-  }
-}
-
-@media (min-width: 22.5rem) and (max-width: 39.99rem) {
-  .site-header[data-compact]:not(:has(:focus-visible))::before {
-    transform: translateY(calc(-1 * var(--header-sections)));
-  }
-
-  .site-header[data-compact]:not(:has(:focus-visible)) .nav-sections {
-    transform: translate(calc(var(--home-sel) + 0.25rem), calc((var(--header-height) + var(--header-sections)) / -2));
-  }
-}
-
-/*
  * One block of the landing page slides over the one before it: its top edge is
  * round while it rises and straight once it has reached the top of the window.
  * It overlaps its neighbour by the radius, so that ground shows at the corners.
@@ -130,14 +76,47 @@
   clip-path: inset(0 round var(--radius-card) var(--radius-card) 0 0);
 }
 
+/*
+ * As it leaves, a block on a ground of its own takes the colour of the page,
+ * which is the header's: otherwise its last pixels would be a bright line
+ * under the header. Only the empty room at its foot is still there by then.
+ * Out of sight it has its own colour back. The signal ground is left out: the
+ * footer goes on with it.
+ */
 @supports (animation-timeline: view()) {
+  [data-sweep] {
+    --left: calc(100% - var(--radius-card));
+    /* Firefox needs a length other than zero; the timeline decides the rest. */
+    animation: leave 1ms linear;
+    animation-timeline: view(block var(--header-height) 0px);
+    animation-range: exit calc(var(--left) - var(--fact-pad)) exit 100%;
+  }
+
+  [data-sweep][data-ground='signal'] {
+    animation: none;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     [data-sweep] {
-      /* Firefox needs a length other than zero; the timeline decides the rest. */
+      animation: sweep 1ms linear both, leave 1ms linear;
+      animation-timeline: view(), view(block var(--header-height) 0px);
+      animation-range:
+        entry 0% entry 100%,
+        exit calc(var(--left) - var(--fact-pad)) exit 100%;
+    }
+
+    [data-sweep][data-ground='signal'] {
       animation: sweep 1ms linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 100%;
     }
+  }
+}
+
+@keyframes leave {
+  25%,
+  to {
+    background-color: var(--page);
   }
 }
 
