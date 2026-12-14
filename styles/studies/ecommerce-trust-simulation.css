@@ -1,0 +1,51 @@
+/* The scene of /project/ecommerce-trust-simulation (components/scene/studies/ecommerce-trust-simulation). */
+.scene[data-scene='ecommerce-trust-simulation'] {
+  --scene-w: 10;
+  --scene-h: 9;
+
+  /* The run of iterations: the line there is, and how far the run has got along it. */
+  & .ets-run,
+  & .ets-progress,
+  & .ets-bracket,
+  & .ets-band,
+  & .ets-cart-lines {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  & .ets-run {
+    stroke: var(--scene-dim);
+    stroke-width: 6;
+  }
+
+  & .ets-progress {
+    stroke: var(--fg);
+    stroke-width: 6;
+  }
+
+  /* Beside the reviews a shopper reads. */
+  & .ets-bracket {
+    stroke: var(--fg);
+    stroke-width: 4;
+  }
+
+  /* Drawn on the product's ink card. */
+  & .ets-band {
+    stroke: var(--bg);
+    stroke-width: 7;
+  }
+
+  & .ets-star-off { fill: color-mix(in oklab, var(--bg) 28%, var(--fg)); }
+
+  & .ets-cart-lines {
+    stroke: var(--bg);
+    stroke-width: 3.5;
+  }
+
+  /* Its labels are short and stand clear of each other, so on a phone they stay on one line. */
+  & .scene-name {
+    max-width: none;
+    white-space: nowrap;
+  }
+}

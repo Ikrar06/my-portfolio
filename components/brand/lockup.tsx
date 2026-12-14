@@ -27,10 +27,12 @@ type LockupProps = {
   size: number
   /** A name for assistive technology. Without one it is decoration. */
   label?: string
+  /** Eyes that do something (LivingEyes of components/brand/sel.tsx). Left out, they are drawn still. */
+  eyes?: React.ReactNode
 }
 
 /** Sel and the wordmark together, Sel enlarged until its strokes are as thick as the letters. */
-export function Lockup({ layout = 'horizontal', size, label }: LockupProps) {
+export function Lockup({ layout = 'horizontal', size, label, eyes }: LockupProps) {
   const { width, height, mark, word } = LAYOUT[layout]
   const units = (value: number) => value.toFixed(2)
 
@@ -42,9 +44,9 @@ export function Lockup({ layout = 'horizontal', size, label }: LockupProps) {
       className="shrink-0"
       {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
     >
-      <g transform={`translate(${units(mark[0])} ${units(mark[1])}) scale(${markScale.toFixed(5)}) translate(${-SEL.bbox.x} ${-SEL.bbox.y})`}>
+      <g data-face transform={`translate(${units(mark[0])} ${units(mark[1])}) scale(${markScale.toFixed(5)}) translate(${-SEL.bbox.x} ${-SEL.bbox.y})`}>
         <Brackets />
-        <Eyes />
+        {eyes ?? <Eyes />}
       </g>
       <g transform={`translate(${units(word[0])} ${units(word[1])})`}>
         <WordmarkShapes />

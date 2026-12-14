@@ -12,40 +12,35 @@ type StudyFootProps = {
   titleLocale: string
 }
 
-/** The studies on either side of this one, in the order of the index. */
+/**
+ * The studies on either side of this one, in the order of the index: two
+ * cards, the earlier one on the left and the later one on the right. A study
+ * at the end of the index has one.
+ */
 export function StudyFoot({ section, previous, next, titleLocale }: StudyFootProps) {
   const t = useTranslations('study.foot')
   const pageLocale = useLocale()
   if (!previous && !next) return null
 
-  const cell = (direction: 'previous' | 'next', neighbour: Neighbour | null) =>
-    neighbour ? (
-      <Link
-        href={`/${section}/${neighbour.slug}`}
-        className={`group flex min-h-11 flex-col gap-1 py-5 ${direction === 'next' ? 'sm:items-end sm:text-right' : ''}`}
-      >
-        <span lang={pageLocale} className="font-mono text-label uppercase text-subtle">
-          {t(direction)}
-        </span>
-        {direction === 'next' ? (
-          <ArrowTitle title={neighbour.title} lang={titleLocale} />
-        ) : (
-          <span>
-            <BackArrow className="mr-2 inline-block" />
-            <span lang={titleLocale} className="text-heading underline decoration-line underline-offset-[0.25em] group-hover:decoration-fg">
-              {neighbour.title}
-            </span>
-          </span>
-        )}
-      </Link>
-    ) : (
-      <span />
-    )
-
   return (
-    <nav aria-label={t('label')} lang={pageLocale} className="mt-20 grid gap-x-10 border-y border-line sm:grid-cols-2">
-      {cell('previous', previous)}
-      {cell('next', next)}
+    <nav aria-label={t('label')} lang={pageLocale} className="mt-20 grid gap-5 sm:grid-cols-2 md:mt-28 md:gap-8">
+      {previous ? (
+        <Link href={`/${section}/${previous.slug}`} data-way="previous" className="study-way">
+          <span className="font-mono text-label uppercase text-subtle">{t('previous')}</span>
+          <span lang={titleLocale} className="text-h3 text-balance">
+            <BackArrow className="mr-3 inline-block" />
+            {previous.title}
+          </span>
+        </Link>
+      ) : (
+        <span className="max-sm:hidden" />
+      )}
+      {next ? (
+        <Link href={`/${section}/${next.slug}`} data-way="next" className="study-way sm:items-end sm:text-right">
+          <span className="font-mono text-label uppercase text-subtle">{t('next')}</span>
+          <ArrowTitle title={next.title} lang={titleLocale} />
+        </Link>
+      ) : null}
     </nav>
   )
 }

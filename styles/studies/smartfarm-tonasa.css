@@ -1,0 +1,110 @@
+/* The scene of /project/smartfarm-tonasa (components/scene/studies/smartfarm-tonasa). */
+.scene[data-scene='smartfarm-tonasa'] {
+  --scene-w: 11;
+  --scene-h: 10;
+}
+
+/* The wire from the sensor node to the chart, and the way to the phone. */
+.scene[data-scene='smartfarm-tonasa'] .sf-wire {
+  fill: none;
+  stroke: var(--scene-dim);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+/* What the solution holds: the darker, the stronger. */
+.scene[data-scene='smartfarm-tonasa'] .sf-nutrient { fill: color-mix(in oklab, var(--fg) 50%, var(--bg)); }
+
+.scene[data-scene='smartfarm-tonasa'] .sf-root,
+.scene[data-scene='smartfarm-tonasa'] .sf-probe {
+  fill: none;
+  stroke: var(--fg);
+  stroke-linecap: round;
+}
+
+.scene[data-scene='smartfarm-tonasa'] .sf-root { stroke-width: 2.5; }
+.scene[data-scene='smartfarm-tonasa'] .sf-probe { stroke-width: 4; }
+
+.scene[data-scene='smartfarm-tonasa'] .sf-net {
+  fill: none;
+  stroke: var(--bg);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* The forecast on the dark of the chart: its middle line and the range of its uncertainty. */
+.scene[data-scene='smartfarm-tonasa'] .sf-fan {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 0.1 6;
+}
+
+.scene[data-scene='smartfarm-tonasa'] .sf-forecast {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.scene[data-scene='smartfarm-tonasa'] .sf-crossing {
+  fill: var(--accent);
+  stroke: var(--bg);
+  stroke-width: 3;
+}
+
+.scene[data-scene='smartfarm-tonasa'] .sf-tick {
+  fill: none;
+  stroke: var(--on-accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The healthy range: a quiet stripe of the chart's own ink, a step towards the card, so the readings and the forecast are what stand out. */
+.scene[data-scene='smartfarm-tonasa'] .sf-band { fill: color-mix(in oklab, var(--bg) 16%, var(--fg)); }
+
+/* The name of the range: plain type in the card's own colour, on the ink of the chart. */
+.scene[data-scene='smartfarm-tonasa'] .sf-label {
+  position: absolute;
+  margin: 0;
+  color: var(--bg);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+/* Names beside things, as plain type: no plate is needed on the open card. */
+.scene[data-scene='smartfarm-tonasa'] .sf-name {
+  padding: 0;
+  background: none;
+}
+
+/* What the worker forecast, in the accent: it is what goes to the phone. */
+.scene[data-scene='smartfarm-tonasa'] .sf-chip {
+  position: absolute;
+  margin: 0;
+  padding: 0.3em 0.7em;
+  border-radius: var(--radius-chip);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  transform-origin: 100% 0;
+}
+
+@container (max-width: 24rem) {
+  .scene[data-scene='smartfarm-tonasa'] .scene-name,
+  .scene[data-scene='smartfarm-tonasa'] .sf-label {
+    max-width: none;
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+  .scene[data-scene='smartfarm-tonasa'] .sf-chip { font-size: 0.75rem; }
+}

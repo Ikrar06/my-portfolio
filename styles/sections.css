@@ -38,10 +38,12 @@
 .role-out .arrow-out { color: var(--accent-text); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .arrow-out { transition: transform var(--dur-fast) var(--ease-out); }
+  html:not([data-calm]) {
+    .arrow-out { transition: transform var(--dur-fast) var(--ease-out); }
 
-  a:hover > .arrow-out,
-  a:focus-visible > .arrow-out { transform: translate(var(--out-slide), calc(-1 * var(--out-slide))); }
+    a:hover > .arrow-out,
+    a:focus-visible > .arrow-out { transform: translate(var(--out-slide), calc(-1 * var(--out-slide))); }
+  }
 }
 
 /*
@@ -75,15 +77,17 @@
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .timeline {
-      view-timeline: --timeline block;
-      view-timeline-inset: 0% var(--rail-tip);
-    }
+    html:not([data-calm]) {
+      .timeline {
+        view-timeline: --timeline block;
+        view-timeline-inset: 0% var(--rail-tip);
+      }
 
-    .timeline-line {
-      animation: timeline-draw 1ms linear both;
-      animation-timeline: --timeline;
-      animation-range: entry-crossing 0% entry-crossing 100%;
+      .timeline-line {
+        animation: timeline-draw 1ms linear both;
+        animation-timeline: --timeline;
+        animation-range: entry-crossing 0% entry-crossing 100%;
+      }
     }
   }
 }
@@ -180,11 +184,16 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .role-link:hover .arrow-slide,
-  .role-link:focus-visible .arrow-slide { transform: translateX(var(--chip-slide)); }
+  html:not([data-calm]) {
+    .role-link:hover .arrow-slide,
+    .role-link:focus-visible .arrow-slide { transform: translateX(var(--chip-slide)); }
 
-  .role-link:hover .arrow-out,
-  .role-link:focus-visible .arrow-out { transform: translate(var(--chip-slide), 0); }
+    .role-link:hover .arrow-out,
+    .role-link:focus-visible .arrow-out { transform: translate(var(--chip-slide), 0); }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
 
   /* As the line reaches a role its marker lands on the rail: a plop, a little after the role itself. */
   html[data-motion] .timeline-node {
@@ -778,6 +787,13 @@ html:not([data-motion]) .timeline-node { background: var(--accent); }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .copy-stamp {
+    animation: stamp-stay 1600ms linear both;
+  }
+}
+
+/* The same for a person who asked for less motion in the footer (lib/motion/calm.ts). */
+html[data-calm] {
   .copy-stamp {
     animation: stamp-stay 1600ms linear both;
   }

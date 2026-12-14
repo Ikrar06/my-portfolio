@@ -10,5 +10,5 @@ export const contentType = CARD_TYPE
 export default async function Image({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
   const t = await getTranslations({ locale: locale as Locale, namespace: 'pages' })
-  return pageCard({ title: t('designIndex'), kind: 'ikrar.dev/design' })
+  return pageCard({ title: t('designIndex') })
 }

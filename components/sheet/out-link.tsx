@@ -1,4 +1,4 @@
-import { Arrow } from '@/components/sheet/arrow'
+import { OutArrow } from '@/components/sheet/arrow'
 
 type OutLinkProps = {
   href: string
@@ -7,8 +7,8 @@ type OutLinkProps = {
 
 /**
  * A link out of the site set inside other text, where it has to say plainly
- * that it leads somewhere: the link colour, an underline, and the arrow turned
- * outward. It opens in a new tab.
+ * that it leads somewhere: the link colour, an underline, and the arrow that
+ * points outward. It opens in a new tab.
  */
 export function OutLink({ href, children }: OutLinkProps) {
   return (
@@ -19,7 +19,7 @@ export function OutLink({ href, children }: OutLinkProps) {
       className="group inline-flex min-h-6 items-center gap-1.5 text-accent-ink underline decoration-current underline-offset-[0.3em] hover:text-fg"
     >
       {children}
-      <Arrow className="-rotate-45" />
+      <OutArrow className="size-3.5" />
     </a>
   )
 }

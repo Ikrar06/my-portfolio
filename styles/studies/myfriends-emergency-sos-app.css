@@ -1,0 +1,64 @@
+/* The scene of /project/myfriends-emergency-sos-app (components/scene/studies/myfriends-emergency-sos-app). */
+.scene[data-scene='myfriends-emergency-sos-app'] {
+  --scene-w: 24;
+  --scene-h: 23;
+}
+
+/* What the thumb has covered of the slide: the card's ink, so the thumb stands out on it. */
+.scene[data-scene='myfriends-emergency-sos-app'] .sos-slide {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 36;
+  stroke-linecap: round;
+}
+
+.scene[data-scene='myfriends-emergency-sos-app'] .sos-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.scene[data-scene='myfriends-emergency-sos-app'] .sos-pill-text {
+  position: absolute;
+  translate: -50% -50%;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: 1;
+  color: var(--fg);
+  white-space: nowrap;
+}
+
+.scene[data-scene='myfriends-emergency-sos-app'] .sos-mark-lit {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* The layers are named from the left of their lanes, the states under their phones. */
+.scene[data-scene='myfriends-emergency-sos-app'] .sos-layer { text-align: left; }
+
+.scene[data-scene='myfriends-emergency-sos-app'] .sos-layer-end { text-align: right; }
+
+.scene[data-scene='myfriends-emergency-sos-app'] .sos-short { display: none; }
+
+.scene[data-scene='myfriends-emergency-sos-app'] .sos-state { text-align: center; }
+
+@container (max-width: 24rem) {
+  /* On a phone-sized card each layer keeps the one word of its name that sets it apart. */
+  .scene[data-scene='myfriends-emergency-sos-app'] .sos-layer { max-width: none; }
+
+  .scene[data-scene='myfriends-emergency-sos-app'] .sos-long { display: none; }
+
+  .scene[data-scene='myfriends-emergency-sos-app'] .sos-short { display: inline; }
+
+  /* A word to a line, and no word ever broken or cut. */
+  .scene[data-scene='myfriends-emergency-sos-app'] .sos-state {
+    width: min-content;
+    max-width: none;
+  }
+
+  .scene[data-scene='myfriends-emergency-sos-app'] .scene-count-chip {
+    padding: 0.3em 0.65em;
+    font-size: 0.75rem;
+  }
+}

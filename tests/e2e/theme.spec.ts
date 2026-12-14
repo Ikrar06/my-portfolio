@@ -86,7 +86,7 @@ const wipeRecord = (page: import('@playwright/test').Page) =>
 test.describe('theme transition', () => {
   test.use({ colorScheme: 'dark' })
 
-  test('wipes the page in pixels, with the new theme already in place when the browser captures it', async ({ page }) => {
+  test('opens the new theme as a circle from the switch, with the new theme already in place when the browser captures it', async ({ page }) => {
     await watchTransitions(page)
     await page.goto('/')
     await page.getByRole('button', { name: en.theme.toLight }).click()
@@ -96,7 +96,7 @@ test.describe('theme transition', () => {
     expect(record.started).toBe(1)
     expect(record.lightWhenCaptured).toBe(true)
     expect(record.markedDuring).toBe(true)
-    expect(record.animation).toBe('pixel-wipe')
+    expect(record.animation).toBe('theme-open')
     expect(await bodyBackground(page)).toBe(LIGHT_BG)
   })
 

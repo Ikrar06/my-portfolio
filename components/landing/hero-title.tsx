@@ -6,7 +6,7 @@ import { SelWord } from '@/components/brand/sel-word'
 import { NAME } from '@/data/profile'
 import type { Locale } from '@/i18n/routing'
 import { FIRST_LINE, HERO_WORDS, titleParts } from '@/lib/brand/hero-title'
-import { LESS_MOTION, useMedia } from '@/lib/motion/use-media'
+import { useCalm } from '@/lib/motion/calm'
 import { useWordCycle } from '@/lib/motion/use-word-cycle'
 
 /** Whether `ref` is on screen in a tab that is in front. */
@@ -49,7 +49,7 @@ export function HeroTitle() {
   const locale = useLocale() as Locale
   const name = useId()
   const title = useRef<HTMLHeadingElement>(null)
-  const calm = useMedia(LESS_MOTION)
+  const calm = useCalm()
   const watched = useWatched(title)
   const [ready, setReady] = useState(false)
   const [paused, setPaused] = useState(false)

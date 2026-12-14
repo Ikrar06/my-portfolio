@@ -4,31 +4,34 @@ import { useEffect, useMemo, useRef, type CSSProperties } from 'react'
 import { letterStory } from '@/components/scene/letter-story'
 import { attributesOf, drawParts } from '@/lib/scene/draw'
 import { playScene } from '@/lib/scene/engine'
-import { BUBBLE, BUBBLE_AT, BUTTON, BUTTON_AT, CARD, ANCHOR, FLIGHT_D, FRAME, LINES, REPLY } from '@/lib/scene/flight'
+import { LAYOUTS, type Layout } from '@/lib/scene/flight'
 
 /** What a part is scaled and turned about, in the frame's units. */
 const about = (x: number, y: number): CSSProperties => ({ transformOrigin: `${x}px ${y}px` })
 /** The paper plane, pointing right, its middle at 0, 0. */
 const PLANE = '9,0 -8,-6.5 -4.5,0 -8,6.5'
-const STAMP = { x: BUBBLE.x + BUBBLE.w - 6, y: BUBBLE.y + 6, r: 9.5 } as const
 const DOTS = [-15, 0, 15] as const
-const TRAIL_WINDOW = 'letter-trail-window'
 
 /**
  * The scene beside the closing band's words (components/scene/letter-story.ts):
  * a letter is typed and sent, flies off as a paper plane and is answered.
  * The words in it are given: who it is to, its lines as they are to be typed,
  * and the two lines of the answer.
+ * It is drawn in one of two layouts (lib/scene/flight.ts): wide beside the
+ * words, tall over them on a phone; the band shows the one that fits.
  * It stands on the band itself, with no ground of its own: one drawing, moved
  * by the story's camera and faded out towards the edges.
  * Decoration: hidden from assistive technology, nothing in it can be focused.
  * What is rendered is the story's still moment.
  */
-export function CtaLetter({ to, lines, reply }: { to: string; lines: readonly string[]; reply: readonly string[] }) {
+export function CtaLetter({ to, lines, reply, layout = 'wide' }: { to: string; lines: readonly string[]; reply: readonly string[]; layout?: Layout }) {
+  const { BUBBLE, BUBBLE_AT, BUTTON, BUTTON_AT, CARD, ANCHOR, FLIGHT_D, FRAME, LINES, REPLY } = LAYOUTS[layout]
+  const STAMP = { x: BUBBLE.x + BUBBLE.w - 6, y: BUBBLE.y + 6, r: 9.5 }
+  const TRAIL_WINDOW = `letter-trail-window-${layout}`
   const root = useRef<HTMLDivElement>(null)
   // Told again only when the words change.
   const written = lines.join('\n')
-  const story = useMemo(() => letterStory({ lines: written.split('\n') }), [written])
+  const story = useMemo(() => letterStory({ lines: written.split('\n'), layout }), [written, layout])
   const STILL = story.partsAt(story.still)
   const { set } = attributesOf(STILL)
 
@@ -44,7 +47,7 @@ export function CtaLetter({ to, lines, reply }: { to: string; lines: readonly st
   }, [story])
 
   return (
-    <div ref={root} data-scene="letter" aria-hidden="true" className="letter">
+    <div ref={root} data-scene="letter" data-layout={layout} aria-hidden="true" className="letter">
       <div {...set('stage')} className="letter-layer">
         <div {...set('cam')} className="letter-layer letter-cam">
           <svg viewBox={`0 0 ${FRAME.w} ${FRAME.h}`} className="letter-drawing">

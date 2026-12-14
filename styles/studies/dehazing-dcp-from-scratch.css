@@ -1,0 +1,45 @@
+/* The scene of /project/dehazing-dcp-from-scratch (components/scene/studies/dehazing-dcp-from-scratch). */
+.scene[data-scene='dehazing-dcp-from-scratch'] {
+  --scene-w: 10;
+  --scene-h: 9;
+
+  /*
+   * The image and the map are pictures: ink on paper in either theme, the way
+   * a photograph does not turn over with the page. Haze is light, so it is
+   * paper laid over the image: the further away, the more of it.
+   */
+  & .dehaze-picture {
+    --fg: var(--ink);
+    --bg: var(--paper);
+    --scene-dim: color-mix(in oklab, var(--ink) 17%, var(--paper));
+  }
+
+  /* A place on the map that has no tile yet. */
+  & .dehaze-slot {
+    fill: none;
+    stroke: var(--scene-dim);
+    stroke-width: 2;
+  }
+
+  & .dehaze-veil { fill: var(--paper); }
+
+  /* The patch that is read, and its place on the map. */
+  & .dehaze-patch {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 3;
+    stroke-linejoin: round;
+  }
+
+  & .dehaze-equation { font-weight: 400; }
+}
+
+@container (max-width: 24rem) {
+  .scene[data-scene='dehazing-dcp-from-scratch'] .dehaze-equation { font-size: 0.6875rem; }
+
+  /* Short names, each on one line: there is room under the image and the map. */
+  .scene[data-scene='dehazing-dcp-from-scratch'] .scene-name {
+    max-width: none;
+    white-space: nowrap;
+  }
+}

@@ -108,9 +108,10 @@ test.describe('the markers beside the section titles', () => {
     })
   }
 
-  test('are signal once reached, ink on the signal ground, and have no eyes', async ({ page }) => {
+  test('are signal once reached, and have no eyes', async ({ page }) => {
     await page.goto('/')
-    for (const [id, colour] of [['work', 'rgb(255, 90, 31)'], ['contact', 'rgb(14, 14, 14)']] as const) {
+    const colour = 'rgb(255, 90, 31)'
+    for (const id of ['work', 'contact']) {
       await readSection(page, id)
       const mark = page.locator(`#${id} .section-mark`)
       await expect(mark).toHaveAttribute('data-phase', 'done', { timeout: 5000 })
@@ -187,10 +188,11 @@ test.describe('one block slides over the one before it', () => {
     test.skip(!(await page.evaluate(() => CSS.supports('animation-timeline: view()'))), 'no scroll-driven animations: the edge stays round')
     const radius = () => page.locator('#experience').evaluate((el) => Math.round(parseFloat(getComputedStyle(el).clipPath.match(/round ([\d.]+)px/)?.[1] ?? '0')))
     const put = (share: number) => page.locator('#experience').evaluate((el, s) => window.scrollTo(0, (el as HTMLElement).offsetTop - innerHeight * s), share)
+    const whole = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--radius-card')))
     await put(0.95)
-    await expect.poll(radius).toBeGreaterThan(20)
+    await expect.poll(radius).toBeGreaterThan(whole * 0.7)
     await put(0.5)
-    await expect.poll(async () => Math.abs((await radius()) - 14)).toBeLessThan(6)
+    await expect.poll(async () => Math.abs((await radius()) - whole / 2)).toBeLessThan(6)
     await put(0)
     await expect.poll(radius).toBe(0)
   })
@@ -201,7 +203,8 @@ test.describe('one block slides over the one before it', () => {
     test('no edge follows the scroll', async ({ page }) => {
       await page.goto('/')
       const edge = await page.locator('#contact').evaluate((el) => ({ name: getComputedStyle(el).animationName, clip: getComputedStyle(el).clipPath }))
-      expect(edge).toEqual({ name: 'none', clip: 'inset(0px round 28px 28px 0px 0px)' })
+      // What is left is a change of colour under the header, which moves nothing.
+      expect(edge).toEqual({ name: 'leave', clip: expect.stringMatching(/^inset\(0px round (28px 28px|16px 16px) 0px 0px\)$/) })
     })
   })
 })

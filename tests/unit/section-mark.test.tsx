@@ -19,6 +19,7 @@ describe('SectionMark', () => {
 
   beforeEach(() => {
     calm = false
+    document.documentElement.removeAttribute('data-calm')
     disconnect.mockReset()
     vi.useFakeTimers()
     vi.stubGlobal('matchMedia', () => ({ matches: calm, addEventListener: () => {}, removeEventListener: () => {} }))
@@ -69,6 +70,7 @@ describe('SectionMark', () => {
 
   it('is its number from the start for less motion, and in the page as it is sent', () => {
     calm = true
+    document.documentElement.setAttribute('data-calm', '')
     const { container } = render(node)
     expect(mark(container)).toHaveAttribute('data-phase', 'done')
     expect(mark(container)).toHaveTextContent('2')

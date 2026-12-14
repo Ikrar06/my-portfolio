@@ -10,8 +10,6 @@ const centre = async (page: Page, selector: string) => {
   await page.waitForTimeout(150)
 }
 
-const maskOf = (page: Page, selector: string) => page.locator(selector).first().evaluate((el) => getComputedStyle(el).maskImage)
-
 const stateOf = (page: Page, selector: string) =>
   page.locator(selector).first().evaluate((el) => ({
     seen: el.hasAttribute('data-seen'),
@@ -19,16 +17,15 @@ const stateOf = (page: Page, selector: string) =>
     y: new DOMMatrixReadOnly(getComputedStyle(el).transform).m42,
   }))
 
-/** Everything that arrives and is not yet whole: faint, moved, clipped or still dithered. */
+/** Everything that arrives and is not yet whole: faint, moved or clipped. */
 const unfinished = (page: Page) =>
-  page.locator('main [data-reveal], main .work-row, main [data-resolve], main .prose > h2').evaluateAll((els) =>
+  page.locator('main [data-reveal], main .work-row, main .prose > h2').evaluateAll((els) =>
     els
       .filter((el) => {
         const style = getComputedStyle(el)
         const clip = style.clipPath
         const clipped = clip !== 'none' && [...clip.matchAll(/([\d.e+-]+)%/g)].some((match) => Math.abs(Number(match[1])) > 0.01)
-        const dithered = el.matches('[data-resolve]') && style.maskImage !== 'none'
-        return style.opacity !== '1' || new DOMMatrixReadOnly(style.transform).m42 !== 0 || clipped || dithered
+        return style.opacity !== '1' || new DOMMatrixReadOnly(style.transform).m42 !== 0 || clipped
       })
       .map((el) => el.outerHTML.slice(0, 90)),
   )
@@ -73,14 +70,14 @@ test.describe('arrival on scroll', () => {
           const after = getComputedStyle(el, '::after')
           return [style, before, after].some((s) => s.animationName !== 'none' && s.animationTimeline !== 'auto' && s.animationTimeline !== '')
         })
-        .map((el) => (el.matches('[data-sweep], .work-card-face, .work-card-visual') ? 'known' : el.outerHTML.slice(0, 80))),
+        .map((el) => (el.matches('[data-sweep], .work-card-face, .work-card-visual, .timeline-line') ? 'known' : el.outerHTML.slice(0, 80))),
     )
-    // The rounded top edge of each block that slides over the one before it, three cards and what is pictured on them.
+    // The rounded top edge of each block that slides over the one before it, three cards and what is pictured on them, and the line of time beside the roles.
     expect(tied.filter((what) => what !== 'known')).toEqual([])
   })
 
   test('once everything has arrived, reading through a section lays nothing out and restyles at most once a frame', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name === 'mobile', 'measured once, on the laptop profile')
+    test.skip(testInfo.project.name !== 'desktop', 'measured once, on the laptop profile of Chromium')
     await page.setViewportSize({ width: 1280, height: 800 })
     // Sel blinks at random moments, and a blink lays its drawing out about five times. That is not the cost of scrolling.
     await page.addInitScript(() => {
@@ -123,14 +120,6 @@ test.describe('arrival on scroll', () => {
     expect(await title.evaluate((el) => getComputedStyle(el).transitionTimingFunction)).toMatch(/steps\(8/)
     await centre(page, '#about h2')
     await expect.poll(() => unfinished(page).then((left) => left.filter((html) => html.includes('data-reveal="print"') && html.includes('About'))), { timeout: 3000 }).toEqual([])
-  })
-
-  test('a figure resolves out of an ordered dither when it arrives, in held steps, and is then whole', async ({ page }) => {
-    const figure = '#leadership figure [data-resolve]'
-    expect(await maskOf(page, figure)).toContain('url(')
-    await centre(page, figure)
-    expect(await page.locator(figure).first().evaluate((el) => getComputedStyle(el).animationTimingFunction)).toMatch(/^(step-end|steps\(1(, end)?\))$/)
-    await expect.poll(() => maskOf(page, figure), { timeout: 3000 }).toBe('none')
   })
 
   test('the rows of the work list arrive one after another', async ({ page }) => {
@@ -194,26 +183,16 @@ test.describe('arrival on scroll', () => {
   test('on paper the page is whole', async ({ page }) => {
     await page.emulateMedia({ media: 'print' })
     expect(new Set(await page.locator('main [data-reveal], main .work-row').evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity)))).toEqual(new Set(['1']))
-    expect(await maskOf(page, '#leadership [data-resolve]')).toBe('none')
   })
 
-  test('images on a case study and in the archive resolve the same way', async ({ page }) => {
-    await page.goto('/design')
-    await centre(page, 'main [data-resolve]')
-    await expect.poll(() => maskOf(page, 'main [data-resolve]'), { timeout: 3000 }).toBe('none')
-    await page.goto('/project/chatbot-pustu')
-    await centre(page, '[data-cover][data-resolve]')
-    await expect.poll(() => maskOf(page, '[data-cover][data-resolve]'), { timeout: 3000 }).toBe('none')
-  })
 })
 
 test.describe('for a person who asked for less motion', () => {
   test.use({ reducedMotion: 'reduce' })
 
-  test('nothing is held back, masked, drawn or moved', async ({ page }) => {
+  test('nothing is held back or moved', async ({ page }) => {
     await page.goto('/')
     await expect(page.locator('html')).not.toHaveAttribute('data-motion', '')
-    expect(await maskOf(page, '#leadership [data-resolve]')).toBe('none')
     expect(new Set(await page.locator('main [data-reveal], main .work-row').evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity)))).toEqual(new Set(['1']))
   })
 })
@@ -228,6 +207,5 @@ test.describe('without JavaScript', () => {
     expect(rows.length).toBe(6)
     expect(new Set(rows)).toEqual(new Set(['1']))
     expect(new Set(await page.locator('main [data-reveal]').evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity)))).toEqual(new Set(['1']))
-    expect(await maskOf(page, '#leadership [data-resolve]')).toBe('none')
   })
 })

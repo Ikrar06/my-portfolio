@@ -37,9 +37,9 @@ export function WorkCard({ work, ground, visual }: WorkCardProps) {
                 {work.name}
               </Link>
             </h3>
-            <p className="mt-6 text-h3 text-pretty">{work.fact}</p>
-            {work.blurb ? <p className="mt-5 max-w-[56ch] text-muted text-pretty">{work.blurb}</p> : null}
-            <p className="mt-6">
+            <p className="mt-(--card-step) text-h3 text-pretty">{work.fact}</p>
+            {work.blurb ? <p className="mt-(--card-step) max-w-[56ch] text-muted text-pretty">{work.blurb}</p> : null}
+            <p className="mt-(--card-step)">
               <Link
                 href={work.href}
                 aria-label={`${t('readCaseStudy')}: ${work.name}`}

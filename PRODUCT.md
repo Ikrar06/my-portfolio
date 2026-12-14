@@ -52,7 +52,7 @@ An AI engineer whose strongest field is NLP, and who covers the whole path from 
 - The accent colour is blue, by the owner's stated preference.
 - No photograph of the owner's face is published; he prefers not to show it.
 - Voice: first person, plain, specific. Numbers come with their context; no superlatives the work does not support.
-- The owner's stated taste, binding: clean, tidy, professional and impressive; a bitmap / dither look used as a restrained accent, never overdone. No standalone "proof numbers" section. Visual references the owner collected: `/Users/ikrargempurtirani/Documents/reference`.
+- The owner's stated taste, binding: clean, tidy, professional and impressive. The earlier bitmap look is retired (December 2026): the site is drawn in the "Sel" identity, with plain fills, rounded shapes and one signal colour. No standalone "proof numbers" section. Visual references the owner collected: `/Users/ikrargempurtirani/Documents/reference`.
 - Confirmed facts that override older material are listed in `docs/superpowers/specs/2026-11-28-portfolio-redesign-design.md`, section 6 (GPA 3.93, employer naming, dates, project figures).
 
 ## Evidence on Hand

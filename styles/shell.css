@@ -97,18 +97,20 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    [data-sweep] {
-      animation: sweep 1ms linear both, leave 1ms linear;
-      animation-timeline: view(), view(block var(--header-height) 0px);
-      animation-range:
-        entry 0% entry 100%,
-        exit calc(var(--left) - var(--fact-pad)) exit 100%;
-    }
+    html:not([data-calm]) {
+      [data-sweep] {
+        animation: sweep 1ms linear both, leave 1ms linear;
+        animation-timeline: view(), view(block var(--header-height) 0px);
+        animation-range:
+          entry 0% entry 100%,
+          exit calc(var(--left) - var(--fact-pad)) exit 100%;
+      }
 
-    [data-sweep][data-ground='signal'] {
-      animation: sweep 1ms linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 100%;
+      [data-sweep][data-ground='signal'] {
+        animation: sweep 1ms linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 100%;
+      }
     }
   }
 }

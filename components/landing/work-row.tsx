@@ -5,12 +5,13 @@ import { Link } from '@/i18n/navigation'
 
 /**
  * One line of the list under the cards. The whole row is the link; pointed at
- * or focused, the list's one highlight slides under it (work-list.tsx).
+ * or focused, the list's one highlight slides under it (work-list.tsx). `lang`
+ * is for a row whose words are in another language than the page.
  */
-export function WorkRow({ work }: { work: WorkEntry }) {
+export function WorkRow({ work, lang }: { work: WorkEntry; lang?: string }) {
   return (
     <li className="border-b border-line">
-      <Link href={work.href} className="work-row">
+      <Link href={work.href} lang={lang} className="work-row">
         <span className="work-row-name text-body font-semibold text-fg">{work.name}</span>{' '}
         <Chips items={work.chips} className="work-row-kind" />{' '}
         <span className="work-row-fact text-small text-muted text-pretty">{work.fact}</span>{' '}

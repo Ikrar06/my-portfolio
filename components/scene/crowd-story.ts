@@ -1,6 +1,6 @@
-import { DOT, MARK_EYES_AT, PERCHES } from '@/data/crowd'
+import { DOT, MARK_EYES_AT, PERCHES, STAGE } from '@/data/crowd'
 import { sceneTiming, selTiming } from '@/lib/motion/tokens'
-import { n, popped, rounded, shift, size, turn, type Parts } from '@/lib/scene/draw'
+import { n, popped, rounded, size, turn, type Parts } from '@/lib/scene/draw'
 import { along, easeOut, plop } from '@/lib/scene/shape'
 
 /**
@@ -37,6 +37,14 @@ const MARK_EYES = 0.65
 const K_ARMS = { from: 0.78, lasts: 0.35 } as const
 /** When the dot plops onto the i, and when its first round begins. */
 const DOT_IN = 0.75
+/**
+ * A move on the stage, as a share of the stage's width (its container). Not a
+ * share of the dot's own size: Safari rounds that to whole pixels first, and
+ * twenty dots away the dot would stand six pixels beside the letter.
+ */
+const share = (units: number) => Math.round((units / STAGE.width) * 100_000) / 1000 + 0
+const across = (x: number, y: number) => `translate(${share(x)}cqw, ${share(y)}cqw)`
+
 export const LEAD = 1.6
 /** In a round: when the dot sets off, and how long it stays at the far end before it turns back. */
 const SETS_OFF = 0.5
@@ -147,7 +155,7 @@ export function crowdStory() {
     const landed = plop(t, DOT_IN)
     parts.dot = {
       // Pressed flat it is as much lower as it lost in height, so its underside stays where it stands.
-      transform: `${shift(((at.x - HOME.x) / DOT.size) * 100, ((at.y - HOME.y) / DOT.size) * 100 + Math.max(flat, 0) * 50)} ${turn(spun)} ${size(landed * (1 + flat), landed * (1 - flat))}`,
+      transform: `${across(at.x - HOME.x, at.y - HOME.y + Math.max(flat, 0) * 0.5 * DOT.size)} ${turn(spun)} ${size(landed * (1 + flat), landed * (1 - flat))}`,
       opacity: popped(landed),
     }
     // Resting on the i it has eyes for a moment, every other round.

@@ -14,10 +14,8 @@ test.describe('the year of work on GitHub', () => {
       await page.goto('/')
       const figure = page.locator('#about [data-activity] figure')
       await figure.scrollIntoViewIfNeeded()
-      await expect(figure.getByText('FIG. 05')).toBeVisible()
       await expect(figure.getByText(en.about.activity.caption)).toBeVisible()
-      const drawing = figure.locator('svg:visible')
-      await expect(drawing).toHaveCount(1)
+      const drawing = figure.locator('.activity-sheet')
       const shape = await drawing.evaluate((svg) => {
         const frame = svg.getBoundingClientRect()
         const inside = (el: Element) => {
@@ -27,16 +25,13 @@ test.describe('the year of work on GitHub', () => {
         return {
           days: svg.querySelectorAll('[data-day]').length,
           busiest: svg.querySelectorAll('[data-busiest]').length,
-          cut: [...svg.querySelectorAll('text, [data-day]')].filter((el) => !inside(el)).map((el) => el.textContent || el.getAttribute('data-day')),
-          scale: frame.width / Number(svg.getAttribute('width')),
+          cut: [...svg.querySelectorAll('.activity-month, .activity-weekdays span, [data-day]')].filter((el) => el.checkVisibility() && !inside(el)).map((el) => el.textContent || el.getAttribute('data-day')),
         }
       })
       expect(shape.days).toBeGreaterThanOrEqual(364)
       expect(shape.days).toBeLessThanOrEqual(371)
       expect(shape.busiest).toBe(1)
       expect(shape.cut).toEqual([])
-      // Drawn at one unit per pixel, so the dots stay sharp.
-      expect(shape.scale).toBeCloseTo(1, 2)
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
     })
   }
@@ -51,10 +46,10 @@ test.describe('the year of work on GitHub', () => {
   })
 
   test('pointing at a day frames it and names its date and count; leaving puts the busiest day back', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
+    test.skip(testInfo.project.name.endsWith('mobile'), 'touch screens have no hover')
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/')
-    const drawing = page.locator('#about [data-activity] svg[data-layout="full"]')
+    const drawing = page.locator('#about [data-activity] figure')
     await drawing.evaluate((el) => el.scrollIntoView({ block: 'center' }))
     const readout = drawing.locator('[data-readout]')
     const rest = await readout.getAttribute('data-rest')
@@ -63,12 +58,10 @@ test.describe('the year of work on GitHub', () => {
     const day = drawing.locator('[data-day]').nth(100)
     await day.hover()
     await expect(readout).toHaveText((await day.getAttribute('data-label')) ?? '')
-    const cursor = drawing.locator('[data-cursor]')
-    await expect(cursor).toHaveAttribute('visibility', 'visible')
-    expect(Number(await cursor.getAttribute('x'))).toBe(Number(await day.getAttribute('x')) - 2)
+    await expect(day).toHaveAttribute('data-pointed', '')
     await page.mouse.move(2, 2)
     await expect(readout).toHaveText(rest ?? '')
-    await expect(cursor).toHaveAttribute('visibility', 'hidden')
+    await expect(drawing.locator('[data-pointed]')).toHaveCount(0)
   })
 })
 

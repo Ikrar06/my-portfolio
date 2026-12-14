@@ -30,13 +30,18 @@ async function renderStudy(slug: string, section: StudySection = 'project', loca
 const t = en.study
 
 describe('CaseStudy', () => {
-  it('opens with the title as the one top-level heading and the summary under it, with no label above', async () => {
+  it('opens with the kind of work and the year, then the title as the one top-level heading with no mark beside it, and the summary', async () => {
     const { study, container } = await renderStudy('sulo')
     const headings = screen.getAllByRole('heading', { level: 1 })
     expect(headings).toHaveLength(1)
     expect(headings[0]).toHaveTextContent(study.meta.title)
     expect(screen.getByText(study.meta.summary)).toBeInTheDocument()
-    expect(headings[0].previousElementSibling).toBeNull()
+    const above = headings[0].previousElementSibling as HTMLElement
+    expect(within(above).getByText(study.meta.category)).toBeInTheDocument()
+    expect(above.querySelector('[data-fact="year"]')).toHaveTextContent(String(study.meta.year))
+    // The title stands alone: Sel marks sections, not the name of a project.
+    expect(headings[0].querySelector('svg')).toBeNull()
+    expect(above.querySelector('svg')).toBeNull()
     expect(container.querySelector('article')).toHaveAttribute('lang', 'en')
   })
 
@@ -45,7 +50,6 @@ describe('CaseStudy', () => {
     const back = screen.getByRole('link', { name: t.back.project })
     expect(back).toHaveAttribute('href', '/project')
     expect(back.className).not.toMatch(/uppercase/)
-    expect(back.className).toMatch(/underline/)
     expect(back.querySelector('svg[aria-hidden="true"]')).not.toBeNull()
   })
 
@@ -62,22 +66,23 @@ describe('CaseStudy', () => {
     const foot = screen.getByRole('navigation', { name: t.foot.label })
     if (!study.previous || !study.next) throw new Error('this study should have one on both sides')
     const [previous, next] = within(foot).getAllByRole('link')
-    const forward = next.querySelector('svg.arrow-step') as SVGElement
+    const forward = next.querySelector('svg.arrow-slide') as SVGElement
     // The arrow is bound to the last word of the title, so the two wrap together.
     expect(forward.parentElement?.className).toMatch(/whitespace-nowrap/)
-    expect(forward.previousElementSibling).toHaveTextContent(study.next.title.trim().split(/\s+/).at(-1)!)
+    expect(forward.parentElement).toHaveTextContent(study.next.title.trim().split(/\s+/).at(-1)!)
     expect(next).toHaveTextContent(study.next.title)
     const back = previous.querySelector('svg') as SVGElement
-    expect(back.getAttribute('class')).not.toMatch(/arrow-step/)
-    expect(back.nextElementSibling).toHaveTextContent(study.previous.title)
+    expect(back.getAttribute('class')).toMatch(/arrow-back/)
+    expect(back.parentElement).toHaveTextContent(study.previous.title)
   })
 
   it('shows a fact only when the study states it', async () => {
     const { study } = await renderStudy('sulo')
     const facts = screen.getByRole('group', { name: t.facts.label })
     const terms = within(facts).getAllByRole('term').map((term) => term.textContent)
-    expect(terms).toEqual([t.facts.year, t.facts.kind, t.facts.role, t.facts.duration, t.facts.team, t.facts.client])
-    expect(within(facts).getByText(String(study.meta.year))).toBeInTheDocument()
+    // The year and the kind of work stand over the title, so they are not said twice.
+    expect(terms).toEqual([t.facts.role, t.facts.duration, t.facts.team, t.facts.client])
+    expect(study.meta.role).not.toBe('')
     for (const definition of within(facts).getAllByRole('definition')) expect(definition.textContent?.trim()).not.toBe('')
   })
 
@@ -150,9 +155,10 @@ describe('CaseStudy', () => {
     for (const link of links) expect(container.querySelector(link.getAttribute('href') ?? '')).not.toBeNull()
   })
 
-  it('shows the drawn figure for a featured study and the cover image for one that has a cover', async () => {
+  it('opens a featured study with the scene its card has on the landing page, in place of a cover, and shows the cover of one that has a cover', async () => {
     const featured = await renderStudy('pokja-ai-rag-assistant')
-    expect(featured.container.querySelector('figure.drawn-figure')).not.toBeNull()
+    expect(featured.container.querySelector('header [data-study-scene][data-ground="contrast"] [data-scene]')).not.toBeNull()
+    expect(featured.container.querySelector('[data-cover]')).toBeNull()
     featured.unmount()
     const withCover = await renderStudy('chatbot-pustu')
     const cover = withCover.container.querySelector('[data-cover] img') as HTMLImageElement

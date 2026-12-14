@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useRef } from 'react'
-import { COMPLAINTS } from '@/components/figure/complaint-graph-figure'
+import { COMPLAINTS } from '@/data/complaints'
 import { RANGE } from '@/components/scene/complaints-copy'
 import { BUILDINGS, DOTS, GROUND, LIFT_AT, LINKS, MARKED, NODE_R, NODES, partsAt, STILL, STRONGEST, VIEW } from '@/components/scene/complaints-story'
 import type { Locale } from '@/i18n/routing'

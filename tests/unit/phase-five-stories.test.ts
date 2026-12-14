@@ -3,9 +3,9 @@ import { activityStory } from '@/components/scene/activity-story'
 import { crowdStory, LANDINGS, LEAD, ROUND as CROWD_ROUND, STILL as CROWD_STILL } from '@/components/scene/crowd-story'
 import { growthStory, ROUND, STILL as GROWTH_STILL } from '@/components/scene/growth-story'
 import { skillsStory } from '@/components/scene/skills-story'
-import { DOT, PERCHES } from '@/data/crowd'
+import { DOT, PERCHES, STAGE } from '@/data/crowd'
 import { FLIES, LANDS, letterStory, planeAt, PRESSED, ROUND as LETTER_ROUND, SHEET, STILL as LETTER_STILL } from '@/components/scene/letter-story'
-import { BUBBLE, BUBBLE_AT, BUTTON_AT, LANDING } from '@/lib/scene/flight'
+import { BUBBLE, BUBBLE_AT, BUTTON_AT, LANDING, LAYOUTS } from '@/lib/scene/flight'
 import { getAbout } from '@/data/about'
 
 const AT_REST = 'translate(0px, 0px) scale(1, 1)'
@@ -119,8 +119,8 @@ describe('the story of the big lockup', () => {
   /** Where the dot is at `t`, in the stage's units: its middle, its turn, and how it is pressed. */
   const dotAt = (t: number) => {
     const part = story.partsAt(t).dot
-    const [, x, y, spun, sx, sy] = part.transform!.match(/translate\(([-\d.]+)%, ([-\d.]+)%\) rotate\(([-\d.]+)deg\) scale\(([-\d.]+), ([-\d.]+)\)/)!.map(Number)
-    return { x: DOT.x + (x / 100) * DOT.size, y: DOT.y + (y / 100) * DOT.size, spun, sx, sy, seen: part.opacity }
+    const [, x, y, spun, sx, sy] = part.transform!.match(/translate\(([-\d.]+)cqw, ([-\d.]+)cqw\) rotate\(([-\d.]+)deg\) scale\(([-\d.]+), ([-\d.]+)\)/)!.map(Number)
+    return { x: DOT.x + (x / 100) * STAGE.width, y: DOT.y + (y / 100) * STAGE.width, spun, sx, sy, seen: part.opacity }
   }
 
   it('starts with nothing drawn: no stroke of the lockup, no dot', () => {
@@ -135,7 +135,7 @@ describe('the story of the big lockup', () => {
     const rest = story.partsAt(CROWD_STILL)
     for (const stroke of STROKES) expect(rest[stroke].dash).toBe(0)
     expect(rest['w-k-arms'].transform).toBe('scale(1, 1)')
-    expect(rest.dot).toMatchObject({ transform: 'translate(0%, 0%) rotate(0deg) scale(1, 1)', opacity: 1 })
+    expect(rest.dot).toMatchObject({ transform: 'translate(0cqw, 0cqw) rotate(0deg) scale(1, 1)', opacity: 1 })
     expect(rest['dot-eyes'].opacity).toBe(0)
     expect(rest['mark-lids'].transform).toBe('scale(1, 1)')
     expect(rest['mark-look'].transform).toBe('translate(0px, 0px)')
@@ -355,5 +355,44 @@ describe('the story of the letter', () => {
     expect(written['dot-1'].opacity).toBe(0)
     expect(written['reply-0'].opacity).toBe(1)
     expect(story.partsAt(1.5 + LETTER_ROUND)).toEqual(story.partsAt(1.5 + LETTER_ROUND * 3))
+  })
+})
+
+describe('the letter scene on a phone', () => {
+  const { CARD, BUBBLE: ANSWER, FRAME, LANDING: DOWN, flightAt } = LAYOUTS.tall
+  const told = letterStory({ lines: ['Hi Ikrar, we need a', 'model trained and', 'shipped. Are you', 'free to talk?'], layout: 'tall' })
+
+  it('stands the letter above and the answer under it, both whole inside the frame', () => {
+    expect(CARD.y + CARD.h).toBeLessThan(ANSWER.y)
+    for (const box of [CARD, ANSWER]) {
+      expect(box.x).toBeGreaterThan(FRAME.w * 0.07)
+      expect(box.x + box.w).toBeLessThan(FRAME.w * 0.93)
+      expect(box.y).toBeGreaterThan(FRAME.h * 0.1)
+      expect(box.y + box.h).toBeLessThan(FRAME.h * 0.9)
+    }
+  })
+
+  it('draws the letter larger than the wide layout does at a phone\'s width', () => {
+    // Units of the frame per unit of width: the fewer the frame has, the larger each is drawn.
+    expect(FRAME.w).toBeLessThan(LAYOUTS.wide.FRAME.w * 0.7)
+  })
+
+  it('flies the plane down to the answer\'s left side, arriving left to right, and never out of the frame', () => {
+    const end = flightAt(1)
+    expect(end.x).toBeCloseTo(DOWN.x, 1)
+    expect(end.y).toBeCloseTo(DOWN.y, 1)
+    expect(Math.abs(end.angle)).toBeLessThan(30)
+    for (let share = 0; share <= 1; share += 0.05) {
+      const at = flightAt(share)
+      expect(at.x).toBeGreaterThan(FRAME.w * 0.07)
+      expect(at.x).toBeLessThan(FRAME.w * 0.93)
+    }
+  })
+
+  it('tells the same story as the wide layout: typed, sent, answered', () => {
+    const still = told.partsAt(told.still)
+    expect(still['line-3'].text).toBe('free to talk?')
+    expect(still.stamp.opacity).toBe(1)
+    expect(planeAt(FLIES.from + FLIES.lasts, 'tall').x).toBeCloseTo(DOWN.x, 1)
   })
 })

@@ -13,18 +13,11 @@ const LINKS = [
 /** A report kept on this site opens in place; anything else is another site. */
 const isExternal = (href: string) => /^https?:\/\//.test(href)
 
-type StudySummaryProps = {
-  meta: ProjectMeta
-  /** One column, for the space beside a figure; otherwise three across on a wide screen. */
-  stacked?: boolean
-}
-
 /**
- * The problem, the approach and the result, each only if the study states it.
- * The last one draws no rule under itself: the stack that follows brings its
- * own, and two would sit on each other as one thick line.
+ * The problem, the approach and the result, each only if the study states it,
+ * side by side on one card: the study in short, before the long text.
  */
-export function StudyPoints({ meta, stacked = false }: StudySummaryProps) {
+export function StudyPoints({ meta }: { meta: ProjectMeta }) {
   const t = useTranslations('study.summary')
   const pageLocale = useLocale()
   const points = (
@@ -37,14 +30,14 @@ export function StudyPoints({ meta, stacked = false }: StudySummaryProps) {
   if (points.length === 0) return null
 
   return (
-    <section aria-label={t('label')}>
-      <dl className={`grid gap-x-10 border-t border-line ${stacked ? '' : 'lg:grid-cols-3'}`}>
+    <section aria-label={t('label')} data-ground="surface" data-reveal className="study-points">
+      <dl className="grid gap-x-10 gap-y-8 lg:grid-cols-3">
         {points.map(([id, text]) => (
-          <div key={id} data-reveal className={`border-b border-line py-6 last:border-b-0 ${stacked ? '' : 'lg:border-b-0'}`}>
+          <div key={id} data-point={id}>
             <dt lang={pageLocale} className="font-mono text-label uppercase text-subtle">
               {t(id)}
             </dt>
-            <dd className="mt-3 max-w-[48ch] text-small text-fg text-pretty">{text}</dd>
+            <dd className="mt-3 max-w-[48ch] text-fg text-pretty">{text}</dd>
           </div>
         ))}
       </dl>
@@ -77,9 +70,8 @@ export function StudyLinks({ meta, className = '' }: { meta: ProjectMeta; classN
 }
 
 /**
- * What the study was built with: the label beside a row of ruled tags, one per
- * tool, so a long stack wraps as an even block instead of a ragged line of
- * words.
+ * What the study was built with: the label, then a chip for each tool, so a
+ * long stack wraps as an even block instead of a ragged line of words.
  */
 export function StudyStack({ meta }: { meta: ProjectMeta }) {
   const t = useTranslations('study')
@@ -87,13 +79,13 @@ export function StudyStack({ meta }: { meta: ProjectMeta }) {
   if (meta.tools.length === 0) return null
 
   return (
-    <div data-reveal className="grid gap-x-10 gap-y-3 border-y border-line py-6 lg:grid-cols-[11rem_minmax(0,1fr)] lg:items-baseline">
+    <div data-reveal className="mt-10 grid gap-x-10 gap-y-4 lg:grid-cols-[11rem_minmax(0,1fr)] lg:items-baseline">
       <p lang={pageLocale} id="study-stack" className="font-mono text-label uppercase text-subtle">
         {t('stack')}
       </p>
-      <ul aria-labelledby="study-stack" className="flex flex-wrap gap-2">
+      <ul aria-labelledby="study-stack" className="flex flex-wrap gap-2 text-fg">
         {meta.tools.map((tool, index) => (
-          <li key={`${tool}-${index}`} className="border border-line px-2.5 py-1 font-mono text-data text-fg">
+          <li key={`${tool}-${index}`} data-chip className="rounded-chip border border-current px-3 py-1 font-mono text-data">
             {tool}
           </li>
         ))}

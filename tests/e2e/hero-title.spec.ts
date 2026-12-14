@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import en from '../../messages/en.json'
 import id from '../../messages/id.json'
 import { HERO_WORDS } from '../../lib/brand/hero-title'
+import { nextControl } from './keys'
 
 const PAGES = [['/', en], ['/id', id]] as const
 const WIDTHS = [375, 1440] as const
@@ -175,7 +176,7 @@ test.describe('the brackets in the headline', () => {
   })
 
   test('the turns wait under the pointer, and the eyes look ahead', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
+    test.skip(testInfo.project.name.endsWith('mobile'), 'touch screens have no hover')
     await page.goto('/')
     await reach(page, 'word')
     await reach(page, 'eyes')
@@ -198,7 +199,7 @@ test.describe('the brackets in the headline', () => {
 
   test('the turns wait while the brackets hold the keyboard focus, which shows, and go on when asked to', async ({ page }) => {
     await page.goto('/')
-    await page.keyboard.press('Tab')
+    await page.keyboard.press(nextControl(page))
     await button(page, en).focus()
     expect(await button(page, en).evaluate((el) => [getComputedStyle(el).outlineStyle, parseFloat(getComputedStyle(el).outlineWidth) >= 2])).toEqual(['solid', true])
     const held = await expectStill(page)

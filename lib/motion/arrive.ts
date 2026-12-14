@@ -1,3 +1,4 @@
+import { CALM_ATTRIBUTE, CALM_KEY } from './calm-keys'
 import { stagger } from './tokens'
 
 /**
@@ -11,11 +12,8 @@ import { stagger } from './tokens'
  * block is simply there.
  */
 
-/**
- * What arrives: marked blocks, section headings (with their rule and printed
- * title), images and figures that resolve, rows, the wordmark.
- */
-export const ARRIVING = '[data-reveal]:not([data-reveal="print"]), .prose > h1, .prose > h2, main section > h2, .section-title, .work-row, [data-resolve], .wordmark-field'
+/** What arrives: marked blocks, the headings of running text, section titles (printed row by row) and the rows of a list. */
+export const ARRIVING = '[data-reveal]:not([data-reveal="print"]), .prose > h2, .section-title, .work-row'
 
 /**
  * A block is let in when its top is this far inside the window. Upwards the
@@ -31,11 +29,13 @@ export const STAGGER_LIMIT = 4
 export const RESCUE_MS = 4000
 
 /**
- * Runs in the document head, before anything is painted: it turns the holding
+ * Runs in the document head, before anything is painted. For a person who
+ * asked for less motion, on their device or with the switch in the footer, it
+ * marks the page calm (lib/motion/calm.ts) and holds nothing back. Otherwise it turns the holding
  * back on only where it can be undone, and lifts it again if the script that
  * lets blocks in never arrives, so content is never left hidden.
  */
-export const ARRIVE_SCRIPT = `(function(){try{var d=document.documentElement;if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.setAttribute('data-motion','');setTimeout(function(){if(!window.__arriving)d.removeAttribute('data-motion')},${RESCUE_MS})}catch(e){}})()`
+export const ARRIVE_SCRIPT = `(function(){try{var d=document.documentElement,c=matchMedia('(prefers-reduced-motion: reduce)').matches;try{c=c||localStorage.getItem('${CALM_KEY}')==='1'}catch(e){}if(c){d.setAttribute('${CALM_ATTRIBUTE}','');return}if(!('IntersectionObserver' in window))return;d.setAttribute('data-motion','');setTimeout(function(){if(!window.__arriving)d.removeAttribute('data-motion')},${RESCUE_MS})}catch(e){}})()`
 
 type Root = Pick<Document, 'querySelectorAll' | 'documentElement'>
 

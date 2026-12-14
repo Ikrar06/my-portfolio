@@ -5,7 +5,8 @@ import { crowdStory } from '@/components/scene/crowd-story'
 import { DOT, STAGE } from '@/data/crowd'
 import { SEL } from '@/lib/brand/sel-geometry'
 import { selTiming, sceneTiming } from '@/lib/motion/tokens'
-import { FINE_POINTER, LESS_MOTION } from '@/lib/motion/use-media'
+import { isCalm } from '@/lib/motion/calm'
+import { FINE_POINTER } from '@/lib/motion/use-media'
 import { drawParts } from '@/lib/scene/draw'
 import { frozenAt, playScene } from '@/lib/scene/engine'
 
@@ -35,7 +36,7 @@ export function CtaStage({ lockup, scene, children }: { lockup: React.ReactNode;
     // Only the lockup's own parts: the scene beside the words is another story's.
     const drawn = drawParts(play.current ?? el, story.partsAt, story.still)
     const frozen = frozenAt(window.location.search)
-    const still = frozen !== null || (window.matchMedia?.(LESS_MOTION).matches ?? false)
+    const still = frozen !== null || isCalm()
     const fine = !still && (window.matchMedia?.(FINE_POINTER).matches ?? false)
 
     // Updated in place: the state of a loop that runs every frame, and nothing outside sees it.

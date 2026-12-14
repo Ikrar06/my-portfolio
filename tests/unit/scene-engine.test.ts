@@ -41,6 +41,8 @@ beforeEach(() => {
 })
 afterEach(() => {
   vi.unstubAllGlobals()
+  // Less motion is kept on the root element (lib/motion/calm.ts); one test's wish is not the next one's.
+  document.documentElement.removeAttribute('data-calm')
   window.history.replaceState(null, '', '/')
   Object.defineProperty(document, 'hidden', { configurable: true, value: false })
 })

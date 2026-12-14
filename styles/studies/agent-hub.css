@@ -1,0 +1,87 @@
+/* The scene of /project/agent-hub (components/scene/studies/agent-hub). */
+.scene[data-scene='agent-hub'] {
+  --scene-w: 10;
+  --scene-h: 9;
+}
+
+/* Your files: ink on the card, lines of the card's own colour. */
+.scene[data-scene='agent-hub'] .ah-file-lines,
+.scene[data-scene='agent-hub'] .ah-shackle {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.scene[data-scene='agent-hub'] .ah-file-lines {
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+
+.scene[data-scene='agent-hub'] .ah-shackle {
+  stroke: var(--fg);
+  stroke-width: 2.5;
+}
+
+/* The command, as it is typed in a terminal. */
+.scene[data-scene='agent-hub'] .ah-prompt,
+.scene[data-scene='agent-hub'] .ah-caption,
+.scene[data-scene='agent-hub'] .ah-resume {
+  position: absolute;
+  margin: 0;
+  border-radius: var(--radius-chip);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.scene[data-scene='agent-hub'] .ah-prompt {
+  padding: 0.45em 0.9em;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: var(--scene-type);
+  transform-origin: 0 100%;
+}
+
+/* The stage the run is at, under its station. */
+.scene[data-scene='agent-hub'] .ah-caption {
+  display: flex;
+  gap: 0.6em;
+  padding: 0.3em 0.75em;
+  background: var(--fg);
+  color: var(--bg);
+  box-shadow: 0 0 0 3px var(--bg);
+}
+
+.scene[data-scene='agent-hub'] .ah-count {
+  opacity: 0.6;
+  font-variant-numeric: tabular-nums;
+}
+
+.scene[data-scene='agent-hub'] .ah-waiting {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* The button a person presses: an outline in ink, as in the panel. */
+.scene[data-scene='agent-hub'] .ah-resume {
+  padding: 0.3em 0.85em;
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: inset 0 0 0 2px var(--fg);
+  transform-origin: 50% 50%;
+}
+
+/* Names that stand above their line and have room for one line only. */
+.scene[data-scene='agent-hub'] .ah-name-above {
+  max-width: none;
+  white-space: nowrap;
+}
+
+@container (max-width: 24rem) {
+  .scene[data-scene='agent-hub'] .ah-caption,
+  .scene[data-scene='agent-hub'] .ah-resume {
+    font-size: 0.75rem;
+  }
+
+  .scene[data-scene='agent-hub'] .ah-prompt { font-size: 0.75rem; }
+}

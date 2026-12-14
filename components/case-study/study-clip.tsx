@@ -13,8 +13,8 @@ export function StudyClip({ clip, lang }: { clip: Clip | null; lang: string }) {
   if (!clip) return null
 
   return (
-    <section className="mt-16">
-      <h2 lang={pageLocale} className="border-b border-line pb-4 text-heading">
+    <section className="mt-16 md:mt-24">
+      <h2 lang={pageLocale} className="text-h3">
         {t('title')}
       </h2>
       <figure className="mt-6">
@@ -27,7 +27,7 @@ export function StudyClip({ clip, lang }: { clip: Clip | null; lang: string }) {
           width={clip.poster?.width}
           height={clip.poster?.height}
           aria-label={t('label')}
-          className="h-auto w-full border border-line bg-bg"
+          className="study-picture h-auto w-full bg-bg"
         >
           <source src={clip.src} type="video/mp4" />
         </video>

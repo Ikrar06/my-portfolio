@@ -12,6 +12,6 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
   const { locale, slug } = await params
   const project = await getProjectBySlug(locale as Locale, slug)
   const t = await getTranslations({ locale: locale as Locale, namespace: 'pages' })
-  if (!project || project.meta.projectType !== 'design') return pageCard({ title: t('designIndex'), kind: '' })
-  return pageCard({ title: project.meta.title, kind: [project.meta.category, project.meta.year].filter(Boolean).join(' · ') })
+  if (!project || project.meta.projectType !== 'design') return pageCard({ title: t('designIndex') })
+  return pageCard({ title: project.meta.title, chips: project.meta.category ? [project.meta.category] : [], year: project.meta.year })
 }

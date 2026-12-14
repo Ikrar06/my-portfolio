@@ -2,6 +2,7 @@ import fs from 'node:fs/promises'
 import { compileMDX } from 'next-mdx-remote/rsc'
 import { createElement } from 'react'
 import { sectionIds, type Heading } from './content/headings'
+import { proseComponents, remarkProseTables } from '@/components/case-study/prose/components'
 import type { Locale } from '@/i18n/routing'
 import {
   ContentFrontmatterError,
@@ -395,10 +396,14 @@ export async function getProjectBySlug(
     source,
     options: {
       parseFrontmatter: true,
-      mdxOptions: { remarkPlugins: [sectionIds((found) => (headings = found))] },
+      mdxOptions: { remarkPlugins: [sectionIds((found) => (headings = found)), remarkProseTables] },
     },
     // The page already has its one top-level heading: a `#` in the body is a section of it.
-    components: { h1: (props: React.ComponentProps<'h2'>) => createElement('h2', props) },
+    // Flows written as text and the tables are drawn by components/case-study/prose.
+    components: {
+      h1: (props: React.ComponentProps<'h2'>) => createElement('h2', props),
+      ...proseComponents(project.meta.locale),
+    },
   })
   return { meta: project.meta, content, headings }
 }

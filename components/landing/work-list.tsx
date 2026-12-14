@@ -1,7 +1,8 @@
 'use client'
 
-import { animate, m, useMotionTemplate, useMotionValue, useReducedMotion } from 'motion/react'
+import { animate, m, useMotionTemplate, useMotionValue } from 'motion/react'
 import { useEffect, useRef, type FocusEvent, type PointerEvent } from 'react'
+import { useCalm } from '@/lib/motion/calm'
 import { spring } from '@/lib/motion/tokens'
 
 /** Pixels the block reaches past the list at both ends, so the spring can overshoot the first and the last row. */
@@ -24,7 +25,7 @@ export function WorkList({ label, className = '', children }: WorkListProps) {
   const block = useRef<HTMLDivElement>(null)
   const active = useRef<HTMLElement | null>(null)
   const pointed = useRef<HTMLElement | null>(null)
-  const lessMotion = useReducedMotion()
+  const lessMotion = useCalm()
   const above = useMotionValue(0)
   const below = useMotionValue(0)
   const clipPath = useMotionTemplate`inset(${above}px 0px ${below}px 0px round var(--radius-button))`

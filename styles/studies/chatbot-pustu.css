@@ -1,0 +1,68 @@
+/* The scene of /project/chatbot-pustu (components/scene/studies/chatbot-pustu). */
+.scene[data-scene='chatbot-pustu'] {
+  --scene-w: 100;
+  --scene-h: 91;
+}
+
+/* A stage not reached yet: a ring on the line, so it reads as a step and not as a dot of the line. */
+.scene[data-scene='chatbot-pustu'] .pustu-stage {
+  fill: var(--bg);
+  stroke: var(--scene-dim);
+  stroke-width: 3;
+}
+
+/* The stage the interview is at. */
+.scene[data-scene='chatbot-pustu'] .pustu-pointer {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3.5;
+}
+
+/* Words set over the drawing, at the page's own small size whatever the card's. */
+.scene[data-scene='chatbot-pustu'] :is(.pustu-word, .pustu-record, .pustu-field) {
+  position: absolute;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+/* The message as the patient wrote it, and each part again once it is recognised. */
+.scene[data-scene='chatbot-pustu'] .pustu-word {
+  padding: 0.2em 0.55em;
+  border-radius: var(--radius-chip);
+  color: var(--fg);
+}
+
+.scene[data-scene='chatbot-pustu'] .pustu-tag {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 500;
+}
+
+.scene[data-scene='chatbot-pustu'] .pustu-record {
+  /* The heading of the record, on the left edge of its fields like a form's. */
+  translate: 0 -50%;
+  color: var(--fg-muted);
+  letter-spacing: 0.04em;
+}
+
+.scene[data-scene='chatbot-pustu'] .pustu-field {
+  color: var(--fg);
+  text-align: center;
+}
+
+.scene[data-scene='chatbot-pustu'] .pustu-field-lit {
+  color: var(--bg);
+  font-weight: 500;
+}
+
+/* On a phone the words shrink a step; the fields are drawn wide enough for the longest name on one line. */
+@container (max-width: 24rem) {
+  .scene[data-scene='chatbot-pustu'] :is(.pustu-word, .pustu-record, .pustu-field) { font-size: 0.6875rem; }
+
+  /* So the longest part stands clear inside the bubble, and the longest name clear inside its field. */
+  .scene[data-scene='chatbot-pustu'] .pustu-word { padding-inline: 0.4em; }
+  .scene[data-scene='chatbot-pustu'] .pustu-field { letter-spacing: -0.02em; }
+}

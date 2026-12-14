@@ -72,6 +72,7 @@ describe('the idle blink', () => {
 
   beforeEach(() => {
     calm = false
+    document.documentElement.removeAttribute('data-calm')
     blink.mockReset()
     vi.useFakeTimers()
     vi.stubGlobal('matchMedia', (query: string) => ({ matches: /reduce/.test(query) ? calm : true, media: query, addEventListener: () => {}, removeEventListener: () => {} }))
@@ -99,6 +100,7 @@ describe('the idle blink', () => {
 
   it('never comes to someone who asked for less motion', () => {
     calm = true
+    document.documentElement.setAttribute('data-calm', '')
     draw(<Sel size={64} idleBlink />)
     act(() => void vi.advanceTimersByTime(30_000))
     expect(blink).not.toHaveBeenCalled()
@@ -114,6 +116,7 @@ describe('the idle blink', () => {
 
   it.each([[false, 'turns the eyes towards the pointer'], [true, 'leaves them alone for someone who asked for less motion']])('calm %s: %s', (less) => {
     calm = less
+    document.documentElement.toggleAttribute('data-calm', less)
     const { container } = render(<MotionProvider><Sel size={64} followCursor /></MotionProvider>)
     act(() => {
       window.dispatchEvent(new MouseEvent('pointermove', { clientX: 900, clientY: 0 }))

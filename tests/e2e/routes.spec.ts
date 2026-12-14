@@ -5,6 +5,7 @@ import { expect, test } from '@playwright/test'
 import en from '../../messages/en.json'
 import id from '../../messages/id.json'
 import { loadProjectIndex } from '../../lib/content/paths'
+import { nextControl } from './keys'
 
 const CASE_STUDY = '/project/nyc-311-data-mining'
 const section = (kind: 'projects' | 'design') => (kind === 'projects' ? 'project' : 'design')
@@ -120,10 +121,10 @@ test.describe('without JavaScript', () => {
       const state = await page.locator('body').evaluate((body) => ({
         background: getComputedStyle(body).backgroundColor,
         // Hidden on purpose, and shown without JavaScript: what holds the
-        // space of the changing word (inside aria-hidden), the parts of a drawn figure that
-        // appear step by step, and the rows of the work list, which CSS brings
+        // space of the changing word (inside aria-hidden), the light that walks
+        // over a drawn figure, and the rows of the work list, which CSS brings
         // in as they scroll into view, like every block marked data-reveal.
-        hidden: [...body.querySelectorAll('main *:not([aria-hidden="true"]):not([aria-hidden="true"] *):not([data-step]):not(.work-row):not([data-reveal]):not(.prose > h1):not(.prose > h2)')].filter((el) => {
+        hidden: [...body.querySelectorAll('main *:not([aria-hidden="true"]):not([aria-hidden="true"] *):not([data-part]):not(.work-row):not([data-reveal]):not(.prose > h1):not(.prose > h2)')].filter((el) => {
           const style = getComputedStyle(el)
           return style.opacity === '0' || style.visibility === 'hidden'
         }).length,
@@ -134,11 +135,10 @@ test.describe('without JavaScript', () => {
 })
 
 test.describe('keyboard and assistive technology', () => {
-  test('lets a keyboard user skip the nav', async ({ page, browserName }, testInfo) => {
-    test.skip(testInfo.project.name === 'mobile', 'no hardware keyboard on the phone profile')
-    expect(browserName).toBe('chromium')
+  test('lets a keyboard user skip the nav', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name.endsWith('mobile'), 'no hardware keyboard on the phone profile')
     await page.goto('/')
-    await page.keyboard.press('Tab')
+    await page.keyboard.press(nextControl(page))
     await expect(page.getByRole('link', { name: en.nav.skip })).toBeFocused()
     await page.keyboard.press('Enter')
     await expect(page.locator('#content')).toBeFocused()

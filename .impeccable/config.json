@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "styles/study.css"
+        ],
+        "createdAt": "2026-12-14T18:47:56.080Z",
+        "reason": "assistant decided: the bar is the quotation mark of a blockquote and of the testimonial, not a card accent"
+      }
+    ]
+  }
+}

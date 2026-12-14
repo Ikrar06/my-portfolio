@@ -1,3 +1,4 @@
+import { CtaBand } from '@/components/site/cta-band'
 import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { About } from '@/components/landing/about'
@@ -37,6 +38,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
       <About {...getAbout(locale)} activity={activity} />
       <Leadership roles={experience.leadership} />
       <Contact />
+      <CtaBand />
     </>
   )
 }

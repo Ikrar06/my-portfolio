@@ -64,7 +64,7 @@ describe('DesignArchive', () => {
       expect(link).toHaveTextContent(archive.studies[index].title)
       expect(link).toHaveTextContent(String(archive.studies[index].year))
     })
-    for (const link of links) expect(link.querySelector('svg.arrow-step')).not.toBeNull()
+    for (const link of links) expect(link.querySelector('svg.arrow-slide')).not.toBeNull()
     const shots = screen.getByRole('list', { name: en.index.shots })
     expect(within(shots).getAllByRole('listitem')).toHaveLength(archive.shots.length)
     for (const image of container.querySelectorAll('img')) expect(Number(image.getAttribute('width'))).toBeGreaterThan(0)

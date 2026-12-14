@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl'
-import { Eyes } from '@/components/brand/sel-shapes'
+import { LivingEyes } from '@/components/brand/sel'
+import { Brackets, Eyes } from '@/components/brand/sel-shapes'
 import { CtaLetter } from '@/components/site/cta-letter'
 import { CtaStage } from '@/components/site/cta-stage'
 import { Action } from '@/components/sheet/action'
@@ -55,33 +56,78 @@ function BigLockup() {
   )
 }
 
+/** The question, what he is open to, and the two ways to act on it: the same words wherever a page closes with them. */
+function CtaWords() {
+  const t = useTranslations('footer')
+
+  return (
+    <>
+      <p id="cta-statement" className="cta-statement text-balance">
+        {t('statement')}
+      </p>
+      <p className="cta-note text-pretty">{t('writeNote')}</p>
+      <p data-cta-write className="cta-actions">
+        <Action href={`mailto:${CONTACT.email}`} variant="primary">
+          {t('write')}
+        </Action>
+        <Action href={CV_PATH} variant="secondary" external>
+          {t('cv')}
+        </Action>
+      </p>
+    </>
+  )
+}
+
 /**
- * The page's close, before the footer: a band of the signal colour across the
- * whole window and no taller than it: a question, what he is open to and
- * the two ways to act on it, a scene beside them (components/site/cta-letter.tsx), and
- * the lockup at poster size with a scene of its own
- * (components/site/cta-stage.tsx). Both scenes are decoration;
- * the words and the buttons are there from the start.
+ * The landing page's close, before the footer: a band of the signal colour
+ * across the whole window and no taller than it: the words, a scene beside
+ * them (components/site/cta-letter.tsx), and the lockup at poster size with a
+ * scene of its own (components/site/cta-stage.tsx). Both scenes are
+ * decoration; the words and the buttons are there from the start.
  */
 export function CtaBand() {
   const t = useTranslations('footer')
 
+  // The same letter in both layouts; the band shows the one that fits the window (styles/cta.css).
+  const letter = { to: t('scene.to'), lines: t.raw('scene.lines') as string[], reply: t.raw('scene.reply') as string[] }
   return (
     <section aria-labelledby="cta-statement" data-ground="signal" data-sweep className="cta-band">
-      <CtaStage lockup={<BigLockup />} scene={<CtaLetter to={t('scene.to')} lines={t.raw('scene.lines') as string[]} reply={t.raw('scene.reply') as string[]} />}>
-        <p id="cta-statement" className="cta-statement text-balance">
-          {t('statement')}
-        </p>
-        <p className="cta-note text-pretty">{t('writeNote')}</p>
-        <p data-cta-write className="cta-actions">
-          <Action href={`mailto:${CONTACT.email}`} variant="primary">
-            {t('write')}
-          </Action>
-          <Action href={CV_PATH} variant="secondary" external>
-            {t('cv')}
-          </Action>
-        </p>
+      <CtaStage
+        lockup={<BigLockup />}
+        scene={
+          <>
+            <CtaLetter layout="wide" {...letter} />
+            <CtaLetter layout="tall" {...letter} />
+          </>
+        }
+      >
+        <CtaWords />
       </CtaStage>
     </section>
+  )
+}
+
+/**
+ * The close of a case study: the same words on the same colour, as one card
+ * in the page's column, with Sel beside them looking at whoever is reading.
+ * A reader who has just finished a study is the one most likely to write, so
+ * the way to do it is there; the letter and the poster stay on the landing
+ * page, where they are seen once.
+ */
+export function CtaClose() {
+  return (
+    <div data-ground="page" className="cta-close-ground">
+      <div className="page-column">
+        <section aria-labelledby="cta-statement" data-ground="signal" className="cta-close">
+          <div className="min-w-0">
+            <CtaWords />
+          </div>
+          <svg aria-hidden="true" data-face viewBox={`${SEL.bbox.x} ${SEL.bbox.y} ${SEL.bbox.w} ${SEL.bbox.h}`} className="cta-close-sel">
+            <Brackets />
+            <LivingEyes followCursor idleBlink />
+          </svg>
+        </section>
+      </div>
+    </div>
   )
 }

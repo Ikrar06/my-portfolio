@@ -8,7 +8,8 @@ import { blink } from '@/lib/brand/blink'
 import { SEL } from '@/lib/brand/sel-geometry'
 import { followPointer } from '@/lib/motion/eye-follow'
 import { ease, selTiming } from '@/lib/motion/tokens'
-import { FINE_POINTER, LESS_MOTION, useMedia } from '@/lib/motion/use-media'
+import { useCalm } from '@/lib/motion/calm'
+import { FINE_POINTER, useMedia } from '@/lib/motion/use-media'
 
 type SelProps = {
   /** What stands between the brackets: nothing before its turn, the star while running, the eyes at rest, a tick or a number once done. */
@@ -79,18 +80,19 @@ function watchAndBlink(lids: SVGGElement): () => void {
   }
 }
 
-/** The eyes: the outer group looks around, the inner one blinks, so the two never fight over one transform. */
-function LivingEyes({ followCursor, idleBlink, blinks }: Required<Pick<SelProps, 'followCursor' | 'idleBlink' | 'blinks'>>) {
+/** The eyes, alive, for any drawing of Sel: the outer group looks around, the inner one blinks, so the two never fight over one transform. */
+export function LivingEyes({ followCursor = false, idleBlink = false, blinks = 0 }: Pick<SelProps, 'followCursor' | 'idleBlink' | 'blinks'>) {
   const gaze = useRef<SVGGElement>(null)
   const lids = useRef<SVGGElement>(null)
-  const calm = useMedia(LESS_MOTION)
+  const calm = useCalm()
   const fine = useMedia(FINE_POINTER)
   const follows = followCursor && fine && !calm
   const idles = idleBlink && !calm
 
   useEffect(() => {
     const el = gaze.current
-    const face = el?.ownerSVGElement
+    // In a lockup the face is the mark, not the whole drawing with the wordmark beside it.
+    const face = el?.closest('[data-face]') ?? el?.ownerSVGElement
     if (!follows || !el || !face) return
     return followPointer(face, (x, y) => {
       el.style.transform = `translate(${x}px, ${y}px)`

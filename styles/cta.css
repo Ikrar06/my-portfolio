@@ -72,6 +72,30 @@
   mask-composite: intersect;
 }
 
+/*
+ * On a phone the scene has the column to itself and is drawn tall: the letter
+ * above, the answer under it (lib/scene/flight.ts, `tall`). From a tablet's
+ * width up it is the wide one. Only the one that shows is played: a scene that
+ * is not drawn is never in view.
+ */
+.letter[data-layout='tall'] {
+  aspect-ratio: 300 / 284;
+}
+
+.letter[data-layout='wide'] {
+  display: none;
+}
+
+@media (min-width: 40rem) {
+  .letter[data-layout='tall'] {
+    display: none;
+  }
+
+  .letter[data-layout='wide'] {
+    display: block;
+  }
+}
+
 .letter-layer {
   position: absolute;
   inset: 0;
@@ -260,6 +284,8 @@
 /* ── The cast and their ball, set over the lockup in its own measures ── */
 
 .cta-cast {
+  /* The dot's moves are shares of this width. */
+  container-type: inline-size;
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -309,4 +335,92 @@
 .footer-top:hover {
   background: var(--fg);
   color: var(--bg);
+}
+
+/*
+ * The switch for less motion (components/site/motion-switch.tsx): a word with a
+ * box before it, ticked while it is on. It is the footer's quiet control, so
+ * it has no outline of its own; the box carries the state.
+ */
+.motion-switch {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0 0.5rem;
+  border-radius: var(--radius-button);
+  font-size: var(--text-small);
+  color: var(--fg-muted);
+  transition: color var(--dur-fast) linear;
+}
+
+.motion-switch:hover,
+.motion-switch[aria-pressed='true'] {
+  color: var(--fg);
+}
+
+.motion-switch[aria-disabled='true'] {
+  cursor: default;
+}
+
+.motion-switch-box {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+  border: 2px solid currentColor;
+  border-radius: calc(var(--radius-button) / 3);
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 12;
+  stroke-dashoffset: 12;
+  transition:
+    background-color var(--dur-fast) linear,
+    border-color var(--dur-fast) linear,
+    stroke-dashoffset var(--dur-base) var(--ease-out);
+}
+
+.motion-switch[aria-pressed='true'] .motion-switch-box {
+  border-color: var(--signal);
+  background: var(--signal);
+  stroke-dashoffset: 0;
+}
+
+/*
+ * The close of a case study (CtaClose): one card on the signal colour in the
+ * page's column, the words at the left and Sel at the right. On a phone Sel
+ * stands small above the words.
+ */
+.cta-close-ground {
+  /* The study above already ends with a section's worth of room; the card takes half of it back. */
+  margin-top: calc(-0.5 * var(--section-pad));
+  padding-bottom: var(--section-pad);
+}
+
+.cta-close {
+  display: grid;
+  gap: 2rem clamp(2rem, 5vw, 5rem);
+  overflow: clip;
+  padding: var(--card-pad);
+  border-radius: var(--radius-card);
+}
+
+.cta-close-sel {
+  order: -1;
+  width: auto;
+  height: clamp(4rem, 16vw, 5.5rem);
+}
+
+@media (min-width: 48rem) {
+  .cta-close {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .cta-close-sel {
+    order: 0;
+    height: clamp(9rem, 18vw, 15rem);
+  }
 }

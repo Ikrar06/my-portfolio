@@ -6,8 +6,10 @@
 @import "./scene.css";
 @import "./sections.css";
 @import "./cta.css";
+@import "./study.css";
+@import "./studies.css";
+@import "./flow.css";
 
-@plugin "@tailwindcss/typography";
 
 @custom-variant light (&:where(.light, .light *));
 
@@ -21,7 +23,6 @@
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-on-accent: var(--on-accent);
-  --color-accent-dot: var(--accent-dot);
 
   /* Brand (styles/brand.css). */
   --color-ink: var(--ink);
@@ -42,10 +43,9 @@
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-pixel: var(--font-geist-pixel-square), var(--font-geist-mono), ui-monospace, monospace;
 
   /* Type scale (REDESIGN.md, 3.5). Display, h2 and h3 carry the landing page; */
-  /* title, heading and lead are the older sizes, still used by the other pages. */
+  /* heading and lead set the smaller titles and the opening lines of the other pages. */
   --text-display: var(--text-display);
   --text-display--line-height: 0.95;
   --text-display--letter-spacing: -0.03em;
@@ -58,10 +58,6 @@
   --text-h3--line-height: 1.15;
   --text-h3--letter-spacing: -0.015em;
   --text-h3--font-weight: 600;
-  --text-title: clamp(1.75rem, 3.2vw, 2.75rem);
-  --text-title--line-height: 1.08;
-  --text-title--letter-spacing: -0.025em;
-  --text-title--font-weight: 500;
   --text-heading: 1.375rem;
   --text-heading--line-height: 1.25;
   --text-heading--letter-spacing: -0.015em;
@@ -78,10 +74,6 @@
   --text-label--line-height: 1.3;
   --text-label--letter-spacing: 0.06em;
   --text-label--font-weight: 500;
-  --text-figure: 0.75rem;
-  --text-figure--line-height: 1;
-  --text-figure--letter-spacing: 0.04em;
-  --text-figure--font-weight: 500;
 }
 
 @layer base {
@@ -98,8 +90,7 @@
     text-underline-offset: 0.2em;
   }
 
-  .font-mono,
-  .font-pixel {
+  .font-mono {
     font-variant-numeric: tabular-nums;
   }
 
@@ -114,18 +105,6 @@
   }
 }
 
-/*
- * The footer wordmark: "ikrar" in Geist Sans at its heaviest, tightly set, as
- * wide as its field and taller than it, so the field cuts the letters off at
- * its foot. Measured in the browser at weight 800 and -0.04em the word is
- * 2.19em wide from the stem of the i to the end of the r (each letter is set
- * on its own, so it can rise, and pairs are not kerned), and its ascenders
- * reach 0.72em above the baseline. The field is in full ink behind a Bayer
- * screen that is solid at the top and thins towards the foot, so the letters
- * are lit from above like the plates of figure zero and dissolve where the
- * field cuts them: bitmap, with no transparency. A letter raised by the
- * pointer turns to the accent once it is half way up.
- */
 @layer components {
   /*
    * The email address is the largest thing in the contact section. It is set
@@ -145,322 +124,6 @@
     overflow-wrap: anywhere;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.22em;
-  }
-
-  .wordmark-field {
-    container-type: inline-size;
-    overflow: hidden;
-    /*
-     * From just above the ascenders to a little over half the x-height, with
-     * head room above for a letter that rises under the pointer (0.14em, the
-     * MAX_LIFT of lib/motion/wordmark.ts), so a raised letter is never cut at
-     * the top.
-     */
-    padding-top: calc(100cqw / 2.19 * 0.14);
-    height: calc(100cqw / 2.19 * 0.64);
-    /* Cells of 3px; the screen is deeper than the field ever is, so it never repeats down. */
-    mask-image: var(--dither-ramp);
-    mask-repeat: repeat;
-    mask-size: 1.5rem 28.125rem;
-  }
-
-  .wordmark {
-    font-size: calc(100cqw / 2.19);
-    font-weight: 800;
-    line-height: 1;
-    letter-spacing: -0.04em;
-    white-space: nowrap;
-    /* Lift the line so the ascenders start at the field's top edge, and take up the i's side bearing. */
-    margin: -0.125em 0 0 -0.058em;
-  }
-
-  .wordmark [data-letter] {
-    /* All ink or all accent, never a blend of the two: it turns once it is half way up. */
-    color: color-mix(in oklab, var(--accent) calc(clamp(0, (var(--lift, 0) - 0.5) * 1000, 1) * 100%), var(--fg));
-  }
-}
-
-/*
- * Drawn figures (components/figure/*-figure.tsx).
- *
- * A part marked data-step arrives on that beat, in the way its data-draw
- * says (components/figure/figure-frame.tsx). At rest a figure is complete,
- * which is also how it reads without JavaScript. components/figure/
- * played-figure.tsx holds back the parts of a figure that is still out of
- * sight (armed), lets it draw itself once as it scrolls into view (entered),
- * and then marks it complete (played).
- *
- * Pointing at the entry around a figure (data-figure-scope), or focusing a
- * link in it, opens the figure the way figure zero opens: --open springs from
- * 0 to 1 (components/figure/use-figure-open.ts) and each figure says below
- * what opening does to its parts. Only transforms and colours follow it.
- */
-@layer components {
-  /* Out of sight and waiting: every part that arrives is held back. */
-  .drawn-figure[data-play='armed'] [data-step] {
-    opacity: 0;
-  }
-
-  /*
-   * A figure draws itself: lines are drawn from end to end, bars rise from
-   * their foot, rows are laid down, marks grow from their centre, and the rest
-   * appears rising a little. Each part starts on its beat (--step) and eases
-   * out. This is the second eased motion on the site, after FIG. 00, by the
-   * owner's choice: parts that only blinked in read as unfinished.
-   */
-  .drawn-figure {
-    --figure-beat: 80ms;
-    --open: 0;
-    --px: 0;
-    --py: 0;
-  }
-
-  /* Only while it is entering: at rest a part has no animation at all. */
-  .drawn-figure[data-play='entered'] [data-step] {
-    animation: var(--figure-way, figure-pop) var(--figure-duration, var(--figure-length, 260ms)) var(--figure-ease, cubic-bezier(0.22, 1, 0.36, 1))
-      calc(var(--step) * var(--figure-beat)) both;
-  }
-
-  /*
-   * Inside a drawing a part that appears does not also move: moving a part of
-   * an SVG lays the drawing out again on every frame, and a figure has dozens.
-   */
-  .drawn-figure svg [data-draw='pop'] {
-    --figure-way: figure-fade;
-  }
-
-  /* Each way of arriving names its keyframes and its usual length; it sets nothing that runs by itself. */
-  .drawn-figure [data-draw='mark'] {
-    --figure-way: figure-mark;
-    --figure-length: 320ms;
-    --figure-ease: cubic-bezier(0.34, 1.4, 0.64, 1);
-    transform-box: fill-box;
-    transform-origin: center;
-  }
-
-  .drawn-figure [data-draw='line'] {
-    --figure-way: figure-line;
-    --figure-length: 520ms;
-  }
-
-  .drawn-figure [data-draw='grow'] {
-    --figure-way: figure-grow;
-    --figure-length: 640ms;
-  }
-
-  .drawn-figure [data-draw='wipe'] {
-    --figure-way: figure-wipe;
-    --figure-length: 420ms;
-  }
-
-  .drawn-figure [data-draw='fall'] {
-    --figure-way: figure-fall;
-    --figure-length: 200ms;
-    --figure-ease: linear;
-  }
-
-  /*
-   * FIG. 04 opens by lifting the growth off the taller bar, with its count,
-   * and ruling the old level across both bars in the accent.
-   */
-  .growth-slab,
-  .growth-slab-label {
-    transform: translateY(calc(var(--open) * -18px));
-  }
-
-  .growth-level {
-    transform-box: fill-box;
-    transform-origin: left center;
-    transform: scaleX(var(--open));
-  }
-
-  @keyframes figure-pop {
-    from {
-      opacity: 0;
-      transform: translateY(4px);
-    }
-
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  @keyframes figure-fade {
-    from {
-      opacity: 0;
-    }
-
-    to {
-      opacity: 1;
-    }
-  }
-
-  @keyframes figure-mark {
-    from {
-      opacity: 0;
-      transform: scale(0);
-    }
-
-    to {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-
-  /* The line is one unit long (pathLength), so one dash covers it and sliding the dash draws it. */
-  @keyframes figure-line {
-    from {
-      stroke-dasharray: 1;
-      stroke-dashoffset: 1;
-    }
-
-    to {
-      stroke-dasharray: 1;
-      stroke-dashoffset: 0;
-    }
-  }
-
-  /* Clipped, not scaled, so a dot fill keeps its dots; the 2px of slack keeps an outline whole at the end. */
-  @keyframes figure-grow {
-    from {
-      clip-path: inset(100% -2px -2px -2px);
-    }
-
-    to {
-      clip-path: inset(-2px);
-    }
-  }
-
-  @keyframes figure-wipe {
-    from {
-      clip-path: inset(-2px 100% -2px -2px);
-    }
-
-    to {
-      clip-path: inset(-2px);
-    }
-  }
-
-  @keyframes figure-fall {
-    from {
-      clip-path: inset(0 0 100% 0);
-    }
-
-    to {
-      clip-path: inset(0);
-    }
-  }
-}
-
-/* Running text is set on the site's own scale: body leading, and section headings at the heading size. */
-.prose {
-  line-height: var(--text-body--line-height);
-}
-
-.prose :where(h1, h2) {
-  font-size: var(--text-heading);
-  line-height: var(--text-heading--line-height);
-}
-
-/* Headings in running text keep the weight the rest of the site uses; the plugin's default is heavier. */
-.prose :where(h2, h3, h4) {
-  font-weight: 500;
-  letter-spacing: -0.015em;
-}
-
-/*
- * Running text in the site's own terms: square list markers, tables set in
- * the mono face with aligned figures and flush with the text edge, section
- * headings that stop a little below the top of the window, and a quotation
- * marked by its indent rather than a stripe.
- */
-.prose :where(ul) > li::marker {
-  content: '\25AA\00A0\00A0';
-  color: var(--subtle);
-}
-
-.prose :where(table) {
-  font-family: var(--font-mono);
-  font-size: var(--text-data);
-  font-variant-numeric: tabular-nums;
-}
-
-.prose :where(th, td):first-child {
-  padding-inline-start: 0;
-}
-
-.prose :where(th) {
-  color: var(--fg);
-  font-weight: 500;
-}
-
-.prose :where(h2) {
-  scroll-margin-top: 1.5rem;
-}
-
-/* Code keeps square corners and shows no backticks around it. */
-.prose :where(pre, code) {
-  border-radius: 0;
-}
-
-.prose :where(code)::before,
-.prose :where(code)::after {
-  content: none;
-}
-
-.prose :where(blockquote) {
-  border-inline-start-width: 0;
-  padding-inline-start: 1.5rem;
-  font-style: normal;
-}
-
-/*
- * A long line of code, or a wide table, scrolls inside the text column instead
- * of widening the page. The table's own block does the scrolling, so the table
- * stays a table to a screen reader.
- */
-.prose :where(pre),
-.prose :where(div:has(> table)) {
-  max-width: 100%;
-  overflow-x: auto;
-}
-
-.prose :where(pre) {
-  display: block;
-}
-
-.prose {
-  overflow-wrap: break-word;
-}
-
-/*
- * A row of the project index. On a phone: title and year, then the kind, then
- * the summary. On a wide screen: one ruled line.
- */
-.study-row {
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    'name year'
-    'kind kind'
-    'summary summary';
-}
-
-.study-row-name { grid-area: name; }
-.study-row-kind { grid-area: kind; }
-.study-row-summary { grid-area: summary; }
-.study-row-year { grid-area: year; }
-.study-row-arrow { display: none; }
-
-@media (min-width: 64rem) {
-  .study-row {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 2fr) minmax(0, 6fr) auto 0.75rem;
-    grid-template-areas: 'name kind summary year arrow';
-  }
-
-  .study-row-arrow {
-    display: block;
-    grid-area: arrow;
   }
 }
 
@@ -528,92 +191,11 @@
   }
 }
 
-/* A fact of a case study: at least 10rem wide, growing so each row of facts fills the block. */
-.study-fact {
-  flex: 1 1 10rem;
-  min-width: min(10rem, 100%);
-}
-
 /*
- * Long-form text from MDX: map the typography plugin onto the tokens.
- * Unlayered on purpose, so it wins over the plugin's own .prose colours.
- */
-.prose {
-  --tw-prose-body: var(--fg);
-  --tw-prose-headings: var(--fg);
-  --tw-prose-lead: var(--muted);
-  --tw-prose-links: var(--fg);
-  --tw-prose-bold: var(--fg);
-  --tw-prose-counters: var(--muted);
-  --tw-prose-bullets: var(--subtle);
-  --tw-prose-hr: var(--line);
-  --tw-prose-quotes: var(--fg);
-  --tw-prose-quote-borders: var(--line);
-  --tw-prose-captions: var(--muted);
-  --tw-prose-code: var(--fg);
-  --tw-prose-pre-code: var(--fg);
-  --tw-prose-pre-bg: var(--surface);
-  --tw-prose-th-borders: var(--line);
-  --tw-prose-td-borders: var(--line);
-}
-
-/* Held at nothing through its delay, then shown. */
-@keyframes plot-in {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-/* The check that confirms a sent message is drawn cell by cell. */
-[data-marker='done'] rect {
-  animation: plot-in 1ms step-end calc(var(--cell) * 45ms + 60ms) both;
-}
-
-/* The arrow of a link takes two steps forward under the pointer; the link itself does not move. */
-.arrow-step {
-  transition: transform 120ms steps(2, end);
-}
-
-a:hover .arrow-step,
-a:focus-visible .arrow-step {
-  transform: translateX(4px);
-}
-
-/* Three cells that light in turn while a message is on its way. */
-.send-ticks {
-  display: inline-flex;
-  gap: 3px;
-}
-
-.send-ticks > span {
-  width: 4px;
-  height: 4px;
-  background: currentColor;
-  opacity: 0.3;
-  animation: send-tick 720ms step-end calc(var(--tick) * 240ms) infinite;
-}
-
-@keyframes send-tick {
-  0% {
-    opacity: 1;
-  }
-
-  33.4% {
-    opacity: 0.3;
-  }
-}
-
-/*
- * Changing the theme grows the new one over the old from the switch, as a
- * circle whose edge frays into coarse dithered pixels, in held steps like
- * every other motion here. lib/theme/transition.ts marks <html> and supplies
- * one mask per step, each a small picture with one pixel to a cell of the
- * screen, scaled up without smoothing; it starts no transition at all for a
- * person who asked for less motion.
+ * Changing the theme grows the new one over the old from the switch, as one
+ * circle that opens until it covers the window. lib/theme/transition.ts marks
+ * <html> and says where the switch is and how far the farthest corner lies; it
+ * starts no transition at all for a person who asked for less motion.
  */
 html[data-theme-wipe]::view-transition-group(root) {
   animation: none;
@@ -625,54 +207,18 @@ html[data-theme-wipe]::view-transition-old(root) {
 }
 
 html[data-theme-wipe]::view-transition-new(root) {
-  animation: pixel-wipe 600ms step-end both;
+  animation: theme-open var(--dur-hero) var(--ease-in-out) both;
   mix-blend-mode: normal;
-  mask-position: 0 0;
-  mask-repeat: no-repeat;
-  mask-size: 100% 100%;
-  image-rendering: pixelated;
 }
 
-@keyframes pixel-wipe {
-  0% { mask-image: var(--wipe-1); }
-  8.333% { mask-image: var(--wipe-2); }
-  16.667% { mask-image: var(--wipe-3); }
-  25% { mask-image: var(--wipe-4); }
-  33.333% { mask-image: var(--wipe-5); }
-  41.667% { mask-image: var(--wipe-6); }
-  50% { mask-image: var(--wipe-7); }
-  58.333% { mask-image: var(--wipe-8); }
-  66.667% { mask-image: var(--wipe-9); }
-  75% { mask-image: var(--wipe-10); }
-  83.333% { mask-image: var(--wipe-11); }
-  91.667% { mask-image: var(--wipe-12); }
-  100% { mask-image: none; }
-}
+@keyframes theme-open {
+  from {
+    clip-path: circle(0 at var(--wipe-x) var(--wipe-y));
+  }
 
-/*
- * Scroll-driven motion. Where the browser can tie an animation to scrolling,
- * and the person has not asked for less motion, the page answers the scroll
- * in the same held steps as everything else: figures and images resolve out
- * of an ordered dither as they arrive, the rule under a section heading is
- * drawn from the left, the rows of the work list arrive one at a time, and a
- * marker steps down
- * a scale at the edge of the sheet. It is CSS alone. Anywhere else the page
- * is simply whole.
- *
- * The eight tiles are the Bayer masks of lib/theme/transition.ts, written out
- * so they are there without JavaScript; a unit test keeps the two the same.
- */
-:root {
-  --dither-1: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%204%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3C%2Fsvg%3E");
-  --dither-2: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%204%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3C%2Fsvg%3E");
-  --dither-3: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%204%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3C%2Fsvg%3E");
-  --dither-4: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%204%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3C%2Fsvg%3E");
-  --dither-5: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%204%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3C%2Fsvg%3E");
-  --dither-6: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%204%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3C%2Fsvg%3E");
-  --dither-7: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%204%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3C%2Fsvg%3E");
-  --dither-8: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%204%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%220%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%221%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%222%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3C%2Fsvg%3E");
-  /* The footer wordmark: a screen 8 cells wide and 150 deep, solid at the top and dissolving towards the foot (lib/dither/core.ts thresholds). */
-  --dither-ramp: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%208%20150%27%20shape-rendering=%27crispEdges%27%3E%3Cpath%20d=%27M0%200h8v1h-8zM0%201h8v1h-8zM0%202h8v1h-8zM0%203h4v1h-4zM5%203h3v1h-3zM0%204h8v1h-8zM0%205h8v1h-8zM0%206h8v1h-8zM1%207h3v1h-3zM5%207h3v1h-3zM0%208h8v1h-8zM0%209h8v1h-8zM0%2010h8v1h-8zM1%2011h3v1h-3zM5%2011h3v1h-3zM0%2012h8v1h-8zM0%2013h2v1h-2zM3%2013h5v1h-5zM0%2014h8v1h-8zM1%2015h3v1h-3zM5%2015h3v1h-3zM0%2016h8v1h-8zM0%2017h2v1h-2zM3%2017h3v1h-3zM7%2017h1v1h-1zM0%2018h8v1h-8zM1%2019h3v1h-3zM5%2019h3v1h-3zM0%2020h8v1h-8zM0%2021h2v1h-2zM3%2021h3v1h-3zM7%2021h1v1h-1zM0%2022h8v1h-8zM1%2023h1v1h-1zM3%2023h1v1h-1zM5%2023h1v1h-1zM7%2023h1v1h-1zM0%2024h8v1h-8zM0%2025h2v1h-2zM3%2025h3v1h-3zM7%2025h1v1h-1zM0%2026h8v1h-8zM1%2027h1v1h-1zM3%2027h1v1h-1zM5%2027h1v1h-1zM7%2027h1v1h-1zM0%2028h8v1h-8zM1%2029h1v1h-1zM3%2029h3v1h-3zM7%2029h1v1h-1zM0%2030h8v1h-8zM1%2031h1v1h-1zM3%2031h1v1h-1zM5%2031h1v1h-1zM7%2031h1v1h-1zM0%2032h8v1h-8zM0%2033h2v1h-2zM3%2033h1v1h-1zM5%2033h1v1h-1zM7%2033h1v1h-1zM0%2034h8v1h-8zM1%2035h1v1h-1zM3%2035h1v1h-1zM5%2035h1v1h-1zM7%2035h1v1h-1zM0%2036h8v1h-8zM1%2037h1v1h-1zM3%2037h1v1h-1zM5%2037h1v1h-1zM7%2037h1v1h-1zM0%2038h1v1h-1zM2%2038h6v1h-6zM1%2039h1v1h-1zM3%2039h1v1h-1zM5%2039h1v1h-1zM7%2039h1v1h-1zM0%2040h8v1h-8zM1%2041h1v1h-1zM3%2041h1v1h-1zM5%2041h1v1h-1zM7%2041h1v1h-1zM0%2042h5v1h-5zM6%2042h2v1h-2zM1%2043h1v1h-1zM3%2043h1v1h-1zM5%2043h1v1h-1zM7%2043h1v1h-1zM0%2044h8v1h-8zM1%2045h1v1h-1zM3%2045h1v1h-1zM5%2045h1v1h-1zM7%2045h1v1h-1zM0%2046h1v1h-1zM2%2046h3v1h-3zM6%2046h2v1h-2zM1%2047h1v1h-1zM3%2047h1v1h-1zM5%2047h1v1h-1zM7%2047h1v1h-1zM0%2048h8v1h-8zM1%2049h1v1h-1zM3%2049h1v1h-1zM5%2049h1v1h-1zM7%2049h1v1h-1zM0%2050h1v1h-1zM2%2050h3v1h-3zM6%2050h2v1h-2zM1%2051h1v1h-1zM3%2051h1v1h-1zM5%2051h1v1h-1zM7%2051h1v1h-1zM0%2052h3v1h-3zM4%2052h4v1h-4zM1%2053h1v1h-1zM3%2053h1v1h-1zM5%2053h1v1h-1zM7%2053h1v1h-1zM0%2054h1v1h-1zM2%2054h3v1h-3zM6%2054h2v1h-2zM1%2055h1v1h-1zM3%2055h1v1h-1zM5%2055h1v1h-1zM7%2055h1v1h-1zM0%2056h3v1h-3zM4%2056h3v1h-3zM1%2057h1v1h-1zM3%2057h1v1h-1zM5%2057h1v1h-1zM7%2057h1v1h-1zM0%2058h1v1h-1zM2%2058h3v1h-3zM6%2058h2v1h-2zM1%2059h1v1h-1zM3%2059h1v1h-1zM5%2059h1v1h-1zM7%2059h1v1h-1zM0%2060h3v1h-3zM4%2060h3v1h-3zM1%2061h1v1h-1zM3%2061h1v1h-1zM5%2061h1v1h-1zM7%2061h1v1h-1zM0%2062h1v1h-1zM2%2062h1v1h-1zM4%2062h1v1h-1zM6%2062h2v1h-2zM1%2063h1v1h-1zM3%2063h1v1h-1zM5%2063h1v1h-1zM7%2063h1v1h-1zM0%2064h3v1h-3zM4%2064h3v1h-3zM1%2065h1v1h-1zM3%2065h1v1h-1zM5%2065h1v1h-1zM7%2065h1v1h-1zM0%2066h1v1h-1zM2%2066h1v1h-1zM4%2066h1v1h-1zM6%2066h1v1h-1zM1%2067h1v1h-1zM3%2067h1v1h-1zM5%2067h1v1h-1zM7%2067h1v1h-1zM0%2068h3v1h-3zM4%2068h3v1h-3zM1%2069h1v1h-1zM3%2069h1v1h-1zM5%2069h1v1h-1zM7%2069h1v1h-1zM0%2070h1v1h-1zM2%2070h1v1h-1zM4%2070h1v1h-1zM6%2070h1v1h-1zM1%2071h1v1h-1zM3%2071h1v1h-1zM5%2071h1v1h-1zM7%2071h1v1h-1zM0%2072h3v1h-3zM4%2072h1v1h-1zM6%2072h1v1h-1zM1%2073h1v1h-1zM3%2073h1v1h-1zM5%2073h1v1h-1zM7%2073h1v1h-1zM0%2074h1v1h-1zM2%2074h1v1h-1zM4%2074h1v1h-1zM6%2074h1v1h-1zM1%2075h1v1h-1zM3%2075h1v1h-1zM5%2075h1v1h-1zM7%2075h1v1h-1zM0%2076h1v1h-1zM2%2076h1v1h-1zM4%2076h1v1h-1zM6%2076h1v1h-1zM1%2077h1v1h-1zM3%2077h1v1h-1zM5%2077h1v1h-1zM7%2077h1v1h-1zM0%2078h1v1h-1zM2%2078h1v1h-1zM4%2078h1v1h-1zM6%2078h1v1h-1zM3%2079h1v1h-1zM5%2079h1v1h-1zM7%2079h1v1h-1zM0%2080h1v1h-1zM2%2080h1v1h-1zM4%2080h1v1h-1zM6%2080h1v1h-1zM1%2081h1v1h-1zM3%2081h1v1h-1zM5%2081h1v1h-1zM7%2081h1v1h-1zM0%2082h1v1h-1zM2%2082h1v1h-1zM4%2082h1v1h-1zM6%2082h1v1h-1zM1%2083h1v1h-1zM3%2083h1v1h-1zM7%2083h1v1h-1zM0%2084h1v1h-1zM2%2084h1v1h-1zM4%2084h1v1h-1zM6%2084h1v1h-1zM1%2085h1v1h-1zM3%2085h1v1h-1zM5%2085h1v1h-1zM7%2085h1v1h-1zM0%2086h1v1h-1zM2%2086h1v1h-1zM4%2086h1v1h-1zM6%2086h1v1h-1zM3%2087h1v1h-1zM7%2087h1v1h-1zM0%2088h1v1h-1zM2%2088h1v1h-1zM4%2088h1v1h-1zM6%2088h1v1h-1zM1%2089h1v1h-1zM3%2089h1v1h-1zM5%2089h1v1h-1zM7%2089h1v1h-1zM0%2090h1v1h-1zM2%2090h1v1h-1zM4%2090h1v1h-1zM6%2090h1v1h-1zM3%2091h1v1h-1zM7%2091h1v1h-1zM0%2092h1v1h-1zM2%2092h1v1h-1zM4%2092h1v1h-1zM6%2092h1v1h-1zM1%2093h1v1h-1zM5%2093h1v1h-1zM7%2093h1v1h-1zM0%2094h1v1h-1zM2%2094h1v1h-1zM4%2094h1v1h-1zM6%2094h1v1h-1zM3%2095h1v1h-1zM7%2095h1v1h-1zM0%2096h1v1h-1zM2%2096h1v1h-1zM4%2096h1v1h-1zM6%2096h1v1h-1zM1%2097h1v1h-1zM3%2097h1v1h-1zM5%2097h1v1h-1zM0%2098h1v1h-1zM2%2098h1v1h-1zM4%2098h1v1h-1zM6%2098h1v1h-1zM3%2099h1v1h-1zM7%2099h1v1h-1zM0%20100h1v1h-1zM2%20100h1v1h-1zM4%20100h1v1h-1zM6%20100h1v1h-1zM1%20101h1v1h-1zM5%20101h1v1h-1zM0%20102h1v1h-1zM2%20102h1v1h-1zM4%20102h1v1h-1zM6%20102h1v1h-1zM7%20103h1v1h-1zM0%20104h1v1h-1zM2%20104h1v1h-1zM4%20104h1v1h-1zM6%20104h1v1h-1zM1%20105h1v1h-1zM5%20105h1v1h-1zM0%20106h1v1h-1zM2%20106h1v1h-1zM4%20106h1v1h-1zM6%20106h1v1h-1zM3%20107h1v1h-1zM0%20108h1v1h-1zM2%20108h1v1h-1zM4%20108h1v1h-1zM6%20108h1v1h-1zM1%20109h1v1h-1zM5%20109h1v1h-1zM0%20110h1v1h-1zM2%20110h1v1h-1zM4%20110h1v1h-1zM6%20110h1v1h-1zM0%20112h1v1h-1zM2%20112h1v1h-1zM4%20112h1v1h-1zM6%20112h1v1h-1zM1%20113h1v1h-1zM5%20113h1v1h-1zM0%20114h1v1h-1zM2%20114h1v1h-1zM4%20114h1v1h-1zM6%20114h1v1h-1zM0%20116h1v1h-1zM2%20116h1v1h-1zM4%20116h1v1h-1zM6%20116h1v1h-1zM5%20117h1v1h-1zM0%20118h1v1h-1zM2%20118h1v1h-1zM4%20118h1v1h-1zM6%20118h1v1h-1zM0%20120h1v1h-1zM2%20120h1v1h-1zM4%20120h1v1h-1zM6%20120h1v1h-1zM0%20122h1v1h-1zM2%20122h1v1h-1zM4%20122h1v1h-1zM6%20122h1v1h-1zM0%20124h1v1h-1zM2%20124h1v1h-1zM4%20124h1v1h-1zM6%20124h1v1h-1zM2%20126h1v1h-1zM4%20126h1v1h-1zM6%20126h1v1h-1zM0%20128h1v1h-1zM2%20128h1v1h-1zM4%20128h1v1h-1zM6%20128h1v1h-1zM0%20130h1v1h-1zM2%20130h1v1h-1zM6%20130h1v1h-1zM0%20132h1v1h-1zM2%20132h1v1h-1zM4%20132h1v1h-1zM6%20132h1v1h-1zM2%20134h1v1h-1zM6%20134h1v1h-1zM0%20136h1v1h-1zM2%20136h1v1h-1zM4%20136h1v1h-1zM6%20136h1v1h-1zM2%20138h1v1h-1zM6%20138h1v1h-1zM0%20140h1v1h-1zM4%20140h1v1h-1zM6%20140h1v1h-1zM2%20142h1v1h-1zM6%20142h1v1h-1zM0%20144h1v1h-1zM4%20144h1v1h-1zM2%20146h1v1h-1zM6%20146h1v1h-1zM0%20148h1v1h-1zM4%20148h1v1h-1z%27/%3E%3C/svg%3E");
+  to {
+    clip-path: circle(var(--wipe-reach) at var(--wipe-x) var(--wipe-y));
+  }
 }
 
 /*
@@ -727,70 +273,18 @@ html[data-theme-wipe]::view-transition-new(root) {
     opacity: 1;
     transform: none;
   }
-
-  /* The rule under a section heading is drawn from the left when the heading arrives. */
-  html[data-motion] main section > h2 {
-    position: relative;
-  }
-
-  html[data-motion] main section > h2::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 -1px;
-    height: 1px;
-    background: var(--subtle);
-    transform-origin: left;
-    transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1) 120ms;
-  }
-
-  html[data-motion] main section > h2:not([data-seen])::after {
-    transform: scaleX(0);
-  }
-
-  /* A figure or image resolves out of the ordered dither, once, in held steps. */
-  html[data-motion] [data-resolve] {
-    mask-repeat: repeat;
-    mask-size: 0.5rem 0.5rem;
-  }
-
-  html[data-motion] [data-resolve]:not([data-seen]) {
-    mask-image: var(--dither-1);
-  }
-
-  html[data-motion] [data-resolve][data-seen]:not([data-seen='passed']) {
-    animation: dither-in 640ms step-end both;
-  }
-
-  /* The wordmark gathers out of a sparse screen when the page reaches its end. */
-  html[data-motion] .wordmark-field:not([data-seen]) {
-    mask-image: var(--dither-1);
-    mask-size: 0.75rem 0.75rem;
-  }
-
-  html[data-motion] .wordmark-field[data-seen]:not([data-seen='passed']) {
-    animation: gather 800ms step-end both;
-  }
 }
 
-@keyframes dither-in {
-  0% { mask-image: var(--dither-1); }
-  12.5% { mask-image: var(--dither-2); }
-  25% { mask-image: var(--dither-3); }
-  37.5% { mask-image: var(--dither-4); }
-  50% { mask-image: var(--dither-5); }
-  62.5% { mask-image: var(--dither-6); }
-  75% { mask-image: var(--dither-7); }
-  87.5% { mask-image: var(--dither-8); }
-  100% { mask-image: none; }
-}
-
-@keyframes gather {
-  0% { mask-image: var(--dither-1); mask-size: 0.75rem 0.75rem; }
-  20% { mask-image: var(--dither-2); mask-size: 0.75rem 0.75rem; }
-  40% { mask-image: var(--dither-3); mask-size: 0.75rem 0.75rem; }
-  60% { mask-image: var(--dither-4); mask-size: 0.75rem 0.75rem; }
-  80% { mask-image: var(--dither-5); mask-size: 0.75rem 0.75rem; }
-  100% { mask-image: var(--dither-ramp); mask-size: 1.5rem 28.125rem; }
+/* Less motion, asked for on the device or with the switch in the footer (lib/motion/calm.ts): nothing takes time. */
+html[data-calm] *,
+html[data-calm] *::before,
+html[data-calm] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
+  animation-delay: 0s !important;
+  scroll-behavior: auto !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

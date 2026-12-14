@@ -103,14 +103,13 @@ test.describe('case studies', () => {
     expect(longest).toBeLessThan(80)
   })
 
-  test('a table in a study is readable in the light theme: its header is ink on paper', async ({ browser }) => {
+  test('a table in a study is readable in the light theme', async ({ browser }) => {
     const context = await browser.newContext({ colorScheme: 'light', viewport: { width: 1440, height: 900 } })
     const page = await context.newPage()
     await page.goto('/project/chatbot-pustu')
     const header = page.locator('.prose th').first()
     await header.scrollIntoViewIfNeeded()
-    expect(await header.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(14, 14, 14)')
-    expect(await page.locator('.prose [class]').count()).toBe(0)
+    expect(await header.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(95, 91, 83)')
     await context.close()
   })
 
@@ -159,72 +158,33 @@ test.describe('case studies', () => {
     expect(grounds).toEqual(['rgb(10, 10, 10)', 'rgb(10, 10, 10)'])
   })
 
-  test('on a laptop a featured study sets its figure beside the summary, and the title beside the lead', async ({ page }) => {
+  test('on a laptop a featured study opens on its scene beside the words, with the facts in the same window', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/project/sulo')
-    const figure = await page.locator('figure.drawn-figure').boundingBox()
-    const summary = await page.getByRole('region', { name: en.study.summary.label }).boundingBox()
-    expect((figure?.x ?? 0) + (figure?.width ?? 0)).toBeLessThanOrEqual(summary?.x ?? 0)
-    const title = await page.getByRole('heading', { level: 1 }).boundingBox()
-    const lead = await page.locator('header > p').boundingBox()
-    expect((title?.x ?? 0) + (title?.width ?? 0)).toBeLessThanOrEqual(lead?.x ?? 0)
-    // The ways out of the study stand right under its title, inside the first screen.
-    const ways = await page.getByRole('list', { name: en.study.links.label }).boundingBox()
-    expect(ways!.y).toBeGreaterThan(title!.y + title!.height - 1)
-    expect(ways!.y + ways!.height).toBeLessThan(450)
-  })
-
-  for (const study of ['/project/chatbot-pustu', '/project/pokja-ai-rag-assistant', '/design/gdgoc']) {
-    for (const width of [360, 390, 768, 1024, 1440] as const) {
-      test(`${study} at ${width}px: every row of the fact block spans the block, so no rule is left open`, async ({ page }) => {
-        await page.setViewportSize({ width, height: 900 })
-        await page.goto(study)
-        const rows = await page.locator('[role=group] dl').evaluate((list) => {
-          const block = list.parentElement!.getBoundingClientRect()
-          const byTop = new Map<number, number>()
-          for (const cell of list.children) {
-            const box = cell.getBoundingClientRect()
-            byTop.set(Math.round(box.top), (byTop.get(Math.round(box.top)) ?? 0) + box.width)
-          }
-          return [...byTop.values()].map((sum) => Math.round(sum - block.width))
-        })
-        expect(rows.length).toBeGreaterThanOrEqual(1)
-        // Each row's cells add up to the block's width (cells overlap the clipped outer rule by a pixel).
-        for (const difference of rows) expect(Math.abs(difference)).toBeLessThanOrEqual(2)
-      })
-    }
-  }
-
-  test('in the archive the arrow of a study follows the last word of its title, however it wraps', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 })
-    await page.goto('/design')
-    const placed = await page.getByRole('list', { name: en.index.studies }).locator('a').evaluateAll((links) =>
-      links.map((link) => {
-        const title = link.querySelector('span > span') as HTMLElement
-        const arrow = link.querySelector('svg.arrow-step') as SVGElement
-        const lines = [...title.getClientRects()]
-        const last = lines.at(-1)!
-        const box = arrow.getBoundingClientRect()
-        return box.top >= last.top - 2 && box.bottom <= last.bottom + 6
-      }),
-    )
-    expect(placed).toEqual(placed.map(() => true))
+    const title = (await page.getByRole('heading', { level: 1 }).boundingBox())!
+    const scene = (await page.locator('[data-study-scene]').boundingBox())!
+    expect(title.x + title.width).toBeLessThanOrEqual(scene.x)
+    const ways = (await page.getByRole('list', { name: en.study.links.label }).boundingBox())!
+    expect(ways.y).toBeGreaterThan(title.y + title.height - 1)
+    const facts = (await page.getByRole('group', { name: en.study.facts.label }).boundingBox())!
+    expect(facts.y + facts.height).toBeLessThanOrEqual(901)
   })
 
   for (const width of [390, 768, 1024, 1440] as const) {
-    test(`at ${width}px no arrow is left alone on a line, in the archive or at the foot of a study`, async ({ page }) => {
+    test(`at ${width}px the arrow of a link stands on the line of the last word before it, in the archive and at the foot of a study`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
       for (const path of ['/design', '/project/chatbot-pustu', '/project/nyc-311-data-mining', '/design/gdgoc']) {
         await page.goto(path)
-        const alone = await page.locator('main svg.arrow-step').evaluateAll((arrows) =>
-          arrows.filter((arrow) => {
-            const word = arrow.previousElementSibling
-            if (!word || arrow.getClientRects().length === 0) return false
-            const lastLine = [...word.getClientRects()].at(-1)!
-            return arrow.getBoundingClientRect().top > lastLine.bottom - 2
-          }).length,
+        const off = await page.locator('main .whitespace-nowrap > svg').evaluateAll((arrows) =>
+          arrows.map((arrow) => {
+            const word = document.createRange()
+            word.selectNode(arrow.previousSibling!)
+            const [line, box] = [word.getBoundingClientRect(), arrow.getBoundingClientRect()]
+            return box.top >= line.top - 2 && box.bottom <= line.bottom + 6
+          }),
         )
-        expect(alone, path).toBe(0)
+        expect(off.length, path).toBeGreaterThan(0)
+        expect(new Set(off), path).toEqual(new Set([true]))
       }
     })
   }
@@ -316,7 +276,7 @@ test.describe('case studies', () => {
   })
 
   test('a gallery can be moved with the keyboard alone', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name === 'mobile', 'no hardware keyboard')
+    test.skip(testInfo.project.name.endsWith('mobile'), 'no hardware keyboard')
     await page.goto('/project/sulo')
     const strip = page.locator('[data-gallery="final"] [data-strip]')
     await strip.focus()
@@ -325,10 +285,10 @@ test.describe('case studies', () => {
     await expect.poll(() => strip.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0)
   })
 
-  test('the facts are a ruled row on a laptop and never overflow on a phone', async ({ page }) => {
+  test('the facts are one row on a laptop and never overflow on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/project/sulo')
-    const tops = await page.locator('[data-fact]').evaluateAll((cells) => cells.map((cell) => Math.round(cell.getBoundingClientRect().top)))
+    const tops = await page.locator('.study-facts [data-fact]').evaluateAll((cells) => cells.map((cell) => Math.round(cell.getBoundingClientRect().top)))
     expect(new Set(tops).size).toBe(1)
     await page.setViewportSize({ width: 360, height: 740 })
     expect(await noSidewaysScroll(page)).toBe(true)
@@ -376,11 +336,11 @@ test.describe('case studies', () => {
   test.describe('without JavaScript', () => {
     test.use({ javaScriptEnabled: false })
 
-    test('a study still reads in full, with its figure, facts and contents', async ({ page }) => {
+    test('a study still reads in full, with its scene, facts and contents', async ({ page }) => {
       await page.goto('/project/sulo')
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       await expect(page.getByRole('navigation', { name: en.study.toc })).toBeVisible()
-      await expect(page.locator('figure.drawn-figure')).toBeVisible()
+      await expect(page.locator('[data-study-scene]')).toBeVisible()
       await expect(page.locator('.prose h2').first()).toBeVisible()
     })
   })
@@ -391,7 +351,7 @@ test.describe('the two indexes', () => {
     test(`${path || '/'}project lists all sixteen studies, each leading to a page that exists`, async ({ page, request }) => {
       await page.goto(`${path}/project`)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(messages.pages.projectIndex)
-      const hrefs = await page.locator('main ul a').evaluateAll((links) => links.map((link) => link.getAttribute('href')))
+      const hrefs = await page.locator('main a.work-row').evaluateAll((links) => links.map((link) => link.getAttribute('href')))
       expect(hrefs).toHaveLength(16)
       for (const href of hrefs) expect((await request.get(href ?? '')).status(), href ?? '').toBe(200)
     })
@@ -427,16 +387,22 @@ test.describe('the two indexes', () => {
     }
   }
 
-  test('a row of the project index inverts under the pointer and its arrow steps forward', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
+  test('the index of projects has the same shared highlight under the pointer as the landing page', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name.endsWith('mobile'), 'touch screens have no hover')
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/project')
-    const row = page.locator('main ul a').first()
+    const row = page.locator('main .work-row').first()
+    await row.scrollIntoViewIfNeeded()
     await row.hover()
-    const colours = await row.evaluate((el) => ({ background: getComputedStyle(el).backgroundColor, text: getComputedStyle(el).color }))
-    expect(colours.background).toBe('rgb(244, 241, 234)')
-    expect(colours.text).toBe('rgb(14, 14, 14)')
-    await expect.poll(() => row.locator('svg').evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41)).toBe(4)
+    const highlight = page.locator('.work-highlight')
+    await expect(highlight).toHaveAttribute('data-on', '')
+    // The highlight spans the list and is clipped to the row it is on.
+    const band = () =>
+      highlight.evaluate((el) => {
+        const [top, , bottom] = [...getComputedStyle(el).clipPath.matchAll(/([\d.]+)px/g)].map((match) => Number(match[1]))
+        return el.getBoundingClientRect().height - top - (bottom ?? top)
+      })
+    const height = (await row.boundingBox())!.height
+    await expect.poll(async () => Math.abs((await band()) - height)).toBeLessThan(3)
   })
 })
-

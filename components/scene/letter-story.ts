@@ -1,6 +1,6 @@
 import { sceneTiming } from '@/lib/motion/tokens'
 import { popped, rounded, type Parts } from '@/lib/scene/draw'
-import { BUBBLE_AT, BUTTON_AT, CARD, flightAt, FRAME, LINES, outlineAt, REPLY } from '@/lib/scene/flight'
+import { LAYOUTS, type Layout } from '@/lib/scene/flight'
 import { along, clamp, easeExit, easeOut, give, mix, plop, swing } from '@/lib/scene/shape'
 
 /**
@@ -38,7 +38,7 @@ const CARD_IN = 0.2
 const TYPING = { from: 0.9, to: 4.3, breath: 0.16 } as const
 const WRITTEN = TYPING.to
 /** The pointer: where it comes from, when, and when it presses. */
-const POINTER = { from: { x: 252, y: 152 }, to: { x: BUTTON_AT.x + 4, y: BUTTON_AT.y + 4 }, at: 4.3, lasts: 0.95, leaves: 5.8 } as const
+const POINTER = { at: 4.3, lasts: 0.95, leaves: 5.8 } as const
 export const PRESSED = 5.45
 /** The button under the press: its size at moments counted from the press. Down, out past itself, a little under, there. */
 const BOUNCE = [
@@ -85,8 +85,9 @@ function bounced(t: number): number {
   return mix(size, then, swing((since - from) / (to - from)))
 }
 
-/** Where the plane is at `t`, where it points and how big it is. */
-export function planeAt(t: number) {
+/** Where the plane is at `t`, where it points and how big it is, in a layout (the wide one when none is named). */
+export function planeAt(t: number, layout: Layout = 'wide') {
+  const { flightAt } = LAYOUTS[layout]
   // Thrown out by the button it is moving from the first moment, and faster still when it arrives: it flies into the answer, it does not park.
   const share = along(t, FLIES.from, FLIES.lasts)
   const flown = 0.55 * share + 0.45 * share * share
@@ -96,10 +97,12 @@ export function planeAt(t: number) {
   return { ...place, flown, grown }
 }
 
-/** What is written in the scene: the lines of the letter, as they are to be typed. */
-export type LetterInput = { lines: readonly string[] }
+/** What is written in the scene, the lines of the letter as they are to be typed, and which layout it is told in. */
+export type LetterInput = { lines: readonly string[]; layout?: Layout }
 
-export function letterStory({ lines }: LetterInput) {
+export function letterStory({ lines, layout = 'wide' }: LetterInput) {
+  const { BUBBLE_AT, BUTTON_AT, CARD, FRAME, LINES, REPLY, POINTER_FROM, outlineAt } = LAYOUTS[layout]
+  const pointerTo = { x: BUTTON_AT.x + 4, y: BUTTON_AT.y + 4 }
   // One speed for the whole letter: every line takes as long as it has letters.
   const letters = lines.reduce((sum, line) => sum + line.length, 0) || 1
   const each = (TYPING.to - TYPING.from - TYPING.breath * (lines.length - 1)) / letters
@@ -136,12 +139,12 @@ export function letterStory({ lines }: LetterInput) {
     const push = Math.sin(Math.PI * along(t, PRESSED - 0.12, 0.34))
     parts.pointer = {
       // Up sooner than across, so it comes in on a curve.
-      transform: `${move(mix(POINTER.from.x, POINTER.to.x, swing(came)) + 10 * left, mix(POINTER.from.y, POINTER.to.y, easeOut(came)) + 14 * left)} ${size(1 - 0.16 * push)}`,
+      transform: `${move(mix(POINTER_FROM.x, pointerTo.x, swing(came)) + 10 * left, mix(POINTER_FROM.y, pointerTo.y, easeOut(came)) + 14 * left)} ${size(1 - 0.16 * push)}`,
       opacity: Math.min(clamp(came * 4), 1 - left),
     }
 
     // ── The plane and its trail ──
-    const plane = planeAt(t)
+    const plane = planeAt(t, layout)
     // One shape: the plane while it flies, the answer's bubble once it is down, and on the way between both at once.
     const become = along(t, BECOMES.from, BECOMES.lasts)
     // It bursts out of its left side: past its width, a little under it, then there; and it gives a little when the tick is stamped on it.
@@ -155,7 +158,7 @@ export function letterStory({ lines }: LetterInput) {
     }
     // The trail is there as far as the plane has flown, and is taken away again as far as it had flown a moment ago.
     parts.trail = { dash: UNDRAWN * (1 - (t < FLIES.from ? 0 : plane.flown)) }
-    parts['trail-gone'] = { dash: UNDRAWN * (1 - (t < FLIES.from + TAKEN ? 0 : planeAt(t - TAKEN).flown)) }
+    parts['trail-gone'] = { dash: UNDRAWN * (1 - (t < FLIES.from + TAKEN ? 0 : planeAt(t - TAKEN, layout).flown)) }
 
     // The line from the answer back to the letter: drawn from its far end (a dash pushed along the way, so the offset is below nothing).
     parts.link = { dash: -UNDRAWN * (1 - swing(along(t, LINK.from, LINK.lasts))) }

@@ -54,21 +54,19 @@ test.describe('landing sections', () => {
     }
   }
 
-  test('on a laptop the growth figure fills its sheet: the bars take most of the width and height', async ({ page }) => {
+  test('the growth figure draws its bars in proportion to the two counts', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
-    await page.locator('#leadership figure').evaluate((el) => el.scrollIntoView({ block: 'center' }))
-    const shape = await page.locator('#leadership svg[data-layout="wide"]').evaluate((svg) => {
-      const frame = (svg.parentElement as HTMLElement).getBoundingClientRect()
-      const bars = [...svg.querySelectorAll('[data-bar]')].map((bar) => bar.getBoundingClientRect())
-      const left = Math.min(...bars.map((bar) => bar.left))
-      const right = Math.max(...bars.map((bar) => bar.right))
-      const tallest = Math.max(...bars.map((bar) => bar.height))
-      return { width: (right - left) / frame.width, height: tallest / frame.height, leftGap: left - frame.left, frameHeight: frame.height }
+    const figure = page.locator('#leadership figure.growth')
+    await figure.scrollIntoViewIfNeeded()
+    const shape = await figure.evaluate((el) => {
+      const box = (part: string) => el.querySelector(`[data-part="${part}"]`)!.getBoundingClientRect()
+      const [before, after, gain] = [box('fill-before'), box('fill-after'), box('gain')]
+      return { share: before.height / (after.bottom - gain.top), level: Math.abs(before.top - after.top), foot: Math.abs(before.bottom - after.bottom) }
     })
-    expect(shape.width).toBeGreaterThan(0.43)
-    expect(shape.height).toBeGreaterThan(0.6)
-    expect(shape.frameHeight).toBeGreaterThan(420)
+    expect(shape.share).toBeCloseTo(2800 / 4100, 1)
+    expect(shape.foot).toBeLessThan(1)
   })
 
   test('the About link in the nav lands on the About section', async ({ page }) => {
@@ -88,7 +86,7 @@ test.describe('landing sections', () => {
     const institute = first.getByRole('link', { name: 'Pokja AI, LTDKA Universitas Hasanuddin' })
     await expect(institute).toHaveAttribute('href', 'https://ltdka.unhas.ac.id')
     await expect(institute).toHaveAttribute('target', '_blank')
-    expect(await institute.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe('underline')
+    await expect(institute.locator('svg')).toBeVisible()
   })
 
   test('experience links lead to case studies that exist', async ({ page, request }) => {
@@ -106,25 +104,4 @@ test.describe('landing sections', () => {
     await page.locator('#leadership').getByRole('link', { name: id.leadership.archive }).click()
     await expect(page).toHaveURL(/\/id\/design$/)
   })
-
-  test('the growth figure lifts the growth off the taller bar under the pointer and rules the old level across both', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
-    await page.goto('/')
-    const scope = page.locator('#leadership [data-figure-scope]')
-    await scope.scrollIntoViewIfNeeded()
-    await page.mouse.move(2, 2)
-    // The wide drawing is the one on a laptop; the level is a line with no height, so it is not picked by visibility.
-    const slab = scope.locator('svg[data-layout="wide"] [data-growth]')
-    const level = scope.locator('svg[data-layout="wide"] [data-level]')
-    const lift = () => slab.evaluate((el) => Math.round(new DOMMatrixReadOnly(getComputedStyle(el).transform).m42))
-    const ruled = () => level.evaluate((el) => Number(new DOMMatrixReadOnly(getComputedStyle(el).transform).a.toFixed(2)))
-    await expect.poll(lift, { timeout: 5000 }).toBe(0)
-    expect(await ruled()).toBe(0)
-    await scope.hover()
-    await expect.poll(lift, { timeout: 3000 }).toBe(-18)
-    await expect.poll(ruled, { timeout: 3000 }).toBe(1)
-    await page.mouse.move(2, 2)
-    await expect.poll(lift, { timeout: 3000 }).toBe(0)
-  })
-
 })

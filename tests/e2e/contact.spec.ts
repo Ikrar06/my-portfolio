@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import en from '../../messages/en.json'
 import id from '../../messages/id.json'
+import { nextControl } from './keys'
 
 const EMAIL = 'ikrargempurtrn@gmail.com'
 const VALID = { name: 'Ada Lovelace', message: 'Hello, I would like to talk about a role.' }
@@ -67,7 +68,7 @@ test.describe('contact', () => {
   })
 
   test('pressing Enter in an empty field raises its error as an alert, though focus does not move', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name === 'mobile', 'no hardware keyboard')
+    test.skip(testInfo.project.name.endsWith('mobile'), 'no hardware keyboard')
     await page.goto('/#contact')
     const form = page.locator('#contact form')
     await expect(form.getByLabel(en.contact.form.name)).toBeEnabled()
@@ -78,14 +79,14 @@ test.describe('contact', () => {
   })
 
   test('the form can be completed with the keyboard alone', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name === 'mobile', 'no hardware keyboard')
+    test.skip(testInfo.project.name.endsWith('mobile'), 'no hardware keyboard')
     await page.goto('/#contact')
     await expect(page.locator('#contact form').getByLabel(en.contact.form.name)).toBeEnabled()
     await page.locator('#contact form').getByLabel(en.contact.form.name).focus()
     await page.keyboard.type(VALID.name)
-    await page.keyboard.press('Tab')
+    await page.keyboard.press(nextControl(page))
     await page.keyboard.type(VALID.message)
-    await page.keyboard.press('Tab')
+    await page.keyboard.press(nextControl(page))
     await expect(page.getByRole('button', { name: en.contact.form.send })).toBeFocused()
     await page.keyboard.press('Enter')
     await expect(page.locator('#contact form').getByRole('status')).toHaveText(en.contact.form.sent)

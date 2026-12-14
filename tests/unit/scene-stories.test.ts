@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import { COMPLAINTS } from '@/components/figure/complaint-graph-figure'
+import { COMPLAINTS } from '@/data/complaints'
 import { RANGE, VIOLATIONS } from '@/components/scene/complaints-copy'
 import * as complaints from '@/components/scene/complaints-story'
 import { CAMPUS, SOURCES } from '@/components/scene/sulo-copy'

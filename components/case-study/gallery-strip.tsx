@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Arrow, BackArrow } from '@/components/sheet/arrow'
+import { BackArrow, SlideArrow } from '@/components/sheet/arrow'
+import { isCalm } from '@/lib/motion/calm'
 import { useHydrated } from '@/lib/use-hydrated'
 
 type GalleryStripProps = {
@@ -15,8 +16,7 @@ type GalleryStripProps = {
 /** Where the row is scrolled to and how much of it is on screen, both from 0 to 1. */
 type Reading = { position: number; share: number }
 
-const BUTTON =
-  'inline-flex size-11 shrink-0 items-center justify-center border border-fg text-fg hover:bg-fg hover:text-bg aria-disabled:cursor-default aria-disabled:border-line aria-disabled:text-subtle aria-disabled:hover:bg-transparent aria-disabled:hover:text-subtle'
+const BUTTON = 'strip-button'
 
 const read = (row: HTMLElement): Reading => {
   const hidden = row.scrollWidth - row.clientWidth
@@ -52,7 +52,7 @@ export function GalleryStrip({ label, previousLabel, nextLabel, children }: Gall
   const move = (direction: -1 | 1) => {
     const element = row.current
     if (!element) return
-    const calm = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const calm = isCalm()
     element.scrollBy({ left: direction * element.clientWidth * 0.85, behavior: calm ? 'auto' : 'smooth' })
   }
 
@@ -71,15 +71,15 @@ export function GalleryStrip({ label, previousLabel, nextLabel, children }: Gall
           <button type="button" aria-label={previousLabel} aria-disabled={atStart} onClick={() => (atStart ? undefined : move(-1))} className={BUTTON}>
             <BackArrow />
           </button>
-          <div aria-hidden="true" className="relative h-px flex-1 bg-line">
+          <div aria-hidden="true" className="strip-track">
             <span
               data-strip-thumb
-              className="absolute top-[-1px] h-[3px] bg-fg"
+              className="strip-thumb"
               style={{ width: `${reading.share * 100}%`, left: `${reading.position * (1 - reading.share) * 100}%` }}
             />
           </div>
           <button type="button" aria-label={nextLabel} aria-disabled={atEnd} onClick={() => (atEnd ? undefined : move(1))} className={BUTTON}>
-            <Arrow />
+            <SlideArrow />
           </button>
         </div>
       ) : null}

@@ -1,0 +1,668 @@
+/*
+ * The pages behind the landing page: the index of work, a case study, the
+ * design archive and the page for an address that leads nowhere. They are set
+ * with the landing page's parts (styles/work.css, sections.css); this file
+ * holds only what those pages have of their own.
+ */
+:root {
+  /* The longest line of running text (about 75 letters of this typeface, whose zero is wide), and the column its table of contents stands in. */
+  --prose-measure: 56ch;
+  --toc-width: 13rem;
+  /* A control a finger can hit. */
+  --hit: 2.75rem;
+}
+
+.study-page {
+  min-height: 60svh;
+}
+
+/* The way back to the index, above the head of a study. */
+.study-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: var(--hit);
+  padding-left: var(--arrow-slide);
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+
+.study-back:hover,
+.study-back:focus-visible {
+  color: var(--fg);
+}
+
+/*
+ * The head of a study is what the page opens on, and it is one window tall on
+ * every screen, whether or not the study states its facts: the words stand in
+ * the middle of it, the facts at its foot. On a wide screen the scene stands
+ * beside the words inside that window; on a narrow one it follows under it.
+ */
+.study-head {
+  /* The way back and the room above it, which share the first window with the head. */
+  --study-lead: 5.5rem;
+  --first-window: calc(100svh - var(--header-height) - var(--study-lead));
+  display: grid;
+  gap: 2.5rem clamp(2.5rem, 5vw, 5rem);
+  margin-top: 0.5rem;
+}
+
+.study-first {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 2.5rem;
+  min-height: var(--first-window);
+  padding-bottom: 2rem;
+}
+
+.study-words {
+  align-self: center;
+}
+
+@media (min-width: 64rem) {
+  .study-first {
+    display: contents;
+  }
+
+  .study-head {
+    grid-template-rows: 1fr auto;
+    min-height: var(--first-window);
+    padding-bottom: 2.5rem;
+  }
+
+  .study-head-scened {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .study-words {
+    grid-area: 1 / 1;
+  }
+
+  .study-scene {
+    grid-area: 1 / 2;
+    align-self: center;
+  }
+
+  .study-facts-row {
+    grid-row: 2;
+  }
+
+  /* A scene is as tall as the window leaves room for, so the facts under it stay on screen. */
+  .study-scene .scene:not([data-scene='sulo']) {
+    max-width: min(34rem, max(13rem, calc((100svh - 27rem) * var(--scene-w, 5) / var(--scene-h, 6))));
+  }
+}
+
+.study-scene,
+.study-points {
+  --card-pad: clamp(1.25rem, 3vw, 2.5rem);
+  overflow: clip;
+  padding: var(--card-pad);
+  border-radius: var(--radius-card);
+}
+
+/* The ground nearest the page keeps the edge the landing page's third card has. */
+.study-scene[data-ground='surface'],
+.study-points {
+  padding: calc(var(--card-pad) - 1px);
+  border: 1px solid var(--line);
+}
+
+.dark .study-scene[data-ground='surface'],
+.dark .study-points {
+  border-color: var(--stone);
+}
+
+.study-facts-row {
+  grid-column: 1 / -1;
+}
+
+/* Set like the strip of facts under the hero: columns given, no rule between the cells. */
+.study-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 1.25rem;
+}
+
+@media (min-width: 48rem) {
+  .study-facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.75rem 2.5rem;
+  }
+}
+
+.study-points {
+  margin-top: clamp(1.5rem, 4vw, 3rem);
+}
+
+/* A picture of the work: a screen, a cover, a film. One soft corner and one thin edge, so a pale screen does not bleed into a pale page. */
+.study-picture {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-button);
+}
+
+/* The long text beside its table of contents. */
+.study-body {
+  display: grid;
+  gap: 2rem;
+  margin-top: clamp(3.5rem, 7vw, 6rem);
+}
+
+@media (min-width: 64rem) {
+  .study-body {
+    grid-template-columns: var(--toc-width) minmax(0, var(--prose-measure));
+    gap: clamp(3rem, 6vw, 6rem);
+    align-items: start;
+  }
+
+  .study-toc {
+    position: sticky;
+    top: calc(var(--header-height) + 1.5rem);
+    max-height: calc(100svh - var(--header-height) - 3rem);
+    overflow-y: auto;
+  }
+}
+
+.study-toc a {
+  display: flex;
+  align-items: center;
+  min-height: var(--hit);
+  font-size: var(--text-small);
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+@media (min-width: 64rem) {
+  /* A pointer needs less than a finger; the list stays short enough to see whole. */
+  .study-toc a {
+    min-height: 2rem;
+    padding-block: 0.25rem;
+  }
+}
+
+.study-toc a:hover,
+.study-toc a:focus-visible {
+  color: var(--fg);
+}
+
+/*
+ * Running text. One measure, one rhythm: a paragraph's gap between blocks, a
+ * wider one before a heading, and nothing drawn that is not information.
+ */
+.prose {
+  max-width: var(--prose-measure);
+  font-size: var(--text-body);
+  line-height: 1.65;
+  color: var(--fg);
+  overflow-wrap: break-word;
+}
+
+.prose > * + * {
+  margin-top: 1.25em;
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose h2,
+.prose h3,
+.prose h4 {
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  /* A heading reached from the table of contents stops under the header, not behind it. */
+  scroll-margin-top: calc(var(--header-height) + 1.5rem);
+}
+
+.prose h2 {
+  margin-top: 2.5em;
+  font-size: var(--text-h3);
+  line-height: 1.2;
+}
+
+.prose h3,
+.prose h4 {
+  margin-top: 2em;
+  font-size: var(--text-heading);
+  line-height: 1.25;
+}
+
+.prose :is(h2, h3, h4) + * {
+  margin-top: 0.75em;
+}
+
+.prose p,
+.prose li {
+  text-wrap: pretty;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.25em;
+}
+
+.prose ul { list-style: disc; }
+.prose ol { list-style: decimal; }
+
+.prose li + li,
+.prose li > :is(ul, ol) {
+  margin-top: 0.5em;
+}
+
+.prose li::marker {
+  color: var(--subtle);
+}
+
+.prose strong {
+  font-weight: 600;
+}
+
+.prose a {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+
+.prose a:hover {
+  color: var(--fg);
+}
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+
+.prose :not(pre) > code {
+  padding: 0.15em 0.4em;
+  border-radius: calc(var(--radius-button) / 2);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.prose pre {
+  overflow-x: auto;
+  padding: 1.25rem 1.5rem;
+  border-radius: var(--radius-button);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  line-height: 1.6;
+  tab-size: 2;
+}
+
+/* A quotation is marked by the one colour the site keeps for marking. */
+.prose blockquote {
+  padding-left: 1.25rem;
+  border-left: 3px solid var(--signal);
+  border-radius: 1.5px;
+  font-size: var(--text-lead);
+  color: var(--muted);
+}
+
+.prose hr {
+  margin-block: 2.5em;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+/* A table is data: mono, tabular, ruled only between its rows. One too wide for a phone scrolls by itself. */
+.prose > div:has(> table),
+.prose > table {
+  overflow-x: auto;
+  margin-block: 2em;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: var(--text-data);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.prose th,
+.prose td {
+  padding: 0.75rem 1.25rem 0.75rem 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+
+.prose th {
+  font-size: var(--text-label);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--subtle);
+  white-space: nowrap;
+}
+
+.prose tbody tr:last-child > td {
+  border-bottom: 0;
+}
+
+.prose img,
+.prose video {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-button);
+}
+
+.prose figure {
+  margin-block: 2em;
+}
+
+.prose figcaption {
+  margin-top: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-data);
+  color: var(--muted);
+}
+
+/* The bar and the two buttons of a row of pictures that scrolls sideways. */
+.strip-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--hit);
+  height: var(--hit);
+  border: 1px solid var(--fg);
+  border-radius: var(--radius-button);
+  color: var(--fg);
+}
+
+.strip-button:hover {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.strip-button[aria-disabled='true'] {
+  cursor: default;
+  border-color: var(--line);
+  background: transparent;
+  color: var(--subtle);
+}
+
+.strip-track {
+  position: relative;
+  flex: 1;
+  height: 4px;
+  border-radius: var(--radius-chip);
+  background: var(--line);
+}
+
+.strip-thumb {
+  position: absolute;
+  inset-block: 0;
+  border-radius: var(--radius-chip);
+  background: var(--fg);
+}
+
+/* The two ways on from a study: the one before it and the one after. */
+.study-way {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  height: 100%;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  transition:
+    background-color var(--dur-fast) linear,
+    border-color var(--dur-fast) linear;
+}
+
+.study-way > * {
+  transition: color var(--dur-fast) linear;
+}
+
+.study-way:focus-visible {
+  outline-offset: -5px;
+}
+
+@media (hover: hover) {
+  .study-way:hover {
+    background: var(--signal);
+    border-color: var(--signal);
+  }
+
+  .study-way:hover > * {
+    color: var(--ink);
+  }
+
+  .study-way:hover:focus-visible {
+    outline-color: var(--ink);
+  }
+}
+
+@media (hover: none) {
+  .study-way:active {
+    background: var(--line);
+  }
+}
+
+/* A study in the design archive: its cover over its words, on one card. */
+.archive-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: clip;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.dark .archive-card {
+  border-color: var(--stone);
+}
+
+.archive-card-cover {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-bottom: 1px solid var(--line);
+}
+
+.archive-card-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: clamp(1.25rem, 2.5vw, 1.75rem);
+}
+
+.archive-card:focus-visible {
+  outline-offset: 3px;
+}
+
+/* The index of work has titles, not short names: its rows give the name more room. */
+@media (min-width: 64rem) {
+  .study-index .work-row {
+    grid-template-columns: minmax(0, 17rem) minmax(0, 16.5rem) minmax(0, 1fr) auto auto;
+    column-gap: 2rem;
+    align-items: start;
+  }
+}
+
+.study-index .work-row-name {
+  text-wrap: balance;
+}
+
+/* The page for an address that leads nowhere: Sel with its brackets open, and the way home. */
+.lost {
+  display: grid;
+  gap: clamp(2rem, 6vw, 5rem);
+  align-items: center;
+  min-height: calc(100svh - var(--header-height));
+  padding-block: var(--section-pad);
+}
+
+.lost-sel {
+  width: min(100%, 26rem);
+  height: auto;
+  color: var(--fg);
+}
+
+@media (min-width: 56rem) {
+  .lost {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+  }
+}
+
+.lost-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: var(--hit);
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-button);
+  background: var(--fg);
+  color: var(--bg);
+  font-weight: 500;
+}
+
+.lost-action:active {
+  scale: 0.97;
+}
+
+/* Movement under the pointer: an arrow slides, a card lifts. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-calm]) {
+    .arrow-back,
+    .archive-card {
+      transition: transform var(--dur-base) var(--ease-out);
+    }
+
+    .lost-action {
+      transition: scale var(--dur-fast) var(--ease-out);
+    }
+
+    a:focus-visible > .arrow-back,
+    a:focus-visible .arrow-back,
+    .study-way:focus-visible .arrow-slide,
+    .archive-card:focus-visible .arrow-slide,
+    .lost-action:focus-visible .arrow-slide {
+      transform: translateX(var(--arrow-slide));
+    }
+
+    a:focus-visible .arrow-back {
+      transform: translateX(calc(-1 * var(--arrow-slide)));
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      a:hover .arrow-back {
+        transform: translateX(calc(-1 * var(--arrow-slide)));
+      }
+
+      .study-way:hover .arrow-slide,
+      .archive-card:hover .arrow-slide,
+      .lost-action:hover .arrow-slide {
+        transform: translateX(var(--arrow-slide));
+      }
+
+      .archive-card:hover {
+        transform: translateY(var(--card-lift));
+      }
+    }
+  }
+}
+
+/* On a phone the facts are set a size down, so the first window holds them with the words. */
+@media (max-width: 39.99rem) {
+  .study-facts dd {
+    font-size: var(--text-small);
+    line-height: 1.45;
+  }
+}
+
+/*
+ * A closing section with its title to the left and its matter beside it:
+ * the credits and the quotation. One column on a narrow screen.
+ */
+.study-aside {
+  display: grid;
+  gap: 1.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+
+@media (min-width: 64rem) {
+  .study-aside {
+    grid-template-columns: var(--toc-width) minmax(0, 1fr);
+    gap: 3rem;
+  }
+}
+
+.study-credits {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 0.875rem 2.5rem;
+}
+
+/* Each name hangs from a small square in the signal colour. */
+.study-credit {
+  position: relative;
+  padding-left: 1.125rem;
+}
+
+.study-credit::before {
+  content: '';
+  position: absolute;
+  top: 0.55em;
+  left: 0;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.study-quote {
+  max-width: 44rem;
+  padding-left: 1.5rem;
+  border-left: 3px solid var(--accent);
+}
+
+/*
+ * A study in figures: tiles across the whole column, as many in a row as fit.
+ * A figure is set large over what it counts; a line without one fills its
+ * tile with words.
+ */
+.study-numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.study-number {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.25rem 1.5rem 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-button);
+  background: var(--surface);
+}
+
+/* A line with no figure of its own stands level with the middle of its neighbours. */
+.study-number:not(:has([data-figure])) {
+  justify-content: center;
+  font-weight: 500;
+}
+
+.dark .study-number {
+  border-color: var(--stone);
+}
+
+.study-number-figure {
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}

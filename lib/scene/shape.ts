@@ -49,8 +49,5 @@ export function give(t: number, at: number): number {
   return Math.exp(-k * since) * Math.sin(2 * Math.PI * turns * since) * 1.6
 }
 
-/** Flattened by `amount`, it grows as much wider as it loses height. */
-export const squashed = (amount: number) => ({ sx: 1 / (1 - amount), sy: 1 - amount })
-
 /** Never quite still: a slow rise and fall of `size` pixels, out of step with its neighbours by `phase`. */
 export const bob = (t: number, size: number, period: number, phase = 0) => size * Math.sin(2 * Math.PI * (t / period + phase))

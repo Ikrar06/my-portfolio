@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { NextIntlClientProvider } from 'next-intl'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import en from '@/messages/en.json'
@@ -297,9 +298,9 @@ describe('Footer', () => {
     return screen.getByRole('contentinfo')
   }
 
-  it('stands on the page\'s own ground, so it follows the theme, with the lockup named after him', () => {
+  it('stands on ink in both themes, with the lockup named after him', () => {
     const foot = footer()
-    expect(foot).toHaveAttribute('data-ground', 'page')
+    expect(foot).toHaveAttribute('data-ground', 'ink')
     expect(within(foot).getByRole('img', { name: NAME })).toBeInTheDocument()
   })
 
@@ -319,16 +320,43 @@ describe('Footer', () => {
     expect(within(foot).queryByRole('link', { name: en.footer.cv })).toBeNull()
   })
 
-  it('has a way back to the top beside the place kept for the motion control', () => {
+  it('has a way back to the top beside the switch for less motion', () => {
     const foot = footer()
     const top = within(foot).getByRole('link', { name: en.footer.top })
     expect(top).toHaveAttribute('href', '#top')
     expect(top.closest('[data-motion-control]')).not.toBeNull()
+    expect(within(foot).getByRole('button', { name: en.footer.reduceMotion })).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('reduces motion for the whole page when the switch is pressed, and frees it again', async () => {
+    const foot = footer()
+    const button = within(foot).getByRole('button', { name: en.footer.reduceMotion })
+    await userEvent.click(button)
+    expect(document.documentElement).toHaveAttribute('data-calm')
+    expect(button).toHaveAttribute('aria-pressed', 'true')
+    button.focus()
+    await userEvent.keyboard('{Enter}')
+    expect(document.documentElement).not.toHaveAttribute('data-calm')
+    expect(button).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('is on and says why on a device that asks for less motion, where it cannot be turned off', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('reduce'), addEventListener: () => {}, removeEventListener: () => {} }))
+    document.documentElement.setAttribute('data-calm', '')
+    const foot = footer()
+    const button = within(foot).getByRole('button', { name: en.footer.reduceMotion })
+    expect(button).toHaveAttribute('aria-pressed', 'true')
+    expect(button).toHaveAccessibleDescription(en.footer.reduceMotionDevice)
+    await userEvent.click(button)
+    expect(document.documentElement).toHaveAttribute('data-calm')
+    vi.unstubAllGlobals()
+    document.documentElement.removeAttribute('data-calm')
   })
 
   it('reads in Indonesian on the Indonesian site, with links that stay there', () => {
     const foot = footer('id')
     expect(within(foot).getByRole('link', { name: id.nav.work })).toHaveAttribute('href', '/id#work')
     expect(within(foot).getByRole('link', { name: id.footer.top })).toBeInTheDocument()
+    expect(within(foot).getByRole('button', { name: id.footer.reduceMotion })).toBeInTheDocument()
   })
 })

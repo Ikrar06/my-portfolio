@@ -9,7 +9,7 @@ import en from '../../messages/en.json'
  * out a little past the frame's place. Above and below the frame keeps to its place.
  */
 async function drawn(page: Page) {
-  const frame = (await page.locator('.letter').boundingBox())!
+  const frame = (await page.locator('.letter:visible').boundingBox())!
   const air = frame.width * 0.07
   return { x: frame.x + air, y: frame.y, width: frame.width - 2 * air, height: frame.height }
 }
@@ -40,7 +40,7 @@ test.describe('the closing band', () => {
   }
 
   test('fits one screen under the header on a laptop, the scene beside the words and the lockup under both', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name === 'mobile', 'a laptop layout')
+    test.skip(testInfo.project.name.endsWith('mobile'), 'a laptop layout')
     for (const [width, height] of [[1440, 900], [1280, 720], [1024, 768]]) {
       await page.setViewportSize({ width, height })
       await page.goto(`/?t=${STILL}`)
@@ -69,7 +69,7 @@ test.describe('the closing band', () => {
   })
 
   test('while "Write to me" is pointed at or focused, every eye turns to the button and stays; then they let go', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name === 'mobile', 'touch screens have no hover')
+    test.skip(testInfo.project.name.endsWith('mobile'), 'touch screens have no hover')
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/')
     await page.locator('.cta-band').scrollIntoViewIfNeeded()

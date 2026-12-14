@@ -1,0 +1,100 @@
+/* The scene of /project/iconnet-opex-dashboard (components/scene/studies/iconnet-opex-dashboard). */
+.scene[data-scene='iconnet-opex-dashboard'] {
+  --scene-w: 10;
+  --scene-h: 9;
+
+  /* The batch: an outline, lit when it is confirmed. */
+  & .iod-frame {
+    fill: none;
+    stroke: var(--scene-dim);
+    stroke-width: 3.5;
+  }
+
+  & .iod-frame-lit { stroke: var(--fg); }
+
+  & .iod-track,
+  & .iod-trail {
+    fill: none;
+    stroke-linecap: round;
+    stroke-width: 3.5;
+  }
+
+  & .iod-track { stroke: var(--scene-dim); }
+  & .iod-trail { stroke: var(--accent); }
+
+  /* Names over the drawing: plain mono type, standing on one line. */
+  & .iod-name,
+  & .iod-status,
+  & .iod-legend {
+    position: absolute;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+
+  & .iod-name { padding-bottom: 0.35em; }
+
+  & .iod-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.3em 0.85em;
+    border: 2px solid var(--scene-dim);
+    border-radius: var(--radius-chip);
+    background: var(--bg);
+    color: var(--fg);
+    transform-origin: 50% 100%;
+  }
+
+  & .iod-status-done {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 500;
+  }
+
+  & .iod-check {
+    width: 0.95em;
+    height: 0.95em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  & .iod-legend {
+    display: grid;
+    gap: 0.35em;
+  }
+
+  & .iod-key {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+  }
+
+  & .iod-key::before {
+    content: '';
+    width: 1.1em;
+    height: 0.6em;
+    border-radius: var(--radius-chip);
+    background: var(--scene-dim);
+  }
+
+  & .iod-key-lit::before { background: var(--fg); }
+}
+
+@container (max-width: 24rem) {
+  .scene[data-scene='iconnet-opex-dashboard'] {
+    & .iod-name,
+    & .iod-status,
+    & .iod-legend { font-size: 0.6875rem; }
+
+    /* On a phone the state is the word alone, so it keeps clear of the file's name beside it. */
+    & .iod-status { padding-inline: 0.6em; }
+    & .iod-check { display: none; }
+  }
+}

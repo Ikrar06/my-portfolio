@@ -1,0 +1,59 @@
+/* The scene of /project/restaurant-management-system-api (components/scene/studies/restaurant-management-system-api). */
+.scene[data-scene='restaurant-management-system-api'] {
+  --scene-w: 10;
+  --scene-h: 9;
+
+  /* The order's number, in the card's ink, shrinking down into the table where the ball is born. */
+  .rms-ticket {
+    position: absolute;
+    margin: 0;
+    padding: 0.45em 0.9em;
+    border-radius: var(--radius-chip);
+    background: var(--fg);
+    color: var(--bg);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    font-weight: 500;
+    line-height: 1.25;
+    white-space: nowrap;
+    transform-origin: 72% 100%;
+  }
+
+  /* The lock's shackle, a line in the colour of the body it belongs to. */
+  .rms-shackle {
+    fill: none;
+    stroke: var(--scene-dim);
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+
+  .rms-shackle-lit { stroke: var(--fg); }
+
+  /* A state's name stands to the left of it, its right edge a step from the state. */
+  .rms-state {
+    translate: 0 -50%;
+    text-align: right;
+  }
+
+  /* The table's word under it; the two words share one place and change over. */
+  .rms-table { translate: -50% 0; }
+
+  /* Beside its thing, level with its middle. */
+  .rms-side { translate: 0 -50%; }
+
+  /* Stamped beside the gate, growing out of the side that faces it. */
+  .rms-stamp {
+    translate: 0 -50%;
+    transform-origin: 0 50%;
+  }
+}
+
+/* On a phone the order's number and the stamp step down to the size of the names. */
+@container (max-width: 24rem) {
+  .scene[data-scene='restaurant-management-system-api'] .rms-ticket,
+  .scene[data-scene='restaurant-management-system-api'] .rms-stamp {
+    font-size: 0.75rem;
+  }
+
+  .scene[data-scene='restaurant-management-system-api'] .rms-state { max-width: none; }
+}

@@ -1,14 +1,17 @@
 import { useLocale, useTranslations } from 'next-intl'
-import { Frame } from '@/components/sheet/frame'
-import type { ProjectMeta } from '@/lib/projects'
+import { StudyScene } from '@/components/case-study/study-figure'
 import { StudyLinks } from '@/components/case-study/study-summary'
+import { Chips } from '@/components/landing/chips'
+import { hasScene } from '@/components/scene/featured'
+import { shortNameOf } from '@/data/work'
+import type { Locale } from '@/i18n/routing'
+import type { ProjectMeta } from '@/lib/projects'
 
-const FACTS = ['year', 'kind', 'role', 'duration', 'team', 'client'] as const
+/** The kind of work and the year stand over the title, so they are not said again among the facts. */
+const FACTS = ['role', 'duration', 'team', 'client'] as const
 type FactId = (typeof FACTS)[number]
 
 const valueOf = (meta: ProjectMeta): Record<FactId, string> => ({
-  year: String(meta.year),
-  kind: meta.category,
   role: meta.role,
   duration: meta.duration,
   team: meta.team,
@@ -16,38 +19,61 @@ const valueOf = (meta: ProjectMeta): Record<FactId, string> => ({
 })
 
 /**
- * The head of a case study, as a sheet: the title, the summary as its lead,
- * and a block of facts. A fact the study does not state has no cell. Labels
- * are in the page's language; the values keep the language of the study.
+ * The head of a case study: what kind of work it is as a chip, with the year;
+ * the title; the study in one sentence; the ways out of it;
+ * and, for a project that has one, the scene the landing page shows for it.
+ * Together they fill the first window on every screen, with the facts at its
+ * foot, set like the strip under the hero. On a narrow screen the scene
+ * follows right under that window. A fact the study
+ * does not state has no cell. Labels are in the page's language; the values
+ * keep the language of the study.
  */
 export function StudyHeader({ meta }: { meta: ProjectMeta }) {
   const t = useTranslations('study.facts')
-  const pageLocale = useLocale()
+  const pageLocale = useLocale() as Locale
   const values = valueOf(meta)
   const facts = FACTS.filter((fact) => values[fact].trim() !== '')
+  const scened = hasScene(meta.slug)
+
+  const words = (
+    <div className="study-words min-w-0">
+      <p className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        {meta.category ? <Chips items={[meta.category]} /> : null}
+        <span data-fact="year" className="font-mono text-data text-muted">
+          {meta.year}
+        </span>
+      </p>
+      <h1 className="section-title mt-6 text-h2 text-balance">{meta.title}</h1>
+      {meta.summary ? (
+        <p data-reveal className="mt-6 max-w-[52ch] text-lead text-muted text-pretty">
+          {meta.summary}
+        </p>
+      ) : null}
+      <StudyLinks meta={meta} className="mt-8" />
+    </div>
+  )
 
   return (
-    <Frame>
-      <header className="grid gap-x-10 gap-y-5 px-4 pb-8 pt-7 md:px-5 md:pb-10 lg:grid-cols-12 lg:items-end">
-        <div className="lg:col-span-7">
-          <h1 className="text-title text-balance">{meta.title}</h1>
-          <StudyLinks meta={meta} className="mt-6" />
-        </div>
-        {meta.summary ? <p className="max-w-[54ch] text-lead text-muted text-pretty lg:col-span-5">{meta.summary}</p> : null}
-      </header>
-      {/* Cells wrap and stretch, so a short last row still spans the block; each draws its top and left rule and the block clips the outer ones. */}
-      <div role="group" aria-label={t('label')} lang={pageLocale} className="overflow-hidden border-t border-line">
-        <dl className="-ml-px -mt-px flex flex-wrap">
-          {facts.map((fact) => (
-            <div key={fact} data-fact={fact} className="study-fact border-l border-t border-line px-4 py-4 md:px-5">
-              <dt className="font-mono text-label uppercase text-subtle">{t(fact)}</dt>
-              <dd lang={meta.locale} className="mt-1.5 text-small leading-snug text-fg text-pretty">
-                {values[fact]}
-              </dd>
-            </div>
-          ))}
-        </dl>
+    <header className={`study-head ${scened ? 'study-head-scened' : ''}`}>
+      {/* What the page opens on. It fills one window whether or not the study states its facts; they stand at its foot. */}
+      <div className="study-first">
+        {words}
+        {facts.length > 0 ? (
+          <div role="group" aria-label={t('label')} lang={pageLocale} className="study-facts-row">
+            <dl className="study-facts">
+              {facts.map((fact) => (
+                <div key={fact} data-fact={fact} data-reveal className="min-w-0">
+                  <dt className="font-mono text-label uppercase text-subtle">{t(fact)}</dt>
+                  <dd lang={meta.locale} className="mt-1.5 text-fg text-pretty">
+                    {values[fact]}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ) : null}
       </div>
-    </Frame>
+      {scened ? <StudyScene slug={meta.slug} name={shortNameOf(meta.slug, pageLocale) ?? meta.title} /> : null}
+    </header>
   )
 }

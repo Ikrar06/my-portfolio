@@ -5,7 +5,7 @@ import { activityStory, type ActivityInput } from '@/components/scene/activity-s
 import { growthStory, type GrowthInput } from '@/components/scene/growth-story'
 import { skillsStory, type SkillsInput } from '@/components/scene/skills-story'
 import { drawParts, type Parts } from '@/lib/scene/draw'
-import { LESS_MOTION } from '@/lib/motion/use-media'
+import { isCalm } from '@/lib/motion/calm'
 import { frozenAt, playScene } from '@/lib/scene/engine'
 
 type Told = { story: 'activity'; input: ActivityInput } | { story: 'growth'; input: GrowthInput } | { story: 'skills'; input: SkillsInput }
@@ -40,7 +40,7 @@ export function Stage({ story, input, className, children }: StageProps) {
       if (once && t >= ends) queueMicrotask(() => stop())
     }
     // A story told once starts out of sight, so nothing is seen to jump back to its beginning.
-    if (once && !window.matchMedia?.(LESS_MOTION).matches) drawn.frame(0)
+    if (once && !isCalm()) drawn.frame(0)
     stop = playScene(el, { frame, still }, null)
     return () => {
       stop()

@@ -1,6 +1,6 @@
 /*
- * Selected work (components/landing/work-card.tsx, work-row.tsx) and the
- * figures of its projects, which their case studies show as well.
+ * Selected work (components/landing/work-card.tsx, work-row.tsx). The index
+ * of work and the case studies use its rows and its card as well.
  */
 :root {
   --card-pad: clamp(1.25rem, 4vw, 3.5rem);
@@ -11,17 +11,20 @@
 }
 
 .work-card-face {
+  --card-pad-y: var(--card-pad);
+  --card-gap: clamp(1.5rem, 3vw, 2.5rem);
+  --card-step: 1.5rem;
   position: relative;
   display: grid;
-  gap: clamp(1.5rem, 3vw, 2.5rem);
+  gap: var(--card-gap);
   overflow: clip;
-  padding: var(--card-pad);
+  padding: var(--card-pad-y) var(--card-pad);
   border-radius: var(--radius-card);
 }
 
 /* The only card that is close to the page in tone. Its border is part of it, not a frame laid around it. */
 .work-card-face[data-ground='surface'] {
-  padding: calc(var(--card-pad) - 1px);
+  padding: calc(var(--card-pad-y) - 1px) calc(var(--card-pad) - 1px);
   border: 1px solid var(--line);
 }
 
@@ -60,10 +63,6 @@
   pointer-events: none;
 }
 
-.work-card-visual .graph-node {
-  pointer-events: auto;
-}
-
 /* Set like the strip of facts under the hero: columns given, no rule between the cells. */
 .work-card-facts {
   display: grid;
@@ -79,9 +78,43 @@
   }
 }
 
+/*
+ * On a wide screen a card is seen whole: what is in it is sized by the height
+ * of the window as well as its width, so name, picture and facts fit under the
+ * header together. A tall window gives everything its full size back.
+ */
 @media (min-width: 64rem) {
+  .work-card-face {
+    --card-pad-y: clamp(1.5rem, 5svh, var(--card-pad));
+    --card-gap: clamp(1rem, 2.75svh, 2.5rem);
+    --text-h2: clamp(2.5rem, 6.6svh, min(5vw, 4.5rem));
+    --text-h3: clamp(1.375rem, 3.4svh, min(2.4vw, 2rem));
+    --card-step: clamp(0.75rem, 2.2svh, 1.5rem);
+    --card-foot: 0rem;
+    /* What the window leaves for the words and the picture: less the header, a margin, the chips and the facts. */
+    --card-room: calc(100svh - var(--header-height) - 1.5rem - 2 * var(--card-pad-y) - var(--card-gap) - 2.25rem - var(--card-foot));
+  }
+
+  .work-card-face:has(.work-card-facts) {
+    --card-foot: calc(var(--card-gap) + 7rem);
+  }
+
   .work-card-body {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* The card with facts has the most to say beside its picture, so its words get the wider side. */
+  .work-card-face:has(.work-card-facts) .work-card-body {
+    grid-template-columns: minmax(0, 23fr) minmax(0, 17fr);
+  }
+
+  .work-card-face .work-card-facts {
+    row-gap: var(--card-step);
+    padding-top: 0;
+  }
+
+  .work-card-face .scene:not([data-scene='sulo']) {
+    max-width: min(28rem, max(16rem, calc(var(--card-room) * 5 / 6)));
   }
 }
 
@@ -163,23 +196,25 @@
 
 /* Movement under the pointer: a card lifts, an arrow slides ahead. */
 @media (prefers-reduced-motion: no-preference) {
-  .work-card-face,
-  .arrow-slide {
-    transition: transform var(--dur-base) var(--ease-out);
-  }
-
-  .work-card:has(:focus-visible) .arrow-slide,
-  [data-active] > .work-row .arrow-slide {
-    transform: translateX(var(--arrow-slide));
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .work-card:hover .work-card-face {
-      transform: translateY(var(--card-lift));
+  html:not([data-calm]) {
+    .work-card-face,
+    .arrow-slide {
+      transition: transform var(--dur-base) var(--ease-out);
     }
 
-    .work-card:hover .arrow-slide {
+    .work-card:has(:focus-visible) .arrow-slide,
+    [data-active] > .work-row .arrow-slide {
       transform: translateX(var(--arrow-slide));
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .work-card:hover .work-card-face {
+        transform: translateY(var(--card-lift));
+      }
+
+      .work-card:hover .arrow-slide {
+        transform: translateX(var(--arrow-slide));
+      }
     }
   }
 }
@@ -193,19 +228,24 @@
  * motion, the cards are simply there.
  */
 @media screen and (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .work-card-face {
-      animation: card-open 1ms linear backwards;
-      animation-timeline: view();
-      animation-range: cover 0% cover 50svh;
-    }
+  html:not([data-calm]) {
+    @supports (animation-timeline: view()) {
+      .work-card-face {
+        animation: card-open 1ms linear backwards;
+        animation-timeline: view();
+        animation-range: cover 0% cover 50svh;
+      }
 
-    .work-card-visual {
-      animation: visual-rise 1ms linear backwards;
-      animation-timeline: view();
-      animation-range: entry 0% entry 100%;
+      .work-card-visual {
+        animation: visual-rise 1ms linear backwards;
+        animation-timeline: view();
+        animation-range: entry 0% entry 100%;
+      }
     }
   }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
 
   /* The rows come in one after another (lib/motion/arrive.ts), each at once and whole, rising a little. */
   html[data-motion] .work-row {
@@ -223,7 +263,7 @@
 @keyframes card-open {
   from {
     /* No deeper than the card's own padding, so nothing written on it is ever cut. */
-    clip-path: inset(var(--card-pad) round calc(2 * var(--radius-card)));
+    clip-path: inset(var(--card-pad-y) var(--card-pad) round calc(2 * var(--radius-card)));
   }
 
   to {
@@ -235,101 +275,4 @@
   from {
     transform: translateY(var(--visual-rise));
   }
-}
-
-/*
- * FIG. 01. The layers are the same solid bars on every ground; the question
- * and the answer are in the colour of the text. The route runs through the
- * middles of the two ends, and the dot stands at its foot.
- */
-.pipeline-layer {
-  background: var(--stone);
-  color: var(--paper);
-}
-
-.pipeline-route {
-  --dot: 1.125rem;
-  position: absolute;
-  inset: 1.375rem 1.75rem 1.375rem auto;
-  width: 2px;
-  border-radius: var(--radius-chip);
-  /* In the bars at both ends the line is the colour of the ground, so it is drawn only between them. */
-  background: linear-gradient(var(--fg), var(--fg)) no-repeat center / 100% calc(100% - 2.75rem);
-}
-
-.pipeline-run {
-  position: absolute;
-  inset: 0;
-}
-
-.pipeline-run::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: var(--dot);
-  height: var(--dot);
-  border-radius: var(--radius-chip);
-  background: var(--accent);
-  box-shadow: 0 0 0 3px var(--bg);
-  transform: translate(-50%, 50%);
-}
-
-/* Before the figure is reached the dot waits at the question; then it travels the route once. */
-.drawn-figure[data-play='armed'] .pipeline-run {
-  transform: translateY(-100%);
-}
-
-.drawn-figure[data-play='entered'] .pipeline-run {
-  animation: pipeline-run calc(2 * var(--dur-hero)) var(--ease-in-out) var(--dur-slow) backwards;
-}
-
-@keyframes pipeline-run {
-  from {
-    transform: translateY(-100%);
-  }
-}
-
-/*
- * FIG. 03. Pointing at one complaint lights its five links and dims the rest;
- * its node grows. Colours only: nothing else in the drawing moves.
- */
-/* A label drawn over lines keeps a margin of ground around its letters. */
-.figure-label {
-  paint-order: stroke;
-  stroke: var(--bg);
-  stroke-width: 5px;
-  stroke-linejoin: round;
-}
-
-.drawn-figure [data-link='pair'] {
-  stroke: var(--fg-muted);
-  transition: stroke var(--dur-fast) linear;
-}
-
-.graph-node {
-  cursor: default;
-}
-
-.graph-node [data-node-mark] {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: transform var(--dur-fast) var(--ease-out);
-}
-
-.graph-node:hover [data-node-mark] {
-  transform: scale(1.3);
-}
-
-.drawn-figure svg:has([data-node]:hover) [data-link='pair'] {
-  stroke: var(--line);
-}
-
-.drawn-figure svg:has([data-node='0']:hover) [data-link='pair'][data-ends~='0'],
-.drawn-figure svg:has([data-node='1']:hover) [data-link='pair'][data-ends~='1'],
-.drawn-figure svg:has([data-node='2']:hover) [data-link='pair'][data-ends~='2'],
-.drawn-figure svg:has([data-node='3']:hover) [data-link='pair'][data-ends~='3'],
-.drawn-figure svg:has([data-node='4']:hover) [data-link='pair'][data-ends~='4'],
-.drawn-figure svg:has([data-node='5']:hover) [data-link='pair'][data-ends~='5'] {
-  stroke: var(--fg);
 }

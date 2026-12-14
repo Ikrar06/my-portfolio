@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Sel } from '@/components/brand/sel'
 import { ENTRY_MARGIN } from '@/lib/motion/arrive'
 import { selTiming } from '@/lib/motion/tokens'
-import { LESS_MOTION, useMedia } from '@/lib/motion/use-media'
+import { useCalm } from '@/lib/motion/calm'
 
 /** `server` is the page as it is sent: the number is in it, for whoever has no script or wants less motion. */
 type Phase = 'server' | 'empty' | 'running' | 'done' | 'passed'
@@ -15,11 +15,13 @@ const RUN_MS = (selTiming.cellRun - selTiming.contentOut) * 1000
 /**
  * The marker beside a section's title: empty brackets until the title comes
  * into the window, a star while the section makes its entrance, then the
- * section's number for good. It is decoration and leads nowhere.
+ * section's number for good. The title of a page has no number: there the
+ * marker ends as Sel itself, which blinks and looks at the pointer. It is
+ * decoration and leads nowhere.
  */
-export function SectionMark({ number }: { number: number }) {
+export function SectionMark({ number }: { number?: number }) {
   const mark = useRef<HTMLSpanElement>(null)
-  const calm = useMedia(LESS_MOTION)
+  const calm = useCalm()
   const [phase, setPhase] = useState<Phase>('server')
 
   useEffect(() => {
@@ -49,7 +51,7 @@ export function SectionMark({ number }: { number: number }) {
   return (
     <span ref={mark} aria-hidden="true" data-phase={numbered ? 'done' : phase} className="section-mark text-h2">
       {/* Passed, it is drawn anew: the number is simply there and does not rise into place. */}
-      <Sel key={phase === 'passed' ? 'passed' : 'reached'} content={numbered || phase === 'server' ? number : phase} size={28} />
+      <Sel key={phase === 'passed' ? 'passed' : 'reached'} content={numbered || phase === 'server' ? (number ?? 'eyes') : phase} size={28} followCursor idleBlink />
     </span>
   )
 }

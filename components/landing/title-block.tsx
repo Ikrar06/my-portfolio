@@ -18,7 +18,7 @@ export function TitleBlock({ facts, label }: TitleBlockProps) {
       {facts.map((fact, place) => (
         <div key={fact.id} data-fact={fact.id} className="min-w-0" style={{ gridArea: fact.id, '--place': place } as CSSProperties}>
           <dt className="font-mono text-label uppercase text-subtle">{fact.label}</dt>
-          <dd className="text-fg text-pretty">{fact.value}</dd>
+          <dd className="text-fg">{fact.value}</dd>
         </div>
       ))}
     </dl>

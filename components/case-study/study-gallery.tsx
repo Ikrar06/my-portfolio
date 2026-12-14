@@ -1,3 +1,4 @@
+import { countedOf } from '@/lib/content/figure'
 import Image from 'next/image'
 import { useLocale, useTranslations } from 'next-intl'
 import { GalleryStrip } from '@/components/case-study/gallery-strip'
@@ -23,9 +24,9 @@ function GallerySection({ gallery, section }: { gallery: Gallery; section: Study
   const total = gallery.images.length
 
   return (
-    <section data-gallery={gallery.key} className="mt-16">
-      <div className="flex items-baseline justify-between gap-6 border-b border-line pb-4">
-        <h2 lang={gallery.title ? undefined : pageLocale} className="text-heading">
+    <section data-gallery={gallery.key} className="mt-16 md:mt-24">
+      <div className="flex items-baseline justify-between gap-6">
+        <h2 lang={gallery.title ? undefined : pageLocale} className="text-h3">
           {name}
         </h2>
         <p aria-hidden="true" className="font-mono text-data text-muted">
@@ -46,7 +47,7 @@ function GallerySection({ gallery, section }: { gallery: Gallery; section: Study
                 height={image.height}
                 loading="lazy"
                 sizes="(min-width: 64rem) 46rem, 90vw"
-                className={`border border-line ${groundClass(image)}`}
+                className={`study-picture ${groundClass(image)}`}
               />
               {image.caption ? <p className="mt-3 text-small text-muted text-pretty">{image.caption}</p> : null}
             </li>
@@ -57,18 +58,60 @@ function GallerySection({ gallery, section }: { gallery: Gallery; section: Study
   )
 }
 
-function PlainList({ title, items }: { title: string; items: readonly string[] }) {
+/**
+ * The study in figures: one tile for each line, across the whole column. A
+ * line that opens with a figure has it set large over what it counts; the
+ * rest are tiles of words. The lines are the study's own, in its order.
+ */
+function Numbers({ title, items }: { title: string; items: readonly string[] }) {
   const pageLocale = useLocale()
   if (items.length === 0) return null
 
   return (
-    <section className="mt-16 max-w-[54ch]">
-      <h2 lang={pageLocale} className="border-b border-line pb-4 text-heading">
+    <section data-numbers className="mt-16 md:mt-24">
+      <h2 lang={pageLocale} id="study-numbers" className="text-h3">
         {title}
       </h2>
-      <ul>
+      <ul aria-labelledby="study-numbers" className="study-numbers">
+        {items.map((item, index) => {
+          const counted = countedOf(item)
+          return (
+            <li key={`${item}-${index}`} data-reveal className="study-number">
+              {counted ? (
+                <>
+                  <span data-figure className="study-number-figure">
+                    {counted.figure}
+                  </span>{' '}
+                  <span className="text-small text-muted text-pretty">{counted.counts}</span>
+                </>
+              ) : (
+                <span className="text-pretty">{item}</span>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
+
+/**
+ * Who and what the study leans on. The title stands to the left on a wide
+ * screen and the names run in two columns beside it, so the section spans the
+ * column like the tiles above it instead of hugging its left half.
+ */
+function Credits({ title, items }: { title: string; items: readonly string[] }) {
+  const pageLocale = useLocale()
+  if (items.length === 0) return null
+
+  return (
+    <section data-credits className="study-aside mt-16 md:mt-24">
+      <h2 lang={pageLocale} id="study-credits" className="text-h3">
+        {title}
+      </h2>
+      <ul aria-labelledby="study-credits" className="study-credits">
         {items.map((item, index) => (
-          <li key={`${item}-${index}`} data-reveal className="border-b border-line py-3 text-small text-fg">
+          <li key={`${item}-${index}`} data-reveal className="study-credit text-small text-pretty">
             {item}
           </li>
         ))}
@@ -88,21 +131,21 @@ export function StudyExtras({ meta, galleries, section }: { meta: ProjectMeta; g
       {galleries.map((gallery) => (
         <GallerySection key={gallery.key} gallery={gallery} section={section} />
       ))}
-      <PlainList title={t('metrics')} items={meta.metrics} />
+      <Numbers title={t('metrics')} items={meta.metrics} />
       {testimonial?.quote ? (
-        <section className="mt-16">
-          <h2 lang={pageLocale} className="border-b border-line pb-4 text-heading">
+        <section data-testimonial className="study-aside mt-16 md:mt-24">
+          <h2 lang={pageLocale} className="text-h3">
             {t('testimonial')}
           </h2>
-          <figure className="mt-6 max-w-[54ch]">
-            <blockquote className="text-lead text-fg text-pretty">{testimonial.quote}</blockquote>
-            <figcaption className="mt-4 font-mono text-data text-muted">
+          <figure className="study-quote">
+            <blockquote className="text-h3 text-fg text-pretty">{testimonial.quote}</blockquote>
+            <figcaption className="mt-5 font-mono text-data text-muted">
               {[testimonial.author, testimonial.role, testimonial.company].filter(Boolean).join(', ')}
             </figcaption>
           </figure>
         </section>
       ) : null}
-      <PlainList title={t('credits')} items={meta.credits} />
+      <Credits title={t('credits')} items={meta.credits} />
     </>
   )
 }

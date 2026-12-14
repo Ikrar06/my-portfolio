@@ -4,11 +4,11 @@ import en from '../../messages/en.json'
 const scene = (page: Page) => page.locator('[data-scene="assistant"]')
 const seen = (page: Page, part: string) => scene(page).locator(`[data-part="${part}"]`).evaluate((el) => Number(getComputedStyle(el).opacity))
 const bring = (page: Page) => scene(page).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
-/** Everything the scene writes, so two moments can be compared. */
+/** Everything the scene writes, so two moments can be compared. The server and the browser write a move along one axis differently. */
 const pose = (page: Page) =>
   scene(page).evaluate((el) =>
     [...el.querySelectorAll<HTMLElement | SVGElement>('[data-part]')]
-      .map((part) => `${part.getAttribute('transform')};${part.getAttribute('opacity')};${part.getAttribute('stroke-dashoffset')};${part.style.cssText}`)
+      .map((part) => `${part.getAttribute('transform')};${part.getAttribute('opacity')};${part.getAttribute('stroke-dashoffset')};${part.style.cssText.replaceAll(', 0px)', ')')}`)
       .join('|'),
   )
 /** In the first round the answer is written at 11 s; the second, stopped, round has its stamp at 18 s. */
@@ -49,8 +49,9 @@ test.describe('the assistant’s scene', () => {
     const typed = () => scene(page).locator('[data-part="ask-answered"] [data-letter]').evaluateAll((letters) => letters.filter((letter) => (letter as HTMLElement).style.opacity === '1').length)
     expect(await typed()).toBe('When is the tuition deadline?'.length)
     await page.goto('/?t=0.7')
-    await expect.poll(typed).toBeGreaterThan(0)
-    expect(await typed()).toBeLessThan('When is the tuition deadline?'.length)
+    // As the page is sent the whole question stands there, so wait for the script to set it back to this moment.
+    await expect.poll(typed).toBeLessThan('When is the tuition deadline?'.length)
+    expect(await typed()).toBeGreaterThan(0)
   })
 
   for (const width of [320, 360, 390, 768, 1024, 1440]) {
@@ -85,6 +86,8 @@ test.describe('the assistant’s scene', () => {
 
   test('plays only while it is on screen and starts over when it comes back', async ({ page }) => {
     await page.goto('/')
+    // As the page is sent the scene stands at its end; once the script has it, it waits at its beginning.
+    await expect.poll(() => seen(page, 'check-keyword')).toBe(0)
     const start = await pose(page)
     await page.waitForTimeout(500)
     expect(await pose(page)).toBe(start)
@@ -206,6 +209,9 @@ test.describe('every scene, for a person who asked for less motion', () => {
 test.describe('every scene, while it plays', () => {
   test('moves only while it is on screen', async ({ page }) => {
     await page.goto('/')
+    // As the page is sent every scene stands at its end; once the script has them, they wait at their beginning.
+    await expect.poll(() => opacity(page, 'complaints', 'count')).toBe(0)
+    await expect.poll(() => opacity(page, 'sulo', 'photo')).toBe(0)
     for (const which of ['complaints', 'sulo']) {
       const before = await written(page, which)
       await page.waitForTimeout(400)
@@ -217,7 +223,7 @@ test.describe('every scene, while it plays', () => {
 
   for (const which of ['assistant', 'complaints', 'sulo']) {
     test(`${which} lays its drawing out no more than once a frame`, async ({ page }, testInfo) => {
-      test.skip(testInfo.project.name === 'mobile', 'measured once, on the laptop profile')
+      test.skip(testInfo.project.name !== 'desktop', 'measured once, on the laptop profile of Chromium')
       // Sel blinks at random moments, and a blink lays its own drawing out. That is not the cost of a scene.
       await page.addInitScript(() => {
         const animate = Element.prototype.animate

@@ -1,0 +1,99 @@
+/* The scene of /project/self-driving-car-rl (components/scene/studies/self-driving-car-rl). */
+.scene[data-scene='self-driving-car-rl'] {
+  --scene-w: 10;
+  --scene-h: 9;
+
+  /* The road: a quiet band, its two walls drawn in ink as it is wider than the band by a line either side. */
+  & .sdc-wall,
+  & .sdc-road,
+  & .sdc-polygon,
+  & .sdc-ray,
+  & .sdc-gauge,
+  & .sdc-gauge-read,
+  & .sdc-chevron,
+  & .sdc-split {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  & .sdc-wall {
+    stroke: var(--fg);
+    stroke-width: 36;
+  }
+
+  & .sdc-road {
+    stroke: var(--scene-dim);
+    stroke-width: 30;
+  }
+
+  /* The lines the track builder places between its corners, before they are rounded off. */
+  & .sdc-polygon {
+    stroke: var(--fg);
+    stroke-width: 2.75;
+  }
+
+  & .sdc-ray {
+    stroke: var(--accent);
+    stroke-width: 2.75;
+  }
+
+  & .sdc-gauge,
+  & .sdc-gauge-read { stroke-width: 7; }
+
+  & .sdc-gauge { stroke: var(--scene-dim); }
+  & .sdc-gauge-read { stroke: var(--fg); }
+
+  & .sdc-chevron,
+  & .sdc-split {
+    stroke: var(--scene-dim);
+    stroke-width: 2.75;
+  }
+
+  /* The agent's name; it turns to the signal colour once its lap is done. */
+  & .sdc-label,
+  & .sdc-label-lit {
+    padding: 0.15em 0.55em;
+    border-radius: var(--radius-chip);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    font-weight: 700;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+
+  & .sdc-label {
+    position: absolute;
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  & .sdc-label-lit {
+    position: absolute;
+    /* A hair larger than the ink name under it, so no rim of it shows round the edge. */
+    inset: -1px;
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  & .sdc-lit-cell {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  & .sdc-caption {
+    max-width: none;
+    white-space: nowrap;
+  }
+}
+
+@container (max-width: 24rem) {
+  .scene[data-scene='self-driving-car-rl'] .sdc-caption {
+    /* Two captions share a panel under 180px wide: at this size each keeps clear air from its neighbour. */
+    padding-inline: 0.2em;
+    font-size: 0.625rem;
+  }
+
+  /* On a phone the names are smaller, so they stay clear of the track below them. */
+  .scene[data-scene='self-driving-car-rl'] :is(.sdc-label, .sdc-label-lit) { font-size: 0.6875rem; }
+}

@@ -122,6 +122,16 @@
   }
 }
 
+/* The same for a person who asked for less motion in the footer (lib/motion/calm.ts). */
+html[data-calm] {
+  & {
+    --dur-hero: 200ms;
+    --stagger: 0ms;
+    --stagger-loose: 0ms;
+    --ease-back: var(--ease-out);
+  }
+}
+
 /*
  * Roles. Light is the base; `.dark` (set on <html> by the theme switch) trades
  * ink and paper. A block can stand on a ground of its own with data-ground:
@@ -150,8 +160,6 @@
   --accent: var(--signal);
   --accent-text: var(--signal-deep);
   --on-accent: var(--ink);
-  /* On paper single dots of the fill look pale; they are a little deeper. */
-  --accent-dot: color-mix(in oklab, var(--signal) 78%, var(--signal-deep));
 }
 
 [data-ground='white'],
@@ -175,7 +183,6 @@
   --accent: var(--signal);
   --accent-text: var(--signal);
   --on-accent: var(--ink);
-  --accent-dot: var(--signal);
 }
 
 .dark [data-ground='surface'] {
@@ -196,7 +203,6 @@
   --accent: var(--ink);
   --accent-text: var(--ink);
   --on-accent: var(--paper);
-  --accent-dot: var(--ink);
 }
 
 /*
@@ -243,8 +249,10 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .sel-star {
-      animation: sel-run var(--sel-run) linear infinite;
+    html:not([data-calm]) {
+      .sel-star {
+        animation: sel-run var(--sel-run) linear infinite;
+      }
     }
   }
 }

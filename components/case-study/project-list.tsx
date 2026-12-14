@@ -1,5 +1,6 @@
-import { Arrow } from '@/components/sheet/arrow'
-import { Link } from '@/i18n/navigation'
+import { WorkList } from '@/components/landing/work-list'
+import { WorkRow } from '@/components/landing/work-row'
+import { MarkedTitle } from '@/components/site/marked-title'
 import type { ProjectMeta } from '@/lib/projects'
 
 type ProjectListProps = {
@@ -9,35 +10,29 @@ type ProjectListProps = {
 }
 
 /**
- * The index of engineering work: every case study as one ruled row that
- * inverts under the pointer, like the list on the landing page.
+ * The index of engineering work: every case study as one row of the same list
+ * the landing page has under its cards, with the one highlight its rows share.
+ * A row says what the project is called, what kind of work it is, what it is
+ * in a sentence, and the year.
  */
 export function ProjectList({ title, lead, projects }: ProjectListProps) {
   return (
-    <div className="page-column pb-20 pt-10 md:pb-28 md:pt-14">
-      <h1 className="text-title">{title}</h1>
-      <p className="mt-4 max-w-[52ch] text-lead text-muted text-pretty">{lead}</p>
-      <ul className="mt-10 border-t border-line">
-        {projects.map((project) => (
-          <li key={project.slug} data-reveal className="border-b border-line">
-            <Link
-              href={`/project/${project.slug}`}
+    <div data-ground="page" className="study-page">
+      <div className="page-column py-section">
+        <MarkedTitle as="h1">{title}</MarkedTitle>
+        <p data-reveal className="mt-6 max-w-[52ch] text-lead text-muted text-pretty">
+          {lead}
+        </p>
+        <WorkList label={title} className="study-index mt-12 md:mt-16">
+          {projects.map((project) => (
+            <WorkRow
+              key={project.slug}
               lang={project.locale}
-              className="study-row group grid items-baseline gap-x-6 gap-y-1 px-3 py-5 hover:bg-fg hover:text-bg focus-visible:bg-fg focus-visible:text-bg md:px-4"
-            >
-              <span className="study-row-name text-heading text-balance">{project.title}</span>
-              <span className="study-row-kind font-mono text-data text-muted group-hover:text-bg group-focus-visible:text-bg">{project.category}</span>
-              <span className="study-row-summary text-small text-muted text-pretty group-hover:text-bg group-focus-visible:text-bg">
-                {project.summary}
-              </span>
-              <span className="study-row-year font-mono text-data text-muted group-hover:text-bg group-focus-visible:text-bg">{project.year}</span>
-              <span className="study-row-arrow">
-                <Arrow />
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+              work={{ slug: project.slug, href: `/project/${project.slug}`, year: project.year, name: project.title, chips: project.category ? [project.category] : [], fact: project.summary }}
+            />
+          ))}
+        </WorkList>
+      </div>
     </div>
   )
 }

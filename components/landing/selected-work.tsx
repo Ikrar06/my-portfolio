@@ -3,9 +3,7 @@ import { Section } from '@/components/landing/section'
 import { WorkCard } from '@/components/landing/work-card'
 import { WorkList } from '@/components/landing/work-list'
 import { WorkRow } from '@/components/landing/work-row'
-import { AssistantScene } from '@/components/scene/assistant-scene'
-import { ComplaintsScene } from '@/components/scene/complaints-scene'
-import { SuloScene } from '@/components/scene/sulo-scene'
+import { featuredScene } from '@/components/scene/featured'
 import { Action } from '@/components/sheet/action'
 import type { WorkEntry } from '@/data/work'
 import type { Locale } from '@/i18n/routing'
@@ -18,16 +16,6 @@ type SelectedWorkProps = {
   total: number
 }
 
-type Card = { ground: React.ComponentProps<typeof WorkCard>['ground']; visual: (work: WorkEntry) => React.ReactNode }
-
-/** The ground of each featured project and the picture on it, by slug. */
-const CARDS: Record<string, Card> = {
-  'pokja-ai-rag-assistant': { ground: 'contrast', visual: () => <AssistantScene /> },
-  sulo: { ground: 'signal', visual: (work) => <SuloScene name={work.name} /> },
-  'nyc-311-data-mining': { ground: 'surface', visual: () => <ComplaintsScene /> },
-}
-const PLAIN: Card = { ground: 'surface', visual: () => null }
-
 /** The work section: three projects as cards, then six more as a list, then the way to all of them. */
 export function SelectedWork({ featured, listed, total }: SelectedWorkProps) {
   const t = useTranslations('work')
@@ -37,8 +25,8 @@ export function SelectedWork({ featured, listed, total }: SelectedWorkProps) {
     <Section id="work" title={t('title')} ground="page">
       <div className="grid gap-5 md:gap-8">
         {featured.map((work) => {
-          const { ground, visual } = CARDS[work.slug] ?? PLAIN
-          return <WorkCard key={work.slug} work={work} ground={ground} visual={visual(work)} />
+          const scene = featuredScene(work.slug, work.name)
+          return <WorkCard key={work.slug} work={work} ground={scene?.ground ?? 'surface'} visual={scene?.visual ?? null} />
         })}
       </div>
       <WorkList label={t('moreLabel')} className="mt-16 md:mt-24">

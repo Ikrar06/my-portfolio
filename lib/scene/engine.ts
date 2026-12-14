@@ -1,5 +1,6 @@
 import { approach } from '@/lib/motion/eye-follow'
-import { FINE_POINTER, LESS_MOTION } from '@/lib/motion/use-media'
+import { isCalm, watchCalm } from '@/lib/motion/calm'
+import { FINE_POINTER } from '@/lib/motion/use-media'
 import { sceneTiming } from '@/lib/motion/tokens'
 
 /**
@@ -10,7 +11,7 @@ import { sceneTiming } from '@/lib/motion/tokens'
  * at that moment, for tests and pictures; for a person who asked for less
  * motion it stands at `still`.
  *
- * To stop all scenes from elsewhere ("Kurangi gerak" in the footer, phase 6),
+ * The switch in the footer stops every scene the same way (lib/motion/calm.ts);
  * `standing` is the one place that decides it.
  */
 export type Scene = {
@@ -47,7 +48,7 @@ export function frozenAt(search: string): number | null {
 const matches = (query: string) => window.matchMedia?.(query).matches ?? false
 
 /** The moment a scene must stand at, or null when it may run. */
-const standing = (scene: Scene): number | null => frozenAt(window.location.search) ?? (matches(LESS_MOTION) ? scene.still : null)
+const standing = (scene: Scene): number | null => frozenAt(window.location.search) ?? (isCalm() ? scene.still : null)
 
 const away = ({ lean, toward }: Playing) => Math.abs(lean.x - toward.x) > SETTLED || Math.abs(lean.y - toward.y) > SETTLED
 
@@ -136,7 +137,6 @@ function followLean(el: Element, card: HTMLElement): () => void {
 
 /** Plays `scene` on `el` until the returned function is called. The scene leans after a pointer over `card`. */
 export function playScene(el: Element, scene: Scene, card: HTMLElement | null): () => void {
-  const less = window.matchMedia?.(LESS_MOTION)
   let stop = () => {}
 
   const start = () => {
@@ -157,9 +157,9 @@ export function playScene(el: Element, scene: Scene, card: HTMLElement | null): 
   }
 
   start()
-  less?.addEventListener('change', start)
+  const unwatch = watchCalm(start)
   return () => {
-    less?.removeEventListener('change', start)
+    unwatch()
     stop()
   }
 }

@@ -48,7 +48,7 @@ test.describe('the header stays with the reader', () => {
   })
 
   test('it opens for the keyboard', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name === 'mobile', 'a phone never shows the wordmark')
+    test.skip(testInfo.project.name.endsWith('mobile'), 'a phone never shows the wordmark')
     await page.goto('/')
     // Until the page has started, scrolling it does not reach the header: keep on until it answers.
     await expect(async () => {
@@ -60,7 +60,7 @@ test.describe('the header stays with the reader', () => {
   })
 
   test('Sel blinks when a mouse comes near it', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name === 'mobile', 'no pointer to come near')
+    test.skip(testInfo.project.name.endsWith('mobile'), 'no pointer to come near')
     await page.goto('/')
     await page.mouse.move(700, 400)
     await page.waitForTimeout(400)

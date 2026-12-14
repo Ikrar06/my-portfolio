@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { nextControl } from './keys'
 
 const noSidewaysScroll = (page: import('@playwright/test').Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
@@ -38,13 +39,13 @@ test.describe('site shell', () => {
   })
 
   test('the focus ring on every control in the header stays inside the header', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name === 'mobile', 'no hardware keyboard on the phone profile')
+    test.skip(testInfo.project.name.endsWith('mobile'), 'no hardware keyboard on the phone profile')
     await page.goto('/')
     const header = await page.locator('header').boundingBox()
     const controls = await page.locator('header a, header button').count()
-    await page.keyboard.press('Tab')
+    await page.keyboard.press(nextControl(page))
     for (let index = 0; index < controls; index += 1) {
-      await page.keyboard.press('Tab')
+      await page.keyboard.press(nextControl(page))
       const ring = await page.evaluate(() => {
         const element = document.activeElement as HTMLElement
         const style = getComputedStyle(element)
@@ -59,10 +60,10 @@ test.describe('site shell', () => {
   })
 
   test('keyboard focus is clearly ringed', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name === 'mobile', 'no hardware keyboard on the phone profile')
+    test.skip(testInfo.project.name.endsWith('mobile'), 'no hardware keyboard on the phone profile')
     await page.goto('/')
-    await page.keyboard.press('Tab')
-    await page.keyboard.press('Tab')
+    await page.keyboard.press(nextControl(page))
+    await page.keyboard.press(nextControl(page))
     const outline = await page.evaluate(() => {
       const style = getComputedStyle(document.activeElement as Element)
       return { width: parseFloat(style.outlineWidth), style: style.outlineStyle }
@@ -71,40 +72,18 @@ test.describe('site shell', () => {
     expect(outline.width).toBeGreaterThanOrEqual(2)
   })
 
-  test('the footer closes on his first name: heavy, as wide as the sheet, cut off at the foot, in ink screened with dots', async ({ page }) => {
-    for (const width of [360, 768, 1440]) {
-      await page.setViewportSize({ width, height: 800 })
-      await page.goto('/')
-      await page.evaluate(() => document.fonts.ready)
-      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-      await page.waitForTimeout(900)
-      const mark = await page.locator('[data-wordmark]').evaluate((el) => {
-        const field = (el.parentElement as HTMLElement).getBoundingClientRect()
-        const range = document.createRange()
-        range.selectNodeContents(el)
-        const text = range.getBoundingClientRect()
-        const style = getComputedStyle(el)
-        return {
-          share: text.width / field.width,
-          overflow: text.right - field.right,
-          fontSize: parseFloat(style.fontSize),
-          fieldHeight: field.height,
-          opacity: parseFloat(style.opacity),
-          weight: Number(style.fontWeight),
-          mask: getComputedStyle(el.parentElement as HTMLElement).maskImage,
-          clipped: getComputedStyle(el.parentElement as HTMLElement).overflow,
-        }
-      })
-      expect(mark.share, `at ${width}px`).toBeGreaterThan(0.95)
-      expect(mark.overflow, `at ${width}px`).toBeLessThanOrEqual(1)
-      // The letters run past the foot of their field and are cut there.
-      expect(mark.fieldHeight, `at ${width}px`).toBeLessThan(mark.fontSize * 0.8)
-      expect(mark.weight, `at ${width}px`).toBeGreaterThanOrEqual(700)
-      expect(mark.clipped).toMatch(/hidden|clip/)
-      // Full ink, never transparency: a faint wordmark fails contrast checks and looks muddy on both grounds.
-      expect(mark.opacity).toBe(1)
-      expect(mark.mask).toMatch(/^url\("data:image\/svg\+xml/)
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+  test('the footer is thin, on ink in both themes, and nothing in it is wider than the window', async ({ page }) => {
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme })
+      for (const width of [360, 768, 1440]) {
+        await page.setViewportSize({ width, height: 800 })
+        await page.goto('/')
+        const footer = page.locator('.site-footer')
+        await footer.scrollIntoViewIfNeeded()
+        await expect(footer).toHaveCSS('background-color', 'rgb(14, 14, 14)')
+        expect((await footer.boundingBox())!.height, `at ${width}px`).toBeLessThan(width < 1024 ? 480 : 240)
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+      }
     }
   })
 

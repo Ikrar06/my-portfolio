@@ -1,0 +1,25 @@
+/*
+ * The scenes of the case studies, one file each (styles/studies/). What they
+ * share is here: a study's scene has the proportions its own file gives it.
+ */
+@import "./studies/agent-hub.css";
+@import "./studies/chatbot-pustu.css";
+@import "./studies/cirebon-kuring-cafe.css";
+@import "./studies/dehazing-dcp-from-scratch.css";
+@import "./studies/ecommerce-trust-simulation.css";
+@import "./studies/absa-financial-news.css";
+@import "./studies/iconnet-opex-dashboard.css";
+@import "./studies/iconnet-sales-dashboard.css";
+@import "./studies/lockin-password-manager.css";
+@import "./studies/myfriends-emergency-sos-app.css";
+@import "./studies/restaurant-management-system-api.css";
+@import "./studies/self-driving-car-rl.css";
+@import "./studies/smartfarm-tonasa.css";
+
+.scene-study {
+  /* Each scene says how wide and how tall its drawing is, as plain numbers. */
+  --scene-w: 5;
+  --scene-h: 6;
+  aspect-ratio: var(--scene-w) / var(--scene-h);
+  max-width: 34rem;
+}

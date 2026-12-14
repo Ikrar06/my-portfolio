@@ -153,9 +153,11 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .rise-open > .rise {
-    animation-name: rise-open;
-    animation-fill-mode: backwards;
+  html:not([data-calm]) {
+    .rise-open > .rise {
+      animation-name: rise-open;
+      animation-fill-mode: backwards;
+    }
   }
 }
 
@@ -193,6 +195,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .rise,
+  .hero-follow,
+  .title-block dd {
+    animation: appear var(--dur-hero) linear both;
+  }
+}
+
+/* The same for a person who asked for less motion in the footer (lib/motion/calm.ts). */
+html[data-calm] {
   .rise,
   .hero-follow,
   .title-block dd {
@@ -297,6 +308,17 @@
 
 /* With less motion, or without a script to take turns: the sentence as it is written. */
 @media (prefers-reduced-motion: reduce), (scripting: none) {
+  .sel-word-live {
+    display: none;
+  }
+
+  .sel-word-calm {
+    display: flex;
+  }
+}
+
+/* The same for a person who asked for less motion in the footer (lib/motion/calm.ts). */
+html[data-calm] {
   .sel-word-live {
     display: none;
   }

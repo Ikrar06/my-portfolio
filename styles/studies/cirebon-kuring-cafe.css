@@ -1,0 +1,28 @@
+/* The scene of /project/cirebon-kuring-cafe (components/scene/studies/cirebon-kuring-cafe). */
+.scene[data-scene='cirebon-kuring-cafe'] {
+  --scene-w: 10;
+  --scene-h: 9;
+}
+
+/* The tracks are wires between screens and one database, lighter than a machine's. */
+.scene[data-scene='cirebon-kuring-cafe'] .scene-track { stroke-width: 7; }
+
+.scene[data-scene='cirebon-kuring-cafe'] .scene-trail { stroke-width: 4; }
+
+/* The rings of the database stand out of its ink a little more than a screen's rule. */
+.scene[data-scene='cirebon-kuring-cafe'] .scene-shell-rule { stroke-width: 3.5; }
+
+/* Checks and steam, thick enough to stay two pixels wide on a phone. */
+.scene[data-scene='cirebon-kuring-cafe'] .ckc-mark,
+.scene[data-scene='cirebon-kuring-cafe'] .ckc-steam,
+.scene[data-scene='cirebon-kuring-cafe'] .ckc-ring {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.scene[data-scene='cirebon-kuring-cafe'] .ckc-mark { stroke: var(--fg); }
+/* The steam, and the ring a station's order docks in, are of the screen's own light. */
+.scene[data-scene='cirebon-kuring-cafe'] .ckc-steam,
+.scene[data-scene='cirebon-kuring-cafe'] .ckc-ring { stroke: var(--bg); }

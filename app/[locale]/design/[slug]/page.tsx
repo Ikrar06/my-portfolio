@@ -1,3 +1,4 @@
+import { CtaClose } from '@/components/site/cta-band'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
@@ -52,6 +53,7 @@ export default async function CaseStudyPage({ params }: PageProps<'/[locale]/des
         dangerouslySetInnerHTML={{ __html: studyStructuredDataJson(study.meta, 'design', locale, { index: t('designIndex') }) }}
       />
       <CaseStudy study={study} section="design" />
+      <CtaClose />
     </>
   )
 }

@@ -1,0 +1,21 @@
+/* The scene of /project/iconnet-sales-dashboard (components/scene/studies/iconnet-sales-dashboard). */
+.scene[data-scene='iconnet-sales-dashboard'] {
+  --scene-w: 10;
+  --scene-h: 9;
+}
+
+/* The names stand on their middle, so the drawing decides where they are. */
+.scene[data-scene='iconnet-sales-dashboard'] .scene-name {
+  max-width: none;
+  white-space: nowrap;
+}
+
+/* On a phone the name of the row, beside the island, is set in two lines so it keeps clear of the coast. */
+@container (max-width: 24rem) {
+  .scene[data-scene='iconnet-sales-dashboard'] .scene-name[data-part='name-view'] {
+    max-width: 9em;
+    white-space: normal;
+    text-align: center;
+    text-wrap: balance;
+  }
+}
