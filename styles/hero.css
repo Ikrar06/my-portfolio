@@ -28,7 +28,7 @@
   #intro {
     display: flex;
     flex-direction: column;
-    min-height: calc(100svh - var(--header-height));
+    min-height: calc(var(--window) - var(--header-height));
   }
 
   .hero-ground {
@@ -119,12 +119,14 @@
   }
 }
 
-/* A part of the headline, seen only inside its own line: it has room below for a g, and its width is left alone. */
+/*
+ * One line of the headline: it has room below for a g, and its width is left
+ * alone. It clips nothing: the line is readable from the first frame, also
+ * where its entrance never runs.
+ */
 .rise-mask {
   --line: var(--line-narrow);
   display: inline-block;
-  overflow-x: visible;
-  overflow-y: clip;
   padding-bottom: 0.12em;
   margin-bottom: -0.12em;
   white-space: nowrap;
@@ -142,38 +144,22 @@
   animation: rise var(--dur-hero) var(--ease-out) calc(2 * var(--dur-fast) + var(--line) * var(--stagger-loose)) both;
 }
 
-/*
- * The brackets: a finger's reach around them is taller than their line, so
- * here the edge is part of the rise and is gone when it ends.
- */
+/* The brackets: a finger's reach around them is taller than their line, and lies over its neighbours. */
 .rise-open {
   position: relative;
   z-index: 1;
   overflow: visible;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  html:not([data-calm]) {
-    .rise-open > .rise {
-      animation-name: rise-open;
-      animation-fill-mode: backwards;
-    }
-  }
-}
-
-@keyframes rise-open {
-  from {
-    transform: translateY(115%);
-    clip-path: inset(-1em -100vw calc(115% - 0.12em) -100vw);
-  }
-  to {
-    clip-path: inset(-1em -100vw -0.12em -100vw);
-  }
-}
-
+/*
+ * Every entrance on the first screen starts from where the part already
+ * stands, a little lower, never from hidden: a renderer that never runs it,
+ * such as a hidden tab or a search engine taking its picture, still shows the
+ * whole first screen.
+ */
 @keyframes rise {
   from {
-    transform: translateY(115%);
+    transform: translateY(0.4em);
   }
 }
 
@@ -183,31 +169,24 @@
 
 @keyframes follow {
   from {
-    opacity: 0;
     transform: translateY(1rem);
   }
 }
 
-@keyframes appear {
-  from {
-    opacity: 0;
-  }
-}
-
+/* Less motion, on the device or with the switch in the footer (lib/motion/calm.ts): the first screen is simply there. */
 @media (prefers-reduced-motion: reduce) {
   .rise,
   .hero-follow,
   .title-block dd {
-    animation: appear var(--dur-hero) linear both;
+    animation: none;
   }
 }
 
-/* The same for a person who asked for less motion in the footer (lib/motion/calm.ts). */
 html[data-calm] {
   .rise,
   .hero-follow,
   .title-block dd {
-    animation: appear var(--dur-hero) linear both;
+    animation: none;
   }
 }
 

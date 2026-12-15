@@ -92,7 +92,7 @@
     --card-step: clamp(0.75rem, 2.2svh, 1.5rem);
     --card-foot: 0rem;
     /* What the window leaves for the words and the picture: less the header, a margin, the chips and the facts. */
-    --card-room: calc(100svh - var(--header-height) - 1.5rem - 2 * var(--card-pad-y) - var(--card-gap) - 2.25rem - var(--card-foot));
+    --card-room: calc(var(--window) - var(--header-height) - 1.5rem - 2 * var(--card-pad-y) - var(--card-gap) - 2.25rem - var(--card-foot));
   }
 
   .work-card-face:has(.work-card-facts) {

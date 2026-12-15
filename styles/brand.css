@@ -26,6 +26,16 @@
   --text-label: 0.8125rem;
 
   /*
+   * The height a layout may take from the window. It follows the window on
+   * every real screen but has a ceiling: a renderer that stretches its window
+   * to the length of the whole page, as Google's does for the picture in
+   * Search Console, would otherwise push the first screen's content thousands
+   * of pixels down and show empty ground. The ceilings sit above any phone
+   * (about 2.4 times its width) and any desktop window in common use.
+   */
+  --window: min(100svh, max(240vw, 50rem), 80rem);
+
+  /*
    * The first screen: header, hero and fact strip are together as tall as the
    * window (styles/hero.css), so these follow its height as well as its width.
    */

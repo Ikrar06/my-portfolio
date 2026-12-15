@@ -52,6 +52,23 @@ describe('SectionMark', () => {
     expect(selTiming.cellRun).toBe(1.2)
   })
 
+  it('has its number when no report comes, as in a hidden tab, once 1.5 seconds have passed and it is in the window', () => {
+    const { container } = render(node)
+    act(() => void vi.advanceTimersByTime(1499))
+    expect(mark(container)).toHaveAttribute('data-phase', 'server')
+    act(() => void vi.advanceTimersByTime(1))
+    expect(mark(container)).toHaveAttribute('data-phase', 'done')
+    expect(mark(container)).toHaveTextContent('2')
+  })
+
+  it('keeps waiting for the reader when no report comes and it lies below the window', () => {
+    const below = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ top: 5000, bottom: 5040, left: 0, right: 40, width: 40, height: 40, x: 0, y: 5000, toJSON: () => ({}) })
+    const { container } = render(node)
+    act(() => void vi.advanceTimersByTime(3000))
+    expect(mark(container)).toHaveAttribute('data-phase', 'server')
+    below.mockRestore()
+  })
+
   it('has its number at once when the page opens below it', () => {
     const { container } = render(node)
     say(ABOVE)

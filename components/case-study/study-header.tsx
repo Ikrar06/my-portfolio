@@ -1,4 +1,5 @@
 import { useLocale, useTranslations } from 'next-intl'
+import type { CSSProperties } from 'react'
 import { StudyScene } from '@/components/case-study/study-figure'
 import { StudyLinks } from '@/components/case-study/study-summary'
 import { Chips } from '@/components/landing/chips'
@@ -6,6 +7,9 @@ import { hasScene } from '@/components/scene/featured'
 import { shortNameOf } from '@/data/work'
 import type { Locale } from '@/i18n/routing'
 import type { ProjectMeta } from '@/lib/projects'
+
+/** The place of a part among those that come in after the title, one after another. */
+const place = (index: number) => ({ '--place': index }) as CSSProperties
 
 /** The kind of work and the year stand over the title, so they are not said again among the facts. */
 const FACTS = ['role', 'duration', 'team', 'client'] as const
@@ -45,7 +49,7 @@ export function StudyHeader({ meta }: { meta: ProjectMeta }) {
       </p>
       <h1 className="section-title mt-6 text-h2 text-balance">{meta.title}</h1>
       {meta.summary ? (
-        <p data-reveal className="mt-6 max-w-[52ch] text-lead text-muted text-pretty">
+        <p className="study-follow mt-6 max-w-[52ch] text-lead text-muted text-pretty" style={place(0)}>
           {meta.summary}
         </p>
       ) : null}
@@ -61,8 +65,8 @@ export function StudyHeader({ meta }: { meta: ProjectMeta }) {
         {facts.length > 0 ? (
           <div role="group" aria-label={t('label')} lang={pageLocale} className="study-facts-row">
             <dl className="study-facts">
-              {facts.map((fact) => (
-                <div key={fact} data-fact={fact} data-reveal className="min-w-0">
+              {facts.map((fact, index) => (
+                <div key={fact} data-fact={fact} className="study-follow min-w-0" style={place(index + 1)}>
                   <dt className="font-mono text-label uppercase text-subtle">{t(fact)}</dt>
                   <dd lang={meta.locale} className="mt-1.5 text-fg text-pretty">
                     {values[fact]}

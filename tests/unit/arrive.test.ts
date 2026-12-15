@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ARRIVE_SCRIPT, ARRIVING, RESCUE_MS, STAGGER_MS, watchArrivals } from '@/lib/motion/arrive'
+import { ARRIVE_SCRIPT, ARRIVING, LATE_MS, RESCUE_MS, STAGGER_MS, watchArrivals } from '@/lib/motion/arrive'
 
 type Report = { target: Element; isIntersecting: boolean; bottom: number }
 
@@ -119,6 +119,63 @@ describe('letting blocks in', () => {
     watchArrivals()
     observer.report([{ target: block('a'), isIntersecting: false, bottom: -20 }])
     expect(block('a').getAttribute('data-seen')).toBe('passed')
+  })
+
+  /** Where the test says a block lies; jsdom has no layout of its own. */
+  const placeAt = (id: string, top: number) => {
+    block(id).getBoundingClientRect = () => ({ top, bottom: top + 40, left: 0, right: 100, width: 100, height: 40, x: 0, y: top, toJSON: () => ({}) })
+  }
+
+  it('lets in at once, with no arrival, a block in or above the window that no report ever came for', () => {
+    const observer = stubObserver()
+    document.documentElement.setAttribute('data-motion', '')
+    placeAt('a', 120)
+    placeAt('b', -400)
+    placeAt('c', window.innerHeight + 600)
+    watchArrivals()
+    vi.advanceTimersByTime(LATE_MS - 1)
+    expect(block('a').hasAttribute('data-seen')).toBe(false)
+    vi.advanceTimersByTime(1)
+    expect(block('a').getAttribute('data-seen')).toBe('passed')
+    expect(block('b').getAttribute('data-seen')).toBe('passed')
+    expect(observer.watched.has(block('a'))).toBe(false)
+    // Below the window it waits for the reader, as before.
+    expect(block('c').hasAttribute('data-seen')).toBe(false)
+    expect(observer.watched.has(block('c'))).toBe(true)
+    expect(LATE_MS).toBe(1500)
+  })
+
+  it('leaves a block that already arrived as it is', () => {
+    const observer = stubObserver()
+    document.documentElement.setAttribute('data-motion', '')
+    placeAt('a', 120)
+    watchArrivals()
+    observer.report([{ target: block('a'), isIntersecting: true, bottom: 160 }])
+    vi.advanceTimersByTime(LATE_MS)
+    expect(block('a').getAttribute('data-seen')).toBe('')
+  })
+
+  it('waits for the page to finish loading before it counts', () => {
+    stubObserver()
+    document.documentElement.setAttribute('data-motion', '')
+    placeAt('a', 120)
+    const state = vi.spyOn(document, 'readyState', 'get').mockReturnValue('loading')
+    watchArrivals()
+    vi.advanceTimersByTime(LATE_MS * 2)
+    expect(block('a').hasAttribute('data-seen')).toBe(false)
+    state.mockReturnValue('complete')
+    window.dispatchEvent(new Event('load'))
+    vi.advanceTimersByTime(LATE_MS)
+    expect(block('a').getAttribute('data-seen')).toBe('passed')
+  })
+
+  it('lets nothing in once it was told to stop', () => {
+    stubObserver()
+    document.documentElement.setAttribute('data-motion', '')
+    placeAt('a', 120)
+    watchArrivals()()
+    vi.advanceTimersByTime(LATE_MS)
+    expect(block('a').hasAttribute('data-seen')).toBe(false)
   })
 
   it('stops watching when asked', () => {

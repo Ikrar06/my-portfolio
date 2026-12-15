@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Sel } from '@/components/brand/sel'
-import { ENTRY_MARGIN } from '@/lib/motion/arrive'
+import { afterLoad, ENTRY_MARGIN, LATE_MS, reached } from '@/lib/motion/arrive'
 import { selTiming } from '@/lib/motion/tokens'
 import { useCalm } from '@/lib/motion/calm'
 
@@ -41,7 +41,15 @@ export function SectionMark({ number }: { number?: number }) {
       { rootMargin: ENTRY_MARGIN },
     )
     observer.observe(mark.current)
+    // No report, as in a tab that never paints: in or above the window, the number is simply there.
+    const node = mark.current
+    const cancel = afterLoad(LATE_MS, () => {
+      if (!reached(node)) return
+      observer.disconnect()
+      setPhase((now) => (now === 'server' || now === 'empty' ? 'passed' : now))
+    })
     return () => {
+      cancel()
       clearTimeout(timer)
       observer.disconnect()
     }

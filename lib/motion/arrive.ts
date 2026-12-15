@@ -29,6 +29,31 @@ export const STAGGER_LIMIT = 4
 export const RESCUE_MS = 4000
 
 /**
+ * A block in or above the window that still has not been let in this long
+ * after the page loaded is let in at once, with no arrival. The observer only
+ * reports when the browser paints, and a tab opened in the background, or a
+ * renderer taking a picture of the page, may never paint a frame.
+ */
+export const LATE_MS = 1500
+
+/** Runs `then` once the page has loaded and `ms` more have passed. Returns how to call it off. */
+export function afterLoad(ms: number, then: () => void): () => void {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const start = () => {
+    timer = setTimeout(then, ms)
+  }
+  if (document.readyState === 'complete') start()
+  else window.addEventListener('load', start, { once: true })
+  return () => {
+    window.removeEventListener('load', start)
+    clearTimeout(timer)
+  }
+}
+
+/** Whether an element lies in the window or above it, by its layout alone. */
+export const reached = (el: Element): boolean => el.getBoundingClientRect().top < window.innerHeight
+
+/**
  * Runs in the document head, before anything is painted. For a person who
  * asked for less motion, on their device or with the switch in the footer, it
  * marks the page calm (lib/motion/calm.ts) and holds nothing back. Otherwise it turns the holding
@@ -42,7 +67,9 @@ type Root = Pick<Document, 'querySelectorAll' | 'documentElement'>
 /**
  * Watches every arriving block that has not been seen yet and marks it seen
  * when it comes into view. A block already above the window is marked at once,
- * with no arrival: it was passed, not reached. Returns how to stop watching.
+ * with no arrival: it was passed, not reached. One that no report came for by
+ * LATE_MS after load, though it is in the window, is marked passed too.
+ * Returns how to stop watching.
  */
 export function watchArrivals(root: Root = document): () => void {
   if (!root.documentElement.hasAttribute('data-motion') || typeof IntersectionObserver !== 'function') return () => {}
@@ -65,5 +92,17 @@ export function watchArrivals(root: Root = document): () => void {
     { rootMargin: ENTRY_MARGIN, threshold: 0.01 },
   )
   for (const block of root.querySelectorAll(ARRIVING)) if (!block.hasAttribute('data-seen')) observer.observe(block)
-  return () => observer.disconnect()
+
+  // Nothing in or above the window is held back for good: what no report came for is simply there.
+  const cancel = afterLoad(LATE_MS, () => {
+    for (const block of root.querySelectorAll(ARRIVING)) {
+      if (block.hasAttribute('data-seen') || !reached(block)) continue
+      block.setAttribute('data-seen', 'passed')
+      observer.unobserve(block)
+    }
+  })
+  return () => {
+    cancel()
+    observer.disconnect()
+  }
 }
