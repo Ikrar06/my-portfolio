@@ -12,7 +12,7 @@ duration: "2 months"
 team: "3-person Team"
 client: "Academic Project - Natural Language Processing Course"
 summary: "Fine-tuned RoBERTa-base for entity-level sentiment on 10,686 financial headlines, reaching 90.6% accuracy and 0.907 F1-macro on validation pairs split by unique headline to prevent leakage."
-challenges: "One headline often carries opposite sentiment toward different companies, the labels are heavily skewed toward neutral, and naive row-based splits leak headlines between training and validation."
+challenges: "One headline often carries opposite sentiment toward different companies, the labels are mildly imbalanced, with negative the smallest class, and naive row-based splits leak headlines between training and validation."
 solutions: "Framed the task as entity-conditioned classification, split on unique titles to prevent leakage, and fine-tuned RoBERTa-base with weighted loss, label smoothing and early stopping on F1-macro."
 impact: "90.6% accuracy and 0.907 F1-macro on 2,916 validation pairs, split by unique headline so no headline appears in both training and validation."
 cover: "/images/absa/cover.png"
@@ -37,7 +37,7 @@ This project fine-tunes **RoBERTa-base** for **Aspect-Based Sentiment Analysis (
 
 ## Dataset
 
-SEntFiN v1.1 provides 10,686 headlines with entity-level annotations (14,409 aspect-sentiment pairs, roughly 1.35 entities per headline). Headlines average 24 tokens, so a 40-token max length covers 99%+ of the data. The class distribution skews heavily toward neutral, requiring weighted loss and F1-macro evaluation rather than raw accuracy.
+SEntFiN v1.1 provides 10,686 headlines with entity-level annotations (14,409 aspect-sentiment pairs, roughly 1.35 entities per headline). Headlines average 24 tokens, so a 40-token max length covers 99%+ of the data. The classes are mildly imbalanced, with negative the smallest class (of the 14,409 pairs: neutral 38.3%, positive 35.2%, negative 26.5%), so the loss is weighted and the model is judged by F1-macro rather than raw accuracy.
 
 ## Methodology
 

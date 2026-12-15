@@ -12,7 +12,7 @@ duration: "2 bulan"
 team: "Tim bertiga"
 client: "Proyek akademik, mata kuliah Natural Language Processing"
 summary: "Fine-tuning RoBERTa-base untuk sentimen tingkat entitas pada 10.686 judul berita keuangan, mencapai akurasi 90,6% dan F1-macro 0,907 pada pasangan validasi yang dibagi per judul unik untuk mencegah kebocoran."
-challenges: "Satu judul berita sering membawa sentimen berlawanan terhadap perusahaan yang berbeda, labelnya sangat condong ke netral, dan pembagian data per baris yang naif membocorkan judul antara data latih dan data validasi."
+challenges: "Satu judul berita sering membawa sentimen berlawanan terhadap perusahaan yang berbeda, labelnya sedikit tidak seimbang, dengan negatif sebagai kelas terkecil, dan pembagian data per baris yang naif membocorkan judul antara data latih dan data validasi."
 solutions: "Merumuskan tugasnya sebagai klasifikasi yang dikondisikan pada entitas, membagi data berdasarkan judul unik untuk mencegah kebocoran, dan melakukan fine-tuning RoBERTa-base dengan weighted loss, label smoothing, dan early stopping pada F1-macro."
 impact: "Akurasi 90,6% dan F1-macro 0,907 pada 2.916 pasangan validasi, dibagi per judul unik sehingga tidak ada judul yang muncul di data latih sekaligus data validasi."
 cover: "/images/absa/cover.png"
@@ -37,7 +37,7 @@ Proyek ini melakukan fine-tuning **RoBERTa-base** untuk **Aspect-Based Sentiment
 
 ## Dataset
 
-SEntFiN v1.1 menyediakan 10.686 judul berita dengan anotasi tingkat entitas (14.409 pasangan aspek-sentimen, kira-kira 1,35 entitas per judul). Panjang judul rata-rata 24 token, sehingga panjang maksimum 40 token mencakup lebih dari 99% data. Sebaran kelasnya sangat condong ke netral, sehingga diperlukan weighted loss dan evaluasi dengan F1-macro, bukan akurasi mentah.
+SEntFiN v1.1 menyediakan 10.686 judul berita dengan anotasi tingkat entitas (14.409 pasangan aspek-sentimen, kira-kira 1,35 entitas per judul). Panjang judul rata-rata 24 token, sehingga panjang maksimum 40 token mencakup lebih dari 99% data. Sebaran kelasnya sedikit tidak seimbang, dengan negatif sebagai kelas terkecil (dari 14.409 pasangan: netral 38,3%, positif 35,2%, negatif 26,5%), sehingga loss diberi bobot dan model dinilai dengan F1-macro, bukan akurasi mentah.
 
 ## Metodologi
 
