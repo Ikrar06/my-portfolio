@@ -230,7 +230,10 @@
       "note": "Dihitung oleh GitHub dari {count, plural, other {# rilis}} dan disegarkan tiap jam. Instalasi dari Chrome Web Store tidak termasuk."
     },
     "voices": {
-      "label": "Dari pengguna"
+      "label": "Dari pengguna",
+      "question": "Seberapa membantu Sulo?",
+      "outOf": "dari {scale}",
+      "count": "Rata-rata dari {count} mahasiswa yang mengisi formulir masukan."
     },
     "clip": {
       "title": "Dalam gerak",

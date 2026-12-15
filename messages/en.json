@@ -230,7 +230,10 @@
       "note": "Counted by GitHub across {count, plural, one {# release} other {# releases}} and refreshed every hour. Installs from the Chrome Web Store are not included."
     },
     "voices": {
-      "label": "From its users"
+      "label": "From its users",
+      "question": "How helpful is Sulo?",
+      "outOf": "out of {scale}",
+      "count": "Average of {count, plural, one {# student} other {# students}} who answered the feedback forms."
     },
     "clip": {
       "title": "In motion",

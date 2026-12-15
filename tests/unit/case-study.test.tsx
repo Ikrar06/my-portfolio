@@ -190,6 +190,30 @@ describe('CaseStudy', () => {
     expect(screen.queryByRole('region', { name: t.voices.label })).toBeNull()
   })
 
+  it('shows how helpful the students rated Sulo: the average of their scores out of the scale, how many answered, and a bar of as many cells as the scale', async () => {
+    const { study } = await renderStudy('sulo')
+    const { scores, scale } = study.meta.rating!
+    expect(scores).toHaveLength(18)
+    expect(scale).toBe(5)
+    const voices = screen.getByRole('region', { name: t.voices.label })
+    const rating = voices.querySelector('[data-rating]') as HTMLElement
+    expect(rating).toHaveTextContent('4.7')
+    expect(rating).toHaveTextContent(t.voices.outOf.replace('{scale}', '5'))
+    expect(rating).toHaveTextContent('18 students')
+    const cells = [...rating.querySelectorAll<HTMLElement>('[data-cell]')]
+    expect(cells).toHaveLength(5)
+    // Four whole cells and seven tenths of the last: 4.7.
+    expect(cells.map((cell) => cell.style.getPropertyValue('--fill'))).toEqual(['1', '1', '1', '1', '0.7'])
+    expect(rating.querySelector('[data-cells]')).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  it('writes the average the Indonesian way on the Indonesian page', async () => {
+    await renderStudy('sulo', 'project', 'id')
+    const rating = document.querySelector('[data-rating]') as HTMLElement
+    expect(rating).toHaveTextContent('4,7')
+    expect(rating).toHaveTextContent('18 mahasiswa')
+  })
+
   it.each(['pokja-ai-rag-assistant', 'iconnet-opex-dashboard', 'iconnet-sales-dashboard'])('offers no link for %s, whose code is private', async (slug) => {
     const { container } = await renderStudy(slug)
     expect(screen.queryByRole('list', { name: t.links.label })).toBeNull()

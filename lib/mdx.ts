@@ -80,6 +80,8 @@ export type ProjectFrontmatter = {
   releases?: string
   /** What people who use the work wrote about it, unnamed. */
   voices?: unknown
+  /** How helpful people who use the work said it is: each person's score, and the top of the scale. */
+  rating?: unknown
   /** A short recording of the thing working. */
   clip?: { src?: string; poster?: string; caption?: string }
   liveUrl?: string
@@ -158,6 +160,8 @@ export type ProjectMeta = {
   releases: string
   /** What people who use the work wrote about it, unnamed, each in the language they wrote it in. */
   voices: Voice[]
+  /** Each person's score of how helpful the work is, out of the scale; null when the study has none. */
+  rating: Rating | null
   /** The study's recording as its frontmatter names it, or null. */
   clip: { src: string; poster: string; caption: string } | null
   liveUrl: string
@@ -192,6 +196,17 @@ function voicesOf(value: unknown): Voice[] {
     if (typeof quote !== 'string' || !quote.trim() || typeof who !== 'string' || !who.trim() || typeof lang !== 'string' || !LOCALES.includes(lang)) return []
     return [{ quote: quote.trim(), lang: lang as Locale, who: who.trim(), translation: typeof translation === 'string' ? translation.trim() : '' }]
   })
+}
+
+export type Rating = { scores: number[]; scale: number }
+
+/** A rating is whole scores from 1 to its scale, at least one; anything else is no rating at all. */
+function ratingOf(value: unknown): Rating | null {
+  if (value === null || typeof value !== 'object') return null
+  const { scores, scale } = value as Record<string, unknown>
+  if (!Number.isInteger(scale) || (scale as number) < 2 || !Array.isArray(scores) || scores.length === 0) return null
+  const valid = scores.every((score) => Number.isInteger(score) && score >= 1 && score <= (scale as number))
+  return valid ? { scores: scores as number[], scale: scale as number } : null
 }
 
 /** The captions of a study: a map from image path to one line of text; anything else is ignored. */
@@ -328,6 +343,7 @@ function toProjectMeta(fm: Partial<ProjectFrontmatter>, ctx: MetaContext): Proje
     ...linkFields(fm, ctx.file),
     releases: ensureString(fm.releases),
     voices: voicesOf(fm.voices),
+    rating: ratingOf(fm.rating),
     clip: fm.clip && typeof fm.clip.src === 'string' ? { src: fm.clip.src, poster: ensureString(fm.clip.poster), caption: ensureString(fm.clip.caption) } : null,
   }
 }

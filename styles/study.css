@@ -800,3 +800,67 @@
   color: var(--fg);
   text-wrap: pretty;
 }
+
+/* How helpful the students scored the work: the average, then a row of cells it fills, as many as the scale has. */
+.study-rating {
+  margin-top: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.study-rating-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-top: 0.75rem;
+}
+
+.study-rating-score {
+  font-size: var(--text-lead);
+}
+
+.study-rating-number {
+  font-size: var(--text-h2);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--fg);
+}
+
+.study-rating-cells {
+  display: flex;
+  gap: 6px;
+}
+
+.study-rating-cell {
+  position: relative;
+  overflow: clip;
+  width: clamp(2.25rem, 5vw, 3rem);
+  height: clamp(2.25rem, 5vw, 3rem);
+  border-radius: var(--radius-button);
+  box-shadow: inset 0 0 0 2px var(--line);
+}
+
+.dark .study-rating-cell {
+  box-shadow: inset 0 0 0 2px var(--stone);
+}
+
+/* The part of a cell the average reaches, from its left edge. */
+.study-rating-cell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform: scaleX(var(--fill, 0));
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion] .study-rating-cell::after {
+    transition: transform var(--dur-slow) var(--ease-out) calc(var(--dur-slow) + var(--i, 0) * var(--stagger-loose));
+  }
+
+  html[data-motion] .study-voices:not([data-seen]) .study-rating-cell::after {
+    transform: scaleX(0);
+  }
+}

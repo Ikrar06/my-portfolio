@@ -52,7 +52,7 @@ export function CaseStudy({ study, section }: CaseStudyProps) {
         <StudyPoints meta={meta} />
         <StudyStack meta={meta} />
         <StudyDownloads downloads={study.downloads} />
-        <StudyVoices voices={meta.voices} />
+        <StudyVoices voices={meta.voices} rating={meta.rating} />
         {isFeatured(meta.slug) ? null : <StudyCover cover={study.cover} alt={t('coverAlt', { title: meta.title })} />}
         <div className="study-body">
           {headings.length > 0 ? (
