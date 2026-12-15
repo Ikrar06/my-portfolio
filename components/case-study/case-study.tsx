@@ -5,6 +5,7 @@ import { StudyExtras } from '@/components/case-study/study-gallery'
 import { StudyHeader } from '@/components/case-study/study-header'
 import { StudyClip } from '@/components/case-study/study-clip'
 import { StudyDownloads } from '@/components/case-study/study-downloads'
+import { StudyVoices } from '@/components/case-study/study-voices'
 import { StudyPoints, StudyStack } from '@/components/case-study/study-summary'
 import { isFeatured } from '@/components/scene/featured'
 import { BackArrow } from '@/components/sheet/arrow'
@@ -51,6 +52,7 @@ export function CaseStudy({ study, section }: CaseStudyProps) {
         <StudyPoints meta={meta} />
         <StudyStack meta={meta} />
         <StudyDownloads downloads={study.downloads} />
+        <StudyVoices voices={meta.voices} />
         {isFeatured(meta.slug) ? null : <StudyCover cover={study.cover} alt={t('coverAlt', { title: meta.title })} />}
         <div className="study-body">
           {headings.length > 0 ? (

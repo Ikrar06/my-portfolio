@@ -229,6 +229,9 @@
       "extension": "Browser extension (ZIP)",
       "note": "Counted by GitHub across {count, plural, one {# release} other {# releases}} and refreshed every hour. Installs from the Chrome Web Store are not included."
     },
+    "voices": {
+      "label": "From its users"
+    },
     "clip": {
       "title": "In motion",
       "label": "A short recording, without sound"

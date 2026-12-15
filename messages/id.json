@@ -229,6 +229,9 @@
       "extension": "Ekstensi browser (ZIP)",
       "note": "Dihitung oleh GitHub dari {count, plural, other {# rilis}} dan disegarkan tiap jam. Instalasi dari Chrome Web Store tidak termasuk."
     },
+    "voices": {
+      "label": "Dari pengguna"
+    },
     "clip": {
       "title": "Dalam gerak",
       "label": "Rekaman singkat, tanpa suara"

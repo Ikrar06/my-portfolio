@@ -159,6 +159,37 @@ describe('CaseStudy', () => {
     expect(pieces.map((piece) => piece.style.flexGrow)).toEqual(['900', '300'])
   })
 
+  it('quotes the students who use Sulo, without names, each in the words they wrote, with a translation under it on the English page', async () => {
+    const { study } = await renderStudy('sulo')
+    const voices = screen.getByRole('region', { name: t.voices.label })
+    const quotes = within(voices).getAllByRole('blockquote' as never)
+    expect(quotes).toHaveLength(study.meta.voices.length)
+    expect(study.meta.voices.length).toBeGreaterThanOrEqual(3)
+    for (const [index, voice] of study.meta.voices.entries()) {
+      const quote = voices.querySelectorAll('blockquote')[index]
+      const original = quote.querySelector('[data-original]') as HTMLElement
+      expect(original).toHaveTextContent(voice.quote)
+      expect(original).toHaveAttribute('lang', voice.lang)
+      expect(voice.who).toMatch(/^Student, /)
+      expect(quote.closest('figure')).toHaveTextContent(voice.who)
+      // A quote already in English needs no translation; one in Indonesian has it, in English, under the original.
+      if (voice.lang === 'en') expect(quote.querySelector('[data-translation]')).toBeNull()
+      else expect(quote.querySelector('[data-translation]')).toHaveAttribute('lang', 'en')
+    }
+    // No email address and no name of a student is shown.
+    expect(voices.textContent).not.toMatch(/@/)
+  })
+
+  it('shows the Indonesian page the same quotes with no translation, and a study without quotes shows none', async () => {
+    const { unmount } = await renderStudy('sulo', 'project', 'id')
+    const voices = screen.getByRole('region', { name: id.study.voices.label })
+    expect(voices.querySelectorAll('[data-translation]')).toHaveLength(0)
+    expect(voices).toHaveTextContent('Mahasiswa, iPhone')
+    unmount()
+    await renderStudy('agent-hub')
+    expect(screen.queryByRole('region', { name: t.voices.label })).toBeNull()
+  })
+
   it.each(['pokja-ai-rag-assistant', 'iconnet-opex-dashboard', 'iconnet-sales-dashboard'])('offers no link for %s, whose code is private', async (slug) => {
     const { container } = await renderStudy(slug)
     expect(screen.queryByRole('list', { name: t.links.label })).toBeNull()

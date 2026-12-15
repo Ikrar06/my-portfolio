@@ -78,6 +78,8 @@ export type ProjectFrontmatter = {
   }
   /** A GitHub repository, "owner/name", whose release downloads the study shows. */
   releases?: string
+  /** What people who use the work wrote about it, unnamed. */
+  voices?: unknown
   /** A short recording of the thing working. */
   clip?: { src?: string; poster?: string; caption?: string }
   liveUrl?: string
@@ -154,6 +156,8 @@ export type ProjectMeta = {
     company?: string
   }
   releases: string
+  /** What people who use the work wrote about it, unnamed, each in the language they wrote it in. */
+  voices: Voice[]
   /** The study's recording as its frontmatter names it, or null. */
   clip: { src: string; poster: string; caption: string } | null
   liveUrl: string
@@ -168,6 +172,26 @@ export type ProjectMeta = {
   locale: Locale
   /** True when the requested language had no translation and English was used. */
   isFallback: boolean
+}
+
+/**
+ * One thing a person who uses the work wrote about it: their words as they
+ * wrote them and in their language, who they are without a name ("Student,
+ * iPhone"), and, on a page in another language, a translation.
+ */
+export type Voice = { quote: string; lang: Locale; who: string; translation: string }
+
+const LOCALES: readonly string[] = ['en', 'id']
+
+/** The voices of a study; an entry without words, a language of the site or a description of who wrote it is left out. */
+function voicesOf(value: unknown): Voice[] {
+  if (!Array.isArray(value)) return []
+  return value.flatMap((entry) => {
+    if (entry === null || typeof entry !== 'object') return []
+    const { quote, lang, who, translation } = entry as Record<string, unknown>
+    if (typeof quote !== 'string' || !quote.trim() || typeof who !== 'string' || !who.trim() || typeof lang !== 'string' || !LOCALES.includes(lang)) return []
+    return [{ quote: quote.trim(), lang: lang as Locale, who: who.trim(), translation: typeof translation === 'string' ? translation.trim() : '' }]
+  })
 }
 
 /** The captions of a study: a map from image path to one line of text; anything else is ignored. */
@@ -303,6 +327,7 @@ function toProjectMeta(fm: Partial<ProjectFrontmatter>, ctx: MetaContext): Proje
     ...mediaFields(fm),
     ...linkFields(fm, ctx.file),
     releases: ensureString(fm.releases),
+    voices: voicesOf(fm.voices),
     clip: fm.clip && typeof fm.clip.src === 'string' ? { src: fm.clip.src, poster: ensureString(fm.clip.poster), caption: ensureString(fm.clip.caption) } : null,
   }
 }

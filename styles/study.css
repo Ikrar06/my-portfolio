@@ -756,3 +756,47 @@
 .index-head {
   margin-top: clamp(2.5rem, 8vw, 6.5rem);
 }
+
+/*
+ * What students wrote about the work: plain quotes, side by side in cards of
+ * one height, the words as they were written, who wrote them at the foot.
+ */
+.study-voices {
+  margin-top: clamp(3rem, 7vw, 5.5rem);
+}
+
+.study-voices-list {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+@media (min-width: 64rem) {
+  .study-voices-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.study-voice {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+.dark .study-voice {
+  border-color: var(--stone);
+}
+
+.study-voice blockquote {
+  flex: 1;
+}
+
+.study-voice-quote {
+  font-size: var(--text-lead);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--fg);
+  text-wrap: pretty;
+}
