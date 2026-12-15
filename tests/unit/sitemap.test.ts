@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import sitemap from '@/app/sitemap'
 import { loadProjectIndex } from '@/lib/content/paths'
+import lastmod from '@/content/lastmod.json'
 
 describe('sitemap', () => {
   it('lists the home page in both languages', async () => {
@@ -40,5 +41,20 @@ describe('sitemap', () => {
     for (const entry of await sitemap()) {
       expect(Object.keys(entry.alternates?.languages ?? {}).sort()).toEqual(['en', 'id', 'x-default'])
     }
+  })
+
+  it('dates every page from the dates file, the same in both languages', async () => {
+    const dates: Record<string, string> = lastmod.pages
+    for (const entry of await sitemap()) {
+      const pathname = new URL(entry.url).pathname.replace(/^\/id(?=\/|$)/, '') || '/'
+      expect(entry.lastModified, entry.url).toBe(dates[pathname])
+    }
+  })
+
+  it('has a calendar date for every page in the dates file', async () => {
+    const index = await loadProjectIndex()
+    const expected = ['/', '/project', '/design', ...index.map((e) => `/${e.kind === 'projects' ? 'project' : 'design'}/${e.slug}`)]
+    expect(Object.keys(lastmod.pages).sort()).toEqual(expected.sort())
+    for (const date of Object.values(lastmod.pages)) expect(date).toMatch(/^\d{4}-\d{2}-\d{2}$/)
   })
 })

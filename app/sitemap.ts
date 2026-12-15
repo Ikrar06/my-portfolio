@@ -2,8 +2,11 @@ import type { MetadataRoute } from 'next'
 import { locales } from '@/i18n/routing'
 import { loadProjectIndex } from '@/lib/content/paths'
 import { alternatesFor } from '@/lib/seo'
+import lastmod from '@/content/lastmod.json'
 
 const SECTION = { projects: 'project', design: 'design' } as const
+/** The day each page last changed, written by `npm run lastmod` from git. */
+const DATES: Record<string, string> = lastmod.pages
 
 type PageEntry = { pathname: string; changeFrequency: 'weekly' | 'monthly'; priority: number }
 
@@ -24,7 +27,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return pages.flatMap(({ pathname, changeFrequency, priority }) =>
     locales.map((locale) => {
       const { canonical, languages } = alternatesFor(pathname, locale)
-      return { url: canonical, changeFrequency, priority, alternates: { languages } }
+      const lastModified: string | undefined = DATES[pathname]
+      return { url: canonical, lastModified, changeFrequency, priority, alternates: { languages } }
     }),
   )
 }

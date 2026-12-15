@@ -1,0 +1,29 @@
+{
+  "pages": {
+    "/": "2026-12-15",
+    "/design": "2026-12-15",
+    "/design/coder-institute-coordinator": "2026-11-29",
+    "/design/eduquest-educational-app-design": "2026-11-29",
+    "/design/gdg-on-campus-unhas": "2026-11-29",
+    "/design/nexus-2024": "2026-11-29",
+    "/design/recursion-10": "2026-11-29",
+    "/design/saung-waste-management-design": "2026-11-29",
+    "/project": "2026-12-15",
+    "/project/absa-financial-news": "2026-11-29",
+    "/project/agent-hub": "2026-11-29",
+    "/project/chatbot-pustu": "2026-11-29",
+    "/project/cirebon-kuring-cafe": "2026-11-29",
+    "/project/dehazing-dcp-from-scratch": "2026-11-29",
+    "/project/ecommerce-trust-simulation": "2026-11-29",
+    "/project/iconnet-opex-dashboard": "2026-11-29",
+    "/project/iconnet-sales-dashboard": "2026-11-29",
+    "/project/lockin-password-manager": "2026-11-29",
+    "/project/myfriends-emergency-sos-app": "2026-11-29",
+    "/project/nyc-311-data-mining": "2026-11-29",
+    "/project/pokja-ai-rag-assistant": "2026-11-29",
+    "/project/restaurant-management-system-api": "2026-11-29",
+    "/project/self-driving-car-rl": "2026-11-29",
+    "/project/smartfarm-tonasa": "2026-11-29",
+    "/project/sulo": "2026-12-15"
+  }
+}

@@ -10,7 +10,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "icons": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/icons.mts"
+    "icons": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/icons.mts",
+    "lastmod": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/lastmod.mts"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
