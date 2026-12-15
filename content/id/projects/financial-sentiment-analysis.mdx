@@ -11,18 +11,17 @@ category: "Natural Language Processing"
 duration: "2 bulan"
 team: "Tim bertiga"
 client: "Proyek akademik, mata kuliah Natural Language Processing"
-summary: "Fine-tuning RoBERTa-base untuk sentimen tingkat entitas pada 10.686 judul berita keuangan, mencapai akurasi 86,67% dan recall 100% pada sentimen negatif dengan pembagian data berbasis judul yang bebas kebocoran."
-challenges: "Satu judul berita sering membawa sentimen berlawanan terhadap perusahaan yang berbeda, labelnya sangat condong ke netral, dan pembagian data per baris yang naif membocorkan judul antara data latih dan data uji."
+summary: "Fine-tuning RoBERTa-base untuk sentimen tingkat entitas pada 10.686 judul berita keuangan, mencapai akurasi 90,6% dan F1-macro 0,907 pada pasangan validasi yang dibagi per judul unik untuk mencegah kebocoran."
+challenges: "Satu judul berita sering membawa sentimen berlawanan terhadap perusahaan yang berbeda, labelnya sangat condong ke netral, dan pembagian data per baris yang naif membocorkan judul antara data latih dan data validasi."
 solutions: "Merumuskan tugasnya sebagai klasifikasi yang dikondisikan pada entitas, membagi data berdasarkan judul unik untuk mencegah kebocoran, dan melakukan fine-tuning RoBERTa-base dengan weighted loss, label smoothing, dan early stopping pada F1-macro."
-impact: "Akurasi 86,67% dan F1-macro 93% dengan rata-rata keyakinan 96,25%, semua judul negatif tertangkap, dan inferensi di bawah 50 ms pada GPU."
+impact: "Akurasi 90,6% dan F1-macro 0,907 pada 2.916 pasangan validasi, dibagi per judul unik sehingga tidak ada judul yang muncul di data latih sekaligus data validasi."
 cover: "/images/absa/cover.png"
 final: []
 metrics:
-  - "Akurasi 86,67% pada data uji"
-  - "Rata-rata keyakinan prediksi 96,25%"
+  - "Akurasi 90,6% pada data validasi"
+  - "F1-macro 0,907 pada 2.916 pasangan validasi"
   - "14.409 pasangan aspek-sentimen diolah"
   - "RoBERTa-base dengan 125 juta parameter di-fine-tune"
-  - "Akurasi 100% pada deteksi sentimen negatif"
 credits:
   - "Dataset SEntFiN v1.1"
   - "Pustaka Hugging Face Transformers"
@@ -34,7 +33,7 @@ featured: true
 
 ## Gambaran Proyek
 
-Proyek ini melakukan fine-tuning **RoBERTa-base** untuk **Aspect-Based Sentiment Analysis (ABSA)** pada judul berita keuangan (SEntFiN v1.1). Berbeda dari sentimen tingkat dokumen, ABSA menilai sentimen terhadap tiap entitas dalam satu judul. Jadi "Gold shines on seasonal demand; Silver dull" menghasilkan Gold: positif, Silver: negatif. Model mencapai **akurasi 86,67%** dengan **rata-rata keyakinan 96,25%**, dan **akurasi 100% pada sentimen negatif**, kelas yang paling penting untuk pemantauan risiko keuangan.
+Proyek ini melakukan fine-tuning **RoBERTa-base** untuk **Aspect-Based Sentiment Analysis (ABSA)** pada judul berita keuangan (SEntFiN v1.1). Berbeda dari sentimen tingkat dokumen, ABSA menilai sentimen terhadap tiap entitas dalam satu judul. Jadi "Gold shines on seasonal demand; Silver dull" menghasilkan Gold: positif, Silver: negatif. Model mencapai **akurasi 90,6%** dan **F1-macro 0,907** pada 2.916 pasangan validasi yang dibagi per judul unik.
 
 ## Dataset
 
@@ -42,7 +41,7 @@ SEntFiN v1.1 menyediakan 10.686 judul berita dengan anotasi tingkat entitas (14.
 
 ## Metodologi
 
-**Pembagian data anti-kebocoran.** Karena satu judul bisa memuat beberapa entitas dengan sentimen berbeda, pembagian dilakukan pada judul unik (80/20) sehingga tidak ada judul yang muncul di data latih sekaligus data uji. Hasilnya 8.548 judul latih (11.493 pasangan) dan 2.138 judul uji (2.916 pasangan). Judul dengan banyak entitas kemudian dipecah menjadi satu sampel latih per entitas.
+**Pembagian data anti-kebocoran.** Karena satu judul bisa memuat beberapa entitas dengan sentimen berbeda, pembagian dilakukan pada judul unik (80/20) sehingga tidak ada judul yang muncul di data latih sekaligus data validasi. Hasilnya 8.548 judul latih (11.493 pasangan) dan 2.138 judul validasi (2.916 pasangan). Judul dengan banyak entitas kemudian dipecah menjadi satu sampel latih per entitas.
 
 **Model.** RoBERTa-base (125 juta parameter, di-fine-tune seluruhnya) dengan format masukan `[CLS] entitas [SEP] kalimat [SEP]` dan kepala klasifikasi 3 kelas (negatif / netral / positif).
 
@@ -52,25 +51,19 @@ SEntFiN v1.1 menyediakan 10.686 judul berita dengan anotasi tingkat entitas (14.
 
 ## Hasil
 
-**Data uji (2.916 sampel):** akurasi 86,67%, F1-macro 93%, rata-rata keyakinan 96,25%.
+**Data validasi (2.916 pasangan dari 2.138 judul unik):** akurasi 90,6%, F1-macro 0,907.
 
-Per kelas:
-- **Negatif: akurasi 100%** (keyakinan di atas 98%), yang paling menentukan untuk pemantauan risiko.
-- **Positif: 80%**; satu-satunya yang meleset adalah pengumuman rekrutmen TCS yang terbaca netral.
-- **Netral: 80%**; satu-satunya yang meleset adalah "Asian Paints maintains market share" yang terbaca positif.
-
-Semua kesalahan berada di perbatasan netral/positif (kalimat bergaya pengumuman dan "maintains"); tidak ada yang tertukar antara positif dan negatif. Semua prediksi punya keyakinan di atas 90%, sehingga penyaringan dengan ambang keyakinan layak dipakai di produksi.
+Data yang sama dipakai untuk memilih epoch berhenti lewat early stopping, jadi ini angka validasi, bukan hasil uji pada data terpisah.
 
 ## Catatan Deployment
 
-Dilatih dalam waktu kurang dari 45 menit di RTX 3060 (VRAM sekitar 8 GB). Model yang sudah dikemas (sekitar 500 MB, termasuk tokenizer dan peta label) menjalankan inferensi di bawah 50 ms pada GPU, dan mendukung pelacakan sentimen tingkat entitas, peringatan risiko sentimen negatif, serta agregasi tingkat sektor.
+Dilatih dalam waktu kurang dari 45 menit di RTX 3060 (VRAM sekitar 8 GB). Model yang sudah dikemas (sekitar 500 MB, termasuk tokenizer dan peta label) mendukung pelacakan sentimen tingkat entitas, peringatan risiko sentimen negatif, serta agregasi tingkat sektor.
 
 ## Pelajaran Utama
 
 - Pembagian berbasis judul wajib untuk ABSA; pembagian per baris membocorkan konteks entitas dan menggelembungkan metrik.
 - Weighted loss dan F1-macro tidak bisa ditawar untuk data yang tidak seimbang; metrik per kelas memperlihatkan apa yang disembunyikan akurasi.
 - Pra-pelatihan RoBERTa yang umum sudah cukup untuk kinerja yang kuat di domain keuangan; tidak perlu pra-pelatihan khusus keuangan.
-- Deteksi sentimen negatif yang sempurna ditambah keyakinan yang tinggi membuat model ini cocok untuk pemantauan risiko keuangan.
 
 ## Pengembangan Selanjutnya
 

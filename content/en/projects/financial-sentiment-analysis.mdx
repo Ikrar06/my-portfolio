@@ -11,18 +11,17 @@ category: "Natural Language Processing"
 duration: "2 months"
 team: "3-person Team"
 client: "Academic Project - Natural Language Processing Course"
-summary: "Fine-tuned RoBERTa-base for entity-level sentiment on 10,686 financial headlines, reaching 86.67% accuracy and 100% recall on negative sentiment with leakage-free, title-based splits."
-challenges: "One headline often carries opposite sentiment toward different companies, the labels are heavily skewed toward neutral, and naive row-based splits leak headlines between train and test."
+summary: "Fine-tuned RoBERTa-base for entity-level sentiment on 10,686 financial headlines, reaching 90.6% accuracy and 0.907 F1-macro on validation pairs split by unique headline to prevent leakage."
+challenges: "One headline often carries opposite sentiment toward different companies, the labels are heavily skewed toward neutral, and naive row-based splits leak headlines between training and validation."
 solutions: "Framed the task as entity-conditioned classification, split on unique titles to prevent leakage, and fine-tuned RoBERTa-base with weighted loss, label smoothing and early stopping on F1-macro."
-impact: "86.67% accuracy and 93% F1-macro at 96.25% mean confidence, with every negative headline caught and inference under 50 ms on GPU."
+impact: "90.6% accuracy and 0.907 F1-macro on 2,916 validation pairs, split by unique headline so no headline appears in both training and validation."
 cover: "/images/absa/cover.png"
 final: []
 metrics:
-  - "86.67% accuracy on test set"
-  - "96.25% average prediction confidence"
+  - "90.6% accuracy on the validation set"
+  - "0.907 F1-macro on 2,916 validation pairs"
   - "14,409 aspect-sentiment pairs processed"
   - "125M parameter RoBERTa-base fine-tuned"
-  - "100% accuracy on negative sentiment detection"
 credits:
   - "SEntFiN v1.1 Dataset"
   - "Hugging Face Transformers library"
@@ -34,7 +33,7 @@ featured: true
 
 ## Project Overview
 
-This project fine-tunes **RoBERTa-base** for **Aspect-Based Sentiment Analysis (ABSA)** on financial news headlines (SEntFiN v1.1). Unlike document-level sentiment, ABSA scores sentiment toward each entity in a headline — so "Gold shines on seasonal demand; Silver dull" yields Gold: positive, Silver: negative. The model reaches **86.67% accuracy** at **96.25% average confidence**, with **100% accuracy on negative sentiment** — the critical class for financial risk monitoring.
+This project fine-tunes **RoBERTa-base** for **Aspect-Based Sentiment Analysis (ABSA)** on financial news headlines (SEntFiN v1.1). Unlike document-level sentiment, ABSA scores sentiment toward each entity in a headline — so "Gold shines on seasonal demand; Silver dull" yields Gold: positive, Silver: negative. The model reaches **90.6% accuracy** and **0.907 F1-macro** on 2,916 validation pairs, split by unique headline.
 
 ## Dataset
 
@@ -42,7 +41,7 @@ SEntFiN v1.1 provides 10,686 headlines with entity-level annotations (14,409 asp
 
 ## Methodology
 
-**Anti-leakage splitting** — because one headline can carry multiple entities with different sentiments, splitting is done on unique titles (80/20) so no headline appears in both train and test. This yields 8,548 training headlines (11,493 pairs) and 2,138 test headlines (2,916 pairs). Multi-entity headlines are then flattened into one training sample per entity.
+**Anti-leakage splitting** — because one headline can carry multiple entities with different sentiments, splitting is done on unique titles (80/20) so no headline appears in both training and validation. This yields 8,548 training headlines (11,493 pairs) and 2,138 validation headlines (2,916 pairs). Multi-entity headlines are then flattened into one training sample per entity.
 
 **Model** — RoBERTa-base (125M parameters, fully fine-tuned) with input format `[CLS] entity [SEP] sentence [SEP]` and a 3-class head (negative / neutral / positive).
 
@@ -52,25 +51,19 @@ SEntFiN v1.1 provides 10,686 headlines with entity-level annotations (14,409 asp
 
 ## Results
 
-**Test set (2,916 samples):** 86.67% accuracy, 93% F1-macro, 96.25% mean confidence.
+**Validation set (2,916 pairs from 2,138 unique headlines):** 90.6% accuracy, 0.907 F1-macro.
 
-Per class:
-- **Negative — 100% accuracy** (98%+ confidence), essential for risk monitoring.
-- **Positive — 80%**; the single miss was a TCS hiring announcement read as neutral.
-- **Neutral — 80%**; the single miss was "Asian Paints maintains market share" read as positive.
-
-Every error sits on the neutral/positive boundary (announcement- and "maintains"-style phrasing); there is no positive/negative confusion. All predictions exceed 90% confidence, so confidence-threshold filtering is viable in production.
+The same set chose the stopping epoch through early stopping, so these are validation figures, not the result of a separate held-out test.
 
 ## Deployment Notes
 
-Trained in under 45 minutes on an RTX 3060 (~8 GB VRAM). The packaged model (~500 MB, including tokenizer and label maps) runs inference in under 50ms on GPU, supporting entity-level sentiment tracking, negative-sentiment risk alerts, and sector-level aggregation.
+Trained in under 45 minutes on an RTX 3060 (~8 GB VRAM). The packaged model (~500 MB, including tokenizer and label maps) supports entity-level sentiment tracking, negative-sentiment risk alerts, and sector-level aggregation.
 
 ## Key Takeaways
 
 - Title-based splitting is essential for ABSA — row-based splitting leaks entity context and inflates metrics.
 - Weighted loss and F1-macro are non-negotiable for imbalanced data; per-class metrics reveal what accuracy hides.
 - General RoBERTa pre-training is enough for strong financial-domain performance — no finance-specific pre-training needed.
-- Perfect negative-sentiment detection plus high confidence makes the model well suited to financial risk monitoring.
 
 ## Future Work
 

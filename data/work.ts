@@ -142,8 +142,8 @@ const LISTED_WORK: readonly Selection[] = [
     name: { en: 'Financial news sentiment', id: 'Sentimen berita keuangan' },
     chips: { en: ['NLP', 'fine-tuning'], id: ['NLP', 'fine-tuning'] },
     fact: {
-      en: 'RoBERTa fine-tuned to 86.67% accuracy on 10,686 headlines, with leakage-free splits.',
-      id: 'RoBERTa di-fine-tune hingga akurasi 86,67% pada 10.686 judul berita, dengan pembagian data bebas kebocoran.',
+      en: 'RoBERTa fine-tuned on 10,686 headlines: 90.6% accuracy and 0.907 F1-macro on validation pairs split by headline.',
+      id: 'RoBERTa di-fine-tune pada 10.686 judul berita: akurasi 90,6% dan F1-macro 0,907 pada pasangan validasi yang dibagi per judul.',
     },
   },
   {

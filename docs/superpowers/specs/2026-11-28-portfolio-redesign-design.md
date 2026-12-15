@@ -212,7 +212,7 @@ These override the CV and the current site wherever they differ.
 | Fact | Value | Source |
 |---|---|---|
 | GPA | 3.93 / 4.00 | Owner |
-| Financial sentiment analysis | 86.67% accuracy, 10,686 headlines, 14,409 aspect-sentiment pairs | Repository README |
+| Financial sentiment analysis | 90.6% accuracy and 0.907 F1-macro on 2,916 validation pairs, split by unique headline; 10,686 headlines, 14,409 aspect-sentiment pairs. Call it validation, not test: the same set drove early stopping. The earlier 86.67%, 100% on negatives and 96.25% confidence came from 15 hand-written headlines and are not results. | `ABSA.ipynb`, corrected by the owner on 2026-12-15 |
 | E-commerce trust simulation | 530 fake reviews, 1,200 genuine reviews, 1,730 reviews in total, 6,000 shopper decisions, 20 iterations | Repository results (`data/results/summary_20251122_011614.csv`) |
 | Cirebon Kuring Cafe | June 2025 – January 2026 (owner is fairly sure, not certain) | Owner |
 | GDGoC Head of Creative Media | August 2025 – August 2026, finished | Owner |

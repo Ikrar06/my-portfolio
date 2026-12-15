@@ -97,7 +97,7 @@
 
 %-----------PROFESSIONAL SUMMARY-----------
 \section{Summary}
-\small{Final-year Informatics Engineering student at Hasanuddin University (GPA 3.93/4.00) specializing in Artificial Intelligence, with hands-on experience building production LLM and Retrieval-Augmented Generation (RAG) systems. Currently a part-time AI Engineer at Pokja AI, LTDKA Universitas Hasanuddin, building the university's institutional academic chatbot and working across the full ML lifecycle: data pipelines, embedding and retrieval, model serving with vLLM, and deployment. Experienced in natural language processing and applied machine learning, from fine-tuning transformer models to statistical modeling, complemented by full-stack engineering skills and leadership experience heading a creative media team at Google Developer Groups on Campus.}
+\small{Final-year Informatics Engineering student at Hasanuddin University (GPA 3.93/4.00) specializing in Artificial Intelligence, who takes AI work from data to a deployed product. Part-time AI Engineer at Pokja AI, LTDKA Universitas Hasanuddin, building the university's academic assistant: document ingestion, retrieval, model serving with vLLM, and the product around it. Creator of Sulo, a study companion with 1,300+ downloads in its first three weeks. Experienced in NLP, data mining, and full-stack development, and led a creative media team of six.}
 
 %-----------EDUCATION-----------
 \section{Education}
@@ -136,20 +136,20 @@
       {AI Engineer (Part-time) -- Academic Assistant}{Feb. 2026 -- Present}
       {Pokja AI, LTDKA Universitas Hasanuddin (DSITD until July 2026)}{Makassar, South Sulawesi}
       \resumeItemListStart
-        \resumeItem{Build the university's institutional academic chatbot end to end (interface, backend and AI pipeline), serving students and staff with university-specific knowledge.}
-        \resumeItem{Developed end-to-end RAG pipeline using Qwen3-Embedding-0.6B for dense retrieval, BGE-Reranker for relevance reranking, Qdrant vector database, and Redis semantic caching to reduce latency and inference cost on repeated queries.}
+        \resumeItem{Build the university's academic assistant end to end (interface, backend, and AI pipeline), which answers from institutional documents. In development.}
+        \resumeItem{Developed the RAG pipeline using Qwen3-Embedding-0.6B for dense retrieval, BGE-Reranker for relevance reranking, Qdrant vector database, and Redis semantic caching to reduce latency and inference cost on repeated queries.}
         \resumeItem{Designed a 6-layer safety and routing pipeline (keyword filter, Llama Guard moderation, IndoBERT intent classifier, private API handler, RAG pipeline, output filter) to ensure safe and accurate responses for institutional use.}
         \resumeItem{Engineered a three-tier document OCR ingestion strategy (PyMuPDF, Tesseract, Qwen3-VL vision model fallback) to convert heterogeneous academic PDFs into high-quality retrieval corpora.}
-        \resumeItem{Deployed and served Qwen3-VL-8B-Instruct via vLLM behind FastAPI and Nginx on an NVIDIA L40S GPU, tuning vLLM serving parameters (GPU memory utilization, batching) and load-testing toward 500 concurrent users.}
+        \resumeItem{Deployed and served Qwen3-VL-8B-Instruct via vLLM behind FastAPI and Nginx on an NVIDIA L40S GPU, tuning GPU memory utilization and batching toward a target of 500 concurrent users.}
       \resumeItemListEnd
 
     \resumeSubheading
       {Full Stack Developer Intern}{Feb. 2026 -- Apr. 2026}
       {PLN Icon Plus (Iconnet), SBU Sulawesi \& IBT}{Makassar, South Sulawesi}
       \resumeItemListStart
-        \resumeItem{Designed and built an internal OPEX monitoring dashboard end-to-end using Next.js (TypeScript) and PostgreSQL to streamline budget tracking and realization reporting for regional operations.}
+        \resumeItem{In a team of four interns, built an internal OPEX monitoring dashboard with Next.js (TypeScript), Express, and PostgreSQL that moved budget tracking and realization reporting out of spreadsheets.}
         \resumeItem{Performed data reconciliation across financial and operational records, automating previously manual reporting workflows and improving data consistency for management reporting.}
-        \resumeItem{Deployed the application to a Linux VPS and hardened it through a full penetration testing cycle, resolving all identified security vulnerabilities across authentication, access control, and input validation.}
+        \resumeItem{Deployed the application to a Linux VPS and hardened it after a penetration test, fixing vulnerabilities in authentication, access control, and input validation.}
       \resumeItemListEnd
 
     \resumeSubheading
@@ -183,43 +183,48 @@
 
 
       \resumeSubheading
-        {Urban Complaint Pattern Mining on NYC 311 Data (21M+ Records)}{June 2026}
-        {Big Data and Data Mining Course}{}
+        {Sulo: Study Companion for Hasanuddin University Students}{Nov. 2026 -- Present}
+        {Independent Product, \href{https://sulo.ikrar.dev}{\underline{sulo.ikrar.dev}}}{}
         \resumeItemListStart
-          \resumeItem{\textbf{Tech Stack:} Python, Polars, mlxtend (FP-Growth), Scikit-learn, SciPy, Matplotlib}
-          \resumeItem{Mined 21.3M NYC 311 service requests end-to-end with a Polars pipeline, transforming 18.85M cleaned records into 764,114 building-level transaction baskets and extracting 95,902 frequent itemsets via FP-Growth association rule mining.}
-          \resumeItem{Discovered a six-complaint ``interior maintenance syndrome'' (mean pairwise lift 8.48, bootstrap 95\% CI [7.44, 9.55]) and validated it against 11M independent housing inspection records: buildings with the full syndrome showed 12--44x higher verified violation rates, holding across building-size strata and a prior time window designed to rule out administrative circularity.}
-          \resumeItem{Clustered 6 years of ZIP-level complaint compositions with K-means (silhouette-based model selection, 20-seed stability testing), revealing three persistent neighborhood typologies with 84\% temporal stability and no significant correlation to census socio-economic shifts.}
+          \resumeItem{\textbf{Tech Stack:} TypeScript, React, Tailwind CSS, WXT (Manifest V3), Capacitor, Kotlin, Swift, Zod, Vitest}
+          \resumeItem{Designed and shipped a browser extension, an Android app, and an iPhone app on one shared TypeScript core, bringing tasks, deadlines, attendance, and the academic calendar into one place with reminders.}
+          \resumeItem{Passed 1,300 GitHub downloads within three weeks of release, with an average helpfulness score of 4.7/5 from 18 student respondents.}
+          \resumeItem{Designed for privacy: no Sulo server, analytics, or password collection; sessions are protected by the Android Keystore and iOS Keychain, and every response is validated with Zod.}
         \resumeItemListEnd
 
       \resumeSubheading
-        {Financial News Aspect-Based Sentiment Analysis}{Sep. 2025 -- Nov. 2025}
-        {Natural Language Processing Course}{}
+        {Urban Complaint Pattern Mining on NYC 311 Data}{June 2026}
+        {Data Science Course, Solo Project}{}
         \resumeItemListStart
-          \resumeItem{\textbf{Tech Stack:} Python, PyTorch, Hugging Face Transformers, Scikit-learn, Pandas, CUDA}
-          \resumeItem{Fine-tuned RoBERTa-base (125M parameters) for aspect-based sentiment analysis on 10,686 financial news headlines (14,409 aspect-sentiment pairs), achieving 86.67\% accuracy and 100\% accuracy on negative-sentiment detection for entity-level market sentiment tracking.}
-          \resumeItem{Implemented anti-leakage data splitting and EDA revealing severe class imbalance (60\% neutral), then applied weighted cross-entropy, label smoothing, dropout, L2 regularization, and early stopping for robust generalization.}
-          \resumeItem{Optimized GPU training with AdamW, gradient clipping, and learning rate warmup, reaching best performance at epoch 6.}
+          \resumeItem{\textbf{Tech Stack:} Python, Polars, mlxtend (FP-Growth), Scikit-learn, SciPy, Matplotlib}
+          \resumeItem{Processed 21.3M NYC 311 service requests with Polars into 764,114 building-level baskets and mined 95,902 frequent itemsets with FP-Growth.}
+          \resumeItem{Found a six-complaint pattern (mean pairwise lift 8.48, bootstrap 95\% CI [7.44, 9.55]) and checked it against 11M official housing violation records: buildings with all six complaints had 12--44x higher violation rates, including in a time window before the complaints.}
+          \resumeItem{Clustered six years of ZIP-level complaints with K-means into three neighborhood types, with 84.2\% of ZIP codes keeping their type.}
         \resumeItemListEnd
 
       \resumeSubheading
         {E-Commerce Trust Simulation with LLM Agents}{Sep. 2025 -- Nov. 2025}
-        {Simulation and Modeling Course}{}
+        {Simulation and Modeling Course, Team of 3}{}
         \resumeItemListStart
-          \resumeItem{\textbf{Tech Stack:} Python, MESA (Agent-Based Modeling), Llama 3.1 8B, Ollama, Pandas, SciPy, Matplotlib}
-          \resumeItem{Simulated an e-commerce marketplace with 7,700+ autonomous agents (1,200 genuine reviewers, 530 fake reviewers, 6,000 shoppers) across 20 iterations to quantify consumer vulnerability to coordinated fake review campaigns.}
-          \resumeItem{Demonstrated fake review attacks raise conversion rates by 54--72 percentage points for low-quality products, validated with Chi-Square ($X^2$=121--177, $p<0.0001$), ANOVA, and Cramer's V.}
-          \resumeItem{Engineered 3 LLM-powered behavioral personas (Impulsive, Careful, Skeptical) with local Llama 3.1 8B, generating 1,730 realistic reviews at zero cloud API cost, plus an automated statistical analysis and visualization pipeline.}
+          \resumeItem{\textbf{Tech Stack:} Python, MESA (Agent-Based Modeling), Llama 3.1 8B, Ollama, Pandas, SciPy}
+          \resumeItem{Simulated a marketplace with 1,200 genuine reviews, 530 fake reviews, and 6,000 shopper decisions, with three LLM personas running locally on Llama 3.1 8B.}
+          \resumeItem{Showed that fake reviews raise conversion of low-quality products by 54--72 percentage points (Chi-Square, $p<0.0001$).}
         \resumeItemListEnd
 
       \resumeSubheading
-        {Medical Anamnesis Chatbot with NLP (Chatbot PUSTU)}{Aug. 2025 -- Dec. 2025}
-        {Natural Language Processing Course}{}
+        {Financial News Aspect-Based Sentiment Analysis}{Sep. 2025 -- Nov. 2025}
+        {Natural Language Processing Course, Team of 3}{}
         \resumeItemListStart
-          \resumeItem{\textbf{Tech Stack:} Python, Scikit-learn, Flask, Next.js, Gemini Flash 2.0 API}
-          \resumeItem{Built a full-stack medical chatbot with 92.61\% intent classification accuracy (Multinomial Naive Bayes + TF-IDF, 5,000 features, 1--2 n-grams) to streamline patient anamnesis for Indonesian Puskesmas healthcare workers.}
-          \resumeItem{Automated training data generation with Gemini Flash 2.0 and custom prompt engineering, producing 14,000 balanced samples across 14 intent classes with a validation pipeline for Indonesian medical terminology.}
-          \resumeItem{Developed a custom Indonesian NLP preprocessing pipeline (slang normalization, stopword filtering) and dictionary-based NER covering 97 symptom types and 23 body locations; deployed on Railway and Vercel with PDF export and stateful 14-stage dialog management.}
+          \resumeItem{\textbf{Tech Stack:} Python, PyTorch, Hugging Face Transformers, Scikit-learn, Pandas}
+          \resumeItem{Fine-tuned RoBERTa-base on 10,686 financial headlines (14,409 entity-sentiment pairs), reaching 0.907 macro F1 and 90.6\% accuracy on a 2,916-pair validation set split by unique headline to prevent leakage.}
+        \resumeItemListEnd
+
+      \resumeSubheading
+        {Medical Anamnesis Chatbot for Indonesian Health Centers}{Aug. 2025 -- Dec. 2025}
+        {Natural Language Processing Course, Team of 2}{}
+        \resumeItemListStart
+          \resumeItem{\textbf{Tech Stack:} Python, Scikit-learn, Flask, Next.js, Gemini 2.0 Flash}
+          \resumeItem{Built and deployed an Indonesian history-taking chatbot with 92.61\% intent accuracy on 2,800 held-out samples from a 14,000-sample dataset generated with Gemini, plus custom slang normalization and dictionary-based NER.}
         \resumeItemListEnd
 
     \resumeSubHeadingListEnd
@@ -228,7 +233,7 @@
 \section{Achievements}
 \begin{itemize}[leftmargin=0.15in, label={}]
     \small{\item{
-    \textbf{Finalist} -- UI/UX Design Competition, Identitas Manajemen Informatika Politeknik Astra 2024
+    \textbf{Finalist} -- UI/UX Design Competition, Identitas Manajemen Informatika, Politeknik Astra (Oct. 2024)
     }}
 \end{itemize}
 

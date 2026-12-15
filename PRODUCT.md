@@ -60,7 +60,7 @@ An AI engineer whose strongest field is NLP, and who covers the whole path from 
 - Portrait: none is published, by the owner's choice. The two old photographs were removed from `public/images/` on 2026-11-28.
 - CV: `public/cv/Ikrar-Gempur-Tirani-CV.pdf`, compiled on 2026-11-28 from `cv/Ikrar-Gempur-Tirani-CV.tex` with `tectonic -o public/cv cv/Ikrar-Gempur-Tirani-CV.tex`.
 - 16 engineering case studies and 6 design case studies in `content/en/`, with covers under `public/images/` for most. Reports: `public/reports/`.
-- Real figures, each tied to a project: 21.3M NYC 311 records mined; 86.67% accuracy on 10,686 financial headlines; 92.61% intent accuracy for the Puskesmas chatbot; 530 fake and 1,200 genuine reviews in the trust simulation; Instagram growth of 46% and 1M+ views as GDGoC Head of Creative Media.
+- Real figures, each tied to a project: 21.3M NYC 311 records mined; 90.6% accuracy and 0.907 F1-macro on 2,916 validation pairs from 10,686 financial headlines (validation, not test: the set also drove early stopping); 92.61% intent accuracy for the Puskesmas chatbot; 530 fake and 1,200 genuine reviews in the trust simulation; Instagram growth of 46% and 1M+ views as GDGoC Head of Creative Media.
 - Public repositories at github.com/Ikrar06, including Sulo (public product images in its repository), Smartfarm Tonasa (live demo), self-driving car RL, agent-hub, dehazing.
 - **Absent, do not fabricate:** screenshots for Cirebon Kuring Cafe and the ICONNET dashboard (the owner will send them); any screenshot of the Pokja AI assistant; testimonials; client logos; a load-test result (500 concurrent users is a target, not a result).
 
