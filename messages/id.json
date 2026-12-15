@@ -231,9 +231,8 @@
     },
     "voices": {
       "label": "Dari pengguna",
-      "question": "Seberapa membantu Sulo?",
       "outOf": "dari {scale}",
-      "count": "Rata-rata dari {count} mahasiswa yang mengisi formulir masukan."
+      "count": "Seberapa membantu Sulo: rata-rata dari {count} mahasiswa yang mengisi formulir masukan."
     },
     "clip": {
       "title": "Dalam gerak",

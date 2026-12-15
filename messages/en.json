@@ -231,9 +231,8 @@
     },
     "voices": {
       "label": "From its users",
-      "question": "How helpful is Sulo?",
       "outOf": "out of {scale}",
-      "count": "Average of {count, plural, one {# student} other {# students}} who answered the feedback forms."
+      "count": "How helpful Sulo is: the average of {count, plural, one {# student} other {# students}} who answered the feedback forms."
     },
     "clip": {
       "title": "In motion",

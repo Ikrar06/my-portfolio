@@ -23,7 +23,6 @@ export function StudyRating({ rating }: { rating: Rating }) {
 
   return (
     <div data-rating lang={pageLocale} className="study-rating">
-      <p className="font-mono text-label uppercase text-subtle">{t('question')}</p>
       <div className="study-rating-row">
         <p className="study-rating-score">
           <span className="study-rating-number tabular-nums">{format.number(averageOf(rating), { maximumFractionDigits: 1 })}</span>{' '}
