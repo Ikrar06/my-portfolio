@@ -175,3 +175,13 @@ html[data-motion] .section-mark[data-phase='server'] {
 html[data-motion] .section-mark[data-phase='server'] text {
   visibility: hidden;
 }
+
+/*
+ * A jump to a section of the landing page lands on its title, a short step
+ * under the header, not on the empty top of the section above the title.
+ * The window already keeps the header's height free (scroll-padding above).
+ */
+section[data-sweep][id] {
+  --land-gap: clamp(1.5rem, 4vw, 3rem);
+  scroll-margin-top: calc(var(--land-gap) - var(--section-pad));
+}

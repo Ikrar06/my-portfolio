@@ -172,3 +172,23 @@ test('every preview image is packed with the fonts and the lockup it reads', () 
       expect(files.some((file) => file.endsWith(`/${name}`)), `${route} has ${name}`).toBe(true)
   }
 })
+
+test.describe('the way home from an index', () => {
+  for (const [path, home, back] of [
+    ['/project', '/', en.study.back.home],
+    ['/design', '/', en.study.back.home],
+    ['/id/project', '/id', id.study.back.home],
+    ['/id/design', '/id', id.study.back.home],
+  ] as const) {
+    test(`${path} opens with a link back to the landing page`, async ({ page }) => {
+      await page.goto(path)
+      const link = page.locator('main').getByRole('link', { name: back, exact: true })
+      await expect(link).toBeVisible()
+      // It comes before the title, so it is the first thing in the page after the header.
+      expect(await link.evaluate((el) => !!(el.compareDocumentPosition(document.querySelector('h1')!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true)
+      await link.click()
+      await expect(page).toHaveURL(new RegExp(`${home === '/' ? '' : home}/?$`))
+      await expect(page.locator('h1')).toContainText(path.startsWith('/id') ? 'Membangun' : 'Building')
+    })
+  }
+})

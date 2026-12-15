@@ -141,6 +141,24 @@ describe('CaseStudy', () => {
     expect(block).toHaveTextContent('Chrome Web Store')
   })
 
+  it('sets the downloads on the signal ground, the total first, with one bar split by how many came from each kind', async () => {
+    const study = await loadStudy('en', 'sulo', 'project')
+    render(
+      <NextIntlClientProvider locale="en" messages={en}>
+        <CaseStudy study={{ ...study!, downloads: { total: 1200, android: 900, iphone: 300, extension: 0, releases: 3 } }} section="project" />
+      </NextIntlClientProvider>,
+    )
+    const block = screen.getByRole('group', { name: t.downloads.label })
+    expect(block).toHaveAttribute('data-ground', 'signal')
+    expect(within(block).getAllByRole('definition').map((value) => value.textContent)).toEqual(['1,200', '900', '300'])
+    const bar = block.querySelector('[data-share]') as HTMLElement
+    expect(bar).toHaveAttribute('aria-hidden', 'true')
+    // A kind nobody downloaded has no piece of the bar; the others are as long as their share.
+    const pieces = [...bar.children] as HTMLElement[]
+    expect(pieces.map((piece) => piece.dataset.kind)).toEqual(['android', 'iphone'])
+    expect(pieces.map((piece) => piece.style.flexGrow)).toEqual(['900', '300'])
+  })
+
   it.each(['pokja-ai-rag-assistant', 'iconnet-opex-dashboard', 'iconnet-sales-dashboard'])('offers no link for %s, whose code is private', async (slug) => {
     const { container } = await renderStudy(slug)
     expect(screen.queryByRole('list', { name: t.links.label })).toBeNull()

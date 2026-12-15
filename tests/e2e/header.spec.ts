@@ -158,3 +158,22 @@ test.describe('the header stays with the reader', () => {
     })
   })
 })
+
+test.describe('a jump from the header', () => {
+  for (const width of [390, 1440]) {
+    test(`at ${width}px lands every section with its title a short step under the header`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto('/')
+      for (const id of ['work', 'about', 'contact']) {
+        await page.locator('header').getByRole('link', { name: new RegExp(`^${id}`, 'i') }).first().click()
+        await expect(page).toHaveURL(new RegExp(`#${id}$`))
+        // Measured once the jump has come to rest: the empty top of the section is above the window, the title is not.
+        await expect
+          .poll(() => page.evaluate((which) => Math.round(document.getElementById(`${which}-title`)!.getBoundingClientRect().top - document.querySelector('header')!.getBoundingClientRect().bottom), id), { timeout: 4000 })
+          .toBeGreaterThanOrEqual(16)
+        const gap = await page.evaluate((which) => document.getElementById(`${which}-title`)!.getBoundingClientRect().top - document.querySelector('header')!.getBoundingClientRect().bottom, id)
+        expect(gap, id).toBeLessThan(96)
+      }
+    })
+  }
+})

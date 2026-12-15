@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { ArrowTitle } from '@/components/case-study/arrow-title'
+import { IndexBack } from '@/components/case-study/index-back'
 import { Chips } from '@/components/landing/chips'
 import { MarkedTitle } from '@/components/site/marked-title'
 import { Link } from '@/i18n/navigation'
@@ -26,8 +27,11 @@ export function DesignArchive({ title, lead, archive }: DesignArchiveProps) {
 
   return (
     <div data-ground="page" className="study-page">
-      <div className="page-column py-section">
-        <MarkedTitle as="h1">{title}</MarkedTitle>
+      <div className="page-column pb-section pt-6 md:pt-8">
+        <IndexBack />
+        <div className="index-head">
+          <MarkedTitle as="h1">{title}</MarkedTitle>
+        </div>
         <p data-reveal className="mt-6 max-w-[58ch] text-lead text-muted text-pretty">
           {lead}
         </p>

@@ -666,3 +666,93 @@
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
+
+/*
+ * The downloads of a study, on the signal ground Sulo has on the landing
+ * page: the total large, then one bar split by kind. On orange everything is
+ * ink; the kinds are told apart by fill: ink, paper, then an ink outline.
+ */
+.study-downloads {
+  --card-pad: clamp(1.25rem, 3vw, 2.5rem);
+  margin-top: clamp(1.5rem, 4vw, 3rem);
+  padding: var(--card-pad);
+  border-radius: var(--radius-card);
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.study-downloads-grid {
+  display: grid;
+  gap: 1.75rem 3rem;
+}
+
+.study-downloads-number {
+  margin-top: 0.25rem;
+  font-size: var(--text-h2);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.study-downloads-bar {
+  display: flex;
+  gap: 4px;
+  height: 1.25rem;
+}
+
+.study-downloads-piece {
+  /* The share comes from flex-grow; a sliver too small to see still shows. */
+  flex-basis: 0;
+  min-width: 1.75rem;
+  border-radius: var(--radius-chip);
+  transform-origin: left center;
+}
+
+.study-downloads-kinds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 1.25rem 2rem;
+  margin-top: 1.5rem;
+}
+
+.study-downloads-swatch {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: var(--radius-chip);
+}
+
+:is(.study-downloads-piece, .study-downloads-swatch)[data-kind='android'] {
+  background: var(--ink);
+}
+
+:is(.study-downloads-piece, .study-downloads-swatch)[data-kind='iphone'] {
+  background: var(--paper);
+}
+
+:is(.study-downloads-piece, .study-downloads-swatch)[data-kind='extension'] {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+@media (min-width: 64rem) {
+  .study-downloads-grid {
+    grid-template-columns: minmax(12rem, auto) minmax(0, 1fr);
+    align-items: end;
+  }
+}
+
+/* The bar grows piece by piece as the card arrives; with less motion it is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion] .study-downloads-piece {
+    transition: transform var(--dur-hero) var(--ease-out) calc(var(--dur-slow) + var(--i, 0) * var(--stagger-loose));
+  }
+
+  html[data-motion] .study-downloads:not([data-seen]) .study-downloads-piece {
+    transform: scaleX(0);
+  }
+}
+
+/* An index opens with the way home, then its title as far down as before. */
+.index-head {
+  margin-top: clamp(2.5rem, 8vw, 6.5rem);
+}

@@ -165,6 +165,7 @@
   },
   "study": {
     "back": {
+      "home": "Home",
       "project": "All work",
       "design": "Design archive"
     },

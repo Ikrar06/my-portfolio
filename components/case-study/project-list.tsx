@@ -1,3 +1,4 @@
+import { IndexBack } from '@/components/case-study/index-back'
 import { WorkList } from '@/components/landing/work-list'
 import { WorkRow } from '@/components/landing/work-row'
 import { MarkedTitle } from '@/components/site/marked-title'
@@ -18,8 +19,11 @@ type ProjectListProps = {
 export function ProjectList({ title, lead, projects }: ProjectListProps) {
   return (
     <div data-ground="page" className="study-page">
-      <div className="page-column py-section">
-        <MarkedTitle as="h1">{title}</MarkedTitle>
+      <div className="page-column pb-section pt-6 md:pt-8">
+        <IndexBack />
+        <div className="index-head">
+          <MarkedTitle as="h1">{title}</MarkedTitle>
+        </div>
         <p data-reveal className="mt-6 max-w-[52ch] text-lead text-muted text-pretty">
           {lead}
         </p>
