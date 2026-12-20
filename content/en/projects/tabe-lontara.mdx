@@ -75,7 +75,7 @@ Before anything is sent, the resident sees it once more: the category, marked as
 
 ## An agent that shows its work
 
-On the server, a custom agent built with Google's Agent Development Kit takes the complaint. Model steps and plain code steps take turns. The model suggests a category, and the code accepts only one of Lontara+'s 47. The ward is looked up from the location in code. The complaint is compared with nearby cases by embedding, and at 0.82 similarity or more it joins the existing case, inside a database transaction so that two reports at the same moment do not make two cases. Then the model suggests a title and how urgent the case is.
+On the server, a custom agent built with Google's Agent Development Kit takes the complaint. Model steps and plain code steps take turns. The model suggests a category, and the code accepts only one of Lontara+'s 47. The ward is looked up from the location in code. The complaint is compared with nearby cases by embedding, and at 0.82 similarity or more it joins the existing case, inside one database transaction, so the case, its count of reporters and every reporter's tracking record change together. Then the model suggests a title and how urgent the case is.
 
 Everything the model returns is checked again before it is stored, and every step is written into a trace the officer can read. The whole run has 14 seconds. When it takes longer, the case is still made, only without the agent's suggestions, so a slow model never loses a report.
 
@@ -90,7 +90,7 @@ Lontara+ has no public API, so forwarding works through the form itself. When th
 The app runs at a public address, so it was built to be safe there from the start:
 
 - API keys stay on the server. The browser only gets a short-lived, single-use token for the voice session.
-- Every write goes through the server, and the database and storage rules are closed to the browser.
+- Every write goes through the server, and the database and storage rules refuse any write from the browser.
 - Officer routes need an account with the officer role. Resident routes check App Check and are rate limited.
 - Photos are re-encoded without EXIF and GPS data, and personal details in a story, such as an ID number, a phone number, an email or a bank account, are masked in the browser and again on the server.
 - The public map shows complaints within 1 km, each location rounded to about 150 m, with no photos, stories or names.

@@ -75,7 +75,7 @@ Sebelum ada yang terkirim, warga melihatnya sekali lagi: kategori yang ditandai 
 
 ## Agen yang menunjukkan kerjanya
 
-Di server, agen buatan sendiri yang dibangun dengan Agent Development Kit dari Google menerima aduan. Langkah model dan langkah kode biasa bergantian. Model mengusulkan kategori, dan kode hanya menerima satu dari 47 kategori Lontara+. Kelurahan dicari dari lokasi lewat kode. Aduan dibandingkan dengan kasus di sekitar lewat embedding, dan pada kemiripan 0,82 atau lebih ia bergabung ke kasus yang sudah ada, di dalam transaksi basis data agar dua laporan di saat yang sama tidak menjadi dua kasus. Lalu model mengusulkan judul dan seberapa mendesak kasusnya.
+Di server, agen buatan sendiri yang dibangun dengan Agent Development Kit dari Google menerima aduan. Langkah model dan langkah kode biasa bergantian. Model mengusulkan kategori, dan kode hanya menerima satu dari 47 kategori Lontara+. Kelurahan dicari dari lokasi lewat kode. Aduan dibandingkan dengan kasus di sekitar lewat embedding, dan pada kemiripan 0,82 atau lebih ia bergabung ke kasus yang sudah ada, di dalam satu transaksi basis data, sehingga kasus, jumlah pelapor, dan catatan lacak setiap pelapor berubah bersamaan. Lalu model mengusulkan judul dan seberapa mendesak kasusnya.
 
 Semua yang dikembalikan model diperiksa ulang sebelum disimpan, dan setiap langkah dicatat dalam jejak yang bisa dibaca petugas. Seluruh kerja agen punya waktu 14 detik. Bila lebih lama, kasus tetap dibuat, hanya tanpa usulan agen, sehingga model yang lambat tidak pernah menghilangkan laporan.
 
@@ -90,7 +90,7 @@ Lontara+ belum punya API publik, jadi penerusan dilakukan lewat form-nya sendiri
 Aplikasi ini berjalan di alamat publik, jadi sejak awal dibangun agar aman di sana:
 
 - Kunci API hanya ada di server. Browser hanya mendapat token sementara sekali pakai untuk sesi suara.
-- Semua penulisan data lewat server, dan aturan basis data serta penyimpanan tertutup bagi browser.
+- Semua penulisan data lewat server, dan aturan basis data serta penyimpanan menolak semua penulisan dari browser.
 - Rute petugas menuntut akun dengan peran petugas. Rute warga memeriksa App Check dan punya batas laju.
 - Foto disandi ulang tanpa data EXIF dan GPS, dan data pribadi di dalam cerita, seperti NIK, nomor HP, email, atau rekening, disamarkan di browser dan sekali lagi di server.
 - Peta publik menampilkan aduan dalam radius 1 km, setiap lokasi dibulatkan sekitar 150 m, tanpa foto, cerita, atau nama.
