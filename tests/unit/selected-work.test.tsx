@@ -47,6 +47,43 @@ describe('SelectedWork', () => {
     expect(within(section).getByRole('heading', { level: 2, name: en.work.title })).toBeInTheDocument()
   })
 
+  const AWARD = { badge: '1st place, Makassar Hackathon', place: '1st place', event: 'Makassar Hackathon 2026', field: 'Chosen from ten finalists' }
+  const renderWin = () => {
+    render(
+      <NextIntlClientProvider locale="en" messages={en}>
+        <SelectedWork
+          featured={[entry('tabe-lontara', { award: AWARD, sheet: [{ id: 'track', label: 'Track', value: 'Public Services' }] })]}
+          listed={[]}
+          total={1}
+        />
+      </NextIntlClientProvider>,
+    )
+    return screen.getByRole('article')
+  }
+
+  it('shows a win as a badge of its own before the chips, with a small still cup a screen reader skips', () => {
+    const article = renderWin()
+    const badge = article.querySelector('[data-award]') as HTMLElement
+    expect(badge).toHaveTextContent(/^1st place, Makassar Hackathon$/)
+    expect(badge.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+    expect(badge.compareDocumentPosition(article.querySelector('[data-chip]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('sets the win on a plaque: a drawn trophy, the place, the event, the field it was chosen from in words, and the other facts', () => {
+    const article = renderWin()
+    const plaque = article.querySelector('[data-award-plaque]') as HTMLElement
+    expect(plaque).toHaveAttribute('data-reveal')
+    expect(plaque).toHaveAttribute('data-ground', 'contrast')
+    expect(plaque.querySelector('.award-trophy svg')).toHaveAttribute('aria-hidden', 'true')
+    expect(within(plaque).getByText('1st place')).toBeInTheDocument()
+    expect(within(plaque).getByText('Makassar Hackathon 2026')).toBeInTheDocument()
+    // Said in words, not drawn as a row of marks: a row of dots reads as a slider, not as a field of finalists.
+    expect(within(plaque).getByText('Chosen from ten finalists')).toBeInTheDocument()
+    expect(plaque.querySelectorAll('[data-pip]')).toHaveLength(0)
+    expect(plaque.querySelector(`dl[aria-label="${en.work.awardFacts}"]`)).not.toBeNull()
+    expect(article.querySelectorAll(`dl[aria-label="${en.work.leadFacts}"]`)).toHaveLength(0)
+  })
+
   it('shows three featured projects, each headed by a link to its case study', () => {
     const section = renderWork()
     const articles = within(section).getAllByRole('article')

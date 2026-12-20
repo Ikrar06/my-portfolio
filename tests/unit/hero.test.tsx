@@ -36,6 +36,16 @@ describe('Hero', () => {
     expect(label.compareDocumentPosition(screen.getByRole('heading', { level: 1 })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
+  it.each(['en', 'id'] as const)('%s: puts the hackathon win above the heading, as a link to its case study', (locale) => {
+    renderHero(locale)
+    const messages = locale === 'en' ? en : id
+    const award = screen.getByRole('link', { name: messages.hero.award })
+    expect(award).toHaveAttribute('href', locale === 'en' ? '/project/tabe-lontara' : '/id/project/tabe-lontara')
+    expect(award).toHaveAttribute('data-award')
+    expect(award.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+    expect(award.compareDocumentPosition(screen.getByRole('heading', { level: 1 })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   it('has one Sel, in the headline, which is the button that stops the turns', () => {
     const { container } = renderHero()
     const button = within(screen.getByRole('heading', { level: 1 })).getByRole('button', { name: en.hero.pauseWords })

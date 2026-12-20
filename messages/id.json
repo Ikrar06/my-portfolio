@@ -35,6 +35,7 @@
     "sentence": "Saya membangun modelnya sekaligus produk di sekitarnya. Mahasiswa tingkat akhir Teknik Informatika, Universitas Hasanuddin.",
     "pauseWords": "Jeda animasi",
     "playWords": "Putar animasi",
+    "award": "Juara 1, Makassar Hackathon 2026",
     "viewWork": "Lihat karya",
     "viewCv": "Lihat CV (PDF)",
     "factsLabel": "Sekilas",
@@ -102,7 +103,8 @@
         "strongest": "lift 12,4"
       }
     },
-    "leadFacts": "Tentang sistem ini"
+    "leadFacts": "Tentang sistem ini",
+    "awardFacts": "Tentang kemenangannya"
   },
   "experience": {
     "title": "Pengalaman",

@@ -2,7 +2,9 @@ import { useLocale, useTranslations } from 'next-intl'
 import type { CSSProperties } from 'react'
 import { HeroTitle } from '@/components/landing/hero-title'
 import { TitleBlock } from '@/components/landing/title-block'
+import { TrophyGlyph } from '@/components/landing/trophy'
 import { Action } from '@/components/sheet/action'
+import { Link } from '@/i18n/navigation'
 import { CV_PATH, getFacts, NAME, ROLE } from '@/data/profile'
 import type { Locale } from '@/i18n/routing'
 
@@ -22,9 +24,16 @@ export function Hero() {
     <section id="intro">
       <div data-ground="page" className="hero-ground">
         <div className="hero page-column">
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-label uppercase text-muted">
-            <span>{NAME}</span> <span className="rounded-full border border-fg px-2.5 py-0.5 text-fg">{ROLE}</span>
-          </p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-label uppercase text-muted">
+              <span>{NAME}</span> <span className="rounded-full border border-fg px-2.5 py-0.5 text-fg">{ROLE}</span>
+            </p>
+            {/* The win, where it is seen first; it leads to the study of the work that won it. */}
+            <Link href="/project/tabe-lontara" data-award className="award-badge award-link">
+              <TrophyGlyph />
+              {t('award')}
+            </Link>
+          </div>
           <HeroTitle />
           <p className="hero-follow hero-sub text-h3 text-balance text-muted" style={after(0)}>
             {t('statementRest')}

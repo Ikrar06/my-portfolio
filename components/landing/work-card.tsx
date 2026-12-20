@@ -1,5 +1,7 @@
 import { useTranslations } from 'next-intl'
 import { Chips } from '@/components/landing/chips'
+import { AwardPlaque } from '@/components/landing/award-plaque'
+import { TrophyGlyph } from '@/components/landing/trophy'
 import { SlideArrow } from '@/components/sheet/arrow'
 import { OutLink } from '@/components/sheet/out-link'
 import type { WorkEntry } from '@/data/work'
@@ -27,7 +29,15 @@ export function WorkCard({ work, ground, visual }: WorkCardProps) {
     <article className="work-card">
       <div data-ground={ground} className="work-card-face">
         <div className="flex items-start justify-between gap-6">
-          <Chips items={work.chips} />
+          <span className="flex flex-wrap items-start gap-2">
+            {work.award ? (
+              <span data-award className="award-badge">
+                <TrophyGlyph />
+                {work.award.badge}
+              </span>
+            ) : null}
+            <Chips items={work.chips} />
+          </span>
           <span className="py-1 font-mono text-data text-muted">{work.year}</span>
         </div>
         <div className="work-card-body">
@@ -54,7 +64,9 @@ export function WorkCard({ work, ground, visual }: WorkCardProps) {
             {visual}
           </div>
         </div>
-        {work.sheet && work.sheet.length > 0 ? (
+        {work.award ? (
+          <AwardPlaque award={work.award} facts={work.sheet ?? []} label={t('awardFacts')} />
+        ) : work.sheet && work.sheet.length > 0 ? (
           <dl aria-label={t('leadFacts')} className="work-card-facts">
             {work.sheet.map((cell) => (
               <div key={cell.id} data-fact={cell.id} className="min-w-0">

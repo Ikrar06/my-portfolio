@@ -7,7 +7,7 @@ import { FEATURED, getSelectedWork, LISTED, WorkSelectionError } from '@/data/wo
 describe('selected work', () => {
   it('features three projects, in the planned order', async () => {
     const { featured } = await getSelectedWork('en')
-    expect(featured.map((p) => p.slug)).toEqual(['pokja-ai-rag-assistant', 'sulo', 'tabe-lontara'])
+    expect(featured.map((p) => p.slug)).toEqual(['tabe-lontara', 'sulo', 'pokja-ai-rag-assistant'])
     expect(FEATURED).toHaveLength(3)
   })
 
@@ -43,11 +43,35 @@ describe('selected work', () => {
     expect(total).toBeGreaterThan(featured.length + listed.length)
   })
 
-  it('leads with the university assistant and says, in its own cells, whose it is and how far along', async () => {
+  it('shows the hackathon win as a badge, and as a plaque with its place, its event and the field it was chosen from, with the rest in cells', async () => {
+    const want = {
+      en: {
+        award: { badge: '1st place, Makassar Hackathon', place: '1st place', event: 'Makassar Hackathon 2026', field: 'Chosen from ten finalists' },
+        values: ['Public Services', 'Makassar City Government', 'Product design and full-stack build', 'Bersatu Berserikat, a team of three'],
+      },
+      id: {
+        award: { badge: 'Juara 1, Makassar Hackathon', place: 'Juara 1', event: 'Makassar Hackathon 2026', field: 'Terpilih dari sepuluh finalis' },
+        values: ['Public Services', 'Pemerintah Kota Makassar', 'Desain produk dan pembangunan full-stack', 'Bersatu Berserikat, tim tiga orang'],
+      },
+    }
     for (const locale of ['en', 'id'] as const) {
       const { featured } = await getSelectedWork(locale)
-      const [lead, ...rest] = featured
-      expect(lead.slug).toBe('pokja-ai-rag-assistant')
+      const tabe = featured.find((work) => work.slug === 'tabe-lontara')!
+      expect(tabe.award).toEqual(want[locale].award)
+      // Said once: as the badge, not again among the chips.
+      expect(tabe.chips.join(' ')).not.toMatch(/Makassar Hackathon/)
+      expect(tabe.sheet?.map((cell) => cell.id)).toEqual(['track', 'host', 'part', 'team'])
+      expect(tabe.sheet?.map((cell) => cell.value)).toEqual(want[locale].values)
+      expect(tabe.sheet!.find((cell) => cell.id === 'host')!.href).toBe('https://hackathon.makassarkota.go.id')
+      expect(featured.filter((work) => work.award).map((work) => work.slug)).toEqual(['tabe-lontara'])
+    }
+  })
+
+  it('gives the university assistant its own cells, saying whose it is and how far along', async () => {
+    for (const locale of ['en', 'id'] as const) {
+      const { featured } = await getSelectedWork(locale)
+      const lead = featured.find((work) => work.slug === 'pokja-ai-rag-assistant')!
+      const rest = featured.filter((work) => work !== lead)
       expect(lead.sheet?.map((cell) => cell.id)).toEqual(['for', 'unit', 'part', 'serving', 'target', 'status'])
       const text = JSON.stringify(lead)
       expect(text).toContain('Universitas Hasanuddin')
@@ -65,7 +89,7 @@ describe('selected work', () => {
       expect(lead.sheet!.find((cell) => cell.id === 'target')!.label).toMatch(locale === 'en' ? /target/i : /target/i)
       expect(text).not.toMatch(/uniai|team 2|tim 2|three-team/i)
       // Only the lead has a sheet.
-      expect(rest.every((work) => work.sheet === undefined)).toBe(true)
+      expect(rest.filter((work) => work.sheet !== undefined).map((work) => work.slug)).toEqual(['tabe-lontara'])
     }
   })
 

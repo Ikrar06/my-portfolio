@@ -276,3 +276,195 @@
     transform: translateY(var(--visual-rise));
   }
 }
+
+/*
+ * A prize the work won: the one filled chip on the page, orange with ink on
+ * it (text on orange is ink, always). It stands before the kind-of-work chips
+ * on the card that won, and over the headline, where it leads to that card's
+ * study.
+ */
+.award-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-chip);
+  background: var(--signal);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-data);
+  font-weight: 600;
+  line-height: var(--text-data--line-height);
+  letter-spacing: var(--text-data--letter-spacing);
+}
+
+/* As a link it says so the way the site's links do: an underline under the pointer, and the ring on focus. */
+.award-link {
+  text-decoration: underline 0.08em transparent;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color var(--dur-fast) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .award-link:hover { text-decoration-color: currentColor; }
+}
+
+.trophy-glyph {
+  width: 1.05em;
+  height: 1.05em;
+  flex: none;
+  margin-top: -0.1em;
+}
+
+/*
+ * Award plaque (components/landing/award-plaque.tsx, trophy.tsx). The win at
+ * the foot of its card, on the ground opposite the card's. Its resting look is
+ * the finished picture, so with no script, under less motion, or when a reader
+ * passed it on the way down, it is simply there. It plays once, as it is let
+ * in (data-seen, lib/motion/arrive.ts), after its own arrival has begun: the
+ * cup drops and settles with a squash, the laurel grows from the foot up, the
+ * one is written, confetti leaves the cup, the sparkles come out, a light
+ * passes over the bowl.
+ */
+.award-plaque {
+  display: grid;
+  gap: 1.75rem 3rem;
+  align-items: center;
+  overflow: clip;
+  padding: clamp(1.25rem, 3vw, 2rem) clamp(1.25rem, 3.5vw, 2.5rem);
+  border-radius: calc(var(--radius-card) - 0.5rem);
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.award-plaque-win {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 2.5vw, 1.75rem);
+  min-width: 0;
+}
+
+.award-trophy {
+  display: block;
+  flex: none;
+  width: clamp(7.5rem, 22vw, 10rem);
+  aspect-ratio: 160 / 124;
+}
+.award-trophy svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+.award-place {
+  font-size: var(--text-h2);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+.award-event {
+  margin-top: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--fg-muted);
+}
+.award-field {
+  margin-top: 0.875rem;
+  font-size: var(--text-small);
+  line-height: 1.4;
+  text-wrap: pretty;
+  color: var(--fg-muted);
+}
+
+.award-plaque-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 1.5rem;
+}
+
+@media (min-width: 64rem) {
+  .award-plaque { grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); }
+  .work-card-face:has(.award-plaque) { --card-foot: calc(var(--card-gap) + 12rem); }
+  .work-card-face:has(.award-plaque) .work-card-body { grid-template-columns: minmax(0, 23fr) minmax(0, 17fr); }
+  .award-trophy { width: clamp(7rem, 15svh, 9.5rem); }
+  .award-place { font-size: clamp(2.25rem, 6svh, 4rem); }
+}
+
+/* The drawing. */
+.award-bowl, .award-handle-fill, .award-spark { fill: var(--signal); }
+.award-handle { fill: none; stroke: var(--signal); stroke-width: 6; stroke-linecap: round; }
+.award-rim { fill: var(--signal-deep); }
+.award-gleam { fill: none; stroke: var(--paper); stroke-width: 4; stroke-linecap: round; opacity: 0.4; }
+.award-one { fill: none; stroke: var(--ink); stroke-width: 6.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+.award-stem { fill: none; stroke: var(--fg); stroke-width: 7; }
+.award-stand { fill: var(--fg); }
+.award-plate { fill: var(--signal); }
+.award-shine { fill: var(--paper); opacity: 0; }
+.laurel-branch { fill: none; stroke: var(--fg); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 1; }
+.laurel-leaf { fill: var(--fg); }
+.confetti-piece { opacity: 0; }
+.confetti-signal { fill: var(--signal); }
+.confetti-fg { fill: var(--fg); }
+.confetti-deep { fill: var(--signal-deep); }
+.award-cup, .laurel-leaf, .award-spark, .confetti-piece { transform-box: fill-box; }
+.award-cup { transform-origin: 50% 100%; }
+.award-spark, .confetti-piece { transform-origin: 50% 50%; }
+/* A leaf grows out of the stem, from its base. */
+.laurel-leaf { transform-origin: 0% 50%; }
+
+@media screen {
+  html[data-motion] .award-plaque[data-seen]:not([data-seen='passed']) {
+    --award-start: calc(var(--arrive-delay, 0ms) + var(--dur-base));
+  }
+  html[data-motion] .award-plaque[data-seen]:not([data-seen='passed']) .award-cup {
+    animation: award-drop 720ms var(--ease-out) var(--award-start) both;
+  }
+  html[data-motion] .award-plaque[data-seen]:not([data-seen='passed']) .laurel-branch {
+    animation: award-write 640ms var(--ease-out) calc(var(--award-start) + 160ms) both;
+  }
+  html[data-motion] .award-plaque[data-seen]:not([data-seen='passed']) .laurel-leaf {
+    animation: award-leaf 360ms var(--ease-back) calc(var(--award-start) + 220ms + var(--place) * var(--stagger)) both;
+  }
+  html[data-motion] .award-plaque[data-seen]:not([data-seen='passed']) .award-one {
+    animation: award-write var(--dur-slow) var(--ease-out) calc(var(--award-start) + 480ms) both;
+  }
+  html[data-motion] .award-plaque[data-seen]:not([data-seen='passed']) .confetti-piece {
+    animation: award-burst 1100ms cubic-bezier(0.2, 0.7, 0.3, 1) calc(var(--award-start) + 420ms) both;
+  }
+  html[data-motion] .award-plaque[data-seen]:not([data-seen='passed']) .award-spark {
+    animation: award-spark 420ms var(--ease-back) calc(var(--award-start) + 760ms + var(--place) * var(--stagger)) both;
+  }
+  html[data-motion] .award-plaque[data-seen]:not([data-seen='passed']) .award-shine {
+    animation: award-shine 760ms var(--ease-in-out) calc(var(--award-start) + 980ms) both;
+  }
+}
+
+/* Squash and stretch: tall as it falls, wide as it lands, keeping its volume. */
+@keyframes award-drop {
+  0% { opacity: 0; transform: translateY(-40%) scale(0.85, 1.12); }
+  45% { opacity: 1; transform: translateY(0) scale(0.92, 1.1); }
+  62% { transform: translateY(0) scale(1.12, 0.88); }
+  80% { transform: translateY(-3%) scale(0.97, 1.04); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes award-write {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes award-leaf {
+  from { opacity: 0; transform: scale(0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes award-spark {
+  from { opacity: 0; transform: scale(0) rotate(-60deg); }
+  to { opacity: 1; transform: none; }
+}
+/* Out of the cup, up and away, turning, then falling a little as it fades. */
+@keyframes award-burst {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.4) rotate(0); }
+  8% { opacity: 1; transform: translate(calc(var(--dx) * 0.15), calc(var(--dy) * 0.15)) scale(1) rotate(calc(var(--turn) * 0.1)); }
+  55% { opacity: 1; transform: translate(calc(var(--dx) * 0.85), var(--dy)) rotate(calc(var(--turn) * 0.6)); }
+  100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 34px)) rotate(var(--turn)); }
+}
+/* The light ends off the bowl, so the still cup has none. */
+@keyframes award-shine {
+  0% { opacity: 0.55; transform: translateX(-20px); }
+  100% { opacity: 0.55; transform: translateX(90px); }
+}

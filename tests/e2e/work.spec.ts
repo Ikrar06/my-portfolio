@@ -5,7 +5,7 @@ import { nextControl } from './keys'
 
 // The landing page's selection: three featured studies and seven more. The other seven are in the index.
 const SLUGS = [
-  'pokja-ai-rag-assistant', 'sulo', 'tabe-lontara',
+  'tabe-lontara', 'sulo', 'pokja-ai-rag-assistant',
   'iconnet-opex-dashboard', 'cirebon-kuring-cafe', 'smartfarm-tonasa', 'nyc-311-data-mining',
   'chatbot-pustu', 'absa-financial-news', 'self-driving-car-rl',
 ]
@@ -38,7 +38,7 @@ test.describe('selected work', () => {
       await page.setViewportSize({ width, height: 900 })
       await page.goto('/')
       const rows = page.locator('#work .work-row')
-      await expect(rows).toHaveCount(6)
+      await expect(rows).toHaveCount(7)
       const edges = await rows.evaluateAll((all) =>
         all.map((row) => ['.work-row-name', '.arrow-slide'].map((part) => Math.round(row.querySelector(part)!.getBoundingClientRect().left)).join(' ')),
       )
@@ -46,14 +46,18 @@ test.describe('selected work', () => {
     })
   }
 
-  test('every card has a scene, and only Sulo’s ends in a picture, the mockup of its case study', async ({ page }) => {
+  test('every card has a scene, and only Sulo’s and Tabe Lontara’s end in pictures: the mockup and two real screens', async ({ page }) => {
     await page.goto('/')
     await expect(page.locator('#work .work-card .scene')).toHaveCount(3)
     await expect(page.locator('#work figure')).toHaveCount(0)
-    const picture = page.locator('#work img')
-    await expect(picture).toHaveCount(1)
-    await picture.scrollIntoViewIfNeeded()
-    await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true)
+    await expect(page.locator('#work [data-scene="sulo"] img')).toHaveCount(1)
+    await expect(page.locator('#work [data-scene="tabe-lontara"] img')).toHaveCount(2)
+    const pictures = page.locator('#work img')
+    await expect(pictures).toHaveCount(3)
+    for (let i = 0; i < 3; i += 1) {
+      await pictures.nth(i).scrollIntoViewIfNeeded()
+      await expect.poll(() => pictures.nth(i).evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true)
+    }
   })
 
   for (const colorScheme of ['light', 'dark'] as const) {
@@ -304,18 +308,18 @@ test.describe('selected work', () => {
 test.describe('selected work without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
 
-  test('still shows every project link and the end of every scene: the answer, the finding and the mockup', async ({ page }) => {
+  test('still shows every project link and the end of every scene: the answer, the mockup and the two screens', async ({ page }) => {
     await page.goto('/')
     const section = page.locator('#work')
     for (const slug of SLUGS) await expect(section.locator(`a[href="/project/${slug}"]`).first(), slug).toBeVisible()
     const pictures = section.locator('.scene')
     await expect(pictures).toHaveCount(3)
-    await expect(section.locator('img')).toBeVisible()
-    const part = (name: string) => section.locator(`[data-part="${name}"]`).evaluate((el) => getComputedStyle(el).opacity)
-    expect(await Promise.all(['reply', 'row-0', 'lit-6'].map(part))).toEqual(['1', '1', '1'])
-    expect(await Promise.all(['ask-answered', 'ask-stopped', 'stamp'].map(part))).toEqual(['0', '0', '0'])
-    expect(await Promise.all(['lift', 'count', 'marked-3', 'photo', 'diagram'].map(part))).toEqual(['1', '1', '1', '1', '0'])
-    await expect(section.locator('[data-part="count-text"]')).toHaveText('12 to 44x')
+    for (const img of await section.locator('img').all()) await expect(img).toBeVisible()
+    const part = (scene: string, name: string) => section.locator(`[data-scene="${scene}"] [data-part="${name}"]`).evaluate((el) => getComputedStyle(el).opacity)
+    expect(await Promise.all(['reply', 'row-0', 'lit-6'].map((name) => part('assistant', name)))).toEqual(['1', '1', '1'])
+    expect(await Promise.all(['ask-answered', 'ask-stopped', 'stamp'].map((name) => part('assistant', name)))).toEqual(['0', '0', '0'])
+    expect(await Promise.all(['photo', 'diagram'].map((name) => part('sulo', name)))).toEqual(['1', '0'])
+    expect(await Promise.all(['shot-0', 'shot-1', 'diagram'].map((name) => part('tabe-lontara', name)))).toEqual(['1', '1', '0'])
     for (let i = 0; i < 3; i += 1) {
       const box = await pictures.nth(i).boundingBox()
       expect(box?.width ?? 0).toBeGreaterThan(200)

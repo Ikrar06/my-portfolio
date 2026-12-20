@@ -18,8 +18,22 @@ type Selection = {
   fact: Localized
   /** A longer description, for the three featured projects. */
   blurb?: Localized
-  /** Facts set in a grid, for the project the page leads with. */
+  /**
+   * A prize the work won: a badge of its own before the chips, and a plaque
+   * on the card with the place, the event and the field it won from.
+   */
+  award?: { badge: Localized; place: Localized; event: Localized; field: Localized }
+  /** Facts set in a grid: what the assistant is, or what the win was. */
   sheet?: ReadonlyArray<{ id: string; label: Localized; value: Localized; href?: string }>
+}
+
+export type Award = {
+  /** The words of the badge before the chips. */
+  badge: string
+  place: string
+  event: string
+  /** The field it was chosen from, as a sentence. */
+  field: string
 }
 
 export type WorkEntry = {
@@ -30,6 +44,7 @@ export type WorkEntry = {
   chips: readonly string[]
   fact: string
   blurb?: string
+  award?: Award
   /** A cell with an address is a link to where the fact can be checked. */
   sheet?: ReadonlyArray<{ id: string; label: string; value: string; href?: string }>
 }
@@ -43,6 +58,51 @@ export class WorkSelectionError extends Error {
 }
 
 const FEATURED_WORK: readonly Selection[] = [
+  {
+    slug: 'tabe-lontara',
+    name: { en: 'Tabe Lontara', id: 'Tabe Lontara' },
+    chips: { en: ['AI agent'], id: ['Agen AI'] },
+    // Each fact as the case study states it. The badge leaves out the year, which stands beside it on the card.
+    award: {
+      badge: { en: '1st place, Makassar Hackathon', id: 'Juara 1, Makassar Hackathon' },
+      place: { en: '1st place', id: 'Juara 1' },
+      event: { en: 'Makassar Hackathon 2026', id: 'Makassar Hackathon 2026' },
+      field: { en: 'Chosen from ten finalists', id: 'Terpilih dari sepuluh finalis' },
+    },
+    // The rest of the win, cell by cell. The host's cell leads to the event's own site.
+    sheet: [
+      { id: 'track', label: { en: 'Track', id: 'Track' }, value: { en: 'Public Services', id: 'Public Services' } },
+      {
+        id: 'host',
+        label: { en: 'Held by', id: 'Penyelenggara' },
+        value: { en: 'Makassar City Government', id: 'Pemerintah Kota Makassar' },
+        href: 'https://hackathon.makassarkota.go.id',
+      },
+      { id: 'part', label: { en: 'My part', id: 'Peran saya' }, value: { en: 'Product design and full-stack build', id: 'Desain produk dan pembangunan full-stack' } },
+      { id: 'team', label: { en: 'Team', id: 'Tim' }, value: { en: 'Bersatu Berserikat, a team of three', id: 'Bersatu Berserikat, tim tiga orang' } },
+    ],
+    blurb: {
+      en: "Makassar residents report a city problem by talking to their phone, with no app to install and no login. An AI agent tidies the complaint, an officer checks it, and it is forwarded to Lontara+, the city's own app.",
+      id: 'Warga Makassar cukup bercerita ke HP untuk melaporkan masalah kota, tanpa unduh aplikasi dan tanpa login. Agen AI merapikan aduannya, petugas memeriksa, lalu aduan diteruskan ke Lontara+, aplikasi resmi kota.',
+    },
+    fact: {
+      en: 'Every step the agent takes leaves a trace the officer can read before anything goes out.',
+      id: 'Setiap langkah agen meninggalkan jejak yang bisa dibaca petugas sebelum aduan diteruskan.',
+    },
+  },
+  {
+    slug: 'sulo',
+    name: { en: 'Sulo', id: 'Sulo' },
+    chips: { en: ['Product', 'extension, Android, iPhone'], id: ['Produk', 'ekstensi, Android, iPhone'] },
+    blurb: {
+      en: 'A study companion for Hasanuddin University students. It puts tasks, deadlines and attendance from the campus learning system next to the academic calendar, and reminds you before things are due.',
+      id: 'Teman belajar untuk mahasiswa Universitas Hasanuddin. Tugas, tenggat, dan presensi dari sistem pembelajaran kampus tampil di samping kalender akademik, lengkap dengan pengingat sebelum jatuh tempo.',
+    },
+    fact: {
+      en: 'One shared core runs all three apps, and student data never leaves the device.',
+      id: 'Satu inti bersama menjalankan ketiga aplikasi, dan data mahasiswa tidak pernah meninggalkan perangkat.',
+    },
+  },
   {
     slug: 'pokja-ai-rag-assistant',
     name: { en: "Hasanuddin University's academic assistant", id: 'Asisten akademik Universitas Hasanuddin' },
@@ -64,33 +124,6 @@ const FEATURED_WORK: readonly Selection[] = [
     fact: {
       en: 'A six-layer safety and routing pipeline sits in front of every answer.',
       id: 'Pipeline keamanan dan routing enam lapis berdiri di depan setiap jawaban.',
-    },
-  },
-  {
-    slug: 'sulo',
-    name: { en: 'Sulo', id: 'Sulo' },
-    chips: { en: ['Product', 'extension, Android, iPhone'], id: ['Produk', 'ekstensi, Android, iPhone'] },
-    blurb: {
-      en: 'A study companion for Hasanuddin University students. It puts tasks, deadlines and attendance from the campus learning system next to the academic calendar, and reminds you before things are due.',
-      id: 'Teman belajar untuk mahasiswa Universitas Hasanuddin. Tugas, tenggat, dan presensi dari sistem pembelajaran kampus tampil di samping kalender akademik, lengkap dengan pengingat sebelum jatuh tempo.',
-    },
-    fact: {
-      en: 'One shared core runs all three apps, and student data never leaves the device.',
-      id: 'Satu inti bersama menjalankan ketiga aplikasi, dan data mahasiswa tidak pernah meninggalkan perangkat.',
-    },
-  },
-  {
-    slug: 'tabe-lontara',
-    name: { en: 'Tabe Lontara', id: 'Tabe Lontara' },
-    // The card's year stands beside the chips, so the award names the event without repeating it.
-    chips: { en: ['1st place, Makassar Hackathon', 'AI agent'], id: ['Juara 1, Makassar Hackathon', 'Agen AI'] },
-    blurb: {
-      en: "Makassar residents report a city problem by talking to their phone, with no app to install and no login. An AI agent tidies the complaint, an officer checks it, and it is forwarded to Lontara+, the city's own app.",
-      id: 'Warga Makassar cukup bercerita ke HP untuk melaporkan masalah kota, tanpa unduh aplikasi dan tanpa login. Agen AI merapikan aduannya, petugas memeriksa, lalu aduan diteruskan ke Lontara+, aplikasi resmi kota.',
-    },
-    fact: {
-      en: 'Every step the agent takes leaves a trace the officer can read before anything goes out.',
-      id: 'Setiap langkah agen meninggalkan jejak yang bisa dibaca petugas sebelum aduan diteruskan.',
     },
   },
 ]
@@ -192,6 +225,9 @@ export async function getSelectedWork(
       chips: work.chips[locale],
       fact: work.fact[locale],
       blurb: work.blurb?.[locale],
+      ...(work.award
+        ? { award: { badge: work.award.badge[locale], place: work.award.place[locale], event: work.award.event[locale], field: work.award.field[locale] } }
+        : {}),
       ...(work.sheet ? { sheet: work.sheet.map((cell) => ({ id: cell.id, label: cell.label[locale], value: cell.value[locale], ...(cell.href ? { href: cell.href } : {}) })) } : {}),
     }
   }

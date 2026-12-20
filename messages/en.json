@@ -35,6 +35,7 @@
     "sentence": "I build the model and the product around it. Final-year Informatics student at Hasanuddin University.",
     "pauseWords": "Pause animation",
     "playWords": "Play animation",
+    "award": "1st place, Makassar Hackathon 2026",
     "viewWork": "View work",
     "viewCv": "View CV (PDF)",
     "factsLabel": "At a glance",
@@ -102,7 +103,8 @@
         "strongest": "lift 12.4"
       }
     },
-    "leadFacts": "About this system"
+    "leadFacts": "About this system",
+    "awardFacts": "About the win"
   },
   "experience": {
     "title": "Experience",
