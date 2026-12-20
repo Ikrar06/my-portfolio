@@ -87,6 +87,8 @@ export type ProjectFrontmatter = {
   liveUrl?: string
   githubUrl?: string
   reportUrl?: string
+  /** The slides a project was pitched with. */
+  slidesUrl?: string
   behanceUrl?: string
   dribbbleUrl?: string
   instagramUrl?: string
@@ -167,6 +169,7 @@ export type ProjectMeta = {
   liveUrl: string
   githubUrl: string
   reportUrl: string
+  slidesUrl: string
   behanceUrl: string
   dribbbleUrl: string
   instagramUrl: string
@@ -290,7 +293,7 @@ function mediaFields(fm: Partial<ProjectFrontmatter>) {
   }
 }
 
-const LINK_FIELDS = ['liveUrl', 'githubUrl', 'reportUrl', 'behanceUrl', 'dribbbleUrl', 'instagramUrl', 'linkedinUrl'] as const
+const LINK_FIELDS = ['liveUrl', 'githubUrl', 'reportUrl', 'slidesUrl', 'behanceUrl', 'dribbbleUrl', 'instagramUrl', 'linkedinUrl'] as const
 
 const WEB_ADDRESS = /^https?:\/\/\S+$/i
 const SITE_PATH = /^\/[^/\s]\S*$/

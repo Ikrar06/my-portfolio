@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import en from '@/messages/en.json'
 import { SelectedWork } from '@/components/landing/selected-work'
 import { getSelectedWork, type WorkEntry } from '@/data/work'
+import { COPY as TABE } from '@/components/scene/tabe-copy'
 
 vi.mock('next/navigation', () => ({
   usePathname: () => '/',
@@ -25,7 +26,7 @@ const entry = (slug: string, extra: Partial<WorkEntry> = {}): WorkEntry => ({
   ...extra,
 })
 
-const featured = ['pokja-ai-rag-assistant', 'sulo', 'nyc-311-data-mining'].map((slug) =>
+const featured = ['pokja-ai-rag-assistant', 'sulo', 'tabe-lontara'].map((slug) =>
   entry(slug, { blurb: `Blurb for ${slug}.` }),
 )
 const listed = ['a', 'b', 'c', 'd', 'e', 'f'].map((slug) => entry(slug))
@@ -124,21 +125,22 @@ describe('SelectedWork', () => {
     expect(document.querySelectorAll(`dl[aria-label="${en.work.leadFacts}"] dt`)).toHaveLength(6)
   })
 
-  it('gives every card a scene: the assistant, the complaints of NYC 311, and Sulo ending in the mockup it already has', () => {
+  it('gives every card a scene: the assistant, Sulo ending in the mockup it already has, and Tabe Lontara ending in two real screens', () => {
     const section = renderWork()
-    const [assistant, sulo, nyc] = within(section).getAllByRole('article')
+    const [assistant, sulo, tabe] = within(section).getAllByRole('article')
     expect(assistant.querySelector('[data-scene="assistant"]')).not.toBeNull()
     expect(section.querySelector('figure')).toBeNull()
-    // The finding of the study is told to a screen reader as one picture, in the words the figure had.
-    expect(within(nyc).getByRole('img', { name: en.work.figures.nyc.alt })).toHaveAttribute('data-scene', 'complaints')
-    expect(nyc).toHaveTextContent(en.work.figures.nyc.strongest)
-    expect(nyc).toHaveTextContent('12 to 44x')
+    expect(tabe.querySelector('[data-scene="tabe-lontara"]')).not.toBeNull()
+    // Only the two screens are told to a screen reader; the drawing before them is not.
+    const screens = within(tabe).getAllByRole('img')
+    expect(screens.map((screen) => screen.getAttribute('alt'))).toEqual([...TABE.en.shots])
+    expect(screens.map((screen) => decodeURIComponent(screen.getAttribute('src') ?? ''))).toEqual([expect.stringContaining('/images/tabe-lontara/warga-bicara.webp'), expect.stringContaining('/images/tabe-lontara/warga-terkirim.webp')])
     expect(sulo.querySelector('[data-scene="sulo"]')).not.toBeNull()
     const picture = within(sulo).getByRole('img')
     expect(decodeURIComponent(picture.getAttribute('src') ?? '')).toContain('/images/sulo/hero.png')
     expect(picture).toHaveAccessibleName(/Name of sulo/)
     // No picture stands in for a screenshot that was never made.
-    expect(section.querySelectorAll('img')).toHaveLength(1)
+    expect(section.querySelectorAll('img')).toHaveLength(3)
   })
 
   it('gives the rows of the list no drawing but their arrow', () => {

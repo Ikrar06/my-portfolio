@@ -6,6 +6,7 @@ const LINKS = [
   ['live', 'liveUrl'],
   ['repo', 'githubUrl'],
   ['report', 'reportUrl'],
+  ['slides', 'slidesUrl'],
   ['behance', 'behanceUrl'],
   ['dribbble', 'dribbbleUrl'],
 ] as const

@@ -80,23 +80,24 @@ const FEATURED_WORK: readonly Selection[] = [
     },
   },
   {
-    slug: 'nyc-311-data-mining',
-    name: { en: 'NYC 311 pattern mining', id: 'Penambangan pola NYC 311' },
-    chips: { en: ['Data mining', '21.3M records'], id: ['Data mining', '21,3 juta data'] },
+    slug: 'tabe-lontara',
+    name: { en: 'Tabe Lontara', id: 'Tabe Lontara' },
+    // The card's year stands beside the chips, so the award names the event without repeating it.
+    chips: { en: ['1st place, Makassar Hackathon', 'AI agent'], id: ['Juara 1, Makassar Hackathon', 'Agen AI'] },
     blurb: {
-      en: 'Association mining and clustering on six years of New York City service requests, checked against independent housing inspection records so the findings are not just an echo of the complaints.',
-      id: 'Association mining dan clustering pada enam tahun laporan layanan Kota New York, diuji dengan data inspeksi perumahan independen agar temuannya bukan sekadar gema dari laporan itu sendiri.',
+      en: "Makassar residents report a city problem by talking to their phone, with no app to install and no login. An AI agent tidies the complaint, an officer checks it, and it is forwarded to Lontara+, the city's own app.",
+      id: 'Warga Makassar cukup bercerita ke HP untuk melaporkan masalah kota, tanpa unduh aplikasi dan tanpa login. Agen AI merapikan aduannya, petugas memeriksa, lalu aduan diteruskan ke Lontara+, aplikasi resmi kota.',
     },
     fact: {
-      en: 'Buildings with the full six-complaint pattern had 12 to 44 times more verified violations.',
-      id: 'Gedung dengan pola enam keluhan lengkap punya 12 hingga 44 kali lebih banyak pelanggaran terverifikasi.',
+      en: 'Every step the agent takes leaves a trace the officer can read before anything goes out.',
+      id: 'Setiap langkah agen meninggalkan jejak yang bisa dibaca petugas sebelum aduan diteruskan.',
     },
   },
 ]
 
 /**
- * Six more, the strongest evidence first: work for a company, work for a
- * client, two live systems, then model work. The page is a selection: one
+ * Seven more, the strongest evidence first: work for a company, work for a
+ * client, two live systems, then data and model work. The page is a selection: one
  * system per employer, and nothing whose claims the code does not yet carry.
  * Every other study is in the index.
  */
@@ -126,6 +127,15 @@ const LISTED_WORK: readonly Selection[] = [
     fact: {
       en: 'Sensor readings become recommendations that state their reasons.',
       id: 'Bacaan sensor diubah menjadi rekomendasi yang menyertakan alasannya.',
+    },
+  },
+  {
+    slug: 'nyc-311-data-mining',
+    name: { en: 'NYC 311 pattern mining', id: 'Penambangan pola NYC 311' },
+    chips: { en: ['Data mining', '21.3M records'], id: ['Data mining', '21,3 juta data'] },
+    fact: {
+      en: 'Buildings with the full six-complaint pattern had 12 to 44 times more verified violations.',
+      id: 'Gedung dengan pola enam keluhan lengkap punya 12 hingga 44 kali lebih banyak pelanggaran terverifikasi.',
     },
   },
   {

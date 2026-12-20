@@ -3,6 +3,7 @@ import { ComplaintsScene } from '@/components/scene/complaints-scene'
 import { STUDY_GROUNDS } from '@/components/scene/studies/registry'
 import { StudyStory } from '@/components/scene/studies/story-loader'
 import { SuloScene } from '@/components/scene/sulo-scene'
+import { TabeScene } from '@/components/scene/tabe-scene'
 
 /** What a featured project's card stands on (styles/brand.css, "Roles"). */
 export type FeaturedGround = 'contrast' | 'signal' | 'surface'
@@ -10,19 +11,22 @@ export type FeaturedGround = 'contrast' | 'signal' | 'surface'
 type Featured = { ground: FeaturedGround; visual: (name: string) => React.ReactNode }
 
 /**
- * The three projects that have a scene drawn in code, the ground each stands
- * on and the scene itself. The landing page shows them on its cards and each
- * project's case study opens with the same one, so the two are one picture.
+ * The projects that have a scene drawn for the landing page, the ground each
+ * stands on and the scene itself. The landing page shows the featured ones on
+ * its cards (data/work.ts) and each project's case study opens with the same
+ * one, so the two are one picture. NYC 311 left the cards for the list, and
+ * its study keeps the scene that was drawn for it.
  */
 const FEATURED: Record<string, Featured> = {
   'pokja-ai-rag-assistant': { ground: 'contrast', visual: () => <AssistantScene /> },
   sulo: { ground: 'signal', visual: (name) => <SuloScene name={name} /> },
   'nyc-311-data-mining': { ground: 'surface', visual: () => <ComplaintsScene /> },
+  'tabe-lontara': { ground: 'surface', visual: (name) => <TabeScene name={name} /> },
 }
 
 /**
  * The scene a project's case study opens with, or null when it has none: the
- * landing page's own for the three featured projects, and for the others the
+ * landing page's own for the projects above, and for the others the
  * one drawn for the study alone. `name` is what the project is called in it.
  */
 export function featuredScene(slug: string, name: string): { ground: FeaturedGround; visual: React.ReactNode } | null {

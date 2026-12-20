@@ -351,3 +351,64 @@
 @container (max-width: 24rem) {
   .scene[data-scene='sulo'] .scene-name:not(.scene-name-top) { max-width: 6em; }
 }
+
+/* Tabe Lontara: a phone, the agent and its steps, the officer and the draft on Lontara+, then two real screens of the app. */
+.tabe-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+/* A step the agent has not done yet: a ring, so it reads as a step and not as a dot. */
+.tabe-pip {
+  fill: var(--bg);
+  stroke: var(--scene-dim);
+  stroke-width: 2.5;
+}
+
+.tabe-tick {
+  fill: none;
+  stroke: var(--on-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The tracking number, stamped in the card's own ink like the stamps of the other scenes. */
+.tabe-code {
+  position: absolute;
+  margin: 0;
+  padding: 0.3em 0.75em;
+  border-radius: var(--radius-chip);
+  background: var(--fg);
+  color: var(--bg);
+  box-shadow: 0 0 0 3px var(--bg);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+/* The agent's steps read as a list, from their left edge, at every size. */
+.scene[data-scene='tabe-lontara'] .tabe-step { text-align: start; }
+.scene[data-scene='tabe-lontara'] .tabe-name-before { text-align: end; }
+/* The draft's name is one thing, Lontara+ and the word for draft, so it stays on one line. */
+.scene[data-scene='tabe-lontara'] .tabe-name-whole { max-width: none; white-space: nowrap; }
+
+/* A real screen of the app, in its own shape, lifted off the card a little. */
+.tabe-shot {
+  position: absolute;
+  height: 84%;
+  aspect-ratio: 780 / 1688;
+  overflow: clip;
+  border-radius: 4.5cqw;
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--fg) 14%, transparent),
+    0 1.2rem 2.4rem -1.2rem color-mix(in oklab, var(--fg) 40%, transparent);
+}
+
+@container (max-width: 24rem) {
+  .scene[data-scene='tabe-lontara'] .tabe-name-before { max-width: 6em; }
+}

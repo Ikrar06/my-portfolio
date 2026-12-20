@@ -91,8 +91,9 @@ describe('the scenes of the case studies', () => {
     }
   })
 
-  it('keeps the landing page\'s three as they are, and has nothing for a slug it does not know', () => {
-    for (const slug of ['pokja-ai-rag-assistant', 'sulo', 'nyc-311-data-mining']) expect(isFeatured(slug)).toBe(true)
+  it('keeps the landing page\'s scenes as they are, NYC 311 included after it left the cards, and has nothing for a slug it does not know', () => {
+    for (const slug of ['pokja-ai-rag-assistant', 'sulo', 'nyc-311-data-mining', 'tabe-lontara']) expect(isFeatured(slug)).toBe(true)
+    expect(featuredScene('tabe-lontara', 'name')?.ground).toBe('surface')
     expect(featuredScene('no-such-study', 'name')).toBeNull()
     expect(hasScene('no-such-study')).toBe(false)
   })

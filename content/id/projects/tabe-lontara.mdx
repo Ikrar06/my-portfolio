@@ -1,0 +1,110 @@
+---
+title: "Tabe Lontara: Melapor Masalah Kota dengan Bercerita"
+slug: "tabe-lontara"
+year: 2026
+month: 12
+role: "Desain produk dan pembangunan full-stack"
+tools: ["TypeScript", "Vite (PWA)", "React", "Python", "FastAPI", "Google ADK", "Gemini Live API", "Gemini Flash", "Gemini Embedding", "Firestore", "Cloud Run", "Firebase Auth and App Check", "Google Maps Platform", "Chrome extension"]
+skills: ["Desain Produk", "Antarmuka Suara", "Agen AI", "Pengembangan Full-Stack", "Privacy by Design"]
+tags: ["product", "ai-agent", "civic-tech", "hackathon"]
+category: "Produk"
+duration: "4 sampai 20 Desember 2026"
+team: "Bersatu Berserikat, tim tiga orang"
+client: "Makassar Hackathon 2026, track Public Services"
+summary: "Cara bagi warga Makassar untuk melaporkan masalah kota cukup dengan bercerita ke HP, tanpa unduh aplikasi dan tanpa login. Agen AI merapikan aduannya, petugas memeriksa, lalu ekstensi Chrome meneruskannya ke Lontara+, aplikasi resmi kota. Juara 1 Makassar Hackathon 2026."
+challenges: "Melapor masalah lewat Lontara+ berarti login lalu mengisi form panjang: foto, titik di peta, alamat, rincian, judul, dan satu dari 47 kategori. Bagi warga lansia dan yang baru pertama kali melapor, form itulah tempat laporan berhenti."
+solutions: "Aplikasi web di HP tempat warga bercerita, mengetik, atau mengarahkan kamera; agen di server yang memilih kategori, mengisi kelurahan, menggabungkan aduan yang sama dari sekitar, dan mengusulkan urgensi, dengan jejak untuk setiap langkahnya; dashboard petugas; dan ekstensi Chrome yang mengisi form Lontara+ yang asli lalu berhenti di draf tersimpan, karena Lontara+ belum punya API publik."
+impact: "Juara 1 Makassar Hackathon 2026 (Lontara+ x DevFest Makassar), salah satu dari sepuluh finalis, setelah sprint final satu hari pada 20 Desember 2026."
+cover: "/images/tabe-lontara/petugas-beranda.webp"
+final:
+  - "/images/tabe-lontara/warga-beranda.webp"
+  - "/images/tabe-lontara/warga-bicara.webp"
+  - "/images/tabe-lontara/warga-periksa.webp"
+  - "/images/tabe-lontara/warga-terkirim.webp"
+  - "/images/tabe-lontara/warga-ketik.webp"
+  - "/images/tabe-lontara/warga-darurat.webp"
+  - "/images/tabe-lontara/petugas-beranda.webp"
+  - "/images/tabe-lontara/petugas-peta.webp"
+eventDocumentation:
+  - "/images/tabe-lontara/team.webp"
+captions:
+  "/images/tabe-lontara/warga-beranda.webp": "Beranda warga: satu tombol untuk melaporkan masalah, dan laporan yang masih diproses."
+  "/images/tabe-lontara/warga-bicara.webp": "Melapor lewat suara. Kartu aduan terisi selama percakapan."
+  "/images/tabe-lontara/warga-periksa.webp": "Periksa sebelum kirim: kategori ditandai sebagai perkiraan AI, dan laporan serupa 42 m dari situ bisa digabungkan."
+  "/images/tabe-lontara/warga-terkirim.webp": "Terkirim, dengan nomor lacak dan langkah yang sudah dikerjakan Tabe'."
+  "/images/tabe-lontara/warga-ketik.webp": "Jalur ketik, untuk yang tidak bisa bersuara: alurnya sama, Tabe' membalas dan mencatat lokasi."
+  "/images/tabe-lontara/warga-darurat.webp": "Keadaan darurat langsung diarahkan ke tombol telepon 112."
+  "/images/tabe-lontara/petugas-beranda.webp": "Beranda petugas: jumlah aduan per tahap, dan ringkasan Tabe' tentang kasus paling mendesak."
+  "/images/tabe-lontara/petugas-peta.webp": "Peta kasus, dengan jumlah pelapor di setiap kasus."
+  "/images/tabe-lontara/team.webp": "Tim Bersatu Berserikat dengan penghargaan juara 1, 20 Desember 2026."
+metrics:
+  - "47 kategori resmi Lontara+, dan agen hanya boleh memilih yang ada di daftar itu"
+  - "14 detik untuk seluruh kerja agen; lewat dari itu, kasus tetap dibuat tanpa usulannya"
+  - "0,82 kemiripan agar dua aduan menjadi satu kasus"
+  - "0 aplikasi yang perlu dipasang, dan tanpa akun untuk melapor"
+liveUrl: "https://tabe-lontara.web.app"
+slidesUrl: "https://tabe.ikrar.dev"
+featured: true
+---
+
+## Form panjang di depan setiap laporan
+
+Lontara+ adalah aplikasi resmi Kota Makassar. Melapor masalah di sana berarti login, lalu mengisi form tahap demi tahap: foto, titik di peta, alamat, rincian, judul, dan satu dari 47 kategori. Bagi warga lansia dan yang baru pertama kali melapor, form itulah tempat laporan berhenti.
+
+Tabe Lontara adalah pintu masuk yang lebih sederhana di depannya. Warga membukanya di HP, tanpa memasang apa pun dan tanpa akun, lalu cukup menceritakan masalahnya. Agen AI merapikan aduan itu dan petugas memeriksanya sebelum diteruskan ke Lontara+.
+
+## Perjalanan sebuah laporan
+
+```
+Warga bercerita, mengetik, atau mengarahkan kamera → Memeriksa kartu aduan → Terkirim, dengan kode lacak
+      ↓
+Satu dari 47 kategori · Kelurahan · Kasus serupa di sekitar · Usulan urgensi
+      ↓
+Petugas memeriksa → Meneruskan → Form Lontara+ terisi, berhenti di draf tersimpan
+      ↓
+Status sampai ke HP warga, hingga foto bukti penanganan dari petugas
+```
+
+Setiap perubahan status sampai ke HP warga saat itu juga. Tanpa login, laporan warga tersimpan di HP itu; dari HP lain, kode lacak yang menemukannya.
+
+## Bercerita, bukan mengisi form
+
+Warga menekan Laporkan lalu menceritakan masalahnya lewat suara, dengan Gemini Live. Kartu aduan terisi selama warga berbicara. Tabe', tokoh di aplikasi ini, bertanya balik bila ada yang kurang, mengambil lokasi dari GPS, dan bisa memotret sendiri lewat kamera, sambil menyebut yang dilihatnya dan memandu arah. Yang tidak bisa bersuara bisa mengetik dan melewati alur yang sama. Kalimat yang terdengar darurat, seperti kebakaran atau kecelakaan, langsung diarahkan ke layar dengan tombol telepon 112.
+
+Sebelum ada yang terkirim, warga melihatnya sekali lagi: kategori yang ditandai sebagai perkiraan AI, cerita, dan alamat. Bila sudah ada yang melaporkan masalah serupa di dekat situ, warga bisa bergabung ke laporan itu alih-alih membuat yang baru.
+
+## Agen yang menunjukkan kerjanya
+
+Di server, agen buatan sendiri yang dibangun dengan Agent Development Kit dari Google menerima aduan. Langkah model dan langkah kode biasa bergantian. Model mengusulkan kategori, dan kode hanya menerima satu dari 47 kategori Lontara+. Kelurahan dicari dari lokasi lewat kode. Aduan dibandingkan dengan kasus di sekitar lewat embedding, dan pada kemiripan 0,82 atau lebih ia bergabung ke kasus yang sudah ada, di dalam transaksi basis data agar dua laporan di saat yang sama tidak menjadi dua kasus. Lalu model mengusulkan judul dan seberapa mendesak kasusnya.
+
+Semua yang dikembalikan model diperiksa ulang sebelum disimpan, dan setiap langkah dicatat dalam jejak yang bisa dibaca petugas. Seluruh kerja agen punya waktu 14 detik. Bila lebih lama, kasus tetap dibuat, hanya tanpa usulan agen, sehingga model yang lambat tidak pernah menghilangkan laporan.
+
+## Petugas tetap memegang kendali
+
+Dashboard petugas menampilkan aduan masuk dalam daftar dan di peta, setiap kasus dengan jejak agen dan semua pelapornya, ringkasan harian dari Tabe' yang mendahulukan kasus paling mendesak, serta penanda pada lokasi yang bukan dari GPS atau berada di luar Makassar.
+
+Lontara+ belum punya API publik, jadi penerusan dilakukan lewat form-nya sendiri. Saat petugas menekan Teruskan, ekstensi Chrome mengisi form aduan Lontara+ yang asli di browser petugas yang sudah login, lalu berhenti di draf tersimpan. Dengan API resmi, hanya adaptor itu yang perlu diganti. Saat masalahnya sudah ditangani, petugas mengirim foto dari kamera; tempat dan waktunya dicatat dan dicocokkan dengan foto warga, lalu warga bisa melihatnya.
+
+## Privasi dan keamanan
+
+Aplikasi ini berjalan di alamat publik, jadi sejak awal dibangun agar aman di sana:
+
+- Kunci API hanya ada di server. Browser hanya mendapat token sementara sekali pakai untuk sesi suara.
+- Semua penulisan data lewat server, dan aturan basis data serta penyimpanan tertutup bagi browser.
+- Rute petugas menuntut akun dengan peran petugas. Rute warga memeriksa App Check dan punya batas laju.
+- Foto disandi ulang tanpa data EXIF dan GPS, dan data pribadi di dalam cerita, seperti NIK, nomor HP, email, atau rekening, disamarkan di browser dan sekali lagi di server.
+- Peta publik menampilkan aduan dalam radius 1 km, setiap lokasi dibulatkan sekitar 150 m, tanpa foto, cerita, atau nama.
+
+Pemeriksaan itu dipetakan ke OWASP Top 10:2025 di dokumen keamanan proyek.
+
+## Yang belum
+
+Aplikasi ini berjalan sebagai demo staging dengan data contoh, bukan layanan resmi kota. Kategori, tingkat kerusakan, dan urgensi adalah perkiraan AI yang dipastikan petugas. Pemeriksaan foto bukti mencocokkan tempat, waktu, dan adegan; ia bukan pendeteksi foto buatan AI. Tanya jawab soal layanan kota belum berisi, karena jawabannya harus dari sumber resmi Pemkot, dan kabar lewat web push belum dibuat. Aplikasi ini belum diuji dengan pembaca layar, dan belum diuji luas di HP kelas bawah.
+
+## Hackathon dan bagian saya
+
+Makassar Hackathon 2026 (Lontara+ x DevFest Makassar) diselenggarakan Pemerintah Kota Makassar lewat Dinas Komunikasi dan Informatika, bersama GDG Makassar, Makassar Creative Hub, dan Garuda Spark. Setelah tahap proposal di awal Desember, sepuluh finalis dipilih. Finalnya adalah sprint luring satu hari pada 20 Desember yang diakhiri beku kode, pitching, dan penganugerahan. Tim kami, Bersatu Berserikat, ikut di track Public Services dan meraih juara 1.
+
+Kami bertiga: ketua tim sebagai Hustler, seorang Hacker, dan saya. Secara resmi saya desainer tim, si Hipster. Saya juga membangun sebagian besar produknya: aplikasi warga, dashboard petugas, rute server untuk kasus, pelacakan, dan bukti penanganan, peta masalah di sekitar, instruksi untuk Tabe', serta ekstensi Chrome yang meneruskan ke Lontara+.
+
+Sebagian besar kode ditulis dengan agen pengembang AI, Antigravity dan Claude Code, atas arahan tim. Setiap perubahan dibaca dan dicoba salah satu dari kami sebelum masuk cabang utama, dan README menyatakan alat mana dipakai di bagian mana, sesuai ketentuan lomba.

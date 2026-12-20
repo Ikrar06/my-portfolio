@@ -7,17 +7,18 @@ import { FEATURED, getSelectedWork, LISTED, WorkSelectionError } from '@/data/wo
 describe('selected work', () => {
   it('features three projects, in the planned order', async () => {
     const { featured } = await getSelectedWork('en')
-    expect(featured.map((p) => p.slug)).toEqual(['pokja-ai-rag-assistant', 'sulo', 'nyc-311-data-mining'])
+    expect(featured.map((p) => p.slug)).toEqual(['pokja-ai-rag-assistant', 'sulo', 'tabe-lontara'])
     expect(FEATURED).toHaveLength(3)
   })
 
-  it('lists six more, the strongest evidence first: work for a company, for a client, live systems, then model work', async () => {
+  it('lists seven more, the strongest evidence first: work for a company, for a client, live systems, then data and model work', async () => {
     const { listed } = await getSelectedWork('en')
     expect(listed.map((p) => p.slug)).toEqual([...LISTED])
     expect([...LISTED]).toEqual([
       'iconnet-opex-dashboard',
       'cirebon-kuring-cafe',
       'smartfarm-tonasa',
+      'nyc-311-data-mining',
       'chatbot-pustu',
       'absa-financial-news',
       'self-driving-car-rl',
@@ -38,7 +39,7 @@ describe('selected work', () => {
 
   it('says how many projects there are in all, for the link to the index', async () => {
     const { featured, listed, total } = await getSelectedWork('en')
-    expect(total).toBe(16)
+    expect(total).toBe(17)
     expect(total).toBeGreaterThan(featured.length + listed.length)
   })
 
@@ -131,7 +132,7 @@ describe('selected work with broken content', () => {
   it('loads when every project is present', async () => {
     const { featured, listed } = await getSelectedWork('en', root)
     expect(featured).toHaveLength(3)
-    expect(listed).toHaveLength(6)
+    expect(listed).toHaveLength(7)
   })
 
   it('names the project that is missing', async () => {

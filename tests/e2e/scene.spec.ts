@@ -123,9 +123,12 @@ const written = (page: Page, which: string) =>
       .join('|'),
   )
 
+// NYC 311 left the landing page's cards for its list; its case study still opens with the scene.
+const NYC = '/project/nyc-311-data-mining'
+
 test.describe('the scene of NYC 311', () => {
   test('is one picture to a screen reader, in the words its figure had, and shows only what the study found', async ({ page }) => {
-    await page.goto('/?t=9')
+    await page.goto(`${NYC}?t=9`)
     const scene = page.getByRole('img', { name: en.work.figures.nyc.alt })
     await expect(scene).toHaveAttribute('data-scene', 'complaints')
     const shown = (await scene.locator('.scene-name, .scene-lift, .scene-count-chip').allInnerTexts()).map((text) => text.trim())
@@ -134,13 +137,13 @@ test.describe('the scene of NYC 311', () => {
   })
 
   test('counts up to the range and stands at the moment in the address', async ({ page }) => {
-    await page.goto('/?t=7.6')
+    await page.goto(`${NYC}?t=7.6`)
     await expect(part(page, 'complaints', 'count-text')).not.toHaveText('12 to 44x')
     await expect(part(page, 'complaints', 'count-text')).toHaveText(/^\d+ to \d+x$/)
     const first = await written(page, 'complaints')
     await page.waitForTimeout(400)
     expect(await written(page, 'complaints')).toBe(first)
-    await page.goto('/id?t=9')
+    await page.goto(`/id${NYC}?t=9`)
     await expect(part(page, 'complaints', 'count-text')).toHaveText('12 hingga 44x')
     expect([await opacity(page, 'complaints', 'lift'), await opacity(page, 'complaints', 'marked-1'), await opacity(page, 'complaints', 'name-0')]).toEqual([1, 1, 1])
   })
@@ -148,7 +151,7 @@ test.describe('the scene of NYC 311', () => {
   for (const width of [320, 390, 768, 1440]) {
     test(`at ${width}px no name, and neither number, leaves the scene or lies over another`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
-      for (const path of ['/', '/id']) {
+      for (const path of [NYC, `/id${NYC}`]) {
         await page.goto(`${path}?t=9`)
         await page.evaluate(() => document.fonts.ready)
         const found = await page.locator('[data-scene="complaints"]').evaluate((el) => {
@@ -191,17 +194,52 @@ test.describe('the scene of Sulo', () => {
   })
 })
 
+test.describe('the scene of Tabe Lontara', () => {
+  test('draws the citizen, the agent and its steps, the officer and the draft, and ends on two real screens, the only part told to a screen reader', async ({ page }) => {
+    await page.goto('/?t=6.9')
+    const scene = page.locator('[data-scene="tabe-lontara"]')
+    expect((await scene.locator('.scene-name').allInnerTexts()).map((text) => text.trim())).toEqual(['Citizen', 'Tabe Lontara', 'Category', 'Ward', 'Merge', 'Urgency', 'Officer', 'Lontara+ draft'])
+    await expect(part(page, 'tabe-lontara', 'code')).toHaveText('TL-7661')
+    await expect(scene.locator('.scene-diagram')).toHaveAttribute('aria-hidden', 'true')
+    expect([await opacity(page, 'tabe-lontara', 'diagram'), await opacity(page, 'tabe-lontara', 'step-3'), await opacity(page, 'tabe-lontara', 'shot-0')]).toEqual([1, 1, 0])
+    for (const width of [320, 390, 1440]) {
+      await page.setViewportSize({ width, height: 900 })
+      for (const path of ['/', '/id']) {
+        await page.goto(`${path}?t=6.9`)
+        await page.evaluate(() => document.fonts.ready)
+        const found = await page.locator('[data-scene="tabe-lontara"]').evaluate((el) => {
+          const frame = el.getBoundingClientRect()
+          const boxes = [...el.querySelectorAll('.scene-name, .tabe-code')].map((piece) => piece.getBoundingClientRect())
+          const out = boxes.filter((box) => box.left < frame.left - 1 || box.right > frame.right + 1 || box.top < frame.top - 1 || box.bottom > frame.bottom + 1).length
+          const over = boxes.filter((a, i) => boxes.some((b, j) => j > i && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1)).length
+          return { out, over }
+        })
+        expect(found, `${path} at ${width}px`).toEqual({ out: 0, over: 0 })
+      }
+    }
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await page.goto('/?t=10.2')
+    expect([await opacity(page, 'tabe-lontara', 'diagram'), await opacity(page, 'tabe-lontara', 'shot-0'), await opacity(page, 'tabe-lontara', 'shot-1')]).toEqual([0, 1, 1])
+    await expect(scene.getByRole('img')).toHaveCount(2)
+  })
+})
+
 test.describe('every scene, for a person who asked for less motion', () => {
   test.use({ reducedMotion: 'reduce' })
   test('is its last picture and does not move', async ({ page }) => {
     await page.goto('/')
-    for (const which of ['complaints', 'sulo']) {
+    for (const which of ['tabe-lontara', 'sulo']) {
       await page.locator(`[data-scene="${which}"]`).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
       const first = await written(page, which)
       await page.waitForTimeout(600)
       expect(await written(page, which), which).toBe(first)
     }
-    expect([await opacity(page, 'complaints', 'count'), await opacity(page, 'sulo', 'photo'), await opacity(page, 'sulo', 'diagram')]).toEqual([1, 1, 0])
+    expect([await opacity(page, 'tabe-lontara', 'shot-1'), await opacity(page, 'tabe-lontara', 'diagram'), await opacity(page, 'sulo', 'photo'), await opacity(page, 'sulo', 'diagram')]).toEqual([1, 0, 1, 0])
+    await page.goto(NYC)
+    const first = await written(page, 'complaints')
+    await page.waitForTimeout(600)
+    expect(await written(page, 'complaints')).toBe(first)
+    expect(await opacity(page, 'complaints', 'count')).toBe(1)
     await expect(part(page, 'complaints', 'count-text')).toHaveText('12 to 44x')
   })
 })
@@ -210,9 +248,9 @@ test.describe('every scene, while it plays', () => {
   test('moves only while it is on screen', async ({ page }) => {
     await page.goto('/')
     // As the page is sent every scene stands at its end; once the script has them, they wait at their beginning.
-    await expect.poll(() => opacity(page, 'complaints', 'count')).toBe(0)
+    await expect.poll(() => opacity(page, 'tabe-lontara', 'shot-1')).toBe(0)
     await expect.poll(() => opacity(page, 'sulo', 'photo')).toBe(0)
-    for (const which of ['complaints', 'sulo']) {
+    for (const which of ['tabe-lontara', 'sulo']) {
       const before = await written(page, which)
       await page.waitForTimeout(400)
       expect(await written(page, which), `${which} is below the fold`).toBe(before)
@@ -221,7 +259,7 @@ test.describe('every scene, while it plays', () => {
     }
   })
 
-  for (const which of ['assistant', 'complaints', 'sulo']) {
+  for (const which of ['assistant', 'sulo', 'tabe-lontara']) {
     test(`${which} lays its drawing out no more than once a frame`, async ({ page }, testInfo) => {
       test.skip(testInfo.project.name !== 'desktop', 'measured once, on the laptop profile of Chromium')
       // Sel blinks at random moments, and a blink lays its own drawing out. That is not the cost of a scene.

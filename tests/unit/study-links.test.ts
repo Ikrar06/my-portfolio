@@ -11,7 +11,7 @@ const write = (slug: string, links: string) => {
   const frontmatter = real
     .match(/^---\n[\s\S]*?\n---\n/)![0]
     .replace(/^slug: .*$/m, `slug: "${slug}"`)
-    .replace(/^(liveUrl|githubUrl|reportUrl): .*\n/gm, '')
+    .replace(/^(liveUrl|githubUrl|reportUrl|slidesUrl): .*\n/gm, '')
     .replace(/\n---\n$/, `\n${links}\n---\n`)
   fs.writeFileSync(path.join(root, `en/projects/${slug}.mdx`), `${frontmatter}\nBody.\n`)
 }
@@ -32,6 +32,13 @@ describe('the links of a case study', () => {
   it('completes an address written without its scheme, so it never becomes a link inside this site', async () => {
     write('bare', 'liveUrl: "example.com/app"')
     expect((await getProjectBySlug('en', 'bare', root))!.meta.liveUrl).toBe('https://example.com/app')
+  })
+
+  it('carries the slides of a pitch as a link of their own, checked like every other link', async () => {
+    write('pitch', 'slidesUrl: "slides.example.com"')
+    expect((await getProjectBySlug('en', 'pitch', root))!.meta.slidesUrl).toBe('https://slides.example.com')
+    write('bad-pitch', 'slidesUrl: "javascript:alert(1)"')
+    await expect(getProjectBySlug('en', 'bad-pitch', root)).rejects.toThrow(/bad-pitch[^]*slidesUrl/)
   })
 
   it('stops the build on a link that is not a web address, naming the study and the field', async () => {

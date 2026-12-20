@@ -1,0 +1,110 @@
+---
+title: "Tabe Lontara: Reporting a City Problem by Talking"
+slug: "tabe-lontara"
+year: 2026
+month: 12
+role: "Product design and full-stack build"
+tools: ["TypeScript", "Vite (PWA)", "React", "Python", "FastAPI", "Google ADK", "Gemini Live API", "Gemini Flash", "Gemini Embedding", "Firestore", "Cloud Run", "Firebase Auth and App Check", "Google Maps Platform", "Chrome extension"]
+skills: ["Product Design", "Voice Interfaces", "AI Agents", "Full-Stack Development", "Privacy by Design"]
+tags: ["product", "ai-agent", "civic-tech", "hackathon"]
+category: "Product"
+duration: "4 to 20 December 2026"
+team: "Bersatu Berserikat, a team of three"
+client: "Makassar Hackathon 2026, Public Services track"
+summary: "A way for Makassar residents to report a city problem by talking to their phone, with no app to install and no login. An AI agent tidies the complaint, an officer checks it, and a Chrome extension forwards it to Lontara+, the city's own app. 1st place at Makassar Hackathon 2026."
+challenges: "Reporting a problem in Lontara+ means signing in and filling a long form: a photo, a point on the map, the address, the details, a title and one of 47 categories. For elderly residents and first-time reporters, the form is where the report stops."
+solutions: "A phone web app where the resident talks, types or points the camera; a server agent that picks the category, fills in the ward, merges the same complaint from nearby and suggests how urgent it is, leaving a trace of every step; an officer dashboard; and a Chrome extension that fills the real Lontara+ form and stops at a saved draft, because Lontara+ has no public API."
+impact: "1st place at Makassar Hackathon 2026 (Lontara+ x DevFest Makassar), one of ten finalists, after a one-day final sprint on 20 December 2026."
+cover: "/images/tabe-lontara/petugas-beranda.webp"
+final:
+  - "/images/tabe-lontara/warga-beranda.webp"
+  - "/images/tabe-lontara/warga-bicara.webp"
+  - "/images/tabe-lontara/warga-periksa.webp"
+  - "/images/tabe-lontara/warga-terkirim.webp"
+  - "/images/tabe-lontara/warga-ketik.webp"
+  - "/images/tabe-lontara/warga-darurat.webp"
+  - "/images/tabe-lontara/petugas-beranda.webp"
+  - "/images/tabe-lontara/petugas-peta.webp"
+eventDocumentation:
+  - "/images/tabe-lontara/team.webp"
+captions:
+  "/images/tabe-lontara/warga-beranda.webp": "The resident's home screen: one button to report a problem, and the reports still in progress."
+  "/images/tabe-lontara/warga-bicara.webp": "Reporting by voice. The complaint card fills in during the conversation."
+  "/images/tabe-lontara/warga-periksa.webp": "Checking before sending: the category is marked as an AI estimate, and a similar report 42 m away can be joined."
+  "/images/tabe-lontara/warga-terkirim.webp": "Sent, with a tracking number and the steps Tabe' has already done."
+  "/images/tabe-lontara/warga-ketik.webp": "The typing path, for anyone who cannot talk: the same flow, with Tabe' replying and noting the location."
+  "/images/tabe-lontara/warga-darurat.webp": "An emergency goes straight to a button that calls 112."
+  "/images/tabe-lontara/petugas-beranda.webp": "The officer's home: complaints per stage, and Tabe's summary of the most urgent cases."
+  "/images/tabe-lontara/petugas-peta.webp": "The case map, with the number of reporters on each case."
+  "/images/tabe-lontara/team.webp": "Team Bersatu Berserikat with the 1st-place award, 20 December 2026."
+metrics:
+  - "47 official Lontara+ categories, of which the agent may only pick one that is on the list"
+  - "14 seconds for the agent's whole run; past that, the case is still made, without its suggestions"
+  - "0.82 similarity for two complaints to become one case"
+  - "0 apps to install and no account to make before reporting"
+liveUrl: "https://tabe-lontara.web.app"
+slidesUrl: "https://tabe.ikrar.dev"
+featured: true
+---
+
+## A long form in front of every report
+
+Lontara+ is Makassar's official city app. Reporting a problem in it means signing in, then filling a form step by step: a photo, a point on the map, the address, the details, a title, and one of 47 categories. For elderly residents and for people reporting for the first time, that form is where the report stops.
+
+Tabe Lontara is a simpler door in front of it. A resident opens it on their phone, with nothing to install and no account, and just says what is wrong. An AI agent tidies the complaint and an officer checks it before it is forwarded to Lontara+.
+
+## How a report travels
+
+```
+Resident talks, types or points the camera → Checks the card → Sent, with a tracking code
+      ↓
+One of 47 categories · Ward · Same case nearby · Suggested urgency
+      ↓
+Officer checks → Forwards it → Lontara+ form filled, stopped at a saved draft
+      ↓
+Status reaches the resident's phone, up to the officer's photo of the fix
+```
+
+Every change of status reaches the resident's phone as it happens. Without a login, a resident's reports are kept on that phone; from another phone, the tracking code finds them.
+
+## Talking instead of filling a form
+
+The resident presses Report and tells the problem by voice, through Gemini Live. The complaint card fills in while they talk. Tabe', the app's character, asks back when something is missing, takes the location from GPS, and can take the photo itself through the camera, saying what it sees and guiding where to point. Anyone who cannot talk can type instead and goes through the same flow. A sentence that sounds like an emergency, such as a fire or an accident, goes straight to a screen with a button that calls 112.
+
+Before anything is sent, the resident sees it once more: the category, marked as an AI estimate, the story and the address. When someone has already reported a similar problem nearby, they can join that report instead of starting a new one.
+
+## An agent that shows its work
+
+On the server, a custom agent built with Google's Agent Development Kit takes the complaint. Model steps and plain code steps take turns. The model suggests a category, and the code accepts only one of Lontara+'s 47. The ward is looked up from the location in code. The complaint is compared with nearby cases by embedding, and at 0.82 similarity or more it joins the existing case, inside a database transaction so that two reports at the same moment do not make two cases. Then the model suggests a title and how urgent the case is.
+
+Everything the model returns is checked again before it is stored, and every step is written into a trace the officer can read. The whole run has 14 seconds. When it takes longer, the case is still made, only without the agent's suggestions, so a slow model never loses a report.
+
+## The officer stays in charge
+
+The officer's dashboard shows incoming complaints as a list and on a map, each case with the agent's trace and everyone who reported it, a daily summary from Tabe' that puts the most urgent cases first, and a mark on any location that did not come from GPS or lies outside Makassar.
+
+Lontara+ has no public API, so forwarding works through the form itself. When the officer presses Forward, a Chrome extension fills the real Lontara+ complaint form in the officer's own signed-in browser and stops at a saved draft. With an official API, only that adapter would change. When the problem is fixed, the officer sends a photo from the camera; its place and time are recorded and matched against the resident's photo, and the resident sees it.
+
+## Privacy and safety
+
+The app runs at a public address, so it was built to be safe there from the start:
+
+- API keys stay on the server. The browser only gets a short-lived, single-use token for the voice session.
+- Every write goes through the server, and the database and storage rules are closed to the browser.
+- Officer routes need an account with the officer role. Resident routes check App Check and are rate limited.
+- Photos are re-encoded without EXIF and GPS data, and personal details in a story, such as an ID number, a phone number, an email or a bank account, are masked in the browser and again on the server.
+- The public map shows complaints within 1 km, each location rounded to about 150 m, with no photos, stories or names.
+
+The checks are mapped to the OWASP Top 10:2025 in the project's security document.
+
+## What it is not yet
+
+It runs as a staging demo with sample data, not as an official city service. The category, severity and urgency are AI estimates that an officer confirms. The check on a proof photo matches place, time and scene; it does not detect AI-made photos. Answering questions about city services is not filled in yet, because the answers have to come from official city sources, and notifications by web push are not built. It has not been tested with a screen reader, or widely on low-end phones.
+
+## The hackathon and my part
+
+Makassar Hackathon 2026 (Lontara+ x DevFest Makassar) was held by the Makassar City Government through its communication and informatics office, with GDG Makassar, Makassar Creative Hub and Garuda Spark. After a proposal stage in early December, ten finalists were chosen. The final was a one-day offline sprint on 20 December that ended in a code freeze, a pitch and the awards. Our team, Bersatu Berserikat, entered the Public Services track and won 1st place.
+
+We were three: our captain, who was the team's Hustler, a Hacker, and me. Officially I was the team's designer, the Hipster. I also built most of the product: the citizen app, the officer dashboard, the server's routes for cases, tracking and proof of fixes, the nearby-problems map, Tabe's instructions, and the Chrome extension that forwards to Lontara+.
+
+Most of the code was written with AI coding agents, Antigravity and Claude Code, under the team's direction. Every change was read and tried by one of us before it reached the main branch, and the README declares which tools were used where, as the competition's rules required.

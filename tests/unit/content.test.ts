@@ -13,10 +13,10 @@ import {
 import { getAllShots } from '@/lib/shots'
 
 describe('content loaders', () => {
-  it('loads the 16 engineering projects with unique slugs', async () => {
+  it('loads the 17 engineering projects with unique slugs', async () => {
     const projects = await getCodingProjects('en')
-    expect(projects).toHaveLength(16)
-    expect(new Set(projects.map((p) => p.slug)).size).toBe(16)
+    expect(projects).toHaveLength(17)
+    expect(new Set(projects.map((p) => p.slug)).size).toBe(17)
     expect(projects.every((p) => p.projectType === 'coding')).toBe(true)
   })
 
@@ -58,8 +58,8 @@ describe('project ordering', () => {
     expect(await getAllProjects('en', { limit: 3 })).toHaveLength(3)
   })
 
-  it('returns all 22 projects without a limit', async () => {
-    expect(await getAllProjects('en')).toHaveLength(22)
+  it('returns all 23 projects without a limit', async () => {
+    expect(await getAllProjects('en')).toHaveLength(23)
   })
 
   it('does not reorder the list it was given', async () => {
@@ -100,9 +100,9 @@ describe('getProjectBySlug', () => {
 })
 
 describe('getProjectSlugs', () => {
-  it('lists 22 unique slugs', async () => {
+  it('lists 23 unique slugs', async () => {
     const slugs = await getProjectSlugs()
-    expect(new Set(slugs).size).toBe(22)
+    expect(new Set(slugs).size).toBe(23)
   })
 })
 
@@ -122,7 +122,7 @@ describe('locale fallback', () => {
     const fs = await import('node:fs')
     const translated = fs.readdirSync('content/id/projects').filter((file) => file.endsWith('.mdx'))
     const projects = await getCodingProjects('id')
-    expect(projects).toHaveLength(16)
+    expect(projects).toHaveLength(17)
     for (const project of projects) {
       const isTranslated = translated.includes(project.file)
       expect(project.locale, project.slug).toBe(isTranslated ? 'id' : 'en')
@@ -136,7 +136,7 @@ describe('locale fallback', () => {
     for (const project of indonesian.filter((candidate) => !candidate.isFallback)) {
       const source = english.find((candidate) => candidate.file === project.file)
       expect(source, project.file).toBeDefined()
-      for (const field of ['slug', 'year', 'month', 'tools', 'cover', 'liveUrl', 'githubUrl', 'reportUrl', 'featured'] as const) {
+      for (const field of ['slug', 'year', 'month', 'tools', 'cover', 'liveUrl', 'githubUrl', 'reportUrl', 'slidesUrl', 'featured'] as const) {
         expect(project[field], `${project.file}: ${field}`).toEqual(source![field])
       }
       expect(project.title, project.file).not.toBe(source!.title)
