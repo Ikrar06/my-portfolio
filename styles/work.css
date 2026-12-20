@@ -308,6 +308,16 @@
   .award-link:hover { text-decoration-color: currentColor; }
 }
 
+/*
+ * In the hero the badge stands beside the name, where there is room for it.
+ * On a phone it would take a line of its own and push the facts off the first
+ * screen, which header, hero and facts share on every device (tests/e2e/hero.spec.ts);
+ * there the win is first met on the first card of Selected work, just below.
+ */
+@media (max-width: 39.99rem) {
+  .hero-award { display: none; }
+}
+
 .trophy-glyph {
   width: 1.05em;
   height: 1.05em;

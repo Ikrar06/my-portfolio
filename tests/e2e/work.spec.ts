@@ -74,13 +74,14 @@ test.describe('selected work', () => {
       const ink = 'rgb(14, 14, 14)'
       const paper = 'rgb(244, 241, 234)'
       expect(section).toBe(colorScheme === 'light' ? paper : ink)
-      expect(cards[0].ground).toBe(colorScheme === 'light' ? ink : paper)
-      expect(cards[1].ground).toBe('rgb(255, 90, 31)')
-      expect(cards[2]).toEqual(
+      // Tabe Lontara leads on the surface, with its edge drawn; Sulo is orange; the assistant stands on the contrast.
+      expect(cards[0]).toEqual(
         colorScheme === 'light'
           ? { ground: 'rgb(255, 255, 255)', border: '1px', line: 'rgb(207, 201, 188)' }
           : { ground: 'rgb(26, 25, 23)', border: '1px', line: 'rgb(95, 91, 83)' },
       )
+      expect(cards[1].ground).toBe('rgb(255, 90, 31)')
+      expect(cards[2].ground).toBe(colorScheme === 'light' ? ink : paper)
     })
   }
 

@@ -29,7 +29,7 @@ export function Hero() {
               <span>{NAME}</span> <span className="rounded-full border border-fg px-2.5 py-0.5 text-fg">{ROLE}</span>
             </p>
             {/* The win, where it is seen first; it leads to the study of the work that won it. */}
-            <Link href="/project/tabe-lontara" data-award className="award-badge award-link">
+            <Link href="/project/tabe-lontara" data-award className="award-badge award-link hero-award">
               <TrophyGlyph />
               {t('award')}
             </Link>

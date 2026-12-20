@@ -229,7 +229,9 @@ test.describe('under the header', () => {
                 const header = document.querySelector('.site-header')!
                 return { header: getComputedStyle(header).backgroundColor, line: getComputedStyle(before).backgroundColor, gap: block.getBoundingClientRect().top - header.getBoundingClientRect().bottom }
               }, next)
-              expect(seen.gap).toBeCloseTo(left, 0)
+              // A block can begin on half a pixel, as its heights add up, while the window scrolls by whole ones:
+              // the gap is the one asked for, give or take that half.
+              expect(Math.abs(seen.gap - left)).toBeLessThanOrEqual(0.5)
               expect(seen.line, `${width} ${next} ${left}`).toBe(seen.header)
               expect(seen.header).toMatch(/^rgb\(/)
             }
