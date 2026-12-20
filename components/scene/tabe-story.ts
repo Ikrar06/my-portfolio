@@ -21,7 +21,7 @@ export const INPUTS = [at(124, 96), at(178, 96), at(232, 96)] as const
 export const CORE = at(124, 214)
 /** The agent's steps, in the order it does them, as a list beside it. */
 export const STEPS = 4
-export const STEP_AT = (step: number) => at(180, 190 + step * 16)
+export const STEP_AT = (step: number) => at(180, 186 + step * 20)
 export const OFFICER = at(100, 306)
 export const LONTARA = at(228, 306)
 /** Lines of the draft on Lontara+. */

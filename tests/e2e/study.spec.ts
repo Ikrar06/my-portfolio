@@ -54,7 +54,7 @@ test.describe('case studies', () => {
   test('every study has one top-level heading, no broken image and no sideways scroll on a small phone', async ({ page }) => {
     test.setTimeout(180_000)
     await page.setViewportSize({ width: 360, height: 740 })
-    expect(STUDIES.length).toBe(22)
+    expect(STUDIES.length).toBe(23)
     for (const study of STUDIES) {
       await page.goto(study)
       await expect(page.getByRole('heading', { level: 1 }), study).toHaveCount(1)

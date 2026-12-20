@@ -204,7 +204,7 @@ test.describe('without JavaScript', () => {
     await page.goto('/')
     await expect(page.locator('html')).not.toHaveAttribute('data-motion', '')
     const rows = await page.locator('#work .work-row').evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity))
-    expect(rows.length).toBe(6)
+    expect(rows.length).toBe(7)
     expect(new Set(rows)).toEqual(new Set(['1']))
     expect(new Set(await page.locator('main [data-reveal]').evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity)))).toEqual(new Set(['1']))
   })

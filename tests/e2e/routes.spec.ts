@@ -27,7 +27,7 @@ const UNTRANSLATED = [...untranslated('projects'), ...untranslated('design')]
 test.describe('case studies', () => {
   test('answers every case-study URL in both languages', async ({ request }) => {
     const index = await loadProjectIndex()
-    expect(index).toHaveLength(22)
+    expect(index).toHaveLength(23)
     for (const entry of index) {
       for (const prefix of ['', '/id']) {
         const url = `${prefix}/${section(entry.kind)}/${entry.slug}`

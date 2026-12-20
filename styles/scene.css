@@ -411,4 +411,6 @@
 
 @container (max-width: 24rem) {
   .scene[data-scene='tabe-lontara'] .tabe-name-before { max-width: 6em; }
+  /* On the smallest phones the rows of the list sit close, so they drop the plate's height and keep its width. */
+  .scene[data-scene='tabe-lontara'] .tabe-step { padding-block: 0; line-height: 1.1; }
 }
