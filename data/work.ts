@@ -23,7 +23,7 @@ type Selection = {
    * on the card with the place, the event and the field it won from.
    */
   award?: { badge: Localized; place: Localized; event: Localized; field: Localized }
-  /** Facts set in a grid: what the assistant is, or what the win was. */
+  /** Facts set in a grid: what the work is and how it went, or what the win was. */
   sheet?: ReadonlyArray<{ id: string; label: Localized; value: Localized; href?: string }>
 }
 
@@ -102,6 +102,16 @@ const FEATURED_WORK: readonly Selection[] = [
       en: 'One shared core runs all three apps, and student data never leaves the device.',
       id: 'Satu inti bersama menjalankan ketiga aplikasi, dan data mahasiswa tidak pernah meninggalkan perangkat.',
     },
+    // Each cell as the case study states it (client, team, role, the 1.0.0 release, the respondents' scores)
+    // or as the CV does (downloads in the first three weeks). The site's cell leads to Sulo itself.
+    sheet: [
+      { id: 'for', label: { en: 'For', id: 'Untuk' }, value: { en: 'Students of Universitas Hasanuddin', id: 'Mahasiswa Universitas Hasanuddin' } },
+      { id: 'part', label: { en: 'My part', id: 'Peran saya' }, value: { en: 'Design and build, as an independent project', id: 'Desain dan pembangunan, sebagai proyek mandiri' } },
+      { id: 'released', label: { en: 'Released', id: 'Rilis' }, value: { en: 'Version 1.0.0, 25 November 2026', id: 'Versi 1.0.0, 25 November 2026' } },
+      { id: 'downloads', label: { en: 'Downloads', id: 'Unduhan' }, value: { en: 'Over 1,300 in three weeks', id: 'Lebih dari 1.300 dalam tiga minggu' } },
+      { id: 'rating', label: { en: 'Helpfulness', id: 'Kebermanfaatan' }, value: { en: '4.7 of 5, from 18 students', id: '4,7 dari 5, oleh 18 mahasiswa' } },
+      { id: 'site', label: { en: 'Site', id: 'Situs' }, value: { en: 'sulo.ikrar.dev', id: 'sulo.ikrar.dev' }, href: 'https://sulo.ikrar.dev' },
+    ],
   },
   {
     slug: 'pokja-ai-rag-assistant',

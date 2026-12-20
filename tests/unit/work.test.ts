@@ -88,8 +88,22 @@ describe('selected work', () => {
       expect(text).not.toMatch(/retrieval core|inti retrieval|solo|alone|sendirian|seorang diri/i)
       expect(lead.sheet!.find((cell) => cell.id === 'target')!.label).toMatch(locale === 'en' ? /target/i : /target/i)
       expect(text).not.toMatch(/uniai|team 2|tim 2|three-team/i)
-      // Only the lead has a sheet.
-      expect(rest.filter((work) => work.sheet !== undefined).map((work) => work.slug)).toEqual(['tabe-lontara'])
+      // Every featured card has cells of its own, so no card reads as unfinished beside the others.
+      expect(rest.filter((work) => work.sheet !== undefined).map((work) => work.slug)).toEqual(['tabe-lontara', 'sulo'])
+    }
+  })
+
+  it('gives Sulo six cells, each as its case study or the CV states it, with its site as a link', async () => {
+    const want = {
+      en: ['Students of Universitas Hasanuddin', 'Design and build, as an independent project', 'Version 1.0.0, 25 November 2026', 'Over 1,300 in three weeks', '4.7 of 5, from 18 students', 'sulo.ikrar.dev'],
+      id: ['Mahasiswa Universitas Hasanuddin', 'Desain dan pembangunan, sebagai proyek mandiri', 'Versi 1.0.0, 25 November 2026', 'Lebih dari 1.300 dalam tiga minggu', '4,7 dari 5, oleh 18 mahasiswa', 'sulo.ikrar.dev'],
+    }
+    for (const locale of ['en', 'id'] as const) {
+      const { featured } = await getSelectedWork(locale)
+      const sulo = featured.find((work) => work.slug === 'sulo')!
+      expect(sulo.sheet?.map((cell) => cell.id)).toEqual(['for', 'part', 'released', 'downloads', 'rating', 'site'])
+      expect(sulo.sheet?.map((cell) => cell.value)).toEqual(want[locale])
+      expect(sulo.sheet!.find((cell) => cell.id === 'site')!.href).toBe('https://sulo.ikrar.dev')
     }
   })
 

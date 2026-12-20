@@ -152,14 +152,16 @@ describe('SelectedWork', () => {
     expect(institute).toHaveAttribute('rel', 'noopener noreferrer')
   })
 
-  it.each(['en', 'id'] as const)('keeps all six facts the assistant has, in %s', async (locale) => {
+  it.each(['en', 'id'] as const)('keeps all six facts the assistant has, and all six of Sulo, each in its own card, in %s', async (locale) => {
     const work = await getSelectedWork(locale)
     render(
       <NextIntlClientProvider locale="en" messages={en}>
         <SelectedWork {...work} />
       </NextIntlClientProvider>,
     )
-    expect(document.querySelectorAll(`dl[aria-label="${en.work.leadFacts}"] dt`)).toHaveLength(6)
+    const lists = [...document.querySelectorAll(`dl[aria-label="${en.work.leadFacts}"]`)]
+    expect(lists).toHaveLength(2)
+    for (const list of lists) expect(list.querySelectorAll('dt')).toHaveLength(6)
   })
 
   it('gives every card a scene: the assistant, Sulo ending in the mockup it already has, and Tabe Lontara ending in two real screens', () => {
