@@ -9,6 +9,7 @@
 @import "./study.css";
 @import "./studies.css";
 @import "./flow.css";
+@import "./lightbox.css";
 
 
 @custom-variant light (&:where(.light, .light *));
@@ -162,7 +163,7 @@
   align-content: start;
 }
 
-.gallery-item > img {
+.gallery-item img {
   width: auto;
   max-width: none;
   height: clamp(16rem, 52vh, 30rem);
@@ -179,14 +180,14 @@
  * holds its place before it has loaded.
  */
 @media (max-width: 39.99rem) {
-  .gallery-item > img {
+  .gallery-item img {
     width: 82vw;
     height: 82vw;
     object-fit: contain;
   }
 
   /* A set with no upright screen needs no square: the frame is as wide as a desktop screen is. */
-  [data-frame='wide'] > .gallery-item > img {
+  [data-frame='wide'] > .gallery-item img {
     height: calc(82vw * 9 / 16);
   }
 }

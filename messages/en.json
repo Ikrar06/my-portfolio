@@ -228,6 +228,12 @@
       "previous": "Earlier images",
       "next": "More images"
     },
+    "shots": {
+      "open": "View larger: {name}",
+      "close": "Close",
+      "previous": "Previous image",
+      "next": "Next image"
+    },
     "downloads": {
       "label": "Downloads so far",
       "total": "Downloads",

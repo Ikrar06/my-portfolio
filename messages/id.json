@@ -228,6 +228,12 @@
       "previous": "Gambar sebelumnya",
       "next": "Gambar berikutnya"
     },
+    "shots": {
+      "open": "Perbesar: {name}",
+      "close": "Tutup",
+      "previous": "Gambar sebelumnya",
+      "next": "Gambar berikutnya"
+    },
     "downloads": {
       "label": "Unduhan sejauh ini",
       "total": "Unduhan",

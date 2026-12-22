@@ -7,6 +7,7 @@ import { StudyClip } from '@/components/case-study/study-clip'
 import { StudyDownloads } from '@/components/case-study/study-downloads'
 import { StudyVoices } from '@/components/case-study/study-voices'
 import { StudyPoints, StudyStack } from '@/components/case-study/study-summary'
+import { Lightbox } from '@/components/lightbox/lightbox'
 import { isFeatured } from '@/components/scene/featured'
 import { BackArrow } from '@/components/sheet/arrow'
 import { Link } from '@/i18n/navigation'
@@ -75,6 +76,7 @@ export function CaseStudy({ study, section }: CaseStudyProps) {
         <StudyExtras meta={meta} galleries={study.galleries} section={section} />
         <StudyFoot section={section} previous={study.previous} next={study.next} titleLocale={meta.locale} />
       </div>
+      <Lightbox labels={{ close: t('shots.close'), previous: t('shots.previous'), next: t('shots.next') }} />
     </article>
   )
 }

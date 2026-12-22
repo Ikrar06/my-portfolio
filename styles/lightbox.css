@@ -1,0 +1,124 @@
+/*
+ * An image seen large (components/lightbox). The small one on the page is a
+ * link; pressed, the picture grows out of it onto a ground of plain ink, the
+ * same in both themes, so the image is the only thing with a colour.
+ */
+.shot {
+  display: block;
+  border-radius: var(--radius-button);
+  cursor: zoom-in;
+}
+
+.shot > img { transition: border-color var(--dur-fast) linear; }
+
+@media (hover: hover) {
+  .shot:hover > img { border-color: var(--fg); }
+}
+
+/* While it is seen large it is not here as well. */
+.shot[data-away] > img { opacity: 0; }
+
+/* The page behind stays where it is. */
+html:has(.lightbox[open]) { overflow: hidden; }
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: max(0.75rem, env(safe-area-inset-top)) max(var(--page-pad), env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(var(--page-pad), env(safe-area-inset-left));
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+}
+
+.lightbox[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.75rem;
+}
+
+.lightbox::backdrop { background: transparent; }
+
+.lightbox-ground {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+}
+
+.lightbox-bar,
+.lightbox-foot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.lightbox-caption {
+  flex: 1;
+  max-width: 64ch;
+  margin-inline: auto;
+  /* Room for the longest, so the picture keeps its size from one image to the next. */
+  min-height: 4lh;
+  text-align: center;
+  align-content: center;
+}
+
+@media (min-width: 40rem) {
+  .lightbox-caption { min-height: 2lh; }
+}
+
+.lightbox-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  /* Two fingers still make it larger; one takes it along. */
+  touch-action: pinch-zoom;
+}
+
+/* Whole, as large as the room and never larger than it is. */
+.lightbox-picture {
+  width: min(100cqw, 100cqh * var(--w) / var(--h), var(--w) * 1px);
+  aspect-ratio: var(--w) / var(--h);
+  overflow: clip;
+  border-radius: var(--radius-button);
+  background-size: 100% 100%;
+  transform-origin: 0 0;
+  user-select: none;
+  animation: shot-comes var(--dur-base) var(--ease-out);
+  transition: translate var(--dur-base) var(--ease-out);
+}
+
+.lightbox-picture[data-dragged] { transition: none; }
+
+/* From the side it was asked for; the first one flies in instead, and has no side. */
+@keyframes shot-comes {
+  from {
+    opacity: calc(1 - var(--way) * var(--way));
+    translate: calc(var(--way) * 2.5rem) 0;
+  }
+}
+
+.lightbox-ground {
+  animation: lightbox-comes var(--dur-base) linear;
+  transition: opacity var(--dur-base) linear;
+}
+
+/* The buttons come once the ground is there and go before it does, so they are never seen among those of the page. */
+.lightbox-bar,
+.lightbox-foot {
+  animation: lightbox-comes var(--dur-fast) linear var(--dur-base) backwards;
+  transition: opacity var(--dur-instant) linear;
+}
+
+.lightbox[data-leaving] :is(.lightbox-ground, .lightbox-bar, .lightbox-foot) { opacity: 0; }
+
+@keyframes lightbox-comes {
+  from { opacity: 0; }
+}
