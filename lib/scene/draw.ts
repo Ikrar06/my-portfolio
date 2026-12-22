@@ -68,15 +68,23 @@ export function drawParts(root: HTMLElement, partsAt: (t: number) => Parts, stil
     }
   }
 
-  /** A slight lean towards the pointer, as if the scene stood on a hinge behind the card. */
+  const layers = [...root.querySelectorAll<HTMLElement | SVGElement>('[data-depth]')].map((el) => ({ el, depth: Number(el.dataset.depth) }))
+
+  /**
+   * A slight lean towards the pointer, as if the scene stood on a hinge behind
+   * the card. A layer with a `data-depth` slides by that many of its units as
+   * well, so what is near and what is far come apart. It is written as
+   * `translate`, which the browser adds to the `transform` the story writes.
+   */
   function lean(x: number, y: number) {
     const { degrees } = sceneTiming.tilt
     root.style.transform = x || y ? `perspective(60rem) rotateX(${(-y * degrees).toFixed(3)}deg) rotateY(${(x * degrees).toFixed(3)}deg)` : ''
+    for (const { el, depth } of layers) el.style.translate = x || y ? `${n(x * depth)}px ${n(y * depth)}px` : ''
   }
 
   /** Back to the moment the page was sent with. */
   function dispose() {
-    root.style.transform = ''
+    lean(0, 0)
     frame(still)
   }
 

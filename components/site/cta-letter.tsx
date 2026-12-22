@@ -39,7 +39,7 @@ export function CtaLetter({ to, lines, reply, layout = 'wide' }: { to: string; l
     const el = root.current
     if (!el) return
     const drawn = drawParts(el, story.partsAt, story.still)
-    const stop = playScene(el, { frame: drawn.frame, still: story.still }, null)
+    const stop = playScene(el, { frame: drawn.frame, still: story.still, opens: 0 }, null)
     return () => {
       stop()
       drawn.dispose()

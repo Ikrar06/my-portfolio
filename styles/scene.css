@@ -352,29 +352,84 @@
   .scene[data-scene='sulo'] .scene-name:not(.scene-name-top) { max-width: 6em; }
 }
 
-/* Tabe Lontara: a phone, the agent and its steps, the officer and the draft on Lontara+, then two real screens of the app. */
-.tabe-ring {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 2.5;
+/*
+ * Tabe Lontara: a street that the camera goes along (components/scene/tabe-street.ts),
+ * and at both ends of it two real screens of the app. The street runs out of
+ * the frame at its sides, where it fades instead of being cut.
+ */
+.tabe-stage { mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); }
+
+.tabe-names,
+.tabe-phones,
+.tabe-front {
+  position: absolute;
+  inset: 0;
 }
 
-/* A step the agent has not done yet: a ring, so it reads as a step and not as a dot. */
+/* Quieter than anything that takes part, and quieter the further off: they show how fast the street goes by. */
+.tabe-sky { fill: color-mix(in oklab, var(--fg) 3.5%, var(--bg)); }
+.tabe-houses { fill: color-mix(in oklab, var(--fg) 7%, var(--bg)); }
+
+.tabe-rail {
+  fill: none;
+  stroke: var(--scene-dim);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+/* A stop the complaint has not come to yet: a ring, so it reads as a stop and not as a dot. */
 .tabe-pip {
   fill: var(--bg);
   stroke: var(--scene-dim);
+  stroke-width: 3;
+}
+
+/* In front of a photograph or the street, with a gap of the card's own colour round it. */
+.tabe-bubble {
+  fill: var(--accent);
+  stroke: var(--bg);
+  stroke-width: 6;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.tabe-neighbour {
+  fill: color-mix(in oklab, var(--fg) 34%, var(--bg));
+  stroke: var(--bg);
+  stroke-width: 6;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+/* The front one of the two in the badge parts from the one behind it. */
+.tabe-over {
+  stroke: var(--fg);
+  stroke-width: 3;
+  paint-order: stroke;
+}
+
+.tabe-mark {
+  stroke: var(--bg);
+  stroke-width: 4;
+  paint-order: stroke;
+}
+
+/* The button that sends the form is left for the officer. */
+.tabe-unpressed {
+  fill: none;
+  stroke: var(--bg);
   stroke-width: 2.5;
 }
 
 .tabe-tick {
   fill: none;
   stroke: var(--on-accent);
-  stroke-width: 2;
+  stroke-width: 3.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-/* The tracking number, stamped in the card's own ink like the stamps of the other scenes. */
+/* The tracking number, stamped in the card's own ink like the stamps of the other scenes. It stays with the complaint all the way. */
 .tabe-code {
   position: absolute;
   margin: 0;
@@ -391,13 +446,15 @@
   white-space: nowrap;
 }
 
-/* The agent's steps read as a list, from their left edge, at every size. */
-.scene[data-scene='tabe-lontara'] .tabe-step { text-align: start; }
-.scene[data-scene='tabe-lontara'] .tabe-name-before { text-align: end; }
-/* The draft's name is one thing, Lontara+ and the word for draft, so it stays on one line. */
-.scene[data-scene='tabe-lontara'] .tabe-name-whole { max-width: none; white-space: nowrap; }
+/* A name on the street is one line, under the middle of its stop. */
+.scene[data-scene='tabe-lontara'] .tabe-name {
+  max-width: none;
+  white-space: nowrap;
+}
 
-/* A real screen of the app, in its own shape, lifted off the card a little. */
+.tabe-name-stop { translate: -50% 0; }
+
+/* A real screen of the app, in its own shape, lifted off the card a little. Its shadow is dark on either theme: a light one would glow. */
 .tabe-shot {
   position: absolute;
   height: 84%;
@@ -406,11 +463,5 @@
   border-radius: 4.5cqw;
   box-shadow:
     0 0 0 1px color-mix(in oklab, var(--fg) 14%, transparent),
-    0 1.2rem 2.4rem -1.2rem color-mix(in oklab, var(--fg) 40%, transparent);
-}
-
-@container (max-width: 24rem) {
-  .scene[data-scene='tabe-lontara'] .tabe-name-before { max-width: 6em; }
-  /* On the smallest phones the rows of the list sit close, so they drop the plate's height and keep its width. */
-  .scene[data-scene='tabe-lontara'] .tabe-step { padding-block: 0; line-height: 1.1; }
+    0 1.2rem 2.4rem -1.2rem color-mix(in oklab, var(--ink) 45%, transparent);
 }

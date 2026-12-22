@@ -3,74 +3,88 @@
 import Image from 'next/image'
 import { useLocale } from 'next-intl'
 import { useEffect, useRef } from 'react'
+import { Agent, Bubble, Buildings, Form, Neighbour, Officer, Status } from '@/components/scene/tabe-art'
 import { CODE, COPY, SHOTS } from '@/components/scene/tabe-copy'
-import { CORE, DRAFT_LINES, INPUTS, LONTARA, OFFICER, PHONE, partsAt, SHOT_PLACES, STEP_AT, STEPS, STILL, TRACK_OUT, TRACK_SEND, TRACKS_IN, VIEW } from '@/components/scene/tabe-story'
+import { partsAt, SHOT_PLACES, STILL } from '@/components/scene/tabe-story'
+import { FIRST, FRAME, GROUND, HOME, LONTARA, RAIL, SPAN, STOPS } from '@/components/scene/tabe-street'
 import type { Locale } from '@/i18n/routing'
-import { pathOf } from '@/lib/scene/curve'
 import { attributesOf, drawParts } from '@/lib/scene/draw'
 import { playScene } from '@/lib/scene/engine'
 
 const still = partsAt(STILL)
 const { drawn, set } = attributesOf(still)
 const percent = (value: number, of: number) => `${(value / of) * 100}%`
+const VIEW_BOX = `0 0 ${FRAME.w} ${FRAME.h}`
 
-/** Every track with the name its trail and its ball go by. */
-const TRACKS = [...TRACKS_IN.map((curve, index) => ({ curve, name: `in-${index}` })), { curve: TRACK_OUT, name: 'out' }, { curve: TRACK_SEND, name: 'send' }]
+/** How far each layer goes with the pointer, in the drawing's units: what is far follows it, what is near goes against it. */
+const DEPTH = { sky: 6, houses: 3, front: -3 } as const
 
-/** What came out of the phone, each drawn round its own middle in the card's colour: the voice, a pin for the place, a camera for the photo. */
-const INPUT_MARKS = [
-  <g key="voice">
-    {[-6, 0, 6].map((x, bar) => (
-      <rect key={x} x={x - 1.75} y={bar === 1 ? -8 : -5} width={3.5} height={bar === 1 ? 16 : 10} rx={1.75} />
-    ))}
-  </g>,
-  <g key="place">
-    <path d="M0 10c0 0-7-6.5-7-11.5a7 7 0 0 1 14 0C7 3.5 0 10 0 10Z" />
-    <circle cy={-1.5} r={2.6} className="scene-house-lit" />
-  </g>,
-  <g key="photo">
-    <rect x={-10} y={-6} width={20} height={14} rx={3.5} />
-    <rect x={-4} y={-9.5} width={8} height={4.5} rx={1.5} />
-    <circle cy={1} r={3.8} className="scene-house-lit" />
-  </g>,
-]
-
-function Ball({ name }: { name: string }) {
+/** The street itself: buildings far behind, the ground with its stops, the agent on its rail, the officer's screen and the form. */
+function Street() {
   return (
-    <g {...drawn(`ball-${name}`)}>
-      <g {...drawn(`ball-body-${name}`)}>
-        <circle r={9} data-accent className="scene-ball" />
-        <rect x={-4.5} y={-3} width={2.6} height={6} rx={1.3} className="scene-eye" />
-        <rect x={1.9} y={-3} width={2.6} height={6} rx={1.3} className="scene-eye" />
+    <svg viewBox={VIEW_BOX} className="scene-world">
+      <g {...drawn('sky')} data-depth={DEPTH.sky} className="tabe-sky">
+        <Buildings layer="sky" />
       </g>
-    </g>
+      <g {...drawn('houses')} data-depth={DEPTH.houses} className="tabe-houses">
+        <Buildings layer="houses" />
+      </g>
+      <g {...drawn('world')}>
+        <path d={`M${FIRST.x - FRAME.w} ${GROUND}H${SPAN + FRAME.w * 1.5}`} className="scene-track" />
+        <path data-part="trail" d={`M${HOME} ${GROUND}H${LONTARA}`} pathLength={1} strokeDasharray="1 2" style={{ strokeDashoffset: still.trail.dash }} className="scene-trail" />
+        {STOPS.map(({ name, x }) => (
+          <g key={name} transform={`translate(${x} ${GROUND})`}>
+            <circle r={7} className="tabe-pip" />
+            <circle {...drawn(`lit-${name}`)} r={7} data-accent className="scene-ball" />
+          </g>
+        ))}
+        <path d={`M${RAIL.from} ${RAIL.y}H${RAIL.to}`} className="tabe-rail" />
+        {/* As tall as one unit: the story draws it out to the agent's head. */}
+        <rect {...drawn('arm')} x={-4} width={8} height={1} className="scene-house" />
+        <g {...drawn('agent')} className="scene-house-lit">
+          <Agent />
+        </g>
+        <Officer drawn={drawn} />
+        <Form drawn={drawn} />
+      </g>
+    </svg>
   )
 }
 
-/** The officer's screen: a window with its bar and a few lines, dim until the complaint reaches it. */
-function Dashboard() {
+/** The names on the street. They are set in type, so they go along in a layer of their own. */
+function Names({ agent, words }: { agent: string; words: Record<string, string> }) {
   return (
-    <>
-      <rect x={-40} y={-23} width={80} height={46} rx={10} />
-      <path d="M-30 -12h60" className="scene-shell-rule" />
-      <rect x={-30} y={-3} width={34} height={4} rx={2} className="scene-socket" />
-      <rect x={-30} y={6} width={48} height={4} rx={2} className="scene-socket" />
-    </>
+    <div className="tabe-names" {...set('names')}>
+      <span className="scene-name tabe-name" {...set('name-agent', { left: 0, bottom: percent(FRAME.h - RAIL.y + 11, FRAME.h) })}>
+        {agent}
+      </span>
+      {STOPS.map(({ name, x }) => (
+        <span key={name} className="scene-name tabe-name tabe-name-stop" {...set(`name-${name}`, { left: percent(x, FRAME.w), top: percent(GROUND + 15, FRAME.h) })}>
+          {words[name]}
+        </span>
+      ))}
+    </div>
   )
 }
 
 /**
- * Tabe Lontara as a short story that plays over and over: a citizen talks to
- * a phone, their voice, place and photo roll into the agent, the complaint
- * gets its tracking number, the agent does its four steps, an officer checks
- * it and it lands as a draft on Lontara+, and then the real thing, two
- * screens of the app. tabe-story.ts is the story, lib/scene/engine.ts runs it.
- * As rendered here, and without JavaScript, it is the two screens alone,
- * which are the one part of this a screen reader is told about.
+ * Tabe Lontara as a short story that plays over and over: one complaint that
+ * is spoken into a phone and followed down a street, past the agent and its
+ * four steps, the officer and the form of Lontara+, until word of it reaches
+ * a phone again. tabe-story.ts is the story, tabe-street.ts the street and
+ * lib/scene/engine.ts what runs it. As rendered here, and without JavaScript,
+ * it is two real screens of the app alone, which are the one part of this a
+ * screen reader is told about.
  */
 export function TabeScene({ name }: { name: string }) {
   const copy = COPY[useLocale() as Locale]
   const root = useRef<HTMLDivElement>(null)
+  const words: Record<string, string> = {
+    home: copy.citizen,
+    ...Object.fromEntries(copy.steps.map((step, index) => [`step-${index}`, step])),
+    officer: copy.officer,
+    draft: copy.draft,
+  }
 
   useEffect(() => {
     const el = root.current
@@ -85,117 +99,35 @@ export function TabeScene({ name }: { name: string }) {
 
   return (
     <div ref={root} data-scene="tabe-lontara" className="scene">
-      <div className="scene-stage scene-stage-whole" {...set('stage')}>
+      <div className="scene-stage tabe-stage" {...set('stage')}>
         <div aria-hidden="true" className="scene-diagram" {...set('diagram')}>
-          <svg viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} className="scene-world">
-            <g {...drawn('map')}>
-              {TRACKS.map(({ curve, name: track }) => (
-                <path key={track} d={pathOf(curve)} className="scene-track" />
-              ))}
-            </g>
-            {TRACKS.map(({ curve, name: track }) => (
-              <path key={track} data-part={`trail-${track}`} d={pathOf(curve)} pathLength={1} strokeDasharray="1 2" style={{ strokeDashoffset: still[`trail-${track}`].dash }} className="scene-trail" />
-            ))}
-
-            <g {...drawn('phone')}>
-              <rect x={-28} y={-50} width={56} height={100} rx={13} className="scene-house-lit" />
-              <rect x={-8} y={-43} width={16} height={4} rx={2} className="scene-socket" />
-              <g transform="translate(0 -12)">
-                {Array.from({ length: 4 }, (_, bar) => (
-                  <rect key={bar} {...drawn(`bar-${bar}`)} x={-2} y={-11} width={4} height={22} rx={2} className="scene-socket" />
-                ))}
-              </g>
-              <g transform="translate(0 30)">
-                <circle {...drawn('listening')} r={13} data-accent className="tabe-ring" />
-                <circle r={9} data-accent className="scene-ball" />
-                <rect x={-2} y={-5} width={4} height={7} rx={2} className="scene-eye" />
-              </g>
-            </g>
-
-            {INPUTS.map((_, index) => (
-              <g key={index} {...drawn(`input-${index}`)}>
-                <rect x={-17} y={-17} width={34} height={34} rx={10} className="scene-house-lit" />
-                <g className="scene-socket">{INPUT_MARKS[index]}</g>
-              </g>
-            ))}
-
-            <g {...drawn('officer')}>
-              <g className="scene-house">
-                <Dashboard />
-              </g>
-              <g className="scene-house-lit" {...drawn('officer-lit')}>
-                <Dashboard />
-              </g>
-            </g>
-            <g {...drawn('check')}>
-              <circle r={9} data-accent className="scene-ball" />
-              <path d="M-4 0.5l2.6 2.6L4 -3" className="tabe-tick" />
-            </g>
-
-            <g {...drawn('draft')}>
-              <rect x={-25} y={-23} width={50} height={46} rx={8} className="scene-house" />
-              <g {...drawn('draft-lit')} className="scene-house-lit">
-                <rect x={-25} y={-23} width={50} height={46} rx={8} />
-                {Array.from({ length: DRAFT_LINES }, (_, line) => (
-                  // Each line is written from its left end.
-                  <g key={line} transform={`translate(-15 ${-11 + line * 10})`}>
-                    <rect {...drawn(`draft-line-${line}`)} y={-2} width={line === DRAFT_LINES - 1 ? 18 : 30} height={4} rx={2} className="scene-socket" />
-                  </g>
-                ))}
-              </g>
-            </g>
-
-            <g {...drawn('core')} className="scene-house-lit">
-              <rect x={-34} y={-28} width={68} height={56} rx={18} />
-              <rect x={-11} y={-9} width={6} height={13} rx={3} className="scene-socket" />
-              <rect x={5} y={-9} width={6} height={13} rx={3} className="scene-socket" />
-            </g>
-
-            {Array.from({ length: STEPS }, (_, step) => {
-              const { x, y } = STEP_AT(step)
-              return (
-                <g key={step} transform={`translate(${x} ${y})`}>
-                  <circle {...drawn(`pip-${step}`)} r={5} className="tabe-pip" />
-                  <circle {...drawn(`step-${step}`)} r={5} data-accent className="scene-ball" />
-                </g>
-              )
-            })}
-
-            {TRACKS.map(({ name: track }) => (
-              <Ball key={track} name={track} />
-            ))}
-          </svg>
-
-          <span className="scene-name scene-name-top" {...set('name-phone', { left: percent(PHONE.x, VIEW.w), bottom: percent(VIEW.h - PHONE.y + 58, VIEW.h) })}>
-            {copy.citizen}
-          </span>
-          <span className="tabe-code" {...set('code', { left: percent(PHONE.x, VIEW.w), top: percent(PHONE.y + 60, VIEW.h) })}>
-            {CODE}
-          </span>
-          <span className="scene-name scene-name-side tabe-name-before" {...set('name-core', { right: percent(VIEW.w - CORE.x + 42, VIEW.w), top: percent(CORE.y, VIEW.h) })}>
-            {name}
-          </span>
-          {copy.steps.map((step, index) => {
-            const { x, y } = STEP_AT(index)
-            return (
-              <span key={step} className="scene-name scene-name-side tabe-step" {...set(`name-step-${index}`, { left: percent(x + 9, VIEW.w), top: percent(y, VIEW.h) })}>
-                {step}
-              </span>
-            )
-          })}
-          <span className="scene-name" {...set('name-officer', { left: percent(OFFICER.x, VIEW.w), top: percent(OFFICER.y + 30, VIEW.h) })}>
-            {copy.officer}
-          </span>
-          <span className="scene-name tabe-name-whole" {...set('name-draft', { left: percent(LONTARA.x, VIEW.w), top: percent(LONTARA.y + 30, VIEW.h) })}>
-            {copy.draft}
-          </span>
+          <Street />
+          <Names agent={name} words={words} />
         </div>
 
-        {SHOTS.map((shot, index) => (
-          <div key={shot.src} className="tabe-shot" {...set(`shot-${index}`, { left: percent(SHOT_PLACES[index].x, 1), top: percent(SHOT_PLACES[index].y, 1) })}>
-            <Image {...shot} alt={copy.shots[index]} sizes="(min-width: 64rem) 14rem, 45vw" className="h-full w-full" />
-          </div>
-        ))}
+        <div className="tabe-phones" {...set('phones')}>
+          {SHOTS.map((shot, index) => (
+            <div key={shot.src} className="tabe-shot" {...set(`shot-${index}`, { left: percent(SHOT_PLACES[index].x, 1), top: percent(SHOT_PLACES[index].y, 1) })}>
+              <Image {...shot} alt={copy.shots[index]} sizes="(min-width: 64rem) 14rem, 45vw" className="h-full w-full" />
+            </div>
+          ))}
+        </div>
+
+        {/* The complaint goes in front of the phones it comes out of. */}
+        <div aria-hidden="true" className="tabe-front">
+          <svg viewBox={VIEW_BOX} className="scene-world">
+            <g {...drawn('front')} data-depth={DEPTH.front}>
+              <Neighbour drawn={drawn} />
+              <g {...drawn('bubble')}>
+                <Bubble drawn={drawn} />
+              </g>
+              <Status drawn={drawn} />
+            </g>
+          </svg>
+          <span className="tabe-code" {...set('code', { left: '50%', bottom: '2%' })}>
+            {CODE}
+          </span>
+        </div>
       </div>
     </div>
   )

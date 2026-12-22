@@ -7,30 +7,41 @@ import { sceneTiming } from '@/lib/motion/tokens'
  * One loop for every scene on the page. A scene says what it looks like at a
  * moment and nothing more; this decides which moment it is. A scene runs while
  * it is on screen and the tab is in front, and starts its story over when it
- * comes back into view. With `?t=<seconds>` in the address every scene stands
- * at that moment, for tests and pictures; for a person who asked for less
- * motion it stands at `still`.
+ * comes back into view. It opens on the picture the page was sent with, its
+ * `still`, holds that a moment and goes on from there, so nobody ever sees a
+ * finished picture blink out and an empty card in its place. With
+ * `?t=<seconds>` in the address every scene stands at that moment, for tests
+ * and pictures; for a person who asked for less motion it stands at `still`.
  *
  * The switch in the footer stops every scene the same way (lib/motion/calm.ts);
- * `standing` is the one place that decides it.
+ * `standing` is the one place that decides it. The button on a scene's own
+ * card stops that one alone (`holdScenes`).
  */
 export type Scene = {
   /** Draws the scene at `t` seconds after it came into view. */
   frame: (t: number) => void
   /** The moment shown when nothing may move: everything there, nothing on its way. */
   still: number
+  /**
+   * The moment the story opens on when it comes into view: `still` unless said
+   * otherwise. For a drawing that is built up before the reader's eyes, 0.
+   */
+  opens?: number
   /** Where the pointer is over the card, from -1 to 1 each way; 0, 0 when it is not. */
   lean?: (x: number, y: number) => void
 }
 
 type Point = { x: number; y: number }
-type Playing = { scene: Scene; t: number; visible: boolean; lean: Point; toward: Point }
+/** `wait` is what is left of the moment a scene holds its opening picture. */
+type Playing = { scene: Scene; t: number; wait: number; visible: boolean; held: boolean; lean: Point; toward: Point }
 
 const STRAIGHT: Point = { x: 0, y: 0 }
 /** Closer than this the lean has arrived. */
 const SETTLED = 0.002
 /** A scene counts as on screen once this much of it is. */
 const ON_SCREEN = 0.2
+/** On an element, every scene inside it stands where it is. */
+const HELD = 'data-held'
 
 /** Updated in place: the state of a loop that runs every frame, and nothing outside sees it. */
 const playing = new Map<Element, Playing>()
@@ -52,14 +63,21 @@ const standing = (scene: Scene): number | null => frozenAt(window.location.searc
 
 const away = ({ lean, toward }: Playing) => Math.abs(lean.x - toward.x) > SETTLED || Math.abs(lean.y - toward.y) > SETTLED
 
+/** Where a story begins, and how long it stands there: one that opens on its whole picture lets it be seen first. */
+const opening = ({ opens, still }: Scene) => ({ t: opens ?? still, wait: opens === undefined ? sceneTiming.hold : 0 })
+const running = ({ visible, held }: Playing) => visible && !held
+
 function tick(now: number) {
   request = 0
   const seconds = last ? Math.min((now - last) / 1000, sceneTiming.longestFrame) : 0
   last = now
   for (const play of playing.values()) {
-    if (!play.visible) continue
-    play.t += seconds
-    play.scene.frame(play.t)
+    if (!running(play)) continue
+    if (play.wait > 0) play.wait -= seconds
+    else {
+      play.t += seconds
+      play.scene.frame(play.t)
+    }
     if (!play.scene.lean || !away(play)) continue
     play.lean = {
       x: approach(play.lean.x, play.toward.x, seconds, sceneTiming.tilt.k),
@@ -77,7 +95,7 @@ function sleep() {
 }
 
 function wake() {
-  const any = [...playing.values()].some((play) => play.visible)
+  const any = [...playing.values()].some(running)
   if (!any || document.hidden) sleep()
   else if (!request) request = requestAnimationFrame(tick)
 }
@@ -88,8 +106,10 @@ function watch(entries: IntersectionObserverEntry[]) {
     if (!play) continue
     if (!isIntersecting) {
       play.visible = false
-      play.t = 0
-      play.scene.frame(0)
+      // One that was stopped by hand stays as it was left.
+      if (play.held) continue
+      Object.assign(play, opening(play.scene))
+      play.scene.frame(play.t)
     } else if (intersectionRatio >= ON_SCREEN) play.visible = true
   }
   wake()
@@ -100,9 +120,20 @@ function join(el: Element, scene: Scene) {
     observer = new IntersectionObserver(watch, { threshold: [0, ON_SCREEN] })
     document.addEventListener('visibilitychange', wake)
   }
-  playing.set(el, { scene, t: 0, visible: false, lean: STRAIGHT, toward: STRAIGHT })
-  scene.frame(0)
+  const from = opening(scene)
+  playing.set(el, { scene, ...from, visible: false, held: el.closest(`[${HELD}]`) !== null, lean: STRAIGHT, toward: STRAIGHT })
+  scene.frame(from.t)
   observer.observe(el)
+}
+
+/**
+ * Stops every scene inside `box` where it is, or lets them go on from there.
+ * It is kept on the element, so a scene that is loaded later is held as well.
+ */
+export function holdScenes(box: Element, on: boolean): void {
+  box.toggleAttribute(HELD, on)
+  for (const [el, play] of playing) if (box.contains(el)) play.held = on
+  wake()
 }
 
 function leave(el: Element) {

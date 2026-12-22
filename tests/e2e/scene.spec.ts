@@ -84,20 +84,19 @@ test.describe('the assistant’s scene', () => {
     })
   }
 
-  test('plays only while it is on screen and starts over when it comes back', async ({ page }) => {
+  test('waits as the whole picture, plays only while it is on screen and is that picture again when it comes back', async ({ page }) => {
     await page.goto('/')
-    // As the page is sent the scene stands at its end; once the script has it, it waits at its beginning.
-    await expect.poll(() => seen(page, 'check-keyword')).toBe(0)
+    // It is never empty: as the page is sent, and once the script has it, it stands answered.
+    expect(await seen(page, 'reply')).toBe(1)
     const start = await pose(page)
     await page.waitForTimeout(500)
     expect(await pose(page)).toBe(start)
+    expect(await seen(page, 'reply')).toBe(1)
     await bring(page)
-    await expect.poll(() => seen(page, 'check-keyword'), { timeout: 8000 }).toBe(1)
+    // The rest of that round plays out, and the next one begins with a question that has no answer yet.
+    await expect.poll(() => seen(page, 'reply'), { timeout: 12_000 }).toBe(0)
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
     await expect.poll(() => pose(page)).toBe(start)
-    await bring(page)
-    await page.waitForTimeout(900)
-    expect([await seen(page, 'ask-answered'), await seen(page, 'check-keyword')]).toEqual([1, 0])
   })
 
   test.describe('with less motion', () => {
@@ -168,8 +167,8 @@ test.describe('the scene of NYC 311', () => {
 })
 
 test.describe('the scene of Sulo', () => {
-  test('draws three campus sites, Sulo and its three forms, and ends on the mockup, the one part of it that is told to a screen reader', async ({ page }) => {
-    await page.goto('/?t=7.4')
+  test('draws three campus sites, Sulo and its three forms, and opens on the mockup, the one part of it that is told to a screen reader', async ({ page }) => {
+    await page.goto('/?t=7.7')
     const scene = page.locator('[data-scene="sulo"]')
     expect((await scene.locator('.scene-name').allInnerTexts()).map((text) => text.trim())).toEqual(['Sulo', 'SIKOLA', 'NEOSIA', 'Sipakamase', ...en.work.figures.sulo.apps])
     await expect(scene.locator('.scene-diagram')).toHaveAttribute('aria-hidden', 'true')
@@ -183,10 +182,10 @@ test.describe('the scene of Sulo', () => {
       expect(over, `names lying over each other at ${width}px`).toBe(0)
     }
     await page.setViewportSize({ width: 1280, height: 900 })
-    await page.goto('/?t=0.9')
+    await page.goto('/?t=3.4')
     await expect(part(page, 'sulo', 'campus')).toHaveText('Universitas Hasanuddin')
     expect([await opacity(page, 'sulo', 'campus'), await opacity(page, 'sulo', 'site-0')]).toEqual([1, 0])
-    await page.goto('/?t=10')
+    await page.goto('/?t=0')
     expect([await opacity(page, 'sulo', 'diagram'), await opacity(page, 'sulo', 'photo')]).toEqual([0, 1])
     await expect(scene.getByRole('img')).toHaveCount(1)
     const [frame, picture] = [await scene.boundingBox(), await scene.locator('img').boundingBox()]
@@ -195,33 +194,43 @@ test.describe('the scene of Sulo', () => {
 })
 
 test.describe('the scene of Tabe Lontara', () => {
-  test('draws the citizen, the agent and its steps, the officer and the draft, and ends on two real screens, the only part told to a screen reader', async ({ page }) => {
-    await page.goto('/?t=6.9')
+  /** The voice, each kind of stop on the street, the form and the word that goes on to the phone. */
+  const MOMENTS = [3.6, 4.6, 4.9, 5.6, 6.2, 7.5, 8, 8.9, 9.7]
+
+  test('follows a complaint past the agent and its steps, the officer and the draft, and opens on two real screens, the only part told to a screen reader', async ({ page }) => {
+    await page.goto('/?t=7')
     const scene = page.locator('[data-scene="tabe-lontara"]')
-    expect((await scene.locator('.scene-name').allInnerTexts()).map((text) => text.trim())).toEqual(['Citizen', 'Tabe Lontara', 'Category', 'Ward', 'Merge', 'Urgency', 'Officer', 'Lontara+ draft'])
+    expect((await scene.locator('.scene-name').allTextContents()).map((text) => text.trim()).sort()).toEqual(['Category', 'Citizen', 'Lontara+ draft', 'Merge', 'Officer', 'Tabe Lontara', 'Urgency', 'Ward'])
     await expect(part(page, 'tabe-lontara', 'code')).toHaveText('TL-7661')
-    await expect(scene.locator('.scene-diagram')).toHaveAttribute('aria-hidden', 'true')
-    expect([await opacity(page, 'tabe-lontara', 'diagram'), await opacity(page, 'tabe-lontara', 'step-3'), await opacity(page, 'tabe-lontara', 'shot-0')]).toEqual([1, 1, 0])
-    for (const width of [320, 390, 1440]) {
-      await page.setViewportSize({ width, height: 900 })
-      for (const path of ['/', '/id']) {
-        await page.goto(`${path}?t=6.9`)
-        await page.evaluate(() => document.fonts.ready)
-        const found = await page.locator('[data-scene="tabe-lontara"]').evaluate((el) => {
-          const frame = el.getBoundingClientRect()
-          const boxes = [...el.querySelectorAll('.scene-name, .tabe-code')].map((piece) => piece.getBoundingClientRect())
-          const out = boxes.filter((box) => box.left < frame.left - 1 || box.right > frame.right + 1 || box.top < frame.top - 1 || box.bottom > frame.bottom + 1).length
-          const over = boxes.filter((a, i) => boxes.some((b, j) => j > i && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1)).length
-          return { out, over }
-        })
-        expect(found, `${path} at ${width}px`).toEqual({ out: 0, over: 0 })
-      }
-    }
-    await page.setViewportSize({ width: 1280, height: 900 })
-    await page.goto('/?t=10.2')
+    for (const drawing of ['.scene-diagram', '.tabe-front']) await expect(scene.locator(drawing)).toHaveAttribute('aria-hidden', 'true')
+    expect([await opacity(page, 'tabe-lontara', 'diagram'), await opacity(page, 'tabe-lontara', 'mark-2'), await opacity(page, 'tabe-lontara', 'check')]).toEqual([1, 1, 0])
+    await page.goto('/?t=0')
     expect([await opacity(page, 'tabe-lontara', 'diagram'), await opacity(page, 'tabe-lontara', 'shot-0'), await opacity(page, 'tabe-lontara', 'shot-1')]).toEqual([0, 1, 1])
     await expect(scene.getByRole('img')).toHaveCount(2)
   })
+
+  for (const width of [320, 390, 1440]) {
+    test(`at ${width}px no name is cut by the frame or lies over another, a phone or the complaint, wherever the camera is`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      for (const path of ['/', '/id']) {
+        for (const t of MOMENTS) {
+          await page.goto(`${path}?t=${t}`)
+          await page.evaluate(() => document.fonts.ready)
+          const found = await page.locator('[data-scene="tabe-lontara"]').evaluate((el) => {
+            const frame = el.getBoundingClientRect()
+            const boxes = (selector: string) => [...el.querySelectorAll(selector)].filter((piece) => Number(getComputedStyle(piece).opacity) > 0.25).map((piece) => piece.getBoundingClientRect())
+            const meet = (a: DOMRect, b: DOMRect) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1
+            const names = boxes('.scene-name, .tabe-code')
+            return {
+              out: names.filter((box) => box.left < frame.left - 1 || box.right > frame.right + 1 || box.top < frame.top - 1 || box.bottom > frame.bottom + 1).length,
+              over: names.filter((a, i) => names.some((b, j) => j > i && meet(a, b)) || boxes('.tabe-shot, [data-part="bubble"]').some((b) => meet(a, b))).length,
+            }
+          })
+          expect(found, `${path} at ${t}`).toEqual({ out: 0, over: 0 })
+        }
+      }
+    })
+  }
 })
 
 test.describe('every scene, for a person who asked for less motion', () => {
@@ -247,13 +256,12 @@ test.describe('every scene, for a person who asked for less motion', () => {
 test.describe('every scene, while it plays', () => {
   test('moves only while it is on screen', async ({ page }) => {
     await page.goto('/')
-    // As the page is sent every scene stands at its end; once the script has them, they wait at their beginning.
-    await expect.poll(() => opacity(page, 'tabe-lontara', 'shot-1')).toBe(0)
-    await expect.poll(() => opacity(page, 'sulo', 'photo')).toBe(0)
     for (const which of ['tabe-lontara', 'sulo']) {
       const before = await written(page, which)
       await page.waitForTimeout(400)
       expect(await written(page, which), `${which} is below the fold`).toBe(before)
+      // It waits as the real thing, so nobody meets an empty card.
+      expect(await opacity(page, which, which === 'sulo' ? 'photo' : 'shot-1')).toBe(1)
       await page.locator(`[data-scene="${which}"]`).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
       await expect.poll(() => written(page, which), { timeout: 4000 }).not.toBe(before)
     }

@@ -37,6 +37,20 @@ describe('what a scene writes', () => {
     expect(drawn('missing')).toEqual({ 'data-part': 'missing', style: { transform: undefined, opacity: undefined } })
   })
 
+  it('leans in layers: what is marked with a depth moves against the pointer by that much, and straightens with the scene', () => {
+    const root = document.createElement('div')
+    root.innerHTML = '<i data-part="far" data-depth="2"></i><i data-part="near" data-depth="-6"></i><i data-part="flat"></i>'
+    const [far, near, flat] = [...root.querySelectorAll('i')]
+    const { lean, dispose } = drawParts(root, () => ({}), 0)
+    lean(1, -0.5)
+    expect([far.style.translate, near.style.translate, flat.style.translate]).toEqual(['2px -1px', '-6px 3px', ''])
+    lean(0, 0)
+    expect(far.style.translate).toBe('')
+    lean(1, 1)
+    dispose()
+    expect([root.style.transform, near.style.translate]).toEqual(['', ''])
+  })
+
   it('writes each part only when it has changed, in the way its kind of element takes it', () => {
     const root = document.createElement('div')
     root.innerHTML = '<svg><g data-part="shape"></g><path data-part="line"></path></svg><span data-part="word"></span><b data-part="number"></b>'
@@ -170,19 +184,47 @@ describe('the story of Sulo', () => {
     })
   })
 
-  it('opens on the university alone, whose name gives way as the three sites come out of it', () => {
-    expect(CAMPUS).toBe('Universitas Hasanuddin')
-    const opening = at(0.9)
+  it('opens on the picture of the real thing, which folds up into Sulo itself', () => {
+    const { FOLD } = sulo
+    expect(sulo.STILL).toBe(0)
+    for (const t of [0, FOLD.at / 2, FOLD.at]) {
+      expect([at(t).photo.opacity, at(t).diagram.opacity], `at ${t}`).toEqual([1, 0])
+      expect(at(t).photo.transform).toContain('scale(1)')
+    }
+    // It gets smaller all the way to where Sulo stands, and is gone once Sulo is there.
+    const wide = (t: number) => Number(/scale\(([\d.]+)\)/.exec(at(t).photo.transform!)![1])
+    const sizes = steps(FOLD.at, FOLD.at + FOLD.lasts, 0.05).map(wide)
+    sizes.slice(1).forEach((size, index) => expect(size).toBeLessThanOrEqual(sizes[index]))
+    expect(wide(FOLD.at + FOLD.lasts)).toBeLessThan(0.25)
+    expect([at(FOLD.at + FOLD.lasts).photo.opacity, at(FOLD.at + FOLD.lasts).core.opacity]).toEqual([0, 1])
+  })
+
+  it('never shows the mark or the drawing through the picture: it is whole or it is not there, and has the frame to itself once it is large', () => {
+    const wide = (t: number) => Number(/scale\(([\d.]+)\)/.exec(at(t).photo.transform!)![1])
+    for (const t of steps(0, sulo.ROUND, 0.02)) {
+      expect([0, 1], `at ${t}`).toContain(at(t).photo.opacity)
+      const { photo, diagram, map } = at(t)
+      if (photo.opacity && wide(t) > 0.3 && map.opacity) expect(diagram.opacity, `at ${t}`).toBe(0)
+    }
+  })
+
+  it('leaves room over every site for its name', () => {
+    for (const { y } of sulo.SITES) expect(y - 30).toBeGreaterThanOrEqual(24)
+  })
+
+  it('then stands the university over it, whose name gives way as the three sites come out of it', () => {
+    const { CAMPUS: name } = sulo
+    const opening = at(name.breaks - 0.1)
     expect(opening.campus.opacity).toBe(1)
-    expect([opening['site-0'].opacity, opening.map.opacity, opening.core.opacity, opening['app-0'].opacity]).toEqual([0, 0, 0, 0])
+    expect([opening['site-0'].opacity, opening.map.opacity, opening['app-0'].opacity]).toEqual([0, 0, 0])
+    expect(sulo.CAMPUS_AT.y).toBeLessThan(sulo.CORE.y)
     // On their way out the sites are between the name and their places.
     const x = (t: number, index: number) => Number(/translate\(([\d.]+)/.exec(at(t)[`site-${index}`].transform!)![1])
-    expect(x(1.3, 0)).toBeLessThan(sulo.CAMPUS_AT.x)
-    expect(x(1.3, 0)).toBeGreaterThan(sulo.SITES[0].x)
-    expect(x(2.2, 0)).toBe(sulo.SITES[0].x)
-    expect(x(2.2, 2)).toBe(sulo.SITES[2].x)
-    expect(at(2.2).campus.opacity).toBe(0)
-    expect(at(2.6).map.opacity).toBe(1)
+    expect(x(name.breaks + 0.05, 0)).toBeLessThan(sulo.CAMPUS_AT.x)
+    expect(x(name.breaks + 0.05, 0)).toBeGreaterThan(sulo.SITES[0].x)
+    const spread = sulo.read(0).leaves - 0.05
+    expect([x(spread, 0), x(spread, 2)]).toEqual([sulo.SITES[0].x, sulo.SITES[2].x])
+    expect([at(spread).campus.opacity, at(spread).map.opacity]).toEqual([0, 1])
     expect(at(sulo.STILL).campus.opacity).toBe(0)
   })
 
@@ -190,9 +232,10 @@ describe('the story of Sulo', () => {
     expect(new Set(sulo.SITES.map((site) => site.y)).size).toBe(3)
     expect(new Set(sulo.SITES.map((site) => site.turn)).size).toBe(3)
     const drift = (t: number) => [0, 1, 2].map((index) => at(t)[`site-${index}`].transform)
-    expect(new Set(drift(2.4).map((transform) => /rotate\(([-\d.]+)deg\)/.exec(transform!)![1])).size).toBe(3)
-    expect(drift(2.4)).not.toEqual(drift(2.7))
-    expect(at(2.4)['site-2'].opacity).toBe(1)
+    const apart = sulo.read(0).leaves - 0.3
+    expect(new Set(drift(apart).map((transform) => /rotate\(([-\d.]+)deg\)/.exec(transform!)![1])).size).toBe(3)
+    expect(drift(apart)).not.toEqual(drift(apart + 0.25))
+    expect(at(apart)['site-2'].opacity).toBe(1)
     expect(at(0.1)['site-0'].opacity).toBe(0)
   })
 
@@ -217,14 +260,22 @@ describe('the story of Sulo', () => {
     expect(at(sulo.show(2).arrives + 0.7)['line-2-1'].transform).toBe('scaleX(1)')
   })
 
-  it('ends every round on the picture of the real thing, alone, and stands there when nothing may move', () => {
-    const shown = at(sulo.show(2).arrives + 0.7)
+  it('ends every round on the picture of the real thing, and the next round begins with it still there', () => {
+    const shown = at(sulo.show(2).arrives + 0.6)
     expect([shown.diagram.opacity, shown.photo.opacity]).toEqual([1, 0])
-    const still = at(sulo.STILL)
-    expect([still.stage.opacity, still.diagram.opacity, still.photo.opacity]).toEqual([1, 0, 1])
-    expect(still.photo.transform).toContain('scale(1)')
-    expect(at(sulo.ROUND - 0.06).stage.opacity).toBeLessThan(0.05)
-    expect(at(sulo.ROUND + 1.3)['site-0'].opacity).toBe(at(1.3)['site-0'].opacity)
+    for (const t of [sulo.ROUND - 1.5, sulo.ROUND - 0.01, sulo.ROUND, sulo.ROUND + 1]) {
+      expect([at(t).stage.opacity, at(t).diagram.opacity, at(t).photo.opacity], `at ${t}`).toEqual([1, 0, 1])
+      expect(at(t).photo.transform).toContain('scale(1)')
+    }
+    expect(at(sulo.ROUND)).toEqual(at(0))
+    expect(at(sulo.ROUND + 3.3)).toEqual(at(3.3))
+  })
+
+  it('shows the real thing for at least two fifths of every round, and nothing of it is ever an empty card', () => {
+    const every = steps(0, sulo.ROUND, 0.05)
+    const whole = every.filter((t) => at(t).photo.opacity === 1 && at(t).photo.transform!.includes('scale(1)'))
+    expect(whole.length / every.length).toBeGreaterThanOrEqual(0.4)
+    for (const t of every) expect(at(t).photo.opacity! + at(t).core.opacity!, `at ${t}`).toBeGreaterThanOrEqual(0.5)
   })
 
   it('lets the picture float, a little and never far, and never writes a number that is not one', () => {

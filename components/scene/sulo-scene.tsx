@@ -27,6 +27,9 @@ const SITE_LINES = [
   [26, 14, 30],
 ] as const
 
+/** How far each layer goes with the pointer, in the drawing's units: what is far follows it, what is near goes against it. */
+const DEPTH = { site: 2, app: -2, core: -4, photo: -5 } as const
+
 /** The shells of the three apps, each drawn round its own middle: a browser window and two phones. */
 const SHELLS = [
   { w: 76, h: 56, r: 10, lines: [-12, 26], detail: <path d="M-30 -14h60" className="scene-shell-rule" /> },
@@ -91,7 +94,7 @@ export function SuloScene({ name }: { name: string }) {
               <path key={name} data-part={`trail-${name}`} d={pathOf(curve)} pathLength={1} strokeDasharray="1 2" style={{ strokeDashoffset: still[`trail-${name}`].dash }} className="scene-trail" />
             ))}
             {SITES.map((_, index) => (
-              <g key={index} {...drawn(`site-${index}`)} className="scene-house-lit">
+              <g key={index} {...drawn(`site-${index}`)} data-depth={DEPTH.site} className="scene-house-lit">
                 <rect x={-SITE.w / 2} y={-SITE.h / 2} width={SITE.w} height={SITE.h} rx={SITE.r} />
                 <path d="M-26 -10h52" className="scene-shell-rule" />
                 {SITE_LINES[index].map((length, line) => (
@@ -100,7 +103,7 @@ export function SuloScene({ name }: { name: string }) {
               </g>
             ))}
             {APPS.map((_, index) => (
-              <g key={index} {...drawn(`app-${index}`)}>
+              <g key={index} {...drawn(`app-${index}`)} data-depth={DEPTH.app}>
                 <g className="scene-house">
                   <Shell index={index} />
                 </g>
@@ -109,7 +112,7 @@ export function SuloScene({ name }: { name: string }) {
                 </g>
               </g>
             ))}
-            <g {...drawn('core')} className="scene-house-lit">
+            <g {...drawn('core')} data-depth={DEPTH.core} className="scene-house-lit">
               <rect x={-34} y={-28} width={68} height={56} rx={16} />
               <circle r={13} className="scene-socket" />
               <circle r={5} />
@@ -141,7 +144,7 @@ export function SuloScene({ name }: { name: string }) {
             </span>
           ))}
         </div>
-        <div className="scene-photo" {...set('photo')}>
+        <div className="scene-photo" data-depth={DEPTH.photo} {...set('photo')}>
           <Image {...MOCKUP} alt={study('coverAlt', { title: name })} sizes="(min-width: 64rem) 40rem, 100vw" className="h-auto w-full" />
         </div>
       </div>

@@ -108,7 +108,7 @@ export function CtaStage({ lockup, scene, children }: { lockup: React.ReactNode;
     }
     // Out of sight until the band is in view, so nothing is seen to jump there.
     if (!still) drawn.frame(0)
-    const stop = playScene(play.current ?? el, { frame, still: story.still }, null)
+    const stop = playScene(play.current ?? el, { frame, still: story.still, opens: 0 }, null)
 
     return () => {
       stop()

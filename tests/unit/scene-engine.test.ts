@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { frozenAt, playScene } from '@/lib/scene/engine'
+import { sceneTiming } from '@/lib/motion/tokens'
+import { frozenAt, holdScenes, playScene } from '@/lib/scene/engine'
 
 let frames: FrameRequestCallback[] = []
 let see: (el: Element, ratio: number) => void = () => {}
@@ -55,7 +56,7 @@ const scene = () => {
 describe('the engine of the scenes', () => {
   it('runs a scene only while it is on screen, and starts it over when it comes back', () => {
     const el = document.createElement('div')
-    const one = scene()
+    const one = { ...scene(), opens: 0 }
     const stop = playScene(el, one, null)
     expect(one.seen).toEqual([0])
     expect(frames).toHaveLength(0)
@@ -74,9 +75,67 @@ describe('the engine of the scenes', () => {
     expect(frames).toHaveLength(0)
   })
 
+  it('opens a scene on the whole picture the page was sent with, holds it a moment, and only then goes on from there', () => {
+    const el = document.createElement('div')
+    const one = scene()
+    const stop = playScene(el, one, null)
+    // The page shows `still` before any script runs. Nothing is seen to jump when the script arrives.
+    expect(new Set(one.seen)).toEqual(new Set([8]))
+    see(el, 1)
+    run(sceneTiming.hold * 1000 - 100)
+    expect(new Set(one.seen)).toEqual(new Set([8]))
+    run(600)
+    expect(one.seen.at(-1)).toBeGreaterThan(8.3)
+    expect(one.seen.at(-1)).toBeLessThan(8.6)
+    // Out of sight it goes back to that picture, for the next time it comes into view.
+    see(el, 0)
+    expect(one.seen.at(-1)).toBe(8)
+    stop()
+  })
+
+  it('stands still while what it is in is held, wherever its story is, and goes on from there', () => {
+    const [card, el, other] = [document.createElement('article'), document.createElement('div'), document.createElement('div')]
+    card.append(el)
+    const [one, two] = [{ ...scene(), opens: 0 }, { ...scene(), opens: 0 }]
+    const stops = [playScene(el, one, null), playScene(other, two, null)]
+    see(el, 1)
+    see(other, 1)
+    run(500)
+    const at = one.seen.at(-1)!
+    holdScenes(card, true)
+    run(500)
+    expect(one.seen.at(-1)).toBe(at)
+    // Only that one: the others play on.
+    expect(two.seen.at(-1)).toBeGreaterThan(0.9)
+    // Scrolled away and back it is still where it was left.
+    see(el, 0)
+    see(el, 1)
+    run(200)
+    expect(one.seen.at(-1)).toBe(at)
+    holdScenes(card, false)
+    run(200)
+    expect(one.seen.at(-1)).toBeGreaterThan(at)
+    expect(one.seen.at(-1)! - at).toBeLessThan(0.3)
+    stops.forEach((stop) => stop())
+  })
+
+  it('needs no frame at all when every scene on screen is held, and holds one that joins later', () => {
+    const [card, el] = [document.createElement('article'), document.createElement('div')]
+    card.append(el)
+    holdScenes(card, true)
+    const one = scene()
+    const stop = playScene(el, one, null)
+    see(el, 1)
+    expect(frames).toHaveLength(0)
+    expect(new Set(one.seen)).toEqual(new Set([8]))
+    holdScenes(card, false)
+    expect(frames).toHaveLength(1)
+    stop()
+  })
+
   it('drives every scene from one loop', () => {
     const [a, b] = [document.createElement('div'), document.createElement('div')]
-    const [one, two] = [scene(), scene()]
+    const [one, two] = [{ ...scene(), opens: 0 }, { ...scene(), opens: 0 }]
     const stops = [playScene(a, one, null), playScene(b, two, null)]
     see(a, 1)
     see(b, 1)

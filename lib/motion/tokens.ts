@@ -35,6 +35,7 @@ export const selTiming = {
 export const sceneTiming = {
   plop: 0.5,                        // muncul: membesar lewat ukurannya, lalu mengendap
   rest: 1.5,                        // jeda diam di akhir tiap putaran
+  hold: 0.8,                        // gambar utuh ditahan sebentar saat adegan baru terlihat
   recede: 0.45,                     // semua surut sebelum putaran berikutnya
   squash: { k: 9, turns: 4.5 },     // pegas setelah mendarat: redaman per detik, ayunan per detik
   bob: { near: 1.5, far: 2.5 },     // gerak diam naik turun, px

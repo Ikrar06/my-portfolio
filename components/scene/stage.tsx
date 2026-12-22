@@ -41,7 +41,8 @@ export function Stage({ story, input, className, children }: StageProps) {
     }
     // A story told once starts out of sight, so nothing is seen to jump back to its beginning.
     if (once && !isCalm()) drawn.frame(0)
-    stop = playScene(el, { frame, still }, null)
+    // These drawings are built up as the reader reaches them, so they open on their beginning.
+    stop = playScene(el, { frame, still, opens: 0 }, null)
     return () => {
       stop()
       dispose()
