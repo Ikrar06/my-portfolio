@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl'
 import { Chips } from '@/components/landing/chips'
 import { AwardPlaque } from '@/components/landing/award-plaque'
 import { TrophyGlyph } from '@/components/landing/trophy'
+import { SceneHold } from '@/components/scene/scene-hold'
 import { SlideArrow } from '@/components/sheet/arrow'
 import { OutLink } from '@/components/sheet/out-link'
 import type { WorkEntry } from '@/data/work'
@@ -27,7 +28,7 @@ export function WorkCard({ work, ground, visual }: WorkCardProps) {
 
   return (
     <article className="work-card">
-      <div data-ground={ground} className="work-card-face">
+      <div data-ground={ground} data-holds className="work-card-face">
         <div className="flex items-start justify-between gap-6">
           <span className="flex flex-wrap items-start gap-2">
             {work.award ? (
@@ -38,7 +39,7 @@ export function WorkCard({ work, ground, visual }: WorkCardProps) {
             ) : null}
             <Chips items={work.chips} />
           </span>
-          <span className="py-1 font-mono text-data text-muted">{work.year}</span>
+          <span className="work-card-year py-1 font-mono text-data text-muted">{work.year}</span>
         </div>
         <div className="work-card-body">
           <div className="min-w-0">
@@ -60,8 +61,11 @@ export function WorkCard({ work, ground, visual }: WorkCardProps) {
               </Link>
             </p>
           </div>
-          <div data-visual className="work-card-visual">
-            {visual}
+          <div className="work-card-picture">
+            <SceneHold name={work.name} />
+            <div data-visual className="work-card-visual">
+              {visual}
+            </div>
           </div>
         </div>
         {work.award ? (

@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import { featuredScene, type FeaturedGround } from '@/components/scene/featured'
+import { SceneHold } from '@/components/scene/scene-hold'
 import { groundClass, type ResolvedImage } from '@/lib/content/images'
 
 /**
@@ -11,15 +12,20 @@ import { groundClass, type ResolvedImage } from '@/lib/content/images'
 export function StudyScene({ slug, name }: { slug: string; name: string }) {
   const scene = featuredScene(slug, name)
   if (!scene) return null
-  return <SceneCard ground={scene.ground}>{scene.visual}</SceneCard>
+  return (
+    <SceneCard ground={scene.ground} name={name}>
+      {scene.visual}
+    </SceneCard>
+  )
 }
 
-function SceneCard({ ground, children }: { ground: FeaturedGround; children: React.ReactNode }) {
+function SceneCard({ ground, name, children }: { ground: FeaturedGround; name: string; children: React.ReactNode }) {
   return (
-    <div data-ground={ground} data-study-scene className="study-scene">
+    <div data-ground={ground} data-holds data-study-scene className="study-scene">
       <div data-visual className="work-card-visual">
         {children}
       </div>
+      <SceneHold name={name} />
     </div>
   )
 }

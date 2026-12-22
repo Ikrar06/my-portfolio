@@ -66,6 +66,18 @@ describe('the story of the community growth', () => {
     expect(story.partsAt(2.1)['num-after'].text).toBe('2,800')
   })
 
+  it('stands each number on top of its own bar at every moment, however high the bar has come', () => {
+    const share = 2800 / 4100
+    const drop = (t: number, name: string) => Number(/var\(--bar-h\) \* (-?[\d.]+)/.exec(story.partsAt(t)[name].transform!)![1])
+    const missing = (t: number, name: string) => Number(/, ([\d.]+)%\)/.exec(story.partsAt(t)[name].transform!)![1]) / 100
+    const grown = (t: number) => Number(/, ([\d.]+)\)$/.exec(story.partsAt(t).gain.transform!)![1])
+    for (let t = 0; t < ROUND; t += 0.05) {
+      expect(drop(t, 'num-before'), `before, at ${t}`).toBeCloseTo(share * missing(t, 'fill-before'), 2)
+      expect(drop(t, 'num-after'), `after, at ${t}`).toBeCloseTo(share * missing(t, 'fill-after') + (1 - share) * (1 - grown(t)), 2)
+    }
+    expect([drop(GROWTH_STILL, 'num-before'), drop(GROWTH_STILL, 'num-after')]).toEqual([0, 0])
+  })
+
   it('writes the counts the way the language does', () => {
     expect(growthStory({ before: 2800, after: 4100, locale: 'id' }).partsAt(GROWTH_STILL)['num-after'].text).toBe('4.100')
   })

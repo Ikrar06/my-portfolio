@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { useFormatter, useTranslations } from 'next-intl'
 import { ActivityPointer } from '@/components/figure/activity-pointer'
+import { SceneHold } from '@/components/scene/scene-hold'
 import type { Activity, ActivityLevel } from '@/lib/github/activity'
 
 /** The calendar never shows more than a year of weeks, whatever GitHub sends. */
@@ -97,7 +98,10 @@ export function ActivityCalendar({ activity }: { activity: Activity }) {
           ) : null}
         </div>
       </ActivityPointer>
-      <figcaption className="mt-4 font-mono text-data text-muted">{t('caption')}</figcaption>
+      <div className="figure-foot">
+        <figcaption className="font-mono text-data text-muted">{t('caption')}</figcaption>
+        <SceneHold name={t('caption')} />
+      </div>
     </figure>
   )
 }

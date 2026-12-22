@@ -275,6 +275,17 @@ html[data-theme-wipe]::view-transition-new(root) {
   }
 }
 
+/* A control under the pointer takes its colour in a short step, and gives a little while it is pressed. */
+.press {
+  transition-property: color, background-color, border-color, scale;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-out);
+}
+
+.press:active {
+  scale: 0.97;
+}
+
 /* Less motion, asked for on the device or with the switch in the footer (lib/motion/calm.ts): nothing takes time. */
 html[data-calm] *,
 html[data-calm] *::before,

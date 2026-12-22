@@ -4,7 +4,7 @@ import { sceneTiming } from '@/lib/motion/tokens'
 
 /**
  * The story of the community's growth (FIG. 04), told over and over: a bar
- * rises to where the following stood, a second one rises as far, and what was
+ * rises to where the following stood, its number on top of it, a second one rises as far, and what was
  * gained lands on top of it in the accent and looks up at its own number,
  * which counts on from the first. The old level is ruled across, the change
  * is stamped beside it and the record month is noted. Then all of it rests,
@@ -28,6 +28,10 @@ export const STILL = LEAVES - 0.4
 
 export function growthStory({ before, after, locale }: GrowthInput) {
   const format = new Intl.NumberFormat(locale)
+  /** How much of the tallest bar the first one is. */
+  const share = before / after
+  /** A number stands on its bar: it is as far down as the bar is short of its height, in shares of the tallest, to a third of a pixel. */
+  const lowered = (short: number) => `translate(0px, calc(var(--bar-h) * ${Math.round(short * 1000) / 1000}))`
 
   function partsAt(time: number): Parts {
     const t = time % ROUND
@@ -36,6 +40,7 @@ export function growthStory({ before, after, locale }: GrowthInput) {
     const followed = easeOut(along(t, AFTER.from, AFTER.lasts))
     const landed = plop(t, GAIN.from)
     const hit = give(t, GAIN.from + sceneTiming.plop * 0.45) * 0.14
+    const gained = landed * (1 - hit)
     const counted = easeOut(along(t, GAIN.from, GAIN.counts))
     const stamped = along(t, CHANGE.from, CHANGE.lasts)
     const noted = easeOut(along(t, RECORD.from, RECORD.lasts))
@@ -47,9 +52,9 @@ export function growthStory({ before, after, locale }: GrowthInput) {
       'fill-before': { transform: shift(0, 100 * (1 - rose)) },
       'fill-after': { transform: shift(0, 100 * (1 - followed)) },
       // Pressed flat as it lands, it gives as much sideways as it loses in height.
-      gain: { transform: size(landed * (1 + hit), landed * (1 - hit)), opacity: popped(landed) },
-      'num-before': { opacity: clamp(rose * 3), text: format.format(Math.round(before * rose)) },
-      'num-after': { opacity: clamp(followed * 3), text: format.format(Math.round(mix(before * followed, after, counted))) },
+      gain: { transform: size(landed * (1 + hit), gained), opacity: popped(landed) },
+      'num-before': { transform: lowered(share * (1 - rose)), opacity: clamp(rose * 3), text: format.format(Math.round(before * rose)) },
+      'num-after': { transform: lowered(share * (1 - followed) + (1 - share) * (1 - gained)), opacity: clamp(followed * 3), text: format.format(Math.round(mix(before * followed, after, counted))) },
       level: { transform: size(easeOut(along(t, LEVEL.from, LEVEL.lasts)), 1) },
       // Stamped: it comes down large and askew and settles straight.
       change: { transform: `${size(mix(1.7, 1, easeOut(stamped)))} ${turn(mix(-12, 0, easeOut(stamped)))}`, opacity: clamp(stamped * 5) },

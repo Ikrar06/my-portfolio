@@ -34,8 +34,8 @@ describe('Action', () => {
     expect(link).not.toHaveAttribute('download')
   })
 
-  it('changes colour at once under the pointer: the site has no eased motion', () => {
+  it('answers the pointer in a short, eased step and gives a little when pressed, by the tokens', () => {
     render(<Action href="/x" variant="primary">Go</Action>)
-    expect(screen.getByRole('link', { name: 'Go' }).className).not.toMatch(/\btransition|\bduration-|\bease-/)
+    expect(screen.getByRole('link', { name: 'Go' })).toHaveClass('press')
   })
 })

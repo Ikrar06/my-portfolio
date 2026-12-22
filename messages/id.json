@@ -17,6 +17,10 @@
     "toLight": "Ganti ke tema terang",
     "toDark": "Ganti ke tema gelap"
   },
+  "scene": {
+    "pause": "Jeda animasi",
+    "play": "Putar animasi"
+  },
   "notFound": {
     "title": "Halaman tidak ditemukan",
     "body": "Halaman ini tidak ada atau sudah dipindahkan.",

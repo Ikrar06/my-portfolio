@@ -57,11 +57,13 @@
 }
 
 /* Over that link, only what answers the pointer itself. */
+.work-card-picture,
 .work-card-visual {
   min-width: 0;
-  position: relative;
   pointer-events: none;
 }
+
+.work-card-visual { position: relative; }
 
 /* Set like the strip of facts under the hero: columns given, no rule between the cells. */
 .work-card-facts {
@@ -202,7 +204,7 @@
       transition: transform var(--dur-base) var(--ease-out);
     }
 
-    .work-card:has(:focus-visible) .arrow-slide,
+    .work-card:has(a:focus-visible) .arrow-slide,
     [data-active] > .work-row .arrow-slide {
       transform: translateX(var(--arrow-slide));
     }

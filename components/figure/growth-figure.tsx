@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
+import { SceneHold } from '@/components/scene/scene-hold'
 import { Stage } from '@/components/scene/stage'
 
 /** Instagram followers of GDG on Campus UNHAS at the start and end of his term. */
@@ -17,7 +18,7 @@ export function GrowthFigure() {
   const locale = useLocale()
 
   return (
-    <figure className="growth">
+    <figure data-holds className="growth">
       <Stage story="growth" input={{ ...FOLLOWERS, locale }}>
         <div role="img" aria-label={t('alt')} data-part="stage" className="growth-sheet" style={{ '--share': FOLLOWERS.before / FOLLOWERS.after } as CSSProperties}>
           <div className="growth-bars">
@@ -60,7 +61,10 @@ export function GrowthFigure() {
           <p className="growth-unit">{t('unit')}</p>
         </div>
       </Stage>
-      <figcaption className="mt-4 font-mono text-data text-muted">{t('caption')}</figcaption>
+      <div className="figure-foot">
+        <figcaption className="font-mono text-data text-muted">{t('caption')}</figcaption>
+        <SceneHold name={t('caption')} />
+      </div>
     </figure>
   )
 }

@@ -17,6 +17,10 @@
     "toLight": "Switch to light theme",
     "toDark": "Switch to dark theme"
   },
+  "scene": {
+    "pause": "Pause animation",
+    "play": "Play animation"
+  },
   "notFound": {
     "title": "Page not found",
     "body": "This page doesn't exist or has moved.",

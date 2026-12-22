@@ -196,7 +196,7 @@ describe('ActivityCalendar', () => {
     expect(weeks).toHaveLength(3)
     // A week that is not whole keeps the room of the days it lacks.
     for (const week of weeks) expect(week.querySelectorAll('.activity-day')).toHaveLength(7)
-    expect(container.querySelector('svg, pattern')).toBeNull()
+    expect(container.querySelector('.activity-sheet :is(svg, pattern)')).toBeNull()
   })
 
   it('rings only the busiest day, rests on it, and names every day for the pointer', () => {

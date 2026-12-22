@@ -50,7 +50,7 @@ export function Stage({ story, input, className, children }: StageProps) {
   }, [story, key])
 
   return (
-    <div ref={root} data-scene={story} className={className}>
+    <div ref={root} data-scene={story} data-holds className={className}>
       {children}
     </div>
   )

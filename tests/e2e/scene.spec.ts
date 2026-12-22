@@ -253,6 +253,65 @@ test.describe('every scene, for a person who asked for less motion', () => {
   })
 })
 
+test.describe('the button that pauses a scene', () => {
+  const button = (page: Page, name: string, does: 'pause' | 'play') => page.getByRole('button', { name: `${en.scene[does]}: ${name}` })
+
+  test('stops the scene of its own card, over the link that covers it, and lets it go on again', async ({ page }) => {
+    await page.goto('/')
+    await page.locator('[data-scene="tabe-lontara"]').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    const first = await written(page, 'tabe-lontara')
+    await expect.poll(() => written(page, 'tabe-lontara'), { timeout: 5000 }).not.toBe(first)
+    await button(page, 'Tabe Lontara', 'pause').click()
+    await expect(page).toHaveURL(/\/$/)
+    // Taken off the card, the pointer lets it straighten before it is compared.
+    await page.mouse.move(1, 1)
+    const held = await written(page, 'tabe-lontara')
+    await page.waitForTimeout(700)
+    expect(await written(page, 'tabe-lontara')).toBe(held)
+    await button(page, 'Tabe Lontara', 'play').click()
+    await expect.poll(() => written(page, 'tabe-lontara')).not.toBe(held)
+    await expect(button(page, 'Sulo', 'pause')).toHaveCount(1)
+  })
+
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    test(`at ${width}px it is inside its card, large enough to hit, and lies over nothing that is drawn or written`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      for (const [path, moment] of [['/', 7.7], ['/id', 7.7], ['/project/sulo', 7.7], ['/id/project/sulo', 0], ['/project/tabe-lontara', 0]] as const) {
+        await page.goto(`${path}?t=${moment}`)
+        await page.evaluate(() => document.fonts.ready)
+        const found = await page.evaluate(() =>
+          [...document.querySelectorAll('.scene-hold')].map((hold) => {
+            const at = hold.getBoundingClientRect()
+            const card = hold.closest('[data-holds], figure')!
+            const frame = card.getBoundingClientRect()
+            const over = [...card.querySelectorAll('.scene-name, .tabe-shot, .scene-photo, .scene-legend li, .work-card-year, a:not(.work-card-link), .award-badge, .chip, h3, figcaption')]
+              .filter((el) => Number(getComputedStyle(el).opacity) > 0.05)
+              .map((el) => {
+                const { left, right, top, bottom, width, height } = el.getBoundingClientRect()
+                // The upper right corner of Sulo's picture is empty: the phone in it begins lower.
+                return { left, right, top: el.matches('.scene-photo') ? top + height * 0.12 : top, bottom, width }
+              })
+              .filter((box) => box.width > 1 && box.left < at.right - 1 && at.left < box.right - 1 && box.top < at.bottom - 1 && at.top < box.bottom - 1).length
+            const hit = parseFloat(getComputedStyle(hold, '::after').width)
+            return { inside: at.left >= frame.left && at.right <= frame.right && at.top >= frame.top && at.bottom <= frame.bottom + 1, over, hit: hit >= 43 }
+          }),
+        )
+        expect(found.length, path).toBeGreaterThan(0)
+        for (const one of found) expect(one, `${path} at ${moment}`).toEqual({ inside: true, over: 0, hit: true })
+      }
+    })
+  }
+
+  test.describe('with less motion', () => {
+    test.use({ reducedMotion: 'reduce' })
+    test('is not there, since nothing plays', async ({ page }) => {
+      await page.goto('/')
+      await expect(page.locator('.scene-hold').first()).toBeHidden()
+      expect(await page.getByRole('button', { name: new RegExp(en.scene.pause) }).count()).toBe(0)
+    })
+  })
+})
+
 test.describe('every scene, while it plays', () => {
   test('moves only while it is on screen', async ({ page }) => {
     await page.goto('/')

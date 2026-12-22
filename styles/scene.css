@@ -17,6 +17,103 @@
   user-select: none;
 }
 
+/*
+ * The button that stops a scene (components/scene/scene-hold.tsx): round and
+ * quiet, in a place of its own beside the drawing and never on it. It is only
+ * there where the scene moves.
+ */
+.scene-hold {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--fg);
+  cursor: pointer;
+}
+
+.scene-hold svg {
+  width: 1rem;
+  height: 1rem;
+  fill: currentColor;
+}
+
+/* A finger needs more room than the eye. */
+.scene-hold::after {
+  content: '';
+  position: absolute;
+  /* Counted from inside the border. */
+  inset: calc((1.75rem - 2.75rem) / 2 - 1px);
+  border-radius: 50%;
+}
+
+@media (hover: hover) {
+  .scene-hold:hover {
+    border-color: var(--fg);
+    background: var(--fg);
+    color: var(--bg);
+  }
+}
+
+html[data-calm] .scene-hold { display: none; }
+
+@media (scripting: none) {
+  .scene-hold { display: none; }
+}
+
+/*
+ * On a card, above the link that covers it: in the gap between the words and
+ * the picture on a narrow screen, and on a wide one at the end of the card's
+ * first line, after the year.
+ */
+.work-card-picture > .scene-hold {
+  position: absolute;
+  z-index: 1;
+  top: -2.125rem;
+  right: 0;
+  pointer-events: auto;
+}
+
+@media (width < 64rem) {
+  .work-card-picture { position: relative; }
+}
+
+@media (min-width: 64rem) {
+  .work-card-picture > .scene-hold {
+    top: var(--card-pad-y);
+    right: var(--card-pad);
+  }
+
+  html:not([data-calm]) .work-card-year { margin-right: 2.625rem; }
+}
+
+/* At the head of a study it stands in the corner of the scene's own card. */
+.study-scene { position: relative; }
+
+.study-scene > .scene-hold {
+  --corner: clamp(0.5rem, 1.5vw, 1.125rem);
+  position: absolute;
+  top: var(--corner);
+  right: var(--corner);
+}
+
+/* Sulo's drawing is as wide as its card and has a name in that corner: on a narrow screen it starts a little lower. */
+@media (width < 40rem) {
+  .study-scene:has([data-scene='sulo']) { padding-top: calc(var(--card-pad) + 1.25rem); }
+}
+
+/* The line under a figure: what it is, and the button. */
+.figure-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
 /* Close to the ball the machine runs out of the frame above and below: it fades there instead of being cut. */
 .scene-stage {
   position: absolute;
