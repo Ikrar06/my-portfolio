@@ -5,6 +5,7 @@ import { StudyExtras } from '@/components/case-study/study-gallery'
 import { StudyHeader } from '@/components/case-study/study-header'
 import { StudyClip } from '@/components/case-study/study-clip'
 import { StudyDownloads } from '@/components/case-study/study-downloads'
+import { StudyToc } from '@/components/case-study/study-toc'
 import { StudyVoices } from '@/components/case-study/study-voices'
 import { StudyPoints, StudyStack } from '@/components/case-study/study-summary'
 import { Lightbox } from '@/components/lightbox/lightbox'
@@ -56,20 +57,7 @@ export function CaseStudy({ study, section }: CaseStudyProps) {
         <StudyVoices voices={meta.voices} rating={meta.rating} />
         {isFeatured(meta.slug) ? null : <StudyCover cover={study.cover} alt={t('coverAlt', { title: meta.title })} />}
         <div className="study-body">
-          {headings.length > 0 ? (
-            <nav aria-label={t('toc')} lang={pageLocale} className="study-toc">
-              <p aria-hidden="true" className="font-mono text-label uppercase text-subtle">
-                {t('toc')}
-              </p>
-              <ol lang={meta.locale} className="mt-2">
-                {headings.map((heading) => (
-                  <li key={heading.id}>
-                    <a href={`#${heading.id}`}>{heading.text}</a>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-          ) : null}
+          {headings.length > 0 ? <StudyToc label={t('toc')} labelLang={pageLocale} lang={meta.locale} headings={headings} /> : null}
           <div className="prose min-w-0">{study.content}</div>
         </div>
         <StudyClip clip={study.clip} lang={meta.locale} />

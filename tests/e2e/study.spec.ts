@@ -88,6 +88,55 @@ test.describe('case studies', () => {
     await expect(toc).toBeInViewport()
   })
 
+  test('the contents mark the part being read with one square that goes along, and with nothing before the text', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/project/tabe-lontara', { waitUntil: 'load' })
+    const toc = page.getByRole('navigation', { name: en.study.toc })
+    const current = toc.locator('[aria-current]')
+    const mark = toc.locator('.toc-mark')
+    const headings = page.locator('.prose h2')
+    await expect(current).toHaveCount(0)
+    await expect(mark).toHaveCSS('opacity', '0')
+    for (const index of [0, 2, 1]) {
+      await headings.nth(index).evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 120, behavior: 'instant' }))
+      await expect(current).toHaveCount(1)
+      await expect(current).toHaveText((await headings.nth(index).textContent())!)
+      await expect(mark).toHaveCSS('opacity', '1')
+      await expect.poll(async () => {
+        const [square, entry] = [(await mark.boundingBox())!, (await current.boundingBox())!]
+        return Math.abs(square.y + square.height / 2 - entry.y - entry.height / 2) + (square.x + square.width < entry.x ? 0 : 100)
+      }).toBeLessThan(1.5)
+    }
+  })
+
+  test('every link of the contents marks its own part once it has landed', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    for (const study of ['/project/tabe-lontara', '/project/pokja-ai-rag-assistant']) {
+      await page.goto(study, { waitUntil: 'load' })
+      const links = page.getByRole('navigation', { name: en.study.toc }).getByRole('link')
+      for (let index = 0; index < (await links.count()); index += 1) {
+        await links.nth(index).click()
+        await expect(links.nth(index), `${study} ${index}`).toHaveAttribute('aria-current', 'location')
+      }
+    }
+  })
+
+  for (const [path, badge] of [['', '1st place, Makassar Hackathon'], ['/id', 'Juara 1, Makassar Hackathon']] as const) {
+    test(`${path || '/'}project/tabe-lontara opens on what it won, and no other study does`, async ({ page }) => {
+      for (const width of [320, 1440]) {
+        await page.setViewportSize({ width, height: 900 })
+        await page.goto(`${path}/project/tabe-lontara`)
+        await expect(page.locator('.study-words [data-award]')).toHaveText(badge)
+        // The kind and the year share a line, whatever the badge takes.
+        const [kind, year] = [(await page.locator('.study-words [data-chip]').boundingBox())!, (await page.locator('.study-words [data-fact="year"]').boundingBox())!]
+        expect(Math.abs(kind.y + kind.height / 2 - year.y - year.height / 2)).toBeLessThan(3)
+        expect(await noSidewaysScroll(page)).toBe(true)
+      }
+      await page.goto(`${path}/project/sulo`)
+      await expect(page.locator('.study-words [data-award]')).toHaveCount(0)
+    })
+  }
+
   test('running text keeps a readable measure on a laptop: under 80 characters a line', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/project/sulo')

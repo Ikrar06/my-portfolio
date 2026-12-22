@@ -205,6 +205,41 @@ html[data-calm] .study-follow {
 }
 
 /*
+ * The mark of the part being read, beside the list and never in it: the
+ * header's orange square, in the page's margin so the words keep their edge.
+ */
+.toc-mark { display: none; }
+
+@media (min-width: 64rem) {
+  .study-toc {
+    margin-left: -1rem;
+    padding-left: 1rem;
+  }
+
+  .toc-mark {
+    position: absolute;
+    top: -0.1875rem;
+    left: -0.875rem;
+    display: block;
+    width: 0.375rem;
+    height: 0.375rem;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity var(--dur-fast) linear;
+  }
+
+  .toc-mark[data-on] {
+    opacity: 1;
+    transition:
+      opacity var(--dur-fast) linear,
+      translate var(--dur-slow) var(--ease-out);
+  }
+
+  .study-toc a { transition: color var(--dur-fast) linear; }
+  .study-toc a[aria-current] { color: var(--fg); }
+}
+
+/*
  * Running text. One measure, one rhythm: a paragraph's gap between blocks, a
  * wider one before a heading, and nothing drawn that is not information.
  */

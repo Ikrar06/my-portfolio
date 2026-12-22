@@ -248,3 +248,6 @@ export async function getSelectedWork(
 
 /** The short name a project goes by on the landing page, if it is one of those shown there. */
 export const shortNameOf = (slug: string, locale: Locale): string | undefined => [...FEATURED_WORK, ...LISTED_WORK].find((work) => work.slug === slug)?.name[locale]
+
+/** What a project won, in the words of the badge on its card, for the head of its study. */
+export const awardBadgeOf = (slug: string, locale: Locale): string | undefined => FEATURED_WORK.find((work) => work.slug === slug)?.award?.badge[locale]

@@ -3,8 +3,9 @@ import type { CSSProperties } from 'react'
 import { StudyScene } from '@/components/case-study/study-figure'
 import { StudyLinks } from '@/components/case-study/study-summary'
 import { Chips } from '@/components/landing/chips'
+import { TrophyGlyph } from '@/components/landing/trophy'
 import { hasScene } from '@/components/scene/featured'
-import { shortNameOf } from '@/data/work'
+import { awardBadgeOf, shortNameOf } from '@/data/work'
 import type { Locale } from '@/i18n/routing'
 import type { ProjectMeta } from '@/lib/projects'
 
@@ -23,7 +24,8 @@ const valueOf = (meta: ProjectMeta): Record<FactId, string> => ({
 })
 
 /**
- * The head of a case study: what kind of work it is as a chip, with the year;
+ * The head of a case study: what it won, if it won something, and what kind of
+ * work it is, with the year;
  * the title; the study in one sentence; the ways out of it;
  * and, for a project that has one, the scene the landing page shows for it.
  * Together they fill the first window on every screen, with the facts at its
@@ -38,12 +40,22 @@ export function StudyHeader({ meta }: { meta: ProjectMeta }) {
   const values = valueOf(meta)
   const facts = FACTS.filter((fact) => values[fact].trim() !== '')
   const scened = hasScene(meta.slug)
+  const award = awardBadgeOf(meta.slug, pageLocale)
 
   const words = (
     <div className="study-words min-w-0">
-      <p className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <p className="flex flex-wrap items-center gap-2">
+        {award ? (
+          // On a phone it has the line to itself, so the kind and the year stay side by side.
+          <span className="flex basis-full sm:basis-auto">
+            <span data-award lang={pageLocale} className="award-badge">
+              <TrophyGlyph />
+              {award}
+            </span>
+          </span>
+        ) : null}
         {meta.category ? <Chips items={[meta.category]} /> : null}
-        <span data-fact="year" className="font-mono text-data text-muted">
+        <span data-fact="year" className="font-mono text-data text-muted not-first:ml-2">
           {meta.year}
         </span>
       </p>
