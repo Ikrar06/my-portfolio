@@ -9,6 +9,19 @@
   overflow: clip;
 }
 
+/* The button that stops both scenes, in the band's empty corner. */
+.cta-hold {
+  position: absolute;
+  top: 1.25rem;
+  right: 0;
+  left: 0;
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.cta-hold > * { pointer-events: auto; }
+
 .cta-stage {
   position: relative;
   padding-block: clamp(3rem, 6vw, 4.5rem) clamp(2.25rem, 4.5vw, 3.25rem);

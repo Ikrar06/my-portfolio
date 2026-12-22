@@ -185,3 +185,57 @@ section[data-sweep][id] {
   --land-gap: clamp(1.5rem, 4vw, 3rem);
   scroll-margin-top: calc(var(--land-gap) - var(--section-pad));
 }
+
+/*
+ * From a card to its page (components/motion/morph.tsx). The coloured card of
+ * a project becomes the card at the head of its study, and the scene on it
+ * goes along in its own frame. What is written on the card is gone in the
+ * first half; the ground they share stays whole all the while. The header is
+ * the same on both pages and stays over them. A change of theme is another
+ * transition (globals.css), in which the header takes part like the rest.
+ */
+html:not([data-theme-wipe]) .site-header { view-transition-name: site-header; }
+
+::view-transition-group(site-header) {
+  z-index: 1;
+  animation: none;
+}
+
+::view-transition-old(site-header) { display: none; }
+::view-transition-new(site-header) { animation: none; }
+
+/* The page can be used while it lasts. */
+html:not([data-theme-wipe])::view-transition { pointer-events: none; }
+
+::view-transition-group(.morph-card),
+::view-transition-group(.morph-scene) {
+  animation-duration: var(--dur-slow);
+  animation-timing-function: var(--ease-in-out);
+}
+
+::view-transition-image-pair(.morph-card) {
+  overflow: clip;
+  border-radius: var(--radius-card);
+}
+
+::view-transition-old(.morph-card),
+::view-transition-new(.morph-card),
+::view-transition-old(.morph-scene),
+::view-transition-new(.morph-scene) {
+  width: 100%;
+  height: 100%;
+  animation-duration: var(--dur-base);
+}
+
+/* The words keep their shape while they go; the empty card may be drawn out. */
+::view-transition-old(.morph-card) {
+  object-fit: cover;
+  object-position: 0 0;
+}
+
+html[data-calm]::view-transition-group(*),
+html[data-calm]::view-transition-old(*),
+html[data-calm]::view-transition-new(*) {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+}

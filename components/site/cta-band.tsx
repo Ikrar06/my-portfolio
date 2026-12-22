@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl'
 import { LivingEyes } from '@/components/brand/sel'
 import { Brackets, Eyes } from '@/components/brand/sel-shapes'
+import { SceneHold } from '@/components/scene/scene-hold'
 import { CtaLetter } from '@/components/site/cta-letter'
 import { CtaStage } from '@/components/site/cta-stage'
 import { Action } from '@/components/sheet/action'
@@ -91,7 +92,7 @@ export function CtaBand() {
   // The same letter in both layouts; the band shows the one that fits the window (styles/cta.css).
   const letter = { to: t('scene.to'), lines: t.raw('scene.lines') as string[], reply: t.raw('scene.reply') as string[] }
   return (
-    <section aria-labelledby="cta-statement" data-ground="signal" data-sweep className="cta-band">
+    <section aria-labelledby="cta-statement" data-ground="signal" data-sweep data-holds className="cta-band">
       <CtaStage
         lockup={<BigLockup />}
         scene={
@@ -103,6 +104,9 @@ export function CtaBand() {
       >
         <CtaWords />
       </CtaStage>
+      <div className="page-column cta-hold">
+        <SceneHold name="Ikrar" />
+      </div>
     </section>
   )
 }
