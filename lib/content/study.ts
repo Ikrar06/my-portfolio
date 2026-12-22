@@ -2,9 +2,9 @@ import type { Locale } from '@/i18n/routing'
 import { getCodingProjects, getDesignProjects, getProjectBySlug, type ProjectMeta } from '@/lib/projects'
 import { getDownloads, type Downloads } from '@/lib/github/downloads'
 import { resolveClip, type Clip } from './clips'
-import { getGalleries, type Gallery } from './galleries'
+import { getGalleries, withoutImages, type Gallery, type GalleryImage } from './galleries'
 import type { Heading } from './headings'
-import { resolveImage, type ResolvedImage } from './images'
+import { resolveImage } from './images'
 
 export type StudySection = 'project' | 'design'
 export type Neighbour = { slug: string; title: string }
@@ -15,8 +15,11 @@ export type Study = {
   content: React.ReactElement
   /** Its level-2 headings, for the table of contents. */
   headings: readonly Heading[]
-  /** The cover image, when the frontmatter names one and the file exists. */
-  cover: ResolvedImage | null
+  /** The images that stand in the text, in its order. */
+  placed: readonly GalleryImage[]
+  /** The cover image, when the frontmatter names one and the file exists, with the study's words for it. */
+  cover: GalleryImage | null
+  /** Its other images: one that stands in the text is not shown a second time under it. */
   galleries: readonly Gallery[]
   /** Release downloads counted by GitHub, when the study names a repository and GitHub answered. */
   downloads: Downloads | null
@@ -37,6 +40,7 @@ export async function loadStudy(locale: Locale, slug: string, section: StudySect
   const project = await getProjectBySlug(locale, slug)
   if (!project || project.meta.projectType !== TYPE[section]) return null
 
+  const { captions } = project.meta
   const [cover, galleries, siblings, downloads, clip] = await Promise.all([
     project.meta.cover ? resolveImage(project.meta.cover, publicDir) : null,
     getGalleries(project.meta, publicDir),
@@ -50,5 +54,15 @@ export async function loadStudy(locale: Locale, slug: string, section: StudySect
     return sibling ? { slug: sibling.slug, title: sibling.title } : null
   }
 
-  return { ...project, cover, galleries, downloads, clip, previous: neighbour(at - 1), next: neighbour(at + 1) }
+  // Where the text has images of its own each one stands once on the page, the cover with its words as well.
+  const caption = cover && project.placed.length > 0 ? captions?.[cover.src] : undefined
+  return {
+    ...project,
+    cover: cover && caption ? { ...cover, caption } : cover,
+    galleries: withoutImages(galleries, new Set(project.placed.map(({ src }) => src))),
+    downloads,
+    clip,
+    previous: neighbour(at - 1),
+    next: neighbour(at + 1),
+  }
 }

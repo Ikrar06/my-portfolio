@@ -79,6 +79,8 @@ Sulo is an independent project. It is not an official Unhas app. The name means 
 
 **Everything stays on the device.** There is no Sulo server, no analytics and no ads. On Android the session is encrypted with a key held in the Android Keystore; on iPhone it is kept in the Keychain. Grades stay hidden until you choose to show them.
 
+![](/images/sulo/shots/signin.png) ![](/images/sulo/shots/grades-hidden.png)
+
 **One core, three apps.** The SIKOLA client, sync, tasks, reminders, calendar and every piece of text live in a shared package with no browser or DOM APIs. The extension (WXT, Manifest V3) and the phone apps (Capacitor, with native Kotlin and Swift for the login screen and session store) are built on it.
 
 **Rules the code holds itself to.** Every request goes through one client with an allowlist of read-only calls. Every response from SIKOLA is validated with Zod, and a response that does not fit is reported as a reading problem, never shown as an empty list. No real student data is in the repository: fixtures are written by hand and a leak scan runs before every commit.
@@ -86,3 +88,5 @@ Sulo is an independent project. It is not an official Unhas app. The name means 
 ## What a student gets
 
 Tasks from every course appear in one list, grouped as overdue, today and tomorrow, this week and later. Reminders arrive before a due date at a time you pick, with quiet hours on from the start. Attendance is shown per course and per session, and the academic calendar sits next to your own deadlines. The interface is in Indonesian and English, light and dark.
+
+![](/images/sulo/shots/tasks.png) ![](/images/sulo/shots/tasks-dark.png) ![](/images/sulo/shots/tasks-en.png)

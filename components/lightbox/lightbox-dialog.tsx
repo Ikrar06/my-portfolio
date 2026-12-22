@@ -34,6 +34,10 @@ function fly(picture: HTMLElement | null, shot: ShotView, way: 'in' | 'out'): An
     : picture.animate([here, over], { duration: dur.base * 1000, easing: curve(ease.out), fill: 'forwards' })
 }
 
+/** Waits until a flight is over, or until it should long have been: a browser that draws no frames never says so, and nobody may be left in the dialog. */
+const landed = (flight: Animation | null): Promise<unknown> =>
+  flight ? Promise.race([flight.finished.catch(() => undefined), new Promise((over) => setTimeout(over, dur.slow * 1000))]) : Promise.resolve()
+
 /**
  * An image seen large, over the page: a native dialog, so the page behind it
  * is out of reach and Escape closes it. The picture grows out of the small one
@@ -70,7 +74,7 @@ export function LightboxDialog({ label, shots, at, labels, onClosed }: LightboxD
     setLeaving(true)
     // Further along in its row than it was: bring the small one back in sight first.
     if (index !== at) shot.link.scrollIntoView?.({ block: 'nearest', inline: 'center', behavior: 'instant' })
-    await fly(picture.current, shot, 'out')?.finished.catch(() => undefined)
+    await landed(fly(picture.current, shot, 'out'))
     dialog.current?.close()
   }
 
@@ -118,7 +122,7 @@ export function LightboxDialog({ label, shots, at, labels, onClosed }: LightboxD
           </button>
         ) : null}
         <p aria-live="polite" className="lightbox-caption text-small text-pretty">
-          <span className="sr-only">{shot.name}. </span>
+          {shot.name === shot.caption ? null : <span className="sr-only">{shot.name}. </span>}
           {shot.caption}
         </p>
         {shots.length > 1 ? (

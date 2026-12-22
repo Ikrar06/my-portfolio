@@ -77,6 +77,28 @@ describe('a picture seen large', () => {
     expect(screen.getByRole('button', { name: labels.previous })).toHaveAttribute('aria-disabled', 'true')
   })
 
+  it('closes even when the browser never says that its way back is over', async () => {
+    document.documentElement.removeAttribute('data-calm')
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }))
+    vi.spyOn(HTMLImageElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(10, 10, 300, 200))
+    const animate = vi.fn(() => ({ cancel: () => {}, finished: new Promise(() => {}) }))
+    Object.assign(Element.prototype, { animate })
+    vi.useFakeTimers()
+    try {
+      render(<Page />)
+      fireEvent.click(link(1))
+      fireEvent.click(screen.getByRole('button', { name: labels.close }))
+      expect(animate).toHaveBeenCalledTimes(2)
+      await act(() => vi.advanceTimersByTimeAsync(600))
+      expect(document.querySelector('dialog')).toBeNull()
+    } finally {
+      vi.useRealTimers()
+      vi.unstubAllGlobals()
+      vi.restoreAllMocks()
+      Reflect.deleteProperty(Element.prototype, 'animate')
+    }
+  })
+
   it('closes with its button, and gives the focus to the picture it closed on', async () => {
     render(<Page />)
     fireEvent.click(link(1))

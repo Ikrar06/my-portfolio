@@ -12,6 +12,7 @@ import { Lightbox } from '@/components/lightbox/lightbox'
 import { isFeatured } from '@/components/scene/featured'
 import { BackArrow } from '@/components/sheet/arrow'
 import { Link } from '@/i18n/navigation'
+import { withoutImages } from '@/lib/content/galleries'
 import type { Study, StudySection } from '@/lib/content/study'
 
 type CaseStudyProps = {
@@ -35,6 +36,9 @@ export function CaseStudy({ study, section }: CaseStudyProps) {
   const tFallback = useTranslations('fallback')
   const pageLocale = useLocale()
   const { meta, headings } = study
+  const cover = isFeatured(meta.slug) ? null : study.cover
+  // A cover with words of its own has said everything the gallery would say about it.
+  const galleries = cover?.caption ? withoutImages(study.galleries, new Set([cover.src])) : study.galleries
 
   return (
     <article lang={meta.locale} data-ground="page" className="study-page">
@@ -55,13 +59,13 @@ export function CaseStudy({ study, section }: CaseStudyProps) {
         <StudyStack meta={meta} />
         <StudyDownloads downloads={study.downloads} />
         <StudyVoices voices={meta.voices} rating={meta.rating} />
-        {isFeatured(meta.slug) ? null : <StudyCover cover={study.cover} alt={t('coverAlt', { title: meta.title })} />}
+        <StudyCover cover={cover} alt={t('coverAlt', { title: meta.title })} />
         <div className="study-body">
           {headings.length > 0 ? <StudyToc label={t('toc')} labelLang={pageLocale} lang={meta.locale} headings={headings} /> : null}
           <div className="prose min-w-0">{study.content}</div>
         </div>
         <StudyClip clip={study.clip} lang={meta.locale} />
-        <StudyExtras meta={meta} galleries={study.galleries} section={section} />
+        <StudyExtras meta={meta} galleries={galleries} section={section} />
         <StudyFoot section={section} previous={study.previous} next={study.next} titleLocale={meta.locale} />
       </div>
       <Lightbox labels={{ close: t('shots.close'), previous: t('shots.previous'), next: t('shots.next') }} />

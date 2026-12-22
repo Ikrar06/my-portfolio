@@ -43,6 +43,8 @@ DQN and PPO learn in different ways: one is off-policy and value-based, the othe
 
 **The track builder.** Tracks are drawn in a visual editor with grid snapping, zoom and pan, and smoothed with Chaikin's algorithm. Caching at three levels keeps training responsive on tracks of about 40,000 points.
 
+![](/images/self-driving/track-builder.png)
+
 ## Side by side on one track
 
 The comparison trainer runs both agents at once on a split screen. A separate evaluation script tests a trained model, including on a track it was not trained on, and reports success rate, average reward, lap time and steps per episode.

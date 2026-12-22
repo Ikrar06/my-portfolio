@@ -41,6 +41,10 @@ async function resolveEntries(entries: readonly Entry[], publicDir?: string): Pr
   return resolved.flat()
 }
 
+/** The galleries without images the page shows elsewhere already; one left with none is gone. */
+export const withoutImages = (galleries: readonly Gallery[], shown: ReadonlySet<string>): Gallery[] =>
+  galleries.map((gallery) => ({ ...gallery, images: gallery.images.filter(({ src }) => !shown.has(src)) })).filter((gallery) => gallery.images.length > 0)
+
 /**
  * The galleries a case study can actually show. An image whose file is
  * missing is left out, and so is a gallery left with no image, so a study

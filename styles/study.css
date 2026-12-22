@@ -162,6 +162,9 @@ html[data-calm] .study-follow {
 
 /* The long text beside its table of contents. */
 .study-body {
+  --body-gap: clamp(3rem, 6vw, 6rem);
+  /* What is wider than the text measures itself by this (.prose-shots). */
+  container-type: inline-size;
   display: grid;
   gap: 2rem;
   margin-top: clamp(3.5rem, 7vw, 6rem);
@@ -170,7 +173,7 @@ html[data-calm] .study-follow {
 @media (min-width: 64rem) {
   .study-body {
     grid-template-columns: var(--toc-width) minmax(0, var(--prose-measure));
-    gap: clamp(3rem, 6vw, 6rem);
+    gap: var(--body-gap);
     align-items: start;
   }
 
@@ -916,4 +919,74 @@ html[data-calm] .study-follow {
   html[data-motion] .study-voices:not([data-seen]) .study-rating-cell::after {
     transform: scaleX(0);
   }
+}
+
+/*
+ * Images in the text (components/case-study/prose/prose-shots.tsx). Upright
+ * screens and photographs keep to the measure of the text; a wide screen runs
+ * on to the edge of the column, where the cover above and the gallery below
+ * end as well.
+ */
+.prose-shots {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.prose > .prose-shots,
+.prose > .prose-shots + :not(h2) { margin-top: 2em; }
+
+.prose .prose-shots figure {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  min-width: 0;
+  margin: 0;
+}
+
+/* Set like the captions of the gallery. */
+.prose .prose-shots figcaption {
+  margin: 0;
+  font-family: inherit;
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height, 1.5);
+  letter-spacing: normal;
+}
+
+.prose-shots img {
+  width: 100%;
+  height: auto;
+}
+
+.prose-shots[data-shape='wide'] figcaption { max-width: var(--prose-measure); }
+
+.prose-shots[data-shape='row'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 1rem;
+}
+
+/* One upright screen beside its words, which stand at its foot; so does a third one on a phone. */
+.prose .prose-shots[data-shape='beside'] figure,
+.prose .prose-shots[data-shape='row'] figure:nth-child(3):last-child {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: end;
+}
+
+.prose .prose-shots[data-shape='row'] figure:nth-child(3):last-child { grid-column: 1 / -1; }
+
+@media (min-width: 40rem) {
+  .prose .prose-shots[data-shape='beside'] figure { grid-template-columns: 14rem minmax(0, 1fr); gap: 1.5rem; }
+
+  .prose-shots[data-shape='row'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  .prose .prose-shots[data-shape='row'] figure:nth-child(3):last-child {
+    grid-template-columns: minmax(0, 1fr);
+    grid-column: auto;
+    gap: 0.75rem;
+    align-items: start;
+  }
+}
+
+@media (min-width: 64rem) {
+  .prose-shots[data-shape='wide'] { width: calc(100cqw - var(--toc-width) - var(--body-gap)); }
 }

@@ -137,6 +137,24 @@ test.describe('case studies', () => {
     })
   }
 
+  test('images in the text keep to its edges, a wide screen ends where the column does, and none is on the page twice', async ({ page }) => {
+    for (const study of ['/project/tabe-lontara', '/project/cirebon-kuring-cafe', '/id/project/self-driving-car-rl']) {
+      for (const width of [320, 768, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 900 })
+        await page.goto(study, { waitUntil: 'load' })
+        const column = await page.locator('.study-body').evaluate((el) => { const { left, right } = el.getBoundingClientRect(); return { left, right } })
+        const text = await page.locator('.prose > p').first().evaluate((el) => { const { left, right } = el.closest('.prose')!.getBoundingClientRect(); return { left, right } })
+        for (const [shape, left, right] of await page.locator('.prose-shots').evaluateAll((all) => all.map((el) => { const box = el.getBoundingClientRect(); return [(el as HTMLElement).dataset.shape!, box.left, box.right] as const }))) {
+          expect(Math.abs(left - text.left), `${study} ${width} ${shape}`).toBeLessThan(1.5)
+          expect(Math.abs(right - (shape === 'wide' && width >= 1024 ? column.right : text.right)), `${study} ${width} ${shape}`).toBeLessThan(1.5)
+        }
+        expect(await noSidewaysScroll(page), `${study} ${width}`).toBe(true)
+      }
+      const files = await page.locator('article [data-shot], article [data-cover] img').evaluateAll((all) => all.map((el) => el.getAttribute('href') ?? new URL((el as HTMLImageElement).src).searchParams.get('url')))
+      expect(new Set(files).size, study).toBe(files.length)
+    }
+  })
+
   test('running text keeps a readable measure on a laptop: under 80 characters a line', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/project/sulo')

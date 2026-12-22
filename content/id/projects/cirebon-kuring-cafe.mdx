@@ -124,7 +124,7 @@ Repositorinya adalah **monorepo Turborepo + pnpm**. Paket bersama menjaga keempa
 
 Aturan bisnis yang tidak boleh dilewati klien mana pun, yaitu validasi pesanan, verifikasi pembayaran, pengurangan stok, validasi absensi, dan pembuatan laporan, berjalan sebagai **Deno Edge Functions** di Supabase, sementara kebijakan **Row-Level Security** memastikan tiap peran hanya bisa membaca dan menulis apa yang menjadi haknya.
 
-{/* IMAGE: owner dashboard overview — /images/cirebon-kuring/owner-dashboard.png */}
+![](/images/cirebon-kuring/owner-analytics.png)
 
 ## Alur Pesanan
 
@@ -140,13 +140,13 @@ Bahan berkurang otomatis · Struk dicetak · Pelanggan bisa menilai
 
 Setiap perubahan status dikirim secara realtime, sehingga halaman status pesanan pelanggan, tablet dapur, dan tampilan pesanan langsung milik pemilik selalu menunjukkan keadaan yang sama.
 
-{/* IMAGE: customer flow (menu → checkout → status) — /images/cirebon-kuring/customer-*.png */}
+![](/images/cirebon-kuring/customer-menu.png) ![](/images/cirebon-kuring/customer-checkout.png) ![](/images/cirebon-kuring/customer-order-status.png)
 
 ## Inventaris yang Menghitung Biayanya Sendiri
 
 Item menu terhubung ke bahan-bahannya, sehingga pesanan yang selesai **otomatis mengurangi stok** di tingkat database. Pembelian dicatat sebagai batch dengan tanggal kedaluwarsa, dan harga pokok per satuan tiap bahan dihitung ulang dengan metode **rata-rata bergerak** (termasuk alokasi ongkos kirim). Artinya margin kotor per item menu dihitung dari yang benar-benar dibayar kafe, bukan dari perkiraan tetap. Batch yang kedaluwarsa dihapusbukukan otomatis dan peringatan stok menipis dikirim ke pemilik.
 
-{/* IMAGE: inventory / stock movements page — /images/cirebon-kuring/owner-inventory.png */}
+![](/images/cirebon-kuring/owner-inventory.png)
 
 ## Urusan Pegawai
 
@@ -155,7 +155,7 @@ Item menu terhubung ke bahan-bahannya, sehingga pesanan yang selesai **otomatis 
 - **Pengajuan**: cuti dan lembur diajukan dari portal pegawai ke pemilik untuk disetujui.
 - **Penggajian**: gaji bulanan dihitung dari absensi dan lembur, diekspor sebagai slip gaji PDF.
 
-{/* IMAGE: employee portal attendance — /images/cirebon-kuring/employee-attendance.png */}
+![](/images/cirebon-kuring/employee-attendance.png)
 
 ## Pelajaran Utama
 

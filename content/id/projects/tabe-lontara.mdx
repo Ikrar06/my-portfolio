@@ -87,7 +87,11 @@ Setiap perubahan status sampai ke HP warga saat itu juga. Tanpa login, laporan w
 
 Warga menekan Laporkan lalu menceritakan masalahnya lewat suara, dengan Gemini Live. Kartu aduan terisi selama warga berbicara. Tabe', tokoh di aplikasi ini, bertanya balik bila ada yang kurang, mengambil lokasi dari GPS, dan bisa memotret sendiri lewat kamera, sambil menyebut yang dilihatnya dan memandu arah. Yang tidak bisa bersuara bisa mengetik dan melewati alur yang sama. Kalimat yang terdengar darurat, seperti kebakaran atau kecelakaan, langsung diarahkan ke layar dengan tombol telepon 112.
 
+![](/images/tabe-lontara/warga-bicara.webp) ![](/images/tabe-lontara/warga-ketik.webp) ![](/images/tabe-lontara/warga-darurat.webp)
+
 Sebelum ada yang terkirim, warga melihatnya sekali lagi: kategori yang ditandai sebagai perkiraan AI, cerita, dan alamat. Bila sudah ada yang melaporkan masalah serupa di dekat situ, warga bisa bergabung ke laporan itu alih-alih membuat yang baru.
+
+![](/images/tabe-lontara/warga-periksa.webp)
 
 ## Agen yang menunjukkan kerjanya
 
@@ -98,6 +102,8 @@ Semua yang dikembalikan model diperiksa ulang sebelum disimpan, dan setiap langk
 ## Petugas tetap memegang kendali
 
 Dashboard petugas menampilkan aduan masuk dalam daftar dan di peta, setiap kasus dengan jejak agen dan semua pelapornya, ringkasan harian dari Tabe' yang mendahulukan kasus paling mendesak, serta penanda pada lokasi yang bukan dari GPS atau berada di luar Makassar.
+
+![](/images/tabe-lontara/petugas-beranda.webp)
 
 Lontara+ belum punya API publik, jadi penerusan dilakukan lewat form-nya sendiri. Saat petugas menekan Teruskan, ekstensi Chrome mengisi form aduan Lontara+ yang asli di browser petugas yang sudah login, lalu berhenti di draf tersimpan. Dengan API resmi, hanya adaptor itu yang perlu diganti. Saat masalahnya sudah ditangani, petugas mengirim foto dari kamera; tempat dan waktunya dicatat dan dicocokkan dengan foto warga, lalu warga bisa melihatnya.
 
@@ -120,6 +126,8 @@ Aplikasi ini berjalan sebagai demo staging dengan data contoh, bukan layanan res
 ## Hackathon dan bagian saya
 
 Makassar Hackathon 2026 (Lontara+ x DevFest Makassar) diselenggarakan Pemerintah Kota Makassar lewat Dinas Komunikasi dan Informatika, bersama GDG Makassar, Makassar Creative Hub, dan Garuda Spark. Setelah tahap proposal di awal Desember, sepuluh finalis dipilih. Finalnya adalah sprint luring satu hari pada 20 Desember yang diakhiri beku kode, pitching, dan penganugerahan. Tim kami, Bersatu Berserikat, ikut di track Public Services dan meraih juara 1.
+
+![](/images/tabe-lontara/award.webp)
 
 Kami bertiga: ketua tim sebagai Hustler, seorang Hacker, dan saya. Secara resmi saya desainer tim, si Hipster. Saya juga membangun sebagian besar produknya: aplikasi warga, dashboard petugas, rute server untuk kasus, pelacakan, dan bukti penanganan, peta masalah di sekitar, instruksi untuk Tabe', serta ekstensi Chrome yang meneruskan ke Lontara+.
 

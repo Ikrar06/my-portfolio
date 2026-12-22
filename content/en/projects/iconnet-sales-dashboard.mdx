@@ -39,11 +39,17 @@ This was the second internal system I worked on at PLN Icon Plus, alongside the 
 
 **A pipeline, not a spreadsheet.** The six files are uploaded separately. A Python pipeline (pandas) cleans each one and joins them on the application ID: the customer list is the base, installations, sales partners and validation are joined to it, and opportunities are joined so that a customer who exists only as an opportunity still appears. The result is upserted into PostgreSQL, so uploading newer exports updates customers instead of duplicating them.
 
+![](/images/iconnet-sales/pipeline.png)
+
 **Enrichment from dictionaries.** Promotion names are mapped to categories, promotion and product together to a revenue figure, and regencies to province and service area. The reference data covers the 81 regencies and cities and 1,028 districts of Sulawesi's six provinces, and the dictionaries can be edited in the dashboard.
 
 **A dashboard on top.** A customer table with filters, sorting and pagination; a detail page with each customer's journey as a timeline; an upload history that records rows added, updated and failed for every upload; and a map of customers across Sulawesi, grouped by service area, province, regency, district or village.
 
+![](/images/iconnet-sales/customers-list.png)
+
 **A map that needs no outside service.** The map is drawn with Leaflet from a PMTiles file of Sulawesi hosted with the application, so it works on an internal network.
+
+![](/images/iconnet-sales/map.png)
 
 **Exports that do not run out of memory.** Customer exports are streamed row by row as CSV with a row range and a cap of 50,000 rows, instead of building a spreadsheet in memory.
 

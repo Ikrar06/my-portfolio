@@ -316,14 +316,16 @@ describe('CaseStudy', () => {
   })
 
   it('calls the images of an engineering study its screens and sets them in one row that scrolls sideways', async () => {
-    const { container } = await renderStudy('sulo')
+    const { container, study } = await renderStudy('sulo')
     const gallery = container.querySelector('[data-gallery="final"]') as HTMLElement
     expect(within(gallery).getByRole('heading', { level: 2 })).toHaveTextContent(t.galleries.screens)
+    // The thirteen screens of the study, less the ones that stand in its text.
+    const left = 13 - study.placed.length
     const strip = within(gallery).getByRole('region', { name: t.galleries.screens })
     // A region that scrolls must be reachable by keyboard, so the arrow keys can move it.
     expect(strip).toHaveAttribute('tabindex', '0')
-    expect(within(strip).getAllByRole('listitem')).toHaveLength(13)
-    expect(gallery).toHaveTextContent('13')
+    expect(within(strip).getAllByRole('listitem')).toHaveLength(left)
+    expect(gallery).toHaveTextContent(String(left))
   })
 
   it('keeps calling the images of a design study its final designs', async () => {

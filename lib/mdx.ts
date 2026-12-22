@@ -2,7 +2,8 @@ import fs from 'node:fs/promises'
 import { compileMDX } from 'next-mdx-remote/rsc'
 import { createElement } from 'react'
 import { sectionIds, type Heading } from './content/headings'
-import { proseComponents, remarkProseTables } from '@/components/case-study/prose/components'
+import type { GalleryImage } from './content/galleries'
+import { proseComponents, proseShots, remarkProseTables } from '@/components/case-study/prose/components'
 import type { Locale } from '@/i18n/routing'
 import {
   ContentFrontmatterError,
@@ -426,7 +427,7 @@ export async function getProjectBySlug(
   locale: Locale,
   slug: string,
   root?: string,
-): Promise<(Compiled<ProjectMeta> & { headings: Heading[] }) | null> {
+): Promise<(Compiled<ProjectMeta> & { headings: Heading[]; placed: GalleryImage[] }) | null> {
   const index = await loadProjectIndex(root)
   const entry =
     index.find((candidate) => candidate.slug === slug) ??
@@ -436,20 +437,21 @@ export async function getProjectBySlug(
   const project = await loadProject(locale, entry, root)
   const source = await fs.readFile(project.path, 'utf8')
   let headings: Heading[] = []
+  const shots = proseShots(project.meta.captions)
   const { content } = await compileMDX({
     source,
     options: {
       parseFrontmatter: true,
-      mdxOptions: { remarkPlugins: [sectionIds((found) => (headings = found)), remarkProseTables] },
+      mdxOptions: { remarkPlugins: [sectionIds((found) => (headings = found)), remarkProseTables, shots.plugin] },
     },
     // The page already has its one top-level heading: a `#` in the body is a section of it.
-    // Flows written as text and the tables are drawn by components/case-study/prose.
+    // Flows written as text, the tables and the images are drawn by components/case-study/prose.
     components: {
       h1: (props: React.ComponentProps<'h2'>) => createElement('h2', props),
-      ...proseComponents(project.meta.locale),
+      ...proseComponents(project.meta.locale, shots.placed),
     },
   })
-  return { meta: project.meta, content, headings }
+  return { meta: project.meta, content, headings, placed: [...shots.placed.values()] }
 }
 
 function isShot(fm: Partial<ShotFrontmatter>): fm is ShotFrontmatter {

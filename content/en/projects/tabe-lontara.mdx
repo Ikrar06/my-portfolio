@@ -87,7 +87,11 @@ Every change of status reaches the resident's phone as it happens. Without a log
 
 The resident presses Report and tells the problem by voice, through Gemini Live. The complaint card fills in while they talk. Tabe', the app's character, asks back when something is missing, takes the location from GPS, and can take the photo itself through the camera, saying what it sees and guiding where to point. Anyone who cannot talk can type instead and goes through the same flow. A sentence that sounds like an emergency, such as a fire or an accident, goes straight to a screen with a button that calls 112.
 
+![](/images/tabe-lontara/warga-bicara.webp) ![](/images/tabe-lontara/warga-ketik.webp) ![](/images/tabe-lontara/warga-darurat.webp)
+
 Before anything is sent, the resident sees it once more: the category, marked as an AI estimate, the story and the address. When someone has already reported a similar problem nearby, they can join that report instead of starting a new one.
+
+![](/images/tabe-lontara/warga-periksa.webp)
 
 ## An agent that shows its work
 
@@ -98,6 +102,8 @@ Everything the model returns is checked again before it is stored, and every ste
 ## The officer stays in charge
 
 The officer's dashboard shows incoming complaints as a list and on a map, each case with the agent's trace and everyone who reported it, a daily summary from Tabe' that puts the most urgent cases first, and a mark on any location that did not come from GPS or lies outside Makassar.
+
+![](/images/tabe-lontara/petugas-beranda.webp)
 
 Lontara+ has no public API, so forwarding works through the form itself. When the officer presses Forward, a Chrome extension fills the real Lontara+ complaint form in the officer's own signed-in browser and stops at a saved draft. With an official API, only that adapter would change. When the problem is fixed, the officer sends a photo from the camera; its place and time are recorded and matched against the resident's photo, and the resident sees it.
 
@@ -120,6 +126,8 @@ It runs as a staging demo with sample data, not as an official city service. The
 ## The hackathon and my part
 
 Makassar Hackathon 2026 (Lontara+ x DevFest Makassar) was held by the Makassar City Government through its communication and informatics office, with GDG Makassar, Makassar Creative Hub and Garuda Spark. After a proposal stage in early December, ten finalists were chosen. The final was a one-day offline sprint on 20 December that ended in a code freeze, a pitch and the awards. Our team, Bersatu Berserikat, entered the Public Services track and won 1st place.
+
+![](/images/tabe-lontara/award.webp)
 
 We were three: our captain, who was the team's Hustler, a Hacker, and me. Officially I was the team's designer, the Hipster. I also built most of the product: the citizen app, the officer dashboard, the server's routes for cases, tracking and proof of fixes, the nearby-problems map, Tabe's instructions, and the Chrome extension that forwards to Lontara+.
 

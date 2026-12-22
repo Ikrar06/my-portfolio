@@ -1,17 +1,26 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import en from '../../messages/en.json'
 import id from '../../messages/id.json'
 
-const STUDY = '/project/tabe-lontara'
+// Eight of its screens are in the gallery: wide and upright ones.
+const STUDY = '/project/sulo'
 const shot = (page: Page, index: number) => page.locator('[data-gallery="final"] a[data-shot]').nth(index)
 const dialog = (page: Page) => page.locator('dialog.lightbox')
+
+/** The gallery slides up into its place as it comes into view: nothing around the picture is moved any more. */
+const arrived = (picture: Locator) =>
+  expect.poll(() => picture.evaluate((el) => {
+    const around = (one: Element | null): Element[] => (one ? [one, ...around(one.parentElement)] : [])
+    return around(el).every((one) => getComputedStyle(one).transform === 'none')
+  })).toBe(true)
 
 const open = async (page: Page, index: number, path = STUDY) => {
   await page.goto(path, { waitUntil: 'load' })
   await shot(page, index).evaluate((el) => el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }))
   // The strip is in charge of its own buttons once the page is interactive, and so is the lightbox.
   await expect(page.locator('[data-gallery="final"] [data-strip][data-enhanced]')).toBeVisible()
+  await arrived(shot(page, index))
   await shot(page, index).click()
   await expect(dialog(page)).toBeVisible()
 }
@@ -34,7 +43,7 @@ test.describe('an image of a study, seen large', () => {
     expect(picture.x + picture.width).toBeLessThanOrEqual(view.width)
     expect(picture.y + picture.height).toBeLessThanOrEqual(view.height)
     expect(picture.width / picture.height).toBeCloseTo(ratio, 1)
-    expect(picture.height).toBeGreaterThan(await shot(page, 2).locator('img').evaluate((el) => el.getBoundingClientRect().height))
+    expect(picture.width).toBeGreaterThan(await shot(page, 2).locator('img').evaluate((el) => el.getBoundingClientRect().width))
     // One picture, not two.
     expect(await shot(page, 2).locator('img').evaluate((el) => getComputedStyle(el).opacity)).toBe('0')
   })
@@ -48,7 +57,7 @@ test.describe('an image of a study, seen large', () => {
         return one
       }
     })
-    await open(page, 1)
+    await open(page, 5)
     const off = await page.evaluate(() => {
       const large = document.querySelector('.lightbox-picture')!.getBoundingClientRect()
       const small = document.querySelector('.shot[data-away] img')!.getBoundingClientRect()
@@ -74,6 +83,18 @@ test.describe('an image of a study, seen large', () => {
     expect(await shot(page, 2).locator('img').evaluate((el) => getComputedStyle(el).opacity)).toBe('1')
   })
 
+  test('an image in the text opens with the ones it stands beside', async ({ page }) => {
+    await page.goto('/id/project/tabe-lontara', { waitUntil: 'load' })
+    const figure = page.locator('.prose-shots').first()
+    await figure.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    await expect(page.locator('[data-strip][data-enhanced]').first()).toBeAttached()
+    await figure.locator('a[data-shot]').nth(1).click()
+    await expect(page.getByRole('dialog', { name: 'Gambar' })).toContainText('2 / 3')
+    await page.keyboard.press('Escape')
+    await expect(dialog(page)).toHaveCount(0)
+    await expect(figure.locator('a[data-shot]').nth(1)).toBeFocused()
+  })
+
   test('closes with its button and beside the picture, in Indonesian as well', async ({ page }) => {
     await open(page, 0, `/id${STUDY}`)
     const close = dialog(page).getByRole('button', { name: id.study.shots.close, exact: true })
@@ -84,7 +105,11 @@ test.describe('an image of a study, seen large', () => {
     await shot(page, 0).click()
     await settled(page)
     const stage = (await dialog(page).locator('.lightbox-stage').boundingBox())!
-    await page.mouse.click(stage.x + 3, stage.y + 40)
+    const picture = (await dialog(page).locator('.lightbox-picture').boundingBox())!
+    // An upright picture leaves room at its side, a wide one above it.
+    const [side, above] = [picture.x - stage.x, picture.y - stage.y]
+    expect(Math.max(side, above)).toBeGreaterThan(6)
+    await page.mouse.click(...(side > above ? [stage.x + side / 2, stage.y + stage.height / 2] as const : [stage.x + stage.width / 2, stage.y + above / 2] as const))
     await expect(dialog(page)).toHaveCount(0)
   })
 

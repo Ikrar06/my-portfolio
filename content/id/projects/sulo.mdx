@@ -77,6 +77,8 @@ Sulo adalah proyek mandiri, bukan aplikasi resmi Unhas. Namanya berarti "obor" d
 
 **Semuanya tetap di perangkat.** Tidak ada server Sulo, tidak ada analitik, dan tidak ada iklan. Di Android, sesi dienkripsi dengan kunci yang disimpan di Android Keystore; di iPhone, sesi disimpan di Keychain. Nilai tetap tersembunyi sampai Anda memilih untuk menampilkannya.
 
+![](/images/sulo/shots/signin.png) ![](/images/sulo/shots/grades-hidden.png)
+
 **Satu inti, tiga aplikasi.** Klien SIKOLA, sinkronisasi, tugas, pengingat, kalender, dan seluruh teks berada dalam satu paket bersama yang tidak memakai API browser maupun DOM. Ekstensi (WXT, Manifest V3) dan aplikasi ponsel (Capacitor, dengan Kotlin dan Swift native untuk layar login dan penyimpanan sesi) dibangun di atasnya.
 
 **Aturan yang dipegang kodenya sendiri.** Setiap permintaan melewati satu klien dengan daftar izin yang hanya berisi panggilan baca. Setiap respons dari SIKOLA divalidasi dengan Zod, dan respons yang tidak sesuai dilaporkan sebagai masalah pembacaan, tidak pernah ditampilkan sebagai daftar kosong. Tidak ada data mahasiswa asli di repositori: data uji ditulis tangan dan pemindaian kebocoran berjalan sebelum setiap commit.
@@ -84,3 +86,5 @@ Sulo adalah proyek mandiri, bukan aplikasi resmi Unhas. Namanya berarti "obor" d
 ## Yang didapat mahasiswa
 
 Tugas dari semua mata kuliah muncul dalam satu daftar, dikelompokkan menjadi terlambat, hari ini dan besok, minggu ini, dan nanti. Pengingat datang sebelum tenggat pada jam yang Anda pilih, dengan jam tenang yang aktif sejak awal. Kehadiran ditampilkan per mata kuliah dan per pertemuan, dan kalender akademik berdampingan dengan tenggat Anda sendiri. Antarmukanya tersedia dalam bahasa Indonesia dan Inggris, terang dan gelap.
+
+![](/images/sulo/shots/tasks.png) ![](/images/sulo/shots/tasks-dark.png) ![](/images/sulo/shots/tasks-en.png)

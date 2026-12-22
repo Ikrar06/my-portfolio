@@ -124,7 +124,7 @@ The repository is a **Turborepo + pnpm monorepo**. Shared packages keep the four
 
 Business rules that must not be bypassed by any client — order validation, payment verification, stock deduction, attendance validation and report generation — run as **Deno Edge Functions** on Supabase, while **Row-Level Security** policies make sure each role can only read and write what it should.
 
-{/* IMAGE: owner dashboard overview — /images/cirebon-kuring/owner-dashboard.png */}
+![](/images/cirebon-kuring/owner-analytics.png)
 
 ## Order Flow
 
@@ -140,13 +140,13 @@ Ingredients auto-deducted · Receipt printed · Customer can rate
 
 Every status change is pushed in realtime, so the customer's order-status page, the kitchen tablet and the owner's live orders view always show the same state.
 
-{/* IMAGE: customer flow (menu → checkout → status) — /images/cirebon-kuring/customer-*.png */}
+![](/images/cirebon-kuring/customer-menu.png) ![](/images/cirebon-kuring/customer-checkout.png) ![](/images/cirebon-kuring/customer-order-status.png)
 
 ## Inventory That Costs Itself
 
 Menu items are linked to their ingredients, so completing an order **automatically deducts stock** at the database level. Purchases are recorded as batches with expiry dates, and the unit cost of each ingredient is recalculated with a **moving-average cost** method (including delivery-fee allocation). That means gross margin per menu item is based on what the cafe actually paid, not a fixed estimate. Expired batches are written off automatically and low-stock alerts are sent to the owner.
 
-{/* IMAGE: inventory / stock movements page — /images/cirebon-kuring/owner-inventory.png */}
+![](/images/cirebon-kuring/owner-inventory.png)
 
 ## People Operations
 
@@ -155,7 +155,7 @@ Menu items are linked to their ingredients, so completing an order **automatical
 - **Requests** — leave and overtime requests flow from the employee portal to the owner for approval.
 - **Payroll** — monthly payroll computed from attendance and overtime, exported as PDF payslips.
 
-{/* IMAGE: employee portal attendance — /images/cirebon-kuring/employee-attendance.png */}
+![](/images/cirebon-kuring/employee-attendance.png)
 
 ## Key Takeaways
 

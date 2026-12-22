@@ -2,7 +2,8 @@ import Image from 'next/image'
 import { featuredScene, type FeaturedGround } from '@/components/scene/featured'
 import { Morph } from '@/components/motion/morph'
 import { SceneHold } from '@/components/scene/scene-hold'
-import { groundClass, type ResolvedImage } from '@/lib/content/images'
+import type { GalleryImage } from '@/lib/content/galleries'
+import { groundClass } from '@/lib/content/images'
 
 /**
  * The picture a case study opens with, for the three projects that have a
@@ -36,20 +37,23 @@ function SceneCard({ ground, slug, name, children }: { ground: FeaturedGround; s
 }
 
 type StudyCoverProps = {
-  cover: ResolvedImage | null
+  cover: GalleryImage | null
   alt: string
 }
 
 /**
- * The cover image of a study, if its file exists. No placeholder stands in
- * for a screenshot that has not been made.
+ * The cover image of a study, if its file exists, with the study's words for
+ * it. No placeholder stands in for a screenshot that has not been made.
  */
 export function StudyCover({ cover, alt }: StudyCoverProps) {
   if (!cover) return null
 
   return (
-    <div data-cover data-reveal className={`study-picture mt-12 overflow-clip md:mt-16 ${groundClass(cover)}`}>
-      <Image src={cover.src} alt={alt} width={cover.width} height={cover.height} preload sizes="(min-width: 80rem) 75rem, 100vw" className="h-auto w-full" />
-    </div>
+    <figure data-cover data-reveal className="mt-12 md:mt-16">
+      <div className={`study-picture overflow-clip ${groundClass(cover)}`}>
+        <Image src={cover.src} alt={alt} width={cover.width} height={cover.height} preload sizes="(min-width: 80rem) 75rem, 100vw" className="h-auto w-full" />
+      </div>
+      {cover.caption ? <figcaption className="mt-3 text-small text-muted text-pretty">{cover.caption}</figcaption> : null}
+    </figure>
   )
 }

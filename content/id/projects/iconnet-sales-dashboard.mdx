@@ -39,11 +39,17 @@ Ini sistem internal kedua yang saya kerjakan di PLN Icon Plus, di samping [dashb
 
 **Pipeline, bukan spreadsheet.** Keenam file diunggah terpisah. Pipeline Python (pandas) membersihkan masing-masing dan menggabungkannya berdasarkan ID aplikasi: daftar pelanggan menjadi dasarnya; instalasi, mitra sales, dan validasi digabungkan ke situ; dan opportunity digabungkan sedemikian rupa sehingga pelanggan yang baru ada sebagai opportunity tetap muncul. Hasilnya di-upsert ke PostgreSQL, jadi mengunggah ekspor yang lebih baru memperbarui pelanggan, bukan menggandakannya.
 
+![](/images/iconnet-sales/pipeline.png)
+
 **Pengayaan dari kamus.** Nama promo dipetakan ke kategori, promo dan produk bersama-sama ke angka pendapatan, dan kabupaten ke provinsi serta area layanan. Data rujukannya mencakup 81 kabupaten dan kota serta 1.028 kecamatan di enam provinsi Sulawesi, dan kamusnya bisa disunting dari dashboard.
 
 **Dashboard di atasnya.** Tabel pelanggan dengan filter, pengurutan, dan paginasi; halaman detail yang menampilkan perjalanan tiap pelanggan sebagai lini masa; riwayat unggahan yang mencatat baris yang ditambah, diperbarui, dan gagal untuk setiap unggahan; dan peta pelanggan se-Sulawesi yang dikelompokkan menurut area layanan, provinsi, kabupaten, kecamatan, atau desa.
 
+![](/images/iconnet-sales/customers-list.png)
+
 **Peta yang tidak butuh layanan luar.** Peta digambar dengan Leaflet dari file PMTiles Sulawesi yang di-host bersama aplikasinya, sehingga tetap berjalan di jaringan internal.
+
+![](/images/iconnet-sales/map.png)
 
 **Ekspor yang tidak kehabisan memori.** Ekspor pelanggan dialirkan baris demi baris sebagai CSV dengan rentang baris dan batas 50.000 baris, alih-alih menyusun spreadsheet di memori.
 
