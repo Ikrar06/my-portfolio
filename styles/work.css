@@ -176,6 +176,71 @@
   opacity: 1;
 }
 
+/*
+ * The little picture that stands on the marked row (components/landing/peek.tsx).
+ * Its scene is drawn a good deal larger than it is shown, so what is written in
+ * it keeps the room it has at the head of a study.
+ */
+.peek {
+  --peek-shrink: 0.64;
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.peek-card {
+  width: 100%;
+  height: 100%;
+  overflow: clip;
+  border-radius: var(--radius-card);
+  opacity: 0;
+  scale: 0.95;
+  transform-origin: 50% 100%;
+  transition:
+    opacity var(--dur-fast) var(--ease-exit),
+    scale var(--dur-fast) var(--ease-exit);
+}
+
+.peek[data-under] .peek-card { transform-origin: 50% 0; }
+
+.peek[data-on] .peek-card {
+  opacity: 1;
+  scale: 1;
+  transition-timing-function: var(--ease-out);
+}
+
+.peek-scene {
+  display: grid;
+  place-items: center;
+  width: calc(100% / var(--peek-shrink));
+  height: calc(100% / var(--peek-shrink));
+  padding: 1rem;
+  scale: var(--peek-shrink);
+  transform-origin: 0 0;
+}
+
+/* As tall as the picture leaves room for, whatever its shape. */
+.peek-scene .scene:not([data-scene='sulo']) {
+  max-width: calc(18.25rem * var(--scene-w, 5) / var(--scene-h, 6));
+}
+
+/* The ground nearest the page keeps the edge it has everywhere. */
+.peek-card[data-ground='surface'] { border: 1px solid var(--line); }
+.dark .peek-card[data-ground='surface'] { border-color: var(--stone); }
+
+/* No half words around it: the sentences behind it step back while it is there. */
+.work-row > .work-row-fact {
+  transition:
+    color var(--dur-fast) linear,
+    opacity var(--dur-fast) linear;
+}
+
+[data-behind] > .work-row > .work-row-fact { opacity: 0; }
+
+html[data-calm] .peek-card { scale: 1; }
+
 .work-row > * {
   transition: color var(--dur-fast) linear;
 }

@@ -84,8 +84,8 @@ test.describe('from a card to its page', () => {
   })
 
   test('a page without a counterpart simply changes', async ({ page }) => {
-    await page.goto('/project', { waitUntil: 'networkidle' })
-    const names = await moved(page, () => page.locator('.work-list a[href$="/project/smartfarm-tonasa"]').click(), /smartfarm-tonasa$/)
+    await page.goto('/', { waitUntil: 'networkidle' })
+    const names = await moved(page, () => page.locator('#work a[href="/project"]').click(), /\/project$/)
     expect(names.filter((name) => /^(card|scene)-/.test(name))).toEqual([])
   })
 

@@ -1,7 +1,8 @@
 'use client'
 
 import { animate, m, useMotionTemplate, useMotionValue } from 'motion/react'
-import { useEffect, useRef, type FocusEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type FocusEvent, type PointerEvent } from 'react'
+import { Peek } from '@/components/landing/peek'
 import { useCalm } from '@/lib/motion/calm'
 import { spring } from '@/lib/motion/tokens'
 
@@ -25,6 +26,9 @@ export function WorkList({ label, className = '', children }: WorkListProps) {
   const block = useRef<HTMLDivElement>(null)
   const active = useRef<HTMLElement | null>(null)
   const pointed = useRef<HTMLElement | null>(null)
+  /** The marked row once more, for the picture that stands on it. */
+  const [row, setRow] = useState<HTMLElement | null>(null)
+  const pointer = useMotionValue(0)
   const lessMotion = useCalm()
   const above = useMotionValue(0)
   const below = useMotionValue(0)
@@ -53,10 +57,17 @@ export function WorkList({ label, className = '', children }: WorkListProps) {
   const go = (row: HTMLElement | null) => {
     if (row === active.current || !block.current) return
     mark(row, Number(getComputedStyle(block.current).opacity) > GONE)
+    setRow(row)
+  }
+
+  const onPointerMove = (event: PointerEvent) => {
+    if (event.pointerType === 'touch' || !list.current) return
+    pointer.set(event.clientX - list.current.getBoundingClientRect().left)
   }
 
   const onPointerOver = (event: PointerEvent) => {
     if (event.pointerType === 'touch') return
+    onPointerMove(event)
     pointed.current = (event.target as Element).closest('li')
     if (pointed.current) go(pointed.current)
   }
@@ -65,7 +76,10 @@ export function WorkList({ label, className = '', children }: WorkListProps) {
     go(list.current?.querySelector(':focus-visible')?.closest('li') ?? null)
   }
   const onFocus = (event: FocusEvent) => {
-    if (event.target.matches(':focus-visible')) go(event.target.closest('li'))
+    if (!event.target.matches(':focus-visible')) return
+    // No pointer to stand over: the picture keeps to the middle.
+    if (!pointed.current && list.current) pointer.set(list.current.offsetWidth / 2)
+    go(event.target.closest('li'))
   }
   const onBlur = (event: FocusEvent) => {
     if (!event.currentTarget.contains(event.relatedTarget)) go(pointed.current)
@@ -90,11 +104,12 @@ export function WorkList({ label, className = '', children }: WorkListProps) {
   }, [above, below])
 
   return (
-    <div ref={list} className={`work-list ${className}`} onPointerOver={onPointerOver} onPointerLeave={onPointerLeave} onFocus={onFocus} onBlur={onBlur}>
+    <div ref={list} className={`work-list ${className}`} onPointerOver={onPointerOver} onPointerMove={onPointerMove} onPointerLeave={onPointerLeave} onFocus={onFocus} onBlur={onBlur}>
       <m.div ref={block} aria-hidden="true" className="work-highlight" style={{ clipPath, top: -SLACK, bottom: -SLACK }} />
       <ol aria-label={label} className="border-t border-line">
         {children}
       </ol>
+      <Peek list={list} row={row} pointer={pointer} />
     </div>
   )
 }

@@ -36,6 +36,9 @@ export function featuredScene(slug: string, name: string): { ground: FeaturedGro
   return ground ? { ground, visual: <StudyStory slug={slug} name={name} /> } : null
 }
 
+/** What a project's scene stands on, or undefined when it has none. */
+export const groundOf = (slug: string): FeaturedGround | undefined => FEATURED[slug]?.ground ?? STUDY_GROUNDS[slug]
+
 /** Whether a project has a scene drawn in code. */
 export const hasScene = (slug: string): boolean => slug in FEATURED || slug in STUDY_GROUNDS
 
