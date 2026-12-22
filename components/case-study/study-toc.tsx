@@ -24,10 +24,10 @@ function useReading(headings: StudyTocProps['headings']): number {
   useEffect(() => {
     const all = headings.map(({ id }) => document.getElementById(id)).filter((el) => el !== null)
     if (all.length !== headings.length || typeof IntersectionObserver !== 'function') return
-    // Told only when a heading crosses the line or the edge of the window, not on every scrolled frame.
+    // Told only when a heading crosses the line, not on every scrolled frame. Upwards the margin has no end, so a heading that a jump went past is reported as well.
     const observer = new IntersectionObserver(
       () => setReading(readingAt(all.map((el) => el.getBoundingClientRect().top), window.innerHeight * READING_LINE)),
-      { rootMargin: `0px 0px -${(1 - READING_LINE) * 100}% 0px` },
+      { rootMargin: `1000000px 0px -${(1 - READING_LINE) * 100}% 0px` },
     )
     for (const el of all) observer.observe(el)
     return () => observer.disconnect()

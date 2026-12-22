@@ -82,7 +82,7 @@ describe('a picture seen large', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }))
     vi.spyOn(HTMLImageElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(10, 10, 300, 200))
     const animate = vi.fn(() => ({ cancel: () => {}, finished: new Promise(() => {}) }))
-    Object.assign(Element.prototype, { animate })
+    Object.assign(Element.prototype, { animate, getAnimations: () => [] })
     vi.useFakeTimers()
     try {
       render(<Page />)
@@ -96,6 +96,7 @@ describe('a picture seen large', () => {
       vi.unstubAllGlobals()
       vi.restoreAllMocks()
       Reflect.deleteProperty(Element.prototype, 'animate')
+      Reflect.deleteProperty(Element.prototype, 'getAnimations')
     }
   })
 

@@ -216,6 +216,8 @@ test.describe('the scene of Tabe Lontara', () => {
         for (const t of MOMENTS) {
           await page.goto(`${path}?t=${t}`)
           await page.evaluate(() => document.fonts.ready)
+          // As the server sends it the scene stands at its opening picture: wait for the moment that was asked for.
+          await expect.poll(() => opacity(page, 'tabe-lontara', 'diagram')).toBeGreaterThan(0)
           const found = await page.locator('[data-scene="tabe-lontara"]').evaluate((el) => {
             const frame = el.getBoundingClientRect()
             const boxes = (selector: string) => [...el.querySelectorAll(selector)].filter((piece) => Number(getComputedStyle(piece).opacity) > 0.25).map((piece) => piece.getBoundingClientRect())
@@ -284,7 +286,7 @@ test.describe('the button that pauses a scene', () => {
             const at = hold.getBoundingClientRect()
             const card = hold.closest('[data-holds], figure')!
             const frame = card.getBoundingClientRect()
-            const over = [...card.querySelectorAll('.scene-name, .tabe-shot, .scene-photo, .scene-legend li, .work-card-year, a:not(.work-card-link), .award-badge, .chip, h3, figcaption')]
+            const over = [...card.querySelectorAll('.scene-name, .tabe-shot, .scene-photo, .scene-legend li, .work-card-year, a:not(.work-card-link), .award-badge, .chip, h3, figcaption:not(.figure-foot), .figure-foot > span')]
               .filter((el) => Number(getComputedStyle(el).opacity) > 0.05)
               .map((el) => {
                 const { left, right, top, bottom, width, height } = el.getBoundingClientRect()

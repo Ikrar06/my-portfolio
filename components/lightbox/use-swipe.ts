@@ -1,4 +1,4 @@
-import { useRef, type PointerEvent } from 'react'
+import { useRef, useSyncExternalStore, type PointerEvent } from 'react'
 
 /** Pixels a finger has to travel before letting go means "the next one" or "close". */
 const FAR = { across: 56, down: 96 } as const
@@ -9,6 +9,14 @@ type Swipes = { across: (way: 1 | -1) => void; down: () => void }
 
 /** The picture was made larger with two fingers: then one finger looks around in it. */
 const isZoomed = () => (window.visualViewport?.scale ?? 1) > 1.01
+
+const onZoom = (told: () => void) => {
+  window.visualViewport?.addEventListener('resize', told)
+  return () => window.visualViewport?.removeEventListener('resize', told)
+}
+
+/** The same, for the stylesheet: what a finger may do is settled before it touches the screen. */
+export const useZoomed = () => useSyncExternalStore(onZoom, isZoomed, () => false)
 
 /**
  * A finger on the picture takes it along, and let go far enough from where it

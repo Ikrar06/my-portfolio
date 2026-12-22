@@ -53,10 +53,10 @@ test.describe('the switch for less motion', () => {
 test.describe('the changing word of the headline', () => {
   test('can be paused and played again with the keyboard', async ({ page }) => {
     await page.goto('/')
-    const pause = page.getByRole('button', { name: en.hero.pauseWords })
+    const pause = page.getByRole('button', { name: en.hero.pauseWords, exact: true })
     await pause.focus()
     await page.keyboard.press('Enter')
-    const play = page.getByRole('button', { name: en.hero.playWords })
+    const play = page.getByRole('button', { name: en.hero.playWords, exact: true })
     await expect(play).toBeFocused()
     await page.waitForTimeout(600)
     const word = await page.getByRole('heading', { level: 1 }).innerText()

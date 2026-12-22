@@ -316,6 +316,7 @@ html[data-calm] .peek-card { scale: 1; }
 
   /* The rows come in one after another (lib/motion/arrive.ts), each at once and whole, rising a little. */
   html[data-motion] .work-row {
+    overflow-anchor: none;
     transition:
       opacity 0s linear var(--arrive-delay, 0ms),
       transform var(--dur-slow) var(--ease-out) var(--arrive-delay, 0ms);

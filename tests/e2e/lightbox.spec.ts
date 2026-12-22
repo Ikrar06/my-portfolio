@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import en from '../../messages/en.json'
 import id from '../../messages/id.json'
 
@@ -8,23 +8,31 @@ const STUDY = '/project/sulo'
 const shot = (page: Page, index: number) => page.locator('[data-gallery="final"] a[data-shot]').nth(index)
 const dialog = (page: Page) => page.locator('dialog.lightbox')
 
-/** The gallery slides up into its place as it comes into view: nothing around the picture is moved any more. */
-const arrived = (picture: Locator) =>
-  expect.poll(() => picture.evaluate((el) => {
-    const around = (one: Element | null): Element[] => (one ? [one, ...around(one.parentElement)] : [])
-    return around(el).every((one) => getComputedStyle(one).transform === 'none')
-  })).toBe(true)
-
+/** Presses an image of the gallery, and says where the page stood at that moment: Playwright may scroll by itself before it presses. */
 const open = async (page: Page, index: number, path = STUDY) => {
   await page.goto(path, { waitUntil: 'load' })
   await shot(page, index).evaluate((el) => el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }))
   // The strip is in charge of its own buttons once the page is interactive, and so is the lightbox.
   await expect(page.locator('[data-gallery="final"] [data-strip][data-enhanced]')).toBeVisible()
-  await arrived(shot(page, index))
+  await shot(page, index).evaluate((el) => el.addEventListener('click', () => el.setAttribute('data-pressed-at', String(scrollY)), { once: true }))
   await shot(page, index).click()
   await expect(dialog(page)).toBeVisible()
+  return Number(await shot(page, index).getAttribute('data-pressed-at'))
 }
 const settled = (page: Page) => expect.poll(() => page.evaluate(() => document.getAnimations().filter((one) => ((one.effect as KeyframeEffect).target as Element | null)?.closest('.lightbox')).length)).toBe(0)
+
+/** A finger takes a few frames: the picture is drawn where it was dragged to before it is let go. */
+const drag = (page: Page, dx: number, dy: number) =>
+  dialog(page).locator('.lightbox-stage').evaluate(async (el, [dx, dy]) => {
+    const at = async (type: string, x: number, y: number) => {
+      el.dispatchEvent(new PointerEvent(type, { bubbles: true, isPrimary: true, pointerId: 7, pointerType: 'touch', clientX: 200 + x, clientY: 300 + y }))
+      await new Promise((drawn) => requestAnimationFrame(() => setTimeout(drawn)))
+    }
+    await at('pointerdown', 0, 0)
+    await at('pointermove', dx / 2, dy / 2)
+    await at('pointermove', dx, dy)
+    await at('pointerup', dx, dy)
+  }, [dx, dy])
 
 test.describe('an image of a study, seen large', () => {
   test('grows out of the small one onto the whole window, whole, and with its words', async ({ page }) => {
@@ -66,9 +74,77 @@ test.describe('an image of a study, seen large', () => {
     expect(off).toBeLessThan(3)
   })
 
-  test('goes through the set and gives the page back where it was', async ({ page }) => {
+  test.describe('on its way back', () => {
+    type Landing = { jump: number; off: number }
+    /** Holds the way in halfway if asked to, and measures the way out: how far the picture jumps as it sets off, and how far from the small one it lands. */
+    const watch = (page: Page, holdWayIn: boolean) =>
+      page.addInitScript((holdWayIn) => {
+        const apart = (a: DOMRect, b: DOMRect) => Math.max(Math.abs(a.top - b.top), Math.abs(a.left + a.width / 2 - b.left - b.width / 2), Math.abs(a.height - b.height))
+        const animate = Element.prototype.animate
+        let was: DOMRect
+        Element.prototype.animate = function (...args) {
+          const one = animate.apply(this, args as Parameters<typeof animate>)
+          if (!this.classList.contains('lightbox-picture')) return one
+          one.pause()
+          if ((args[1] as KeyframeAnimationOptions).fill !== 'forwards') {
+            if (!holdWayIn) one.play()
+            else one.currentTime = 60
+            was = this.getBoundingClientRect()
+            return one
+          }
+          const jump = holdWayIn ? apart(this.getBoundingClientRect(), was) : 0
+          for (const other of this.getAnimations()) if (other !== one && other.playState === 'running') other.finish()
+          one.currentTime = 219.9
+          Object.assign(window, { landing: { jump, off: apart(this.getBoundingClientRect(), document.querySelector('.shot[data-away] img')!.getBoundingClientRect()) } })
+          one.play()
+          return one
+        }
+      }, holdWayIn)
+    const landing = (page: Page) => page.evaluate(() => (window as unknown as { landing: Landing }).landing)
+
+    test('lands on the small one after a finger dragged it down', async ({ page }) => {
+      await watch(page, false)
+      await open(page, 5)
+      await settled(page)
+      await drag(page, 5, 160)
+      await expect(dialog(page)).toHaveCount(0)
+      expect((await landing(page)).off).toBeLessThan(3)
+    })
+
+    test('turns around where it is when it is closed while it still opens', async ({ page }) => {
+      await watch(page, true)
+      await open(page, 5)
+      await page.keyboard.press('Escape')
+      await expect(dialog(page)).toHaveCount(0)
+      const { jump, off } = await landing(page)
+      expect(jump).toBeLessThan(3)
+      expect(off).toBeLessThan(3)
+    })
+  })
+
+  test('keeps the room of the scroll bar, so the page behind does not move sideways', async ({ page }) => {
     await open(page, 0)
-    const at = await page.evaluate(() => scrollY)
+    await expect(page.locator('html')).toHaveCSS('scrollbar-gutter', 'stable')
+  })
+
+  test('one finger looks around in it once two have made it larger', async ({ page, browserName, isMobile }) => {
+    test.skip(browserName !== 'chromium' || !isMobile, 'Only Chromium lets a test pinch.')
+    await open(page, 0)
+    await settled(page)
+    const stage = dialog(page).locator('.lightbox-stage')
+    await expect(stage).toHaveCSS('touch-action', 'pinch-zoom')
+    const cdp = await page.context().newCDPSession(page)
+    const pinch = (scaleFactor: number) => cdp.send('Input.synthesizePinchGesture', { x: 200, y: 400, scaleFactor, gestureSourceType: 'touch' })
+    await pinch(2)
+    await expect(stage).toHaveCSS('touch-action', 'auto')
+    const left = await page.evaluate(() => visualViewport!.offsetLeft)
+    await cdp.send('Input.synthesizeScrollGesture', { x: 200, y: 400, xDistance: 80, yDistance: 0, gestureSourceType: 'touch' })
+    expect(await page.evaluate(() => visualViewport!.offsetLeft)).toBeLessThan(left - 10)
+    await expect(dialog(page)).toContainText('1 / 8')
+  })
+
+  test('goes through the set and gives the page back where it was', async ({ page }) => {
+    const at = await open(page, 0)
     const [previous, next] = [en.study.shots.previous, en.study.shots.next].map((name) => dialog(page).getByRole('button', { name }))
     await expect(previous).toHaveAttribute('aria-disabled', 'true')
     await next.click()
@@ -79,7 +155,8 @@ test.describe('an image of a study, seen large', () => {
     await expect(dialog(page)).toHaveCount(0)
     await expect(shot(page, 2)).toBeFocused()
     await expect(shot(page, 2)).toBeInViewport()
-    expect(Math.abs((await page.evaluate(() => scrollY)) - at)).toBeLessThan(5)
+    // Pressed while the gallery still slides into its place, which must not take the page along.
+    expect(Math.abs((await page.evaluate(() => scrollY)) - at)).toBeLessThan(2)
     expect(await shot(page, 2).locator('img').evaluate((el) => getComputedStyle(el).opacity)).toBe('1')
   })
 
@@ -116,21 +193,13 @@ test.describe('an image of a study, seen large', () => {
   test('a finger takes it to the next one, and down puts it away', async ({ page }) => {
     await open(page, 1)
     await settled(page)
-    const drag = (dx: number, dy: number) =>
-      dialog(page).locator('.lightbox-stage').evaluate((el, [dx, dy]) => {
-        const at = (type: string, x: number, y: number) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, isPrimary: true, pointerId: 7, pointerType: 'touch', clientX: 200 + x, clientY: 300 + y }))
-        at('pointerdown', 0, 0)
-        at('pointermove', dx / 2, dy / 2)
-        at('pointermove', dx, dy)
-        at('pointerup', dx, dy)
-      }, [dx, dy])
-    await drag(-20, 0)
+    await drag(page, -20, 0)
     await expect(dialog(page)).toContainText('2 / 8')
-    await drag(-120, 10)
+    await drag(page, -120, 10)
     await expect(dialog(page)).toContainText('3 / 8')
-    await drag(120, 10)
+    await drag(page, 120, 10)
     await expect(dialog(page)).toContainText('2 / 8')
-    await drag(5, 160)
+    await drag(page, 5, 160)
     await expect(dialog(page)).toHaveCount(0)
   })
 

@@ -109,6 +109,18 @@ test.describe('case studies', () => {
     }
   })
 
+  test('the contents follow a jump that goes past headings in one step, down and up', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/project/tabe-lontara', { waitUntil: 'load' })
+    const current = page.getByRole('navigation', { name: en.study.toc }).locator('[aria-current]')
+    const headings = page.locator('.prose h2')
+    // Into the middle of a part, its own heading already above the window, as find in page or a dragged scroll bar does.
+    for (const index of [1, 4, 2]) {
+      await headings.nth(index).evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY + 60, behavior: 'instant' }))
+      await expect(current).toHaveText((await headings.nth(index).textContent())!)
+    }
+  })
+
   test('every link of the contents marks its own part once it has landed', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     for (const study of ['/project/tabe-lontara', '/project/pokja-ai-rag-assistant']) {

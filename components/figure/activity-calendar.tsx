@@ -38,7 +38,7 @@ export function ActivityCalendar({ activity }: { activity: Activity }) {
   const named = new Set(starts.filter((column, index) => (starts[index + 1] ?? weeks.length) - column >= MONTH_ROOM))
 
   return (
-    <figure className="activity">
+    <figure aria-labelledby="activity-caption" className="activity">
       <ActivityPointer>
         <div
           role="img"
@@ -98,10 +98,12 @@ export function ActivityCalendar({ activity }: { activity: Activity }) {
           ) : null}
         </div>
       </ActivityPointer>
-      <div className="figure-foot">
-        <figcaption className="font-mono text-data text-muted">{t('caption')}</figcaption>
+      <figcaption className="figure-foot">
+        <span id="activity-caption" className="font-mono text-data text-muted">
+          {t('caption')}
+        </span>
         <SceneHold name={t('caption')} />
-      </div>
+      </figcaption>
     </figure>
   )
 }

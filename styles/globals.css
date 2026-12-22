@@ -236,9 +236,12 @@ html[data-theme-wipe]::view-transition-new(root) {
 @media screen {
   /*
    * A block appears in one step, never half transparent (faint text fails
-   * contrast while it lasts), and rises into place as it does.
+   * contrast while it lasts), and rises into place as it does. The browser may
+   * not hold on to it to keep the page still (scroll anchoring): Safari would
+   * move the page along with it.
    */
   html[data-motion] :is([data-reveal]:not([data-reveal='print']), .prose > :where(h1, h2)) {
+    overflow-anchor: none;
     transition:
       opacity 0s linear var(--arrive-delay, 0ms),
       transform 640ms cubic-bezier(0.22, 1, 0.36, 1) var(--arrive-delay, 0ms);

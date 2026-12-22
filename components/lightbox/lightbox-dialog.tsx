@@ -4,7 +4,7 @@ import Image from 'next/image'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type SyntheticEvent } from 'react'
 import { laidOver, pictureIn } from '@/components/lightbox/fly'
 import { thumbnailBox, type ShotView } from '@/components/lightbox/shots'
-import { useSwipe } from '@/components/lightbox/use-swipe'
+import { useSwipe, useZoomed } from '@/components/lightbox/use-swipe'
 import { BackArrow, SlideArrow } from '@/components/sheet/arrow'
 import { isCalm } from '@/lib/motion/calm'
 import { dur, ease } from '@/lib/motion/tokens'
@@ -23,15 +23,22 @@ type LightboxDialogProps = {
 
 const curve = (points: readonly number[]) => `cubic-bezier(${points.join(', ')})`
 
-/** Moves the large picture between its own place and the small one's, or not at all where nothing may move or the small one is out of sight. */
+/**
+ * Moves the large picture between its own place and the small one's, or not at
+ * all where nothing may move or the small one is out of sight. On its way out
+ * it sets off from where it is seen: under a finger, or halfway in.
+ */
 function fly(picture: HTMLElement | null, shot: ShotView, way: 'in' | 'out'): Animation | null {
   const small = isCalm() ? null : thumbnailBox(shot)
   if (!picture || !small || !picture.animate) return null
-  const over = { transform: laidOver(pictureIn(small, shot.width / shot.height), picture.getBoundingClientRect()) }
-  const here = { transform: 'none' }
+  const seen = picture.getBoundingClientRect()
+  // Its own place can only be measured once nothing moves it any more.
+  if (way === 'out') for (const moving of picture.getAnimations()) moving.cancel()
+  const place = picture.getBoundingClientRect()
+  const over = { transform: laidOver(pictureIn(small, shot.width / shot.height), place) }
   return way === 'in'
-    ? picture.animate([over, here], { duration: dur.slow * 1000, easing: curve(ease.out) })
-    : picture.animate([here, over], { duration: dur.base * 1000, easing: curve(ease.out), fill: 'forwards' })
+    ? picture.animate([over, { transform: 'none' }], { duration: dur.slow * 1000, easing: curve(ease.out) })
+    : picture.animate([{ transform: laidOver(seen, place) }, over], { duration: dur.base * 1000, easing: curve(ease.out), fill: 'forwards' })
 }
 
 /** Waits until a flight is over, or until it should long have been: a browser that draws no frames never says so, and nobody may be left in the dialog. */
@@ -91,6 +98,7 @@ export function LightboxDialog({ label, shots, at, labels, onClosed }: LightboxD
     if (event.key === 'ArrowLeft') go(-1)
   }
   const swipe = useSwipe({ across: go, down: () => void close() })
+  const zoomed = useZoomed()
 
   return (
     <dialog ref={dialog} aria-label={label} data-ground="ink" data-leaving={leaving ? '' : undefined} className="lightbox" onClose={onClose} onCancel={onCancel} onKeyDown={onKeyDown}>
@@ -105,7 +113,7 @@ export function LightboxDialog({ label, shots, at, labels, onClosed }: LightboxD
           </svg>
         </button>
       </div>
-      <div className="lightbox-stage" {...swipe} onClick={(event) => (event.target === event.currentTarget ? void close() : undefined)}>
+      <div className="lightbox-stage" data-zoomed={zoomed ? '' : undefined} {...swipe} onClick={(event) => (event.target === event.currentTarget ? void close() : undefined)}>
         <div
           key={shot.src}
           ref={picture}

@@ -9,7 +9,7 @@ const WIDTHS = [375, 1440] as const
 /** One whole round of the eyes and the four words, with room to spare. */
 const ROUND = 25_000
 
-const button = (page: Page, messages: typeof en | typeof id, name: 'pauseWords' | 'playWords' = 'pauseWords') => page.getByRole('button', { name: messages.hero[name] })
+const button = (page: Page, messages: typeof en | typeof id, name: 'pauseWords' | 'playWords' = 'pauseWords') => page.getByRole('button', { name: messages.hero[name], exact: true })
 const reach = (page: Page, phase: 'eyes' | 'word') => expect(page.locator('.sel-word-live')).toHaveAttribute('data-turn', phase, { timeout: 8000 })
 /** The phase shown and the word in it. */
 const state = (page: Page) => page.locator('.sel-word-live').evaluate((el) => `${el.getAttribute('data-turn')} ${[...el.querySelectorAll('.sel-word-text')].at(-1)?.textContent ?? ''}`)
@@ -257,7 +257,7 @@ test.describe('without JavaScript', () => {
       await expect(page.locator('.sel-word-calm')).toHaveText(HERO_WORDS[0])
       await expect(page.locator('main').getByRole('link', { name: messages.hero.viewWork })).toBeVisible()
       expect(await page.locator('.rise, .hero-follow').evaluateAll((els) => els.map((el) => [getComputedStyle(el).opacity, new DOMMatrixReadOnly(getComputedStyle(el).transform).m42]).every(([opacity, y]) => opacity === '1' && y === 0))).toBe(true)
-      await expect(page.getByRole('button', { name: messages.hero.pauseWords })).toHaveCount(0)
+      await expect(button(page, messages)).toHaveCount(0)
     })
   }
 })

@@ -155,7 +155,8 @@ describe('GrowthFigure', () => {
     const t = en.leadership.figure
     const picture = screen.getByRole('img', { name: t.alt })
     for (const text of [t.before, t.after, t.change, t.recordLabel, t.recordValue, t.unit]) expect(picture).toHaveTextContent(text)
-    expect(container.querySelector('figcaption')).toHaveTextContent(t.caption)
+    expect(container.querySelector('figure > figcaption')).toHaveTextContent(t.caption)
+    expect(screen.getByRole('figure', { name: t.caption })).toBeInTheDocument()
     expect(container.querySelector('figcaption')).not.toHaveTextContent('FIG')
   })
 
@@ -217,7 +218,8 @@ describe('ActivityCalendar', () => {
     const { container } = wrap(<ActivityCalendar activity={activity} />)
     expect(screen.getByRole('img')).toHaveAttribute('aria-label', expect.stringContaining(`${activity.total} contributions`))
     expect(container.querySelectorAll('.activity-legend [data-level]')).toHaveLength(5)
-    expect(container.querySelector('figcaption')).toHaveTextContent(en.about.activity.caption)
+    expect(container.querySelector('figure > figcaption')).toHaveTextContent(en.about.activity.caption)
+    expect(screen.getByRole('figure', { name: en.about.activity.caption })).toBeInTheDocument()
   })
 })
 
