@@ -9,11 +9,13 @@ type MorphPart = 'card' | 'scene'
  * other, the first turns into the second instead of being replaced
  * (styles/shell.css, "From a card to its page"). `slug` pairs the two. Where
  * the browser cannot do it, or one of the two is out of sight, the page simply
- * changes.
+ * changes. A name is given up only when what carries it goes, so another name
+ * is another element: the peek beside the list goes through many of them.
  */
 export function Morph({ part, slug, children }: { part: MorphPart; slug: string; children: React.ReactNode }) {
+  const name = `${part}-${slug}`
   return (
-    <ViewTransition name={`${part}-${slug}`} share={`morph-${part}`} default="none">
+    <ViewTransition key={name} name={name} share={`morph-${part}`} default="none">
       {children}
     </ViewTransition>
   )
