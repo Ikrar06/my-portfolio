@@ -54,7 +54,7 @@ test.describe('case studies', () => {
   test('every study has one top-level heading, no broken image and no sideways scroll on a small phone', async ({ page }) => {
     test.setTimeout(180_000)
     await page.setViewportSize({ width: 360, height: 740 })
-    expect(STUDIES.length).toBe(23)
+    expect(STUDIES.length).toBe(24)
     for (const study of STUDIES) {
       await page.goto(study)
       await expect(page.getByRole('heading', { level: 1 }), study).toHaveCount(1)
@@ -369,8 +369,9 @@ test.describe('case studies', () => {
   test('the facts are one row on a laptop and never overflow on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/project/sulo')
-    const tops = await page.locator('.study-facts [data-fact]').evaluateAll((cells) => cells.map((cell) => Math.round(cell.getBoundingClientRect().top)))
-    expect(new Set(tops).size).toBe(1)
+    // The facts come in one after another, so they stand on one line once the last has settled.
+    const tops = () => page.locator('.study-facts [data-fact]').evaluateAll((cells) => new Set(cells.map((cell) => Math.round(cell.getBoundingClientRect().top))).size)
+    await expect.poll(tops).toBe(1)
     await page.setViewportSize({ width: 360, height: 740 })
     expect(await noSidewaysScroll(page)).toBe(true)
   })

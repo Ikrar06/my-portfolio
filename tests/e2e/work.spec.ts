@@ -38,7 +38,7 @@ test.describe('selected work', () => {
       await page.setViewportSize({ width, height: 900 })
       await page.goto('/')
       const rows = page.locator('#work .work-row')
-      await expect(rows).toHaveCount(7)
+      await expect(rows).toHaveCount(8)
       const edges = await rows.evaluateAll((all) =>
         all.map((row) => ['.work-row-name', '.arrow-slide'].map((part) => Math.round(row.querySelector(part)!.getBoundingClientRect().left)).join(' ')),
       )
