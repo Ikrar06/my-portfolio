@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ARRIVE_SCRIPT, ARRIVING, LATE_MS, RESCUE_MS, STAGGER_MS, watchArrivals } from '@/lib/motion/arrive'
+import { ARRIVE_SCRIPT, ARRIVING, LATE_MS, PLAY_MARGIN, RESCUE_MS, STAGGER_MS, watchArrivals } from '@/lib/motion/arrive'
 
 type Report = { target: Element; isIntersecting: boolean; bottom: number }
 
@@ -143,6 +143,33 @@ describe('letting blocks in', () => {
     expect(block('c').hasAttribute('data-seen')).toBe(false)
     expect(observer.watched.has(block('c'))).toBe(true)
     expect(LATE_MS).toBe(1500)
+  })
+
+  it('lets a block that plays as it arrives in only once it stands well inside the window', () => {
+    block('c').setAttribute('data-reveal', 'flow')
+    const observer = stubObserver()
+    const margins: (string | undefined)[] = []
+    const Stub = IntersectionObserver
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class extends Stub {
+        constructor(callback: IntersectionObserverCallback, options: IntersectionObserverInit) {
+          super(callback, options)
+          margins.push(options.rootMargin)
+        }
+      },
+    )
+    document.documentElement.setAttribute('data-motion', '')
+    placeAt('a', window.innerHeight * 0.8)
+    placeAt('b', window.innerHeight + 600)
+    placeAt('c', window.innerHeight * 0.8)
+    watchArrivals()
+    expect(margins).toContain(PLAY_MARGIN)
+    vi.advanceTimersByTime(LATE_MS)
+    expect(block('a').getAttribute('data-seen')).toBe('passed')
+    // In the window but low in it: its words are there, and its start is still to come.
+    expect(block('c').hasAttribute('data-seen')).toBe(false)
+    expect(observer.watched.has(block('c'))).toBe(true)
   })
 
   it('leaves a block that already arrived as it is', () => {

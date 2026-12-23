@@ -36,6 +36,7 @@ const DOWN = '↓'
 const TOGETHER = '·'
 /** A step that is a name in capitals, such as the state of an order. */
 const IDENTIFIER = /^[A-Z][A-Z0-9_]*$/
+export const isIdentifier = (text: string): boolean => IDENTIFIER.test(text)
 
 type Part = { readonly text: string; readonly start: number; readonly end: number }
 
@@ -76,7 +77,7 @@ function readLine(line: string): Line | null {
  */
 function anchorOf(line: Line, column: number): number {
   const last = line.parts.length - 1
-  const states = line.steps.every((step) => step.items.length === 1 && IDENTIFIER.test(step.items[0]))
+  const states = line.steps.every((step) => step.items.length === 1 && isIdentifier(step.items[0]))
   if (!states) return last
   const under = line.parts.findIndex((part) => column >= part.start && column < part.end)
   return under === -1 ? last : under

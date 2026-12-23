@@ -1,317 +1,346 @@
-/* Flow diagrams drawn from the fenced text flows of a case study (components/case-study/flow). */
+/* Flows drawn from the fenced text of a case study (components/case-study/flow). */
 
 /*
- * A flow is an ordered list of its steps laid out as a diagram. Narrow, the
- * steps stand one under another and every line runs down; from 36rem of
- * width the lines of the flow stand side by side in a grid of shared columns
- * (layout.ts), and a line between two of them reaches down, across and down.
- * The lines are 2px, round at the ends, in the secondary ink; the nodes are
- * outlined in the ink; the one accent is the marker that runs the way once.
+ * A flow is one track with a stop for every step, in a panel. Narrow, the
+ * track runs straight down with the words beside it. From 34rem of width the
+ * stops stand in columns, the same on every line, with the words under them;
+ * at the end of a line the track runs out of the panel and comes in again on
+ * the left of the next. The track is laid in the ink; the one accent is the
+ * ball, which stands at the last stop. A branch is a paler siding: the ball
+ * never takes it.
  */
 .flow {
-  --flow-wire: var(--muted);
-  --flow-stroke: 2px;
-  --flow-node-h: 2.75rem;
-  --flow-down: 1.75rem;
-  --flow-across: 2.25rem;
-  --flow-join: 2.75rem;
-  --flow-rail: 1.75rem;
-  /* Clear of the node at either end of a line. */
-  --flow-clear: 0.3125rem;
+  --flow-thick: 3px;
+  --flow-stop: 0.875rem;
+  --flow-ball: 1.5rem;
+  --flow-pad: 1.25rem;
+  /* The height of a line of words. */
+  --flow-words: calc(var(--text-small) * 1.4);
+  /* Where the words start beside the track. */
+  --flow-indent: 2.375rem;
+  /* The middle of a stop, from the corner of its place. */
+  --flow-x: calc(var(--flow-ball) / 2);
+  --flow-y: calc(var(--flow-words) / 2);
+  --flow-row-gap: 1.375rem;
   container: flow / inline-size;
   margin-block: 2em;
 }
 
-.prose .flow-list {
+/* A panel needs more air under a heading than a line of text does. */
+.prose :is(h2, h3, h4) + .flow {
+  margin-top: 1.25em;
+}
+
+@media (min-width: 64rem) {
+  /* As wide as the screens in the text (.prose-shots). */
+  .flow { width: calc(100cqw - var(--toc-width) - var(--body-gap)); }
+}
+
+.prose .flow-track {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  row-gap: var(--flow-down);
+  row-gap: var(--flow-row-gap);
   margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.prose .flow-list > li {
-  margin: 0;
-}
-
-.flow[data-branched] .flow-list {
-  grid-template-columns: var(--flow-rail) minmax(0, 1fr);
-}
-
-.flow[data-branched] .flow-step {
-  grid-column: 2;
-}
-
-.flow-step {
-  position: relative;
-  display: flex;
-}
-
-.flow-node {
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--flow-node-h);
-  padding: 0.5rem 0.875rem;
-  border: var(--flow-stroke) solid var(--fg);
+  padding: 1.5rem var(--flow-pad);
+  overflow: clip;
+  isolation: isolate;
+  border: 1px solid var(--line);
   border-radius: var(--radius-button);
   background: var(--surface);
-  color: var(--fg);
-  font-family: var(--font-mono);
-  font-size: var(--text-data);
-  line-height: 1.45;
-  text-align: center;
-  text-wrap: balance;
-}
-
-/* Things that happen together: one chip each, side by side, and no dot between them. */
-.prose .flow-node-group {
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
   list-style: none;
 }
 
-.prose .flow-node-group > li {
+.prose .flow-track li {
   margin: 0;
 }
 
-.flow-chip {
-  padding: 0.375rem 0.875rem;
-  border: var(--flow-stroke) solid var(--fg);
-  border-radius: var(--radius-chip);
-  background: var(--surface);
+.flow-stop {
+  position: relative;
+  min-width: 0;
+  padding-left: var(--flow-indent);
 }
 
-/* The lines. */
-.flow-wire,
-.flow-rail {
-  pointer-events: none;
-  color: var(--flow-wire);
+/* The words. */
+.prose .flow-label {
+  margin: 0;
+  padding: 0;
+  font-size: var(--text-small);
+  font-weight: 500;
+  line-height: 1.4;
+  list-style: none;
 }
 
-.flow-wire {
+/* A step the text wrote as the middle of a sentence starts like the others. */
+.flow-label:not([data-code], .flow-together)::first-letter {
+  text-transform: uppercase;
+}
+
+.flow-note {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* What a step adds in brackets stands under it. */
+.flow-note:last-child {
+  display: block;
+}
+
+.prose .flow-label[data-code] {
+  font-family: var(--font-mono);
+  font-size: var(--text-data);
+  line-height: var(--flow-words);
+}
+
+/* Things that happen together: a list under one stop, a dot for each as on the stop itself. */
+.flow-together {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.flow-together > li {
+  position: relative;
+  padding-left: 0.875rem;
+}
+
+.flow-together > li::before {
+  content: '';
   position: absolute;
-}
-
-.flow-line,
-.flow-leg {
-  position: absolute;
+  top: calc(var(--flow-words) / 2 - 0.1875rem);
+  left: 0;
+  width: 0.375rem;
+  height: 0.375rem;
   border-radius: var(--radius-chip);
   background: currentColor;
 }
 
-.flow-head {
+/* The track. */
+.flow-wire,
+.flow-ink,
+.flow-ride,
+.flow-elbow {
   position: absolute;
-  width: 0.75rem;
-  height: 0.75rem;
-  overflow: visible;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  pointer-events: none;
 }
 
-/* The marker: only ever seen while it runs. */
-.flow-dot {
-  position: absolute;
-  width: 0.625rem;
-  height: 0.625rem;
-  border-radius: var(--radius-chip);
-  background: var(--signal);
+.flow-wire {
+  background: var(--line);
+}
+
+.flow-ink {
+  inset: 0;
+  background: var(--fg);
+}
+
+.flow-ride {
+  z-index: 2;
+  inset: 0;
   opacity: 0;
-  translate: -50% -50%;
 }
 
-/* Narrow: every line runs down the middle, from under one node to the top of the next. */
-.flow-next,
-.flow-join {
-  left: 0;
-  right: 0;
-  height: var(--flow-down);
+.flow-out {
+  top: var(--flow-y);
+  left: calc(var(--flow-x) - var(--flow-thick) / 2);
+  width: var(--flow-thick);
+  height: calc(100% + var(--flow-row-gap));
 }
 
-.flow-next {
-  top: 100%;
-}
-
-.flow-join {
-  bottom: 100%;
-  --flow-at: 50%;
-}
-
-.flow-next .flow-line,
-.flow-join .flow-leg-in {
-  top: var(--flow-clear);
-  bottom: var(--flow-clear);
-  left: calc(50% - var(--flow-stroke) / 2);
-  width: var(--flow-stroke);
-}
-
-.flow-join .flow-leg-out,
-.flow-join .flow-leg-across {
+.flow-in {
   display: none;
 }
 
-.flow-next .flow-head,
-.flow-join .flow-head {
-  bottom: calc(var(--flow-clear) - 1px);
-  left: calc(var(--flow-at, 50%) - 0.375rem);
-  rotate: 90deg;
+/* A stop, with a little clear ground around it so the track reads as lengths between stops. */
+.flow-station {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--flow-y) - var(--flow-stop) / 2);
+  left: calc(var(--flow-x) - var(--flow-stop) / 2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: var(--flow-stop);
+  min-height: var(--flow-stop);
+  border-radius: var(--radius-chip);
+  background: var(--fg);
+  box-shadow: 0 0 0 4px var(--surface);
 }
 
-.flow-next .flow-dot,
-.flow-join .flow-dot {
+.flow-station[data-together] {
+  padding: 0.25rem;
+}
+
+.flow-dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: var(--radius-chip);
+  background: var(--surface);
+}
+
+.flow-ball {
+  position: absolute;
+  top: 0;
   left: 50%;
+  display: block;
+  width: var(--flow-ball);
+  height: var(--flow-ball);
+  margin: calc(var(--flow-ball) / -2);
+  border-radius: var(--radius-chip);
+  background: var(--accent);
 }
 
-/* A branch is drawn by its rail, not by a line from the step that happens to stand above it. */
-.flow-join[data-branch] {
-  display: none;
+.flow-ball[data-parked] {
+  top: calc(var(--flow-stop) / 2);
+  left: calc(var(--flow-stop) / 2);
 }
 
-.flow-rail {
+.flow-eyes {
+  position: absolute;
+  inset: calc(50% - 0.25rem) calc(50% - 0.375rem);
+}
+
+.flow-eyes::before,
+.flow-eyes::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  width: 0.21875rem;
+  border-radius: var(--radius-chip);
+  background: var(--on-accent);
+}
+
+.flow-eyes::before { left: 0; }
+.flow-eyes::after { right: 0; }
+
+.flow-ride .flow-eyes { translate: 0 0.125rem; }
+
+/* A siding: a paler bend off the track to a hollow stop, with its words beside it. */
+.flow-siding {
   position: relative;
-  grid-column: 1;
-  grid-row: var(--rail-from) / var(--rail-end);
-  --flow-attach: calc(var(--flow-node-h) / 2 - var(--flow-stroke) / 2);
+  margin-top: 0.625rem;
+  color: var(--muted);
 }
 
-.flow-rail .flow-leg-out,
-.flow-rail .flow-leg-in {
-  left: calc(50% - var(--flow-stroke) / 2);
-  height: var(--flow-stroke);
+.prose .flow-siding ol {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.flow-rail .flow-leg-out {
-  top: var(--flow-attach);
-  right: var(--flow-clear);
+.flow-siding li {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
 }
 
-.flow-rail .flow-leg-in {
-  bottom: var(--flow-attach);
-  right: calc(var(--flow-clear) + 1px);
+.flow-siding li::before {
+  content: '';
+  flex: none;
+  width: var(--flow-stop);
+  height: var(--flow-stop);
+  border: var(--flow-thick) solid currentColor;
+  border-radius: var(--radius-chip);
 }
 
-.flow-rail .flow-leg-across {
-  top: var(--flow-attach);
-  bottom: var(--flow-attach);
-  left: calc(50% - var(--flow-stroke) / 2);
-  width: var(--flow-stroke);
+.flow-elbow {
+  z-index: -1;
+  top: -0.625rem;
+  left: calc(var(--flow-x) - var(--flow-thick) / 2 - var(--flow-indent));
+  width: calc(var(--flow-indent) - var(--flow-x));
+  height: calc(0.625rem + (var(--flow-words) + var(--flow-thick)) / 2);
+  border: solid currentColor;
+  border-width: 0 0 var(--flow-thick) var(--flow-thick);
+  border-bottom-left-radius: 0.75rem;
 }
 
-.flow-rail .flow-head {
-  right: calc(var(--flow-clear) - 0.25rem);
-  bottom: calc(var(--flow-node-h) / 2 - 0.375rem);
-}
-
-/* Wide: the lines of the flow side by side in shared columns. */
-@container flow (width >= 36rem) {
-  .prose .flow-list,
-  .flow[data-branched] .flow-list {
-    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-    column-gap: var(--flow-across);
-    row-gap: var(--flow-join);
+/* Wide enough for columns: the stops side by side, the words under them. */
+@container flow (width >= 34rem) {
+  .prose .flow-track {
+    --flow-pad: 1.75rem;
+    --flow-gap: 1.75rem;
+    --flow-row-gap: 2.25rem;
+    /* A stop stands over the first letter of its words. */
+    --flow-x: calc(var(--flow-stop) / 2);
+    grid-template-columns: repeat(var(--mid), minmax(0, 1fr));
+    column-gap: var(--flow-gap);
+    padding-block: 1.75rem;
   }
 
-  .flow .flow-step,
-  .flow[data-branched] .flow-step {
-    grid-row: var(--row);
-    grid-column: var(--column) / span var(--span);
+  .flow-stop {
+    /* What a line with a siding keeps free above the track. */
+    --flow-room: 0rem;
+    --flow-y: calc(var(--flow-room) + var(--flow-ball) / 2);
+    padding-top: calc(var(--flow-y) + var(--flow-ball) / 2 + 0.75rem);
+    padding-left: 0;
   }
 
-  .flow-rail {
-    display: none;
+  .flow-out,
+  .flow-in {
+    top: calc(var(--flow-y) - var(--flow-thick) / 2);
+    height: var(--flow-thick);
   }
 
-  /* The only step of its line stands as wide as its words, in the middle. */
-  .flow-step[data-lone] {
-    justify-content: center;
+  .flow-out {
+    left: var(--flow-x);
+    width: calc(100% + var(--flow-gap));
   }
 
-  .flow-step[data-lone] > .flow-node {
-    flex: 0 1 auto;
-    max-width: 100%;
+  .flow-in {
+    right: calc(100% - var(--flow-x));
+    width: calc(var(--flow-x) + var(--flow-pad) + var(--flow-ball) / 2);
   }
 
-  .flow-next {
-    top: 0;
-    bottom: 0;
-    left: 100%;
-    right: auto;
-    width: var(--flow-across);
-    height: auto;
-  }
+  .flow-station { flex-direction: row; }
 
-  .flow-next .flow-line {
-    top: calc(50% - var(--flow-stroke) / 2);
-    bottom: auto;
-    left: var(--flow-clear);
-    right: var(--flow-clear);
-    width: auto;
-    height: var(--flow-stroke);
-  }
-
-  .flow-next .flow-head {
-    top: calc(50% - 0.375rem);
-    bottom: auto;
-    left: auto;
-    right: calc(var(--flow-clear) - 1px);
-    rotate: none;
-  }
-
-  .flow-next .flow-dot {
+  .flow-ride .flow-ball {
     top: 50%;
     left: 0;
   }
 
-  /* Down from the step above, across to this one if it stands elsewhere, and down into it. */
-  .flow-join,
-  .flow-join[data-branch] {
-    display: block;
-    height: var(--flow-join);
-    --flow-from: calc(50% + var(--reach) * (100% + var(--flow-across)));
+  .flow-ride .flow-eyes { translate: 0.125rem 0; }
+
+  .flow-siding {
+    position: absolute;
+    top: calc(var(--flow-ball) / 2 - var(--flow-words) / 2);
+    left: calc(var(--flow-x) + 1.75rem);
+    width: max-content;
+    margin: 0;
   }
 
-  .flow-join .flow-leg-out,
-  .flow-join .flow-leg-across {
-    display: block;
-  }
+  .prose .flow-siding ol { display: flex; gap: 1rem; }
 
-  .flow-join .flow-leg-out {
-    top: var(--flow-clear);
-    left: calc(var(--flow-from) - var(--flow-stroke) / 2);
-    width: var(--flow-stroke);
-    height: calc(50% - var(--flow-clear) + var(--flow-stroke) / 2);
+  .flow-elbow {
+    top: calc((var(--flow-words) - var(--flow-thick)) / 2);
+    left: calc(-1.75rem - var(--flow-thick) / 2);
+    width: calc(1.75rem + var(--flow-thick) / 2);
+    height: calc(var(--flow-room) + var(--flow-thick) / 2);
+    border-width: var(--flow-thick) 0 0 var(--flow-thick);
+    border-radius: 0.75rem 0 0;
   }
+}
 
-  .flow-join .flow-leg-across {
-    top: calc(50% - var(--flow-stroke) / 2);
-    left: calc(min(var(--flow-from), var(--flow-at)) - var(--flow-stroke) / 2);
-    width: calc(max(var(--flow-from), var(--flow-at)) - min(var(--flow-from), var(--flow-at)) + var(--flow-stroke));
-    height: var(--flow-stroke);
-  }
+/* The track at the ends of a line, by the columns in use: out of the panel on the right, in again on the left. */
+@container flow (34rem <= width < 50rem) {
+  .flow-stop[data-mid~='leaves'] .flow-out { width: calc(100% - var(--flow-x) + var(--flow-pad) + var(--flow-ball) / 2); }
+  .flow-stop[data-mid~='enters'] .flow-in { display: block; }
+  .flow-stop[data-mid~='roomy'] { --flow-room: 2.75rem; }
+  .flow-stop { --flow-line: var(--mid-line); }
+}
 
-  .flow-join .flow-leg-in {
-    top: calc(50% - var(--flow-stroke) / 2);
-  }
-
-  .flow-join .flow-dot {
-    left: var(--flow-from);
-  }
+@container flow (width >= 50rem) {
+  .prose .flow-track { grid-template-columns: repeat(var(--wide), minmax(0, 1fr)); }
+  .flow-stop[data-wide~='leaves'] .flow-out { width: calc(100% - var(--flow-x) + var(--flow-pad) + var(--flow-ball) / 2); }
+  .flow-stop[data-wide~='enters'] .flow-in { display: block; }
+  .flow-stop[data-wide~='roomy'] { --flow-room: 2.75rem; }
+  .flow-stop { --flow-line: var(--wide-line); }
 }
 
 /*
  * Arrival (lib/motion/arrive.ts marks the flow seen when it comes into view).
- * The flow does not rise as a block, as other blocks do: its parts arrive
- * instead, each node in its slot and each line drawn from its start to its
- * end, one beat apart; then the marker runs the main way once.
+ * The panel does not rise as other blocks do, and no word waits: the track is
+ * pale and the ball stands at the first stop. Then it rides the track once,
+ * resting a moment at every stop, and lays the ink behind it.
  */
 @media screen {
   html[data-motion] .prose :is(.flow, .prose-table)[data-reveal]:not([data-seen]) {
@@ -323,171 +352,121 @@
 @media screen and (prefers-reduced-motion: no-preference) {
   html:not([data-calm])[data-motion] {
     .flow {
-      --flow-beat: calc(var(--dur-base) / 2);
-      --flow-run: var(--dur-base);
+      --flow-step: calc(var(--dur-base) * 1.75);
+      --flow-turn: var(--dur-base);
     }
 
-    .flow:not([data-seen]) :is(.flow-node, .flow-line, .flow-leg, .flow-head) {
-      opacity: 0;
+    /* When the ball stands at this stop and goes on. */
+    .flow-stop {
+      --flow-when: calc(var(--dur-slow) + var(--at) * var(--flow-step) + var(--flow-line, 0) * var(--flow-turn));
+    }
+
+    .flow:not([data-seen]) {
+      .flow-ink,
+      .flow-ball[data-parked] { opacity: 0; }
+      .flow-station { background: var(--line); }
+      .flow-label { color: var(--muted); }
+      .flow-stop[data-first] .flow-out .flow-ride { opacity: 1; }
     }
 
     .flow[data-seen]:not([data-seen='passed']) {
-      .flow-node {
-        animation: flow-node var(--dur-base) var(--ease-out) calc(var(--slot) * var(--flow-beat)) both;
-      }
-
-      .flow-line,
-      .flow-leg {
-        animation: flow-draw-down var(--flow-beat) var(--ease-in-out) calc(var(--slot) * var(--flow-beat)) both;
+      .flow-out :is(.flow-ink, .flow-ride) {
+        animation: flow-lay-down var(--flow-step) var(--ease-in-out) var(--flow-when) backwards;
         transform-origin: top;
       }
 
-      .flow-head {
-        animation: flow-head var(--dur-instant) linear calc((var(--slot) + 1) * var(--flow-beat)) both;
+      .flow-out .flow-ride {
+        animation-name: flow-ride-down;
+        animation-fill-mode: none;
       }
 
-      .flow-next .flow-dot,
-      .flow-join .flow-dot {
-        animation: flow-run-down var(--flow-run) var(--ease-in-out) calc(var(--slots) * var(--flow-beat) + var(--run) * var(--flow-run));
-      }
+      .flow-stop[data-first] .flow-out .flow-ride { animation-fill-mode: backwards; }
 
-      /* The rail and a join go out, across, in: a third of the beat each. */
-      :is(.flow-rail, .flow-join) {
-        .flow-leg-out {
-          animation-duration: calc(var(--flow-beat) / 3);
-        }
-
-        .flow-leg-across {
-          animation-duration: calc(var(--flow-beat) / 3);
-          animation-delay: calc((var(--slot) + 1 / 3) * var(--flow-beat));
-        }
-
-        .flow-leg-in {
-          animation-duration: calc(var(--flow-beat) / 3);
-          animation-delay: calc((var(--slot) + 2 / 3) * var(--flow-beat));
-        }
-      }
-
-      .flow-rail .flow-leg-out {
-        animation-name: flow-draw-across;
-        transform-origin: right;
-      }
-
-      .flow-rail .flow-leg-in {
-        animation-name: flow-draw-across;
+      .flow-in :is(.flow-ink, .flow-ride) {
+        animation: flow-lay-in var(--flow-turn) var(--ease-out) calc(var(--flow-when) - var(--flow-turn)) backwards;
         transform-origin: left;
       }
+
+      .flow-in .flow-ride {
+        animation-name: flow-ride-in;
+        animation-fill-mode: none;
+      }
+
+      .flow-station { animation: flow-reach var(--dur-slow) var(--ease-out) var(--flow-when) backwards; }
+      .flow-label { animation: flow-read var(--dur-fast) linear var(--flow-when) backwards; }
+
+      .flow-stop[data-last] .flow-station { animation-name: flow-reach-last; }
+      .flow-ball[data-parked] { animation: flow-park var(--dur-slow) var(--ease-out) var(--flow-when) backwards; }
+      .flow-ball[data-parked] .flow-eyes { animation: flow-blink var(--dur-base) linear calc(var(--flow-when) + var(--dur-hero)); }
     }
 
-    @container flow (width >= 36rem) {
+    @container flow (width >= 34rem) {
       .flow[data-seen]:not([data-seen='passed']) {
-        .flow-next .flow-line {
-          animation-name: flow-draw-across;
+        .flow-out .flow-ink {
+          animation-name: flow-lay-across;
           transform-origin: left;
         }
 
-        .flow-join .flow-leg-across {
-          animation-name: flow-draw-across;
-          transform-origin: right;
-        }
-
-        .flow-join[data-way='right'] .flow-leg-across {
-          transform-origin: left;
-        }
-
-        .flow-next .flow-dot {
-          animation-name: flow-run-across;
-        }
-
-        .flow-join .flow-dot {
-          animation-name: flow-run-join;
-        }
+        .flow-out .flow-ride { animation-name: flow-ride-across; }
       }
     }
   }
 }
 
-/* A node appears in one step, never half transparent, and settles to its size. */
-@keyframes flow-node {
-  from {
-    opacity: 0;
-    scale: 0.9;
-  }
-
-  1% {
-    opacity: 1;
-  }
+/* The ink and the ball keep the same time, so the ink ends under the ball: a rest at the stop, then the way to the next. */
+@keyframes flow-lay-down {
+  0%, 16% { scale: 1 0; }
 }
 
-@keyframes flow-draw-down {
-  from {
-    scale: 1 0;
-  }
+@keyframes flow-ride-down {
+  0%, 16% { translate: 0 0; opacity: 1; }
+  100% { translate: 0 100%; opacity: 1; }
 }
 
-@keyframes flow-draw-across {
-  from {
-    scale: 0 1;
-  }
+@keyframes flow-lay-across {
+  0%, 16% { scale: 0 1; }
 }
 
-/* A head and a marker appear and go in one step, never half there. */
-@keyframes flow-head {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
+@keyframes flow-ride-across {
+  0%, 16% { translate: 0 0; opacity: 1; }
+  100% { translate: 100% 0; opacity: 1; }
 }
 
-@keyframes flow-run-down {
-  from {
-    top: 0;
-    opacity: 1;
-  }
-
-  to {
-    top: 100%;
-    opacity: 1;
-  }
+@keyframes flow-lay-in {
+  0% { scale: 0 1; }
 }
 
-@keyframes flow-run-across {
-  from {
-    left: 0;
-    opacity: 1;
-  }
-
-  to {
-    left: 100%;
-    opacity: 1;
-  }
+@keyframes flow-ride-in {
+  0% { translate: 0 0; opacity: 1; }
+  100% { translate: 100% 0; opacity: 1; }
 }
 
-@keyframes flow-run-join {
-  0% {
-    top: 0;
-    left: var(--flow-from);
-    opacity: 1;
-  }
+/* A stop takes the ink in one step as the ball stands on it, and gives as the ball goes. */
+@keyframes flow-reach {
+  0% { background: var(--line); }
+  1%, 30% { background: var(--fg); scale: 1; }
+  60% { scale: 1.25; }
+}
 
-  35% {
-    top: 50%;
-    left: var(--flow-from);
-  }
+@keyframes flow-reach-last {
+  0% { background: var(--line); }
+  1% { background: var(--fg); }
+}
 
-  65% {
-    top: 50%;
-    left: var(--flow-at);
-  }
+@keyframes flow-read {
+  0% { color: var(--muted); }
+}
 
-  100% {
-    top: 100%;
-    left: var(--flow-at);
-    opacity: 1;
-  }
+/* The ball arrives: it squashes a little against the stop and is round again. */
+@keyframes flow-park {
+  0% { opacity: 0; }
+  1% { opacity: 1; scale: 1; }
+  30% { scale: 1.16 0.88; }
+  62% { scale: 0.95 1.06; }
+}
+
+@keyframes flow-blink {
+  50% { scale: 1 0.1; }
 }
 
 /*

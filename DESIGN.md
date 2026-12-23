@@ -53,7 +53,7 @@ Geist Sans for everything that is read, Geist Mono for what is data: labels, dat
 - **Work card** (`components/landing/work-card.tsx`): words on one side, the scene on the other, on its own ground, sized by the height of the window so it fits one screen.
 - **Work list** (`components/landing/work-list.tsx`): rows that share one highlight block, which slides from row to row under pointer or focus. The same list is the index of projects.
 - **Study** (`components/case-study/`): chip and year, title, one sentence, ways out, scene; the facts at the foot of the first window; problem, approach and result on one card; text beside its contents; numbers, galleries, credits; a compact call to write; previous and next.
-- **Prose figures** (`components/case-study/flow/`, `prose/`): a flow written in a code block is drawn as boxes and wires; a table lays itself down row by row and scrolls by itself when it is too wide.
+- **Prose figures** (`components/case-study/flow/`, `prose/`): a flow written in a code block is drawn as one track with a stop for every step, in columns that hold from line to line; at the end of a line the track leaves the panel on the right and comes in again on the left; the ball rides it once and stands at the last stop; a branch is a paler siding it never takes; a table lays itself down row by row and scrolls by itself when it is too wide.
 - **Closing band** (`components/site/cta-band.tsx`): the full band with the letter scene and the crowd of letters is on the landing page only. Studies end on a small card (`CtaClose`); indexes and the 404 have none.
 - **Footer** (`components/site/footer.tsx`): the same on every page, thin, on ink in both themes, with the switch for less motion.
 

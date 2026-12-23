@@ -1,6 +1,7 @@
 import { isValidElement, type ComponentProps, type ReactNode } from 'react'
 import type { Locale } from '@/i18n/routing'
 import { FlowDiagram } from './flow-diagram'
+import { layoutTrack } from './layout'
 import { parseFlow } from './parse-flow'
 
 /**
@@ -21,5 +22,6 @@ export function bareText(children: ReactNode): string | null {
 export function FencedBlock({ locale, ...props }: FencedBlockProps) {
   const text = bareText(props.children)
   const flow = text === null ? null : parseFlow(text)
-  return flow ? <FlowDiagram flow={flow} locale={locale} /> : <pre {...props} />
+  const track = flow ? layoutTrack(flow) : null
+  return track ? <FlowDiagram track={track} locale={locale} /> : <pre {...props} />
 }

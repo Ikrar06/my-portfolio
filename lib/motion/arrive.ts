@@ -21,6 +21,15 @@ export const ARRIVING = '[data-reveal]:not([data-reveal="print"]), .prose > h2, 
  */
 export const ENTRY_MARGIN = '1000000px 0px -8% 0px'
 
+/**
+ * A block that plays something as it arrives: a flow, whose ball rides its
+ * track once. Nothing on it is hidden while it waits, so it waits until its
+ * top is above this share of the window and the start is not missed.
+ */
+export const PLAYING = '[data-reveal="flow"]'
+const PLAY_LINE = 0.7
+export const PLAY_MARGIN = `1000000px 0px -${Math.round((1 - PLAY_LINE) * 100)}% 0px`
+
 /** Blocks that come into view together are let in this far apart, up to a limit. */
 export const STAGGER_MS = stagger.base * 1000
 export const STAGGER_LIMIT = 4
@@ -50,8 +59,9 @@ export function afterLoad(ms: number, then: () => void): () => void {
   }
 }
 
-/** Whether an element lies in the window or above it, by its layout alone. */
-export const reached = (el: Element): boolean => el.getBoundingClientRect().top < window.innerHeight
+/** Whether an element lies in the window or above it, by its layout alone; one that plays has to lie above its line. */
+export const reached = (el: Element): boolean =>
+  el.getBoundingClientRect().top < window.innerHeight * (el.matches(PLAYING) ? PLAY_LINE : 1)
 
 /**
  * Runs in the document head, before anything is painted. For a person who
@@ -64,16 +74,8 @@ export const ARRIVE_SCRIPT = `(function(){try{var d=document.documentElement,c=m
 
 type Root = Pick<Document, 'querySelectorAll' | 'documentElement'>
 
-/**
- * Watches every arriving block that has not been seen yet and marks it seen
- * when it comes into view. A block already above the window is marked at once,
- * with no arrival: it was passed, not reached. One that no report came for by
- * LATE_MS after load, though it is in the window, is marked passed too.
- * Returns how to stop watching.
- */
-export function watchArrivals(root: Root = document): () => void {
-  if (!root.documentElement.hasAttribute('data-motion') || typeof IntersectionObserver !== 'function') return () => {}
-
+/** Lets each of these blocks in once, when it comes past the margin. */
+function observe(blocks: readonly Element[], rootMargin: string): IntersectionObserver {
   const observer = new IntersectionObserver(
     (entries) => {
       let arriving = 0
@@ -89,20 +91,39 @@ export function watchArrivals(root: Root = document): () => void {
         observer.unobserve(block)
       }
     },
-    { rootMargin: ENTRY_MARGIN, threshold: 0.01 },
+    { rootMargin, threshold: 0.01 },
   )
-  for (const block of root.querySelectorAll(ARRIVING)) if (!block.hasAttribute('data-seen')) observer.observe(block)
+  for (const block of blocks) observer.observe(block)
+  return observer
+}
+
+/**
+ * Watches every arriving block that has not been seen yet and marks it seen
+ * when it comes into view. A block already above the window is marked at once,
+ * with no arrival: it was passed, not reached. One that no report came for by
+ * LATE_MS after load, though it is in the window, is marked passed too.
+ * Returns how to stop watching.
+ */
+export function watchArrivals(root: Root = document): () => void {
+  if (!root.documentElement.hasAttribute('data-motion') || typeof IntersectionObserver !== 'function') return () => {}
+
+  const waiting = [...root.querySelectorAll(ARRIVING)].filter((block) => !block.hasAttribute('data-seen'))
+  const playing = waiting.filter((block) => block.matches(PLAYING))
+  const observers = [
+    ...(playing.length > 0 ? [observe(playing, PLAY_MARGIN)] : []),
+    observe(waiting.filter((block) => !block.matches(PLAYING)), ENTRY_MARGIN),
+  ]
 
   // Nothing in or above the window is held back for good: what no report came for is simply there.
   const cancel = afterLoad(LATE_MS, () => {
     for (const block of root.querySelectorAll(ARRIVING)) {
       if (block.hasAttribute('data-seen') || !reached(block)) continue
       block.setAttribute('data-seen', 'passed')
-      observer.unobserve(block)
+      for (const observer of observers) observer.unobserve(block)
     }
   })
   return () => {
     cancel()
-    observer.disconnect()
+    for (const observer of observers) observer.disconnect()
   }
 }

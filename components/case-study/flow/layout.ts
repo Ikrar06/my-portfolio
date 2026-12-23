@@ -1,115 +1,86 @@
-import type { Flow } from './parse-flow'
+import type { Flow, FlowJoin, FlowStep } from './parse-flow'
 
 /**
- * Where each step of a flow stands and when it is drawn.
+ * Where each stop of a flow stands on its track.
  *
- * Wide, the lines of a flow share one grid of columns, as many as every line
- * can divide evenly, so each line fills the width and an arrow from one line to
- * the next can be measured in columns. A line of one step is centred across the
- * width; a branch stands under the step it leaves. Narrow, every step has a row
- * of its own (styles/flow.css), and a branch is drawn as a rail at the left.
+ * A flow is drawn as one track with a stop for every step. In the text an
+ * arrow down means the same as an arrow to the right, so the lines the writer
+ * broke it into are only lines of text: every step goes on the one track, in
+ * columns that are the same from the first line of the drawing to the last.
+ * At the end of a line the track runs out of the panel and comes in again at
+ * the start of the next, as reading does. A branch is not on the track; it is
+ * a siding that hangs on the stop it leaves.
  *
- * The drawing is counted in slots: each node, then the line out of it, in
- * reading order. The marker that follows runs along the main way only, so its
- * runs are counted apart.
+ * There are two layouts in columns, one for a wide panel and one for a middling
+ * one, and the stylesheet picks between them (styles/flow.css). On a narrow
+ * panel the track runs straight down and none of this is used.
  */
 
-export type StepJoin = {
-  /** How far right of this step the step it comes from stands, in this step's widths. */
-  readonly reach: number
-  readonly branch: boolean
+export type StopPlace = {
+  /** The line of the drawing the stop stands on, from 0. */
+  readonly line: number
+  /** The track runs out of the panel after this stop. */
+  readonly leaves: boolean
+  /** The track comes into the panel before this stop. */
+  readonly enters: boolean
+  /** A siding hangs on this line, so the line keeps room for it above the track. */
+  readonly roomy: boolean
 }
 
-export type StepLayout = {
-  readonly row: number
-  readonly column: number
-  readonly span: number
-  /** The only step of its line, centred across the width. */
-  readonly lone: boolean
-  readonly slot: number
-  readonly join: StepJoin | null
-  readonly joinSlot: number | null
-  readonly joinRun: number | null
-  /** The line to the next step of the same line. */
-  readonly next: { readonly slot: number; readonly run: number } | null
+export type TrackStop = {
+  readonly step: FlowStep
+  readonly wide: StopPlace
+  readonly mid: StopPlace
+  /** The steps of the branch that leaves the track here; none for most stops. */
+  readonly siding: readonly FlowStep[]
 }
 
-/** A branch in the narrow layout: from the row of one step to the row of another, by their place in the list (from 1). */
-export type Rail = { readonly from: number; readonly to: number; readonly slot: number }
-
-export type FlowLayout = {
-  readonly columns: number
-  readonly steps: readonly StepLayout[]
-  readonly rails: readonly Rail[]
-  readonly slots: number
-  readonly runs: number
+export type Track = {
+  readonly stops: readonly TrackStop[]
+  /** The columns of the wide layout and of the middling one. */
+  readonly wide: number
+  readonly mid: number
 }
 
-/** More shared columns than this and the steps are set one to a column instead. */
-const MOST_COLUMNS = 12
+/** Up to this many stops share one line of a wide panel. */
+const ONE_LINE = 5
 
-const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b))
-const lcm = (a: number, b: number): number => (a * b) / gcd(a, b)
-
-type Place = { readonly row: number; readonly column: number; readonly span: number; readonly lone: boolean }
-
-/** The rows that start with a branch, by the step they branch from. */
-function branchSources(flow: Flow): Map<number, number> {
-  return new Map(flow.joins.filter((join) => join.branch).map((join) => [join.to, join.from]))
+/** The columns of a wide panel: one line while it fits, and after that the count that leaves the fewest places empty. */
+export function wideColumns(count: number): number {
+  if (count <= ONE_LINE) return count
+  if (count === 6) return 3
+  const empty = (columns: number) => (columns - (count % columns)) % columns
+  return empty(4) <= empty(5) ? 4 : 5
 }
 
-function columnsOf(flow: Flow, branched: Map<number, number>): { columns: number; even: boolean } {
-  const widths = flow.rows.filter((row) => !branched.has(row[0])).map((row) => row.length)
-  const shared = widths.reduce(lcm, 1)
-  if (shared <= MOST_COLUMNS) return { columns: shared, even: true }
-  return { columns: Math.max(...flow.rows.map((row) => row.length)), even: false }
+/** The columns of a middling panel: threes, or fours where threes would leave one stop alone on the last line; four stops go in pairs. */
+export function midColumns(count: number): number {
+  if (count <= 3) return count
+  if (count === 4) return 2
+  return count % 3 === 1 ? 4 : 3
 }
 
-function placeSteps(flow: Flow): { columns: number; places: Place[] } {
-  const branched = branchSources(flow)
-  const { columns, even } = columnsOf(flow, branched)
-  const places: Place[] = []
-  flow.rows.forEach((row, rowIndex) => {
-    const source = branched.get(row[0])
-    const anchor = source === undefined ? null : places[source]
-    const span = anchor ? anchor.span : even ? columns / row.length : 1
-    const start = anchor ? anchor.column : 1
-    row.forEach((step, offset) => {
-      const column = Math.min(start + offset * span, columns - span + 1)
-      places[step] = { row: rowIndex + 1, column, span, lone: row.length === 1 && !anchor && span === columns }
-    })
-  })
-  return { columns, places }
-}
+const placeOf = (index: number, count: number, columns: number, fork: number | undefined): StopPlace => ({
+  line: Math.floor(index / columns),
+  roomy: fork !== undefined && Math.floor(fork / columns) === Math.floor(index / columns),
+  leaves: index % columns === columns - 1 && index < count - 1,
+  enters: index > 0 && index % columns === 0,
+})
 
-const centre = (place: Place) => place.column - 1 + place.span / 2
-
-/** The join into each step, measured from where the step it comes from stands. */
-function joinsOf(flow: Flow, places: readonly Place[]): (StepJoin | null)[] {
-  return flow.steps.map((_, index) => {
-    const join = flow.joins.find((candidate) => candidate.to === index)
-    if (!join) return null
-    return { reach: (centre(places[join.from]) - centre(places[index])) / places[index].span, branch: join.branch }
-  })
-}
-
-/** Lays a parsed flow out and counts when each of its parts is drawn. */
-export function layoutFlow(flow: Flow): FlowLayout {
-  const { columns, places } = placeSteps(flow)
-  const joins = joinsOf(flow, places)
-  const lastOfRow = new Set(flow.rows.map((row) => row[row.length - 1]))
-  let slot = 0
-  let run = 0
-  const steps = flow.steps.map((_, index): StepLayout => {
-    const join = joins[index]
-    const joinSlot = join ? slot++ : null
-    const joinRun = join && !join.branch ? run++ : null
-    const nodeSlot = slot++
-    const next = lastOfRow.has(index) ? null : { slot: slot++, run: run++ }
-    return { ...places[index], slot: nodeSlot, join, joinSlot, joinRun, next }
-  })
-  const rails = flow.joins
-    .filter((join) => join.branch)
-    .map((join) => ({ from: join.from + 1, to: join.to + 1, slot: steps[join.to].joinSlot ?? 0 }))
-  return { columns, steps, rails, slots: slot, runs: run }
+/** Lays a parsed flow out on its track, or returns null for one it cannot draw truly: a branch that forks again. */
+export function layoutTrack(flow: Flow): Track | null {
+  const forks = flow.joins.filter((join) => join.branch)
+  if (forks.length > 1) return null
+  const fork: FlowJoin | undefined = forks[0]
+  const main = fork ? flow.steps.slice(0, fork.to) : flow.steps
+  const siding = fork ? flow.steps.slice(fork.to) : []
+  const wide = wideColumns(main.length)
+  const mid = midColumns(main.length)
+  const stops = main.map((step, index) => ({
+    step,
+    wide: placeOf(index, main.length, wide, fork?.from),
+    mid: placeOf(index, main.length, mid, fork?.from),
+    siding: index === fork?.from ? siding : [],
+  }))
+  return { stops, wide, mid }
 }

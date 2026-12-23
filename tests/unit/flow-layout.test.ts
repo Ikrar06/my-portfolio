@@ -1,65 +1,67 @@
 import { describe, expect, it } from 'vitest'
-import { layoutFlow } from '@/components/case-study/flow/layout'
+import { layoutTrack, midColumns, wideColumns } from '@/components/case-study/flow/layout'
 import { parseFlow } from '@/components/case-study/flow/parse-flow'
 
 const RESTAURANT = 'PENDING → CONFIRMED → PREPARING → READY → COMPLETED\n    ↓\nCANCELLED\n'
 const UPLOAD = 'Upload\n  ↓\nParse → batch\n  ↓\nInsert\n  ↓\nReview → confirm → charts\n'
 
-describe('layoutFlow', () => {
-  it('shares the columns of a wide flow so every line fills them, a lone step centred across all of them', () => {
-    const layout = layoutFlow(parseFlow(UPLOAD)!)
-    expect(layout.columns).toBe(6)
-    expect(layout.steps.map((step) => [step.row, step.column, step.span])).toEqual([
-      [1, 1, 6],
-      [2, 1, 3],
-      [2, 4, 3],
-      [3, 1, 6],
-      [4, 1, 2],
-      [4, 3, 2],
-      [4, 5, 2],
-    ])
-    expect(layout.steps.map((step) => step.lone)).toEqual([true, false, false, true, false, false, false])
+const track = (text: string) => layoutTrack(parseFlow(text)!)!
+const words = (text: string) => track(text).stops.map((stop) => stop.step.items.join(', '))
+
+describe('the columns of a flow', () => {
+  it('never leaves one step alone on the last line of a laptop', () => {
+    for (let count = 2; count <= 15; count += 1) {
+      const columns = wideColumns(count)
+      expect(columns, `${count}`).toBeLessThanOrEqual(5)
+      if (count > columns) expect(count % columns, `${count} in ${columns}`).not.toBe(1)
+    }
   })
 
-  it('measures how far a join reaches sideways, in the columns of the step it enters', () => {
-    const layout = layoutFlow(parseFlow(UPLOAD)!)
-    // Upload (centre 3) to Parse (centre 1.5), in Parse's span of 3 columns.
-    expect(layout.steps[1].join).toEqual({ reach: 1.5 / 3, branch: false })
-    // batch (centre 4.5) to Insert (centre 3), in Insert's span of 6.
-    expect(layout.steps[3].join).toEqual({ reach: 1.5 / 6, branch: false })
-    expect(layout.steps[0].join).toBeNull()
+  it('gives a tablet three, and four only where three would leave one step alone', () => {
+    expect([2, 3, 4, 5, 6, 7, 8, 9, 10].map(midColumns)).toEqual([2, 3, 2, 3, 3, 4, 3, 3, 4])
+  })
+})
+
+describe('layoutTrack', () => {
+  it('sets the steps of every line of the text on one track, in the order they were written', () => {
+    expect(words(UPLOAD)).toEqual(['Upload', 'Parse', 'batch', 'Insert', 'Review', 'confirm', 'charts'])
+    expect(track(UPLOAD)).toMatchObject({ wide: 4, mid: 4 })
   })
 
-  it('sets a branch under the step it leaves, reaching straight down, and gives it a rail for the narrow layout', () => {
-    const layout = layoutFlow(parseFlow(RESTAURANT)!)
-    expect(layout.columns).toBe(5)
-    const cancelled = layout.steps[5]
-    expect([cancelled.row, cancelled.column, cancelled.span, cancelled.lone]).toEqual([2, 1, 1, false])
-    expect(cancelled.join).toEqual({ reach: 0, branch: true })
-    expect(layout.rails).toEqual([{ from: 1, to: 6, slot: 9 }])
+  it('says on which line of the drawing a stop stands and where the track leaves and enters the panel', () => {
+    const { stops } = track(UPLOAD)
+    expect(stops.map((stop) => stop.wide.line)).toEqual([0, 0, 0, 0, 1, 1, 1])
+    expect(stops.map((stop) => stop.wide.leaves)).toEqual([false, false, false, true, false, false, false])
+    expect(stops.map((stop) => stop.wide.enters)).toEqual([false, false, false, false, true, false, false])
   })
 
-  it('builds the flow in reading order and runs the marker along the main way only', () => {
-    const layout = layoutFlow(parseFlow(RESTAURANT)!)
-    // Each node, then the line out of it; the branch is drawn last.
-    expect(layout.steps.map((step) => step.slot)).toEqual([0, 2, 4, 6, 8, 10])
-    expect(layout.steps.map((step) => step.next?.slot ?? null)).toEqual([1, 3, 5, 7, null, null])
-    expect(layout.steps.map((step) => step.next?.run ?? null)).toEqual([0, 1, 2, 3, null, null])
-    expect(layout.steps[5].joinSlot).toBe(9)
-    expect(layout.slots).toBe(11)
-    expect(layout.runs).toBe(4)
+  it('ends at the last stop: the track does not leave the panel after it, even at the end of a line', () => {
+    const { stops } = track('a → b → c → d\n↓\ne → f → g → h\n')
+    expect(stops[3].wide.leaves).toBe(true)
+    expect(stops[7].wide).toEqual({ line: 1, leaves: false, enters: false, roomy: false })
   })
 
-  it('runs the marker through joins that carry the way on', () => {
-    const layout = layoutFlow(parseFlow(UPLOAD)!)
-    expect(layout.steps.map((step) => step.joinRun)).toEqual([null, 0, null, 2, 3, null, null])
-    expect(layout.runs).toBe(6)
+  it('keeps room above the track only on the line that has a siding', () => {
+    const { stops } = track(RESTAURANT)
+    expect(stops.map((stop) => stop.wide.roomy)).toEqual([true, true, true, true, true])
+    expect(stops.map((stop) => stop.mid.roomy)).toEqual([true, true, true, false, false])
+    expect(track(UPLOAD).stops.some((stop) => stop.wide.roomy || stop.mid.roomy)).toBe(false)
   })
 
-  it('falls back to one column per step when the lines would need too many shared columns', () => {
-    const flow = parseFlow('a → b → c → d\n↓\ne → f → g → h → i\n↓\nj → k → l\n')!
-    const layout = layoutFlow(flow)
-    expect(layout.columns).toBe(5)
-    expect(layout.steps.every((step) => step.span === 1)).toBe(true)
+  it('takes a branch off the track and hangs it on the stop it leaves', () => {
+    const { stops } = track(RESTAURANT)
+    expect(stops).toHaveLength(5)
+    expect(stops[0].siding.map((step) => step.items[0])).toEqual(['CANCELLED'])
+    expect(stops.slice(1).every((stop) => stop.siding.length === 0)).toBe(true)
+  })
+
+  it('keeps the lines after a branch on the branch', () => {
+    const { stops } = track('A → B\n↓\nC → D\n    ↓\nE\n')
+    expect(stops.map((stop) => stop.step.items[0])).toEqual(['A', 'B'])
+    expect(stops[0].siding.map((step) => step.items[0])).toEqual(['C', 'D', 'E'])
+  })
+
+  it('does not draw what it cannot draw truly: a fork on a branch', () => {
+    expect(layoutTrack(parseFlow('A → B\n↓\nC → D\n↓\nE\n')!)).toBeNull()
   })
 })
