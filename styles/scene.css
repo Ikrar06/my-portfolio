@@ -224,13 +224,27 @@ html[data-calm] .scene-hold { display: none; }
   white-space: nowrap;
 }
 
-.scene-caret {
-  display: inline-block;
+.scene-caret,
+.scene-ask [data-caret]::after {
   width: 2px;
   height: 1.1em;
   margin-left: 2px;
-  vertical-align: -0.2em;
   background: var(--accent);
+}
+
+.scene-caret {
+  display: inline-block;
+  vertical-align: -0.2em;
+}
+
+/* In a question that is set in full from the start: after the last letter that shows. */
+.scene-ask [data-stop] { position: relative; }
+
+.scene-ask [data-caret]::after {
+  position: absolute;
+  inset: 50% auto auto 100%;
+  translate: 0 -50%;
+  content: '';
 }
 
 .scene-captions {

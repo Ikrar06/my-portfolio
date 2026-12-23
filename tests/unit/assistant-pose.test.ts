@@ -58,7 +58,21 @@ describe('the story of the assistant', () => {
     expect(poseAt(1.4).ask.typed).toBe(1)
     expect(poseAt(1.4).ball.size).toBe(0)
     expect(poseAt(2.5).ball.size).toBeCloseTo(1)
-    expect(poseAt(2.5).ask.seen).toBe(0)
+    expect(poseAt(2.5).ask.size).toBe(0)
+  })
+
+  it('clears the question away before the ball comes out of it: first the words, then the bubble, then the ball', () => {
+    for (const from of [0, ANSWERED_ROUND]) {
+      const change = steps(1.5, 2.1, 1 / 120).map((t) => poseAt(from + t))
+      expect(change.map(({ ask }) => ask.words)).toContain(1)
+      // Whole while it closes, and never with words on it once it is clearly smaller.
+      for (const { ask } of change.filter(({ ask }) => ask.size < 0.85)) expect(ask.words).toBe(0)
+      // What is left of the bubble by then lies within the ball.
+      for (const { ask } of change.filter(({ ball }) => ball.size > 0.1)) expect([ask.words, ask.size < 0.2]).toEqual([0, true])
+      for (const { ask } of change.filter(({ ball }) => ball.size > 0.75)) expect([ask.words, ask.size]).toEqual([0, 0])
+    }
+    // It has its full size by the time it is on its way.
+    expect(poseAt(2.05).ball.size).toBeCloseTo(1, 1)
   })
 
   it('moves the ball smoothly: it never jumps from one place to another', () => {
@@ -161,7 +175,7 @@ describe('what is written on the parts', () => {
     expect(parts['lit-6'].opacity).toBe(1)
     expect(parts['trail-5'].dash).toBe(0)
     expect(parts['row-3'].opacity).toBeLessThan(parts['row-2'].opacity!)
-    expect(typed).toEqual({ answered: 1, stopped: 0 })
+    expect(typed).toEqual({ answered: 1, stopped: 0, caret: false })
   })
 
   it('shows only the question of the round that is playing', () => {

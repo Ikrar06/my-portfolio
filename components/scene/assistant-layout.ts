@@ -37,8 +37,11 @@ function docs({ fan, swap, pick, eat }: Pose['docs'], sway: number): Record<stri
   return out
 }
 
-/** Every part by name, and how many letters of each question are typed. */
-export function layout(pose: Pose): { parts: Record<string, Part>; typed: { answered: number; stopped: number } } {
+/** How much of each question is typed, and whether the caret stands at the end of it. */
+export type Typed = Record<Pose['round'], number> & { caret: boolean }
+
+/** Every part by name, and how far the questions are typed. */
+export function layout(pose: Pose): { parts: Record<string, Part>; typed: Typed } {
   const { ball, cam, idle, gate, stamp } = pose
   const normal = ((GATE.turn - 90) * Math.PI) / 180
   const parts: Record<string, Part> = {
@@ -72,15 +75,15 @@ export function layout(pose: Pose): { parts: Record<string, Part>; typed: { answ
   }
   for (const round of ['answered', 'stopped'] as const) {
     const on = round === pose.round
-    parts[`ask-${round}`] = { transform: `translate(-50%, -50%) ${px(0, idle.hud)} scale(${n(on ? pose.ask.size : 0)})`, opacity: on ? pose.ask.seen * popped(pose.ask.size) : 0 }
-    parts[`caret-${round}`] = { opacity: pose.ask.caret }
+    parts[`ask-${round}`] = { transform: `translate(-50%, -50%) ${px(0, idle.hud)} scale(${n(on ? pose.ask.size : 0)})`, opacity: on ? popped(pose.ask.size) : 0 }
+    parts[`words-${round}`] = { opacity: pose.ask.words }
   }
   pose.captions.forEach(({ seen, y }, index) => (parts[`caption-${index}`] = { transform: px(0, y), opacity: seen }))
   pose.rows.forEach(({ seen, lit }, index) => (parts[`row-${index}`] = { transform: `translate(${n(10 * (1 - seen))}px, -50%)`, opacity: seen * mix(0.4, 1, lit) }))
   pose.reply.lines.forEach((written, index) => (parts[`line-${index}`] = { transform: `scaleX(${n(written)})` }))
   rounded(parts)
   const typed = (round: Pose['round']) => (round === pose.round ? pose.ask.typed : 0)
-  return { parts, typed: { answered: typed('answered'), stopped: typed('stopped') } }
+  return { parts, typed: { answered: typed('answered'), stopped: typed('stopped'), caret: pose.ask.caret } }
 }
 
 /** Places on the frame as percentages, for what is set over the drawing. */

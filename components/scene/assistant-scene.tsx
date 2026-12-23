@@ -36,17 +36,23 @@ function Check({ name }: { name: keyof typeof CHECK }) {
   )
 }
 
-/** A question in its bubble, letter by letter, so each can be shown in its turn without setting the line again. */
+/**
+ * A question in its bubble, letter by letter, so each can be shown in its turn
+ * without setting the line again. The caret is drawn by the stop it stands at
+ * (styles/scene.css), so it takes no room and goes along with the last letter.
+ */
 function Question({ text, round }: { text: string; round: 'answered' | 'stopped' }) {
   const count = Math.round(still.typed[round] * [...text].length)
   return (
     <p aria-hidden="true" className="scene-ask" {...set(`ask-${round}`, PLACE.ask)}>
-      {[...text].map((letter, index) => (
-        <span key={index} data-letter style={{ opacity: index < count ? 1 : 0 }}>
-          {letter}
-        </span>
-      ))}
-      <span className="scene-caret" {...set(`caret-${round}`)} />
+      <span {...set(`words-${round}`)}>
+        <span data-stop />
+        {[...text].map((letter, index) => (
+          <span key={index} data-stop data-letter style={{ opacity: index < count ? 1 : 0 }}>
+            {letter}
+          </span>
+        ))}
+      </span>
     </p>
   )
 }

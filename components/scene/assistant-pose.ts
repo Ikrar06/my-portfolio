@@ -55,7 +55,12 @@ export const ASK_AT = at(EYE.x, EYE.y - (TOP - START.y) * ZOOM)
 const { rest, recede } = sceneTiming
 
 /** Seconds from the start of a round. */
-const BORN = 1.6
+const ASKED = 1.6
+/** The words go first, then the bubble closes, and out of what is left of it comes the ball. */
+const WORDS_GO = 0.07
+const CLOSES = { from: ASKED + 0.04, lasts: 0.14 } as const
+const BORN = ASKED + 0.16
+const GROWS = 0.3
 /** When the ball leaves for each stop and when it gets there. */
 const RUNS = [
   [1.9, 2.4],
@@ -114,7 +119,7 @@ export type Pose = {
   docs: { fan: number; swap: number; pick: number; eat: number }
   scan: { x: number; seen: number }
   tray: number
-  ask: { size: number; seen: number; typed: number; caret: number }
+  ask: { size: number; words: number; typed: number; caret: boolean }
   captions: readonly Shown[]
   strike: number
   rows: readonly { seen: number; lit: number }[]
@@ -194,9 +199,8 @@ function shown(t: number, from: number, to: number): Shown {
 }
 
 function asked(t: number): Pose['ask'] {
-  const gone = easeExit(along(t, BORN, 0.22))
-  const typing = t < 1.35
-  return { size: plop(t, 0.15) * (1 - 0.85 * gone), seen: 1 - gone, typed: along(t, 0.45, 0.9), caret: typing || (t * 2.5) % 1 < 0.5 ? 1 : 0 }
+  const closed = easeExit(along(t, CLOSES.from, CLOSES.lasts))
+  return { size: plop(t, 0.15) * (1 - closed), words: 1 - along(t, ASKED, WORDS_GO), typed: along(t, 0.45, 0.9), caret: t < ASKED }
 }
 
 const rows = (t: number, pull: number, lit: readonly number[]) => lit.map((value, row) => ({ seen: easeOut(along(t, pull + 0.55 + row * 0.06, 0.35)), lit: value }))
@@ -208,7 +212,7 @@ function answered(t: number): Story {
   const scan = along(t, 7.85, 0.4)
   return {
     cam: camera((u) => rolling(u).y, t, PULL),
-    ball: { ...roll, look: reading ? at(2, 0.3) : roll.look, size: plop(t, BORN, 0.35) * swallow, lid: blink(t), wide: 1 },
+    ball: { ...roll, look: reading ? at(2, 0.3) : roll.look, size: plop(t, BORN, GROWS) * swallow, lid: blink(t), wide: 1 },
     trail: RUNS.map(([leave, arrive]) => swing(along(t, leave, arrive - leave))),
     lit: [RUNS[0][1], 3.75, 4.6, 0, 5.7, 8.15, LAND].map((when) => (when ? easeOut(along(t, when, 0.3)) : 0)),
     teeth: Array.from({ length: 6 }, (_, tooth) => 1 - 0.65 * Math.sin(Math.PI * along(t, 2.38 + tooth * 0.05, 0.28))),
@@ -240,7 +244,7 @@ function stopped(t: number): Story {
     // Up to the gate it is the same story.
     ...answered(Math.min(t, FALL)),
     cam: camera((u) => bouncing(u).y, t, PULL_STOPPED),
-    ball: { ...bouncing(t), size: plop(t, BORN, 0.35), lid: t > SETTLED ? 0.3 : blink(t), wide: startled ? 1.3 : 1 },
+    ball: { ...bouncing(t), size: plop(t, BORN, GROWS), lid: t > SETTLED ? 0.3 : blink(t), wide: startled ? 1.3 : 1 },
     trail: [1, t < FALL ? 0 : (bouncing(t).y - NODE.keyword.y) / (NODE.guard.y - NODE.keyword.y), 0, 0, 0, 0].map((value, index) =>
       index === 0 ? swing(along(t, RUNS[0][0], RUNS[0][1] - RUNS[0][0])) : value,
     ),

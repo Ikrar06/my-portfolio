@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { ANSWERED_ROUND as ROUND } from '../../components/scene/assistant-pose'
 import en from '../../messages/en.json'
 
 const scene = (page: Page) => page.locator('[data-scene="assistant"]')
@@ -52,6 +53,35 @@ test.describe('the assistant’s scene', () => {
     // As the page is sent the whole question stands there, so wait for the script to set it back to this moment.
     await expect.poll(typed).toBeLessThan('When is the tuition deadline?'.length)
     expect(await typed()).toBeGreaterThan(0)
+  })
+
+  test('has its caret right after the last letter that shows, in both languages and both rounds', async ({ page }) => {
+    /** The letters that show, and how far after the last of them the caret begins, in the width of the caret. */
+    const caret = (round: string) =>
+      scene(page).locator(`[data-part="ask-${round}"]`).evaluate((ask) => {
+        const letters = [...ask.querySelectorAll<HTMLElement>('[data-letter]')].filter((letter) => letter.style.opacity === '1')
+        const stops = [...ask.querySelectorAll<HTMLElement>('[data-caret]')]
+        const drawn = stops.map((stop) => {
+          const { left, marginLeft, width, content } = getComputedStyle(stop, '::after')
+          return content === 'none' ? NaN : (stop.offsetLeft + parseFloat(left) + parseFloat(marginLeft) - (letters.at(-1)!.offsetLeft + letters.at(-1)!.offsetWidth)) / parseFloat(width)
+        })
+        return { letters: letters.length, drawn }
+      })
+    for (const path of ['/', '/id']) {
+      for (const [round, from] of [['answered', 0], ['stopped', ROUND]] as const) {
+        const counts: number[] = []
+        for (const t of [0.6, 0.9, 1.1, 1.5]) {
+          await page.goto(`${path}?t=${from + t}`)
+          // As the page is sent no caret stands anywhere: it comes with the script.
+          await expect.poll(async () => (await caret(round)).drawn.length).toBe(1)
+          const { letters, drawn } = await caret(round)
+          expect(drawn[0], `${path} ${round} at ${t}`).toBeGreaterThanOrEqual(0)
+          expect(drawn[0], `${path} ${round} at ${t}`).toBeLessThanOrEqual(1.5)
+          counts.push(letters)
+        }
+        expect(counts).toEqual([...new Set(counts)].sort((a, b) => a - b))
+      }
+    }
   })
 
   for (const width of [320, 360, 390, 768, 1024, 1440]) {
@@ -114,11 +144,11 @@ test.describe('the assistant’s scene', () => {
 
 const part = (page: Page, which: string, name: string) => page.locator(`[data-scene="${which}"] [data-part="${name}"]`)
 const opacity = (page: Page, which: string, name: string) => part(page, which, name).evaluate((el) => Number(getComputedStyle(el).opacity))
-/** Everything a scene writes, so two moments can be compared. */
+/** Everything a scene writes, so two moments can be compared. The server and the browser write a move along one axis differently. */
 const written = (page: Page, which: string) =>
   page.locator(`[data-scene="${which}"]`).evaluate((el) =>
     [...el.querySelectorAll<HTMLElement | SVGElement>('[data-part]')]
-      .map((piece) => `${piece.getAttribute('transform')};${piece.getAttribute('opacity')};${piece.getAttribute('stroke-dashoffset')};${piece.style.cssText};${piece.dataset.part === 'count-text' ? piece.textContent : ''}`)
+      .map((piece) => `${piece.getAttribute('transform')};${piece.getAttribute('opacity')};${piece.getAttribute('stroke-dashoffset')};${piece.style.cssText.replace(/, 0(px|%)\)/g, ')')};${piece.dataset.part === 'count-text' ? piece.textContent : ''}`)
       .join('|'),
   )
 
