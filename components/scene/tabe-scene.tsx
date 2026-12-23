@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import { useLocale } from 'next-intl'
 import { useEffect, useRef } from 'react'
+import type { SceneLoading } from '@/components/scene/featured'
 import { Agent, Bubble, Buildings, Form, Neighbour, Officer, Status } from '@/components/scene/tabe-art'
 import { CODE, COPY, SHOTS } from '@/components/scene/tabe-copy'
 import { partsAt, SHOT_PLACES, STILL } from '@/components/scene/tabe-story'
@@ -76,7 +77,7 @@ function Names({ agent, words }: { agent: string; words: Record<string, string> 
  * it is two real screens of the app alone, which are the one part of this a
  * screen reader is told about.
  */
-export function TabeScene({ name }: { name: string }) {
+export function TabeScene({ name, loading }: { name: string; loading?: SceneLoading }) {
   const copy = COPY[useLocale() as Locale]
   const root = useRef<HTMLDivElement>(null)
   const words: Record<string, string> = {
@@ -108,7 +109,7 @@ export function TabeScene({ name }: { name: string }) {
         <div className="tabe-phones" {...set('phones')}>
           {SHOTS.map((shot, index) => (
             <div key={shot.src} className="tabe-shot" {...set(`shot-${index}`, { left: percent(SHOT_PLACES[index].x, 1), top: percent(SHOT_PLACES[index].y, 1) })}>
-              <Image {...shot} alt={copy.shots[index]} sizes="(min-width: 64rem) 14rem, 45vw" className="h-full w-full" />
+              <Image {...shot} loading={loading} alt={copy.shots[index]} sizes="(min-width: 64rem) 14rem, 45vw" className="h-full w-full" />
             </div>
           ))}
         </div>

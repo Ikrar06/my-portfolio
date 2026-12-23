@@ -12,7 +12,7 @@ import { groundClass } from '@/lib/content/images'
  * led to it. Decoration, like there; what it shows is said in the text.
  */
 export function StudyScene({ slug, name }: { slug: string; name: string }) {
-  const scene = featuredScene(slug, name)
+  const scene = featuredScene(slug, name, 'eager')
   if (!scene) return null
   return (
     <SceneCard ground={scene.ground} slug={slug} name={name}>

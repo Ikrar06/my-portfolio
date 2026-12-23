@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import en from '@/messages/en.json'
 import id from '@/messages/id.json'
 import { CaseStudy } from '@/components/case-study/case-study'
+import { featuredScene } from '@/components/scene/featured'
 import { loadStudy, type Study, type StudySection } from '@/lib/content/study'
 
 vi.mock('next/navigation', () => ({
@@ -326,6 +327,24 @@ describe('CaseStudy', () => {
     expect(strip).toHaveAttribute('tabindex', '0')
     expect(within(strip).getAllByRole('listitem')).toHaveLength(left)
     expect(gallery).toHaveTextContent(String(left))
+  })
+
+  it('loads the picture it opens on at once, and the same one on a card of the landing page only when it is near', async () => {
+    for (const slug of ['sulo', 'tabe-lontara']) {
+      const loading = (root: Element) => [...root.querySelectorAll('[data-scene] img')].map((image) => image.getAttribute('loading'))
+      const { container, unmount } = await renderStudy(slug)
+      const pictures = loading(container)
+      expect(pictures.length, slug).toBeGreaterThan(0)
+      expect(new Set(pictures), slug).toEqual(new Set(['eager']))
+      unmount()
+      const card = render(
+        <NextIntlClientProvider locale="en" messages={en}>
+          {featuredScene(slug, slug)!.visual}
+        </NextIntlClientProvider>,
+      )
+      expect(new Set(loading(card.container)), slug).toEqual(new Set(['lazy']))
+      card.unmount()
+    }
   })
 
   it('keeps calling the images of a design study its final designs', async () => {

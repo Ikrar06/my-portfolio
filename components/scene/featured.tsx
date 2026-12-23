@@ -8,7 +8,10 @@ import { TabeScene } from '@/components/scene/tabe-scene'
 /** What a featured project's card stands on (styles/brand.css, "Roles"). */
 export type FeaturedGround = 'contrast' | 'signal' | 'surface'
 
-type Featured = { ground: FeaturedGround; visual: (name: string) => React.ReactNode }
+/** When a scene's own pictures are fetched: at once where it opens the page, else once they are near. */
+export type SceneLoading = 'eager' | 'lazy'
+
+type Featured = { ground: FeaturedGround; visual: (name: string, loading: SceneLoading) => React.ReactNode }
 
 /**
  * The projects that have a scene drawn for the landing page, the ground each
@@ -19,9 +22,9 @@ type Featured = { ground: FeaturedGround; visual: (name: string) => React.ReactN
  */
 const FEATURED: Record<string, Featured> = {
   'pokja-ai-rag-assistant': { ground: 'contrast', visual: () => <AssistantScene /> },
-  sulo: { ground: 'signal', visual: (name) => <SuloScene name={name} /> },
+  sulo: { ground: 'signal', visual: (name, loading) => <SuloScene name={name} loading={loading} /> },
   'nyc-311-data-mining': { ground: 'surface', visual: () => <ComplaintsScene /> },
-  'tabe-lontara': { ground: 'surface', visual: (name) => <TabeScene name={name} /> },
+  'tabe-lontara': { ground: 'surface', visual: (name, loading) => <TabeScene name={name} loading={loading} /> },
 }
 
 /**
@@ -29,9 +32,9 @@ const FEATURED: Record<string, Featured> = {
  * landing page's own for the projects above, and for the others the
  * one drawn for the study alone. `name` is what the project is called in it.
  */
-export function featuredScene(slug: string, name: string): { ground: FeaturedGround; visual: React.ReactNode } | null {
+export function featuredScene(slug: string, name: string, loading: SceneLoading = 'lazy'): { ground: FeaturedGround; visual: React.ReactNode } | null {
   const featured = FEATURED[slug]
-  if (featured) return { ground: featured.ground, visual: featured.visual(name) }
+  if (featured) return { ground: featured.ground, visual: featured.visual(name, loading) }
   const ground = STUDY_GROUNDS[slug]
   return ground ? { ground, visual: <StudyStory slug={slug} name={name} /> } : null
 }

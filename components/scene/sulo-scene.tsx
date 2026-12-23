@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef } from 'react'
+import type { SceneLoading } from '@/components/scene/featured'
 import { CAMPUS, SOURCES } from '@/components/scene/sulo-copy'
 import { APPS, CAMPUS_AT, CORE, LINES, partsAt, SITES, STILL, TRACKS_IN, TRACKS_OUT, VIEW } from '@/components/scene/sulo-story'
 import { pathOf } from '@/lib/scene/curve'
@@ -63,7 +64,7 @@ function Shell({ index, lit }: { index: number; lit?: boolean }) {
  * here, and without JavaScript, it is the mockup alone, which is the one part
  * of this a screen reader is told about.
  */
-export function SuloScene({ name }: { name: string }) {
+export function SuloScene({ name, loading }: { name: string; loading?: SceneLoading }) {
   const t = useTranslations('work.figures.sulo')
   const study = useTranslations('study')
   const apps = t.raw('apps') as string[]
@@ -145,7 +146,7 @@ export function SuloScene({ name }: { name: string }) {
           ))}
         </div>
         <div className="scene-photo" data-depth={DEPTH.photo} {...set('photo')}>
-          <Image {...MOCKUP} alt={study('coverAlt', { title: name })} sizes="(min-width: 64rem) 40rem, 100vw" className="h-auto w-full" />
+          <Image {...MOCKUP} loading={loading} alt={study('coverAlt', { title: name })} sizes="(min-width: 64rem) 40rem, 100vw" className="h-auto w-full" />
         </div>
       </div>
     </div>
