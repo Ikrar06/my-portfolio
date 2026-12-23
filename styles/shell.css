@@ -227,6 +227,13 @@ html:not([data-theme-wipe])::view-transition { pointer-events: none; }
   animation-duration: var(--dur-base);
 }
 
+/*
+ * One whose other half is out of sight has nothing to turn into. It goes with
+ * its page at once, instead of lying over the next one while it fades.
+ */
+::view-transition-old(.morph-card):only-child,
+::view-transition-old(.morph-scene):only-child { display: none; }
+
 /* The words keep their shape while they go; the empty card may be drawn out. */
 ::view-transition-old(.morph-card) {
   object-fit: cover;

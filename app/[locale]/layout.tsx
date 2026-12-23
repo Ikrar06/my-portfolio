@@ -16,6 +16,7 @@ import { routing } from '@/i18n/routing'
 import { SITE_NAME, SITE_URL } from '@/lib/seo'
 import '../../styles/globals.css'
 import { ARRIVE_SCRIPT } from '@/lib/motion/arrive'
+import { HIDDEN_TRANSITION_SCRIPT } from '@/lib/motion/hidden-transition'
 
 /** Only the two site languages exist; anything else is a 404 at the routing level. */
 export const dynamicParams = false
@@ -47,6 +48,8 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
       <head>
         {/* Before first paint: hold back what arrives on scroll, only where that can be undone. */}
         <script dangerouslySetInnerHTML={{ __html: ARRIVE_SCRIPT }} />
+        {/* Before Next's own scripts, which would report it first. */}
+        <script dangerouslySetInnerHTML={{ __html: HIDDEN_TRANSITION_SCRIPT }} />
       </head>
       <body>
         <ThemeProvider>

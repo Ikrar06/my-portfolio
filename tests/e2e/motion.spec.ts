@@ -43,20 +43,19 @@ test.describe('feedback', () => {
 })
 
 test.describe('from a card to its page', () => {
-  /** The parts of the page the browser moves by itself in the change to `path`. */
-  const moved = async (page: Page, click: () => Promise<void>, path: RegExp) => {
+  /** What the browser animates by itself in the change to `path`: `group(card-sulo) 400`, `old(card-sulo) 220`. */
+  const animated = async (page: Page, click: () => Promise<void>, path: RegExp) => {
     await page.evaluate(() => {
       const start = document.startViewTransition?.bind(document)
       if (!start) return
-      const store = window as unknown as { moved: string[] }
-      store.moved = []
+      const store = window as unknown as { animated: string[] }
       document.startViewTransition = ((...args: Parameters<typeof start>) => {
         const transition = start(...args)
         const read = () => {
-          store.moved = document.getAnimations().flatMap((one) => {
+          store.animated = document.getAnimations().flatMap((one) => {
             const { pseudoElement } = one.effect as KeyframeEffect
             const lasts = Number(one.effect?.getComputedTiming().duration)
-            return pseudoElement?.startsWith('::view-transition-group(') ? [`${pseudoElement.slice(24, -1)} ${lasts}`] : []
+            return pseudoElement?.startsWith('::view-transition-') ? [`${pseudoElement.slice(18)} ${lasts}`] : []
           })
         }
         transition.ready.then(read, () => {})
@@ -66,7 +65,18 @@ test.describe('from a card to its page', () => {
     await click()
     await expect(page).toHaveURL(path)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    return page.evaluate(() => (window as unknown as { moved?: string[] }).moved ?? [])
+    // The new page is there before its transition is; and a page may change without one.
+    const animations = () => (window as unknown as { animated?: string[] }).animated
+    await page.waitForFunction(animations, null, { timeout: 1500 }).catch(() => {})
+    return (await page.evaluate(animations)) ?? []
+  }
+  /** The parts of the page it moves from one place to another. */
+  const moved = async (page: Page, click: () => Promise<void>, path: RegExp) =>
+    (await animated(page, click, path)).flatMap((one) => one.match(/^group\((.+)\) (\S+)$/)?.slice(1).join(' ') ?? [])
+  /** Nothing of a project is left to animate, in a change that did take place. */
+  const leavesNothing = (names: string[]) => {
+    expect(names).toContainEqual(expect.stringContaining('(root)'))
+    expect(names.filter((name) => /\((card|scene)-/.test(name))).toEqual([])
   }
   const open = async (page: Page) => {
     await page.goto('/', { waitUntil: 'networkidle' })
@@ -87,6 +97,50 @@ test.describe('from a card to its page', () => {
     await page.goto('/', { waitUntil: 'networkidle' })
     const names = await moved(page, () => page.locator('#work a[href="/project"]').click(), /\/project$/)
     expect(names.filter((name) => /^(card|scene)-/.test(name))).toEqual([])
+  })
+
+  test.describe('when the other half is out of sight, the card goes with its page', () => {
+    const logo = (page: Page) => page.locator('header nav a[href="/"]').first()
+
+    test('from a study to the first window of the landing page', async ({ page }) => {
+      await page.goto('/project/tabe-lontara', { waitUntil: 'networkidle' })
+      await page.locator('[data-scene]').first().evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+      const names = await animated(page, () => logo(page).click(), /:\d+\/$/)
+      leavesNothing(names)
+    })
+
+    test('from the peek beside the project list', async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name.endsWith('mobile'), 'there is no peek without a pointer that hovers')
+      await page.goto('/project', { waitUntil: 'networkidle' })
+      await page.locator('.work-row', { hasText: 'Tabe Lontara' }).first().hover()
+      await expect(page.locator('.peek[data-on] [data-scene]')).toBeVisible()
+      const names = await animated(page, () => logo(page).click(), /:\d+\/$/)
+      leavesNothing(names)
+    })
+
+    test('from a card to a study that opens on its words', async ({ page }, testInfo) => {
+      test.skip(!testInfo.project.name.endsWith('mobile'), 'on a wide screen the study opens on its scene')
+      const names = await animated(page, await open(page), /\/project\/sulo$/)
+      leavesNothing(names)
+    })
+  })
+
+  test('a change of page the browser gives up in a hidden tab is no error', async ({ page }) => {
+    const errors: string[] = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    const click = await open(page)
+    // What Chrome does when the tab is hidden: the page changes, and the transition is turned down in these words.
+    await page.evaluate(() => {
+      document.startViewTransition = ((options: { update: () => unknown }) => {
+        const done = Promise.resolve().then(() => options.update())
+        const words = 'Transition was aborted because of invalid state. Document hidden'
+        return { ready: Promise.reject(new DOMException(words, 'InvalidStateError')), finished: done, updateCallbackDone: done, skipTransition: () => {}, types: new Set() }
+      }) as unknown as typeof document.startViewTransition
+    })
+    await click()
+    await expect(page).toHaveURL(/\/project\/sulo$/)
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Sulo')
+    expect(errors).toEqual([])
   })
 
   test.describe('with less motion', () => {
