@@ -3,10 +3,10 @@ import en from '../../messages/en.json'
 import id from '../../messages/id.json'
 import { nextControl } from './keys'
 
-// The landing page's selection: three featured studies and seven more. The other seven are in the index.
+// The landing page's selection: three featured studies and eight more. The other seven are in the index.
 const SLUGS = [
   'tabe-lontara', 'sulo', 'pokja-ai-rag-assistant',
-  'iconnet-opex-dashboard', 'cirebon-kuring-cafe', 'smartfarm-tonasa', 'nyc-311-data-mining',
+  'iconnet-opex-dashboard', 'sinora', 'cirebon-kuring-cafe', 'smartfarm-tonasa', 'nyc-311-data-mining',
   'chatbot-pustu', 'absa-financial-news', 'self-driving-car-rl',
 ]
 
@@ -28,7 +28,7 @@ test.describe('selected work', () => {
     const section = page.locator('#work')
     await expect(section.getByRole('heading', { level: 2 })).toHaveText(id.work.title)
     await expect(section).toContainText('Asisten akademik Universitas Hasanuddin')
-    await expect(section).toContainText('Lihat semua 17 proyek')
+    await expect(section).toContainText('Lihat semua 18 proyek')
     await expect(section).not.toContainText(en.work.readCaseStudy)
     await expect(section).not.toContainText('Sensor readings become')
   })

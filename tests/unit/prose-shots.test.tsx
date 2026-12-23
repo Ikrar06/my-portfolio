@@ -30,7 +30,7 @@ describe('images set in the text of a study', () => {
 })
 
 /** The studies whose text has images of its own. */
-const ILLUSTRATED = ['tabe-lontara', 'sulo', 'agent-hub', 'cirebon-kuring-cafe', 'iconnet-opex-dashboard', 'iconnet-sales-dashboard', 'self-driving-car-rl']
+const ILLUSTRATED = ['tabe-lontara', 'sulo', 'agent-hub', 'sinora', 'cirebon-kuring-cafe', 'iconnet-opex-dashboard', 'iconnet-sales-dashboard', 'self-driving-car-rl']
 
 describe('the illustrated studies', () => {
   for (const slug of ILLUSTRATED) {

@@ -1,0 +1,102 @@
+/* The scene of /project/sinora (components/scene/studies/sinora). */
+.scene[data-scene='sinora'] {
+  --scene-w: 480;
+  --scene-h: 428;
+  /* Heard, but not quoted; written, but not sure: there, and quieter than the rest. */
+  --sin-quiet: color-mix(in oklab, var(--fg) 42%, var(--bg));
+
+  & .sin-wave,
+  & .sin-row,
+  & .sin-line,
+  & .sin-link,
+  & .sin-ring,
+  & .sin-flag {
+    fill: none;
+    stroke: var(--fg);
+    stroke-linecap: round;
+  }
+
+  & .sin-ring { stroke-width: 2.8; }
+
+  & .sin-row {
+    stroke: var(--sin-quiet);
+    stroke-width: 14;
+  }
+
+  & .sin-row-lit { stroke: var(--fg); }
+  & .sin-line { stroke-width: 9; }
+  & .sin-line-unsure { stroke: var(--sin-quiet); }
+
+  & .sin-link {
+    stroke: var(--accent);
+    stroke-width: 3.5;
+  }
+
+  & .sin-flag {
+    stroke: var(--accent);
+    stroke-width: 3;
+  }
+
+  & .sin-pointer {
+    fill: var(--fg);
+    stroke: var(--bg);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+
+  /* Names over the drawing: plain mono type. */
+  & .sin-name,
+  & .sin-number,
+  & .sin-button {
+    position: absolute;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+
+  & .sin-number { font-weight: 500; }
+
+  & .sin-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.35em 0.95em;
+    border: 2px solid var(--fg);
+    border-radius: var(--radius-chip);
+    background: var(--fg);
+    color: var(--bg);
+    font-weight: 500;
+  }
+
+  & .sin-button-done {
+    border-color: transparent;
+    background: transparent;
+    color: var(--fg);
+  }
+
+  & .sin-check {
+    width: 0.95em;
+    height: 0.95em;
+  }
+
+  & .sin-check-line {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+@container (max-width: 24rem) {
+  .scene[data-scene='sinora'] {
+    & .sin-name,
+    & .sin-number,
+    & .sin-button { font-size: 0.6875rem; }
+
+    /* On a phone the button keeps clear of the frame round it. */
+    & .sin-button { padding: 0.1em 0.6em; }
+  }
+}

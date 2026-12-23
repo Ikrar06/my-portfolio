@@ -11,6 +11,7 @@ import { GROUND as LockinPasswordManager } from '@/components/scene/studies/lock
 import { GROUND as MyfriendsEmergencySosApp } from '@/components/scene/studies/myfriends-emergency-sos-app/meta'
 import { GROUND as RestaurantManagementSystemApi } from '@/components/scene/studies/restaurant-management-system-api/meta'
 import { GROUND as SelfDrivingCarRl } from '@/components/scene/studies/self-driving-car-rl/meta'
+import { GROUND as Sinora } from '@/components/scene/studies/sinora/meta'
 import { GROUND as SmartfarmTonasa } from '@/components/scene/studies/smartfarm-tonasa/meta'
 
 /**
@@ -32,5 +33,6 @@ export const STUDY_GROUNDS: Record<string, FeaturedGround> = {
   'myfriends-emergency-sos-app': MyfriendsEmergencySosApp,
   'restaurant-management-system-api': RestaurantManagementSystemApi,
   'self-driving-car-rl': SelfDrivingCarRl,
+  sinora: Sinora,
   'smartfarm-tonasa': SmartfarmTonasa,
 }

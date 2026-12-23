@@ -429,11 +429,11 @@ test.describe('case studies', () => {
 
 test.describe('the two indexes', () => {
   for (const [path, messages] of [['', en], ['/id', id]] as const) {
-    test(`${path || '/'}project lists all seventeen studies, each leading to a page that exists`, async ({ page, request }) => {
+    test(`${path || '/'}project lists all eighteen studies, each leading to a page that exists`, async ({ page, request }) => {
       await page.goto(`${path}/project`)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(messages.pages.projectIndex)
       const hrefs = await page.locator('main a.work-row').evaluateAll((links) => links.map((link) => link.getAttribute('href')))
-      expect(hrefs).toHaveLength(17)
+      expect(hrefs).toHaveLength(18)
       for (const href of hrefs) expect((await request.get(href ?? '')).status(), href ?? '').toBe(200)
     })
 

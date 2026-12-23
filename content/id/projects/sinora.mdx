@@ -1,0 +1,81 @@
+---
+title: "SINORA: Notula Rapat yang Menunjuk ke Buktinya"
+slug: "sinora"
+year: 2026
+month: 12
+role: "Layanan AI dan sebagian aplikasi web"
+tools: ["Python", "FastAPI", "Redis", "faster-whisper", "pyannote", "Silero VAD", "BGE-M3", "Qwen3.5 9B", "Gemma 4 12B", "Ollama", "Laravel", "Livewire", "Tailwind CSS", "MySQL", "Docker"]
+skills: ["Pengenalan Suara", "Diarisasi Pembicara", "LLM Berbasis Bukti", "Rekayasa Pipeline", "Evaluasi Model", "Pengembangan Full-Stack"]
+tags: ["speech", "llm", "local-llm", "civic-tech"]
+category: "Sistem LLM"
+duration: "September sampai Desember 2026"
+team: "Tim tiga orang"
+client: "Brida Kota Makassar, mitra proyek mata kuliah rekayasa perangkat lunak"
+summary: "Sistem yang mengubah rekaman rapat tatap muka menjadi draf notula untuk Brida, badan riset dan inovasi daerah Kota Makassar. Tiap paragraf menunjuk ke kutipan asalnya, dan paragraf tanpa bukti kuat menunggu konfirmasi orang. Semua model berjalan di satu GPU lokal."
+challenges: "Di Brida, catatan jalannya rapat masih diketik manual. Model bahasa bisa membuat drafnya, tetapi juga bisa menulis hal yang tidak pernah diucapkan, dan notula resmi tidak punya tempat untuk itu."
+solutions: "Pipeline delapan tahap yang membedakan pembicara, mentranskripsi, menemukan topik, mengambil butir beserta kutipan persisnya, menulis narasi, lalu memeriksanya terhadap transkrip. Di sekelilingnya ada aplikasi web untuk merekam, meninjau sambil mendengar audio, mengonfirmasi, menandatangani, dan menerbitkan."
+impact: "Rekaman publik 59,7 menit selesai diproses dalam 17,8 menit di satu RTX 3060, di bawah target 20 menit. Akurasi terhadap transkrip manusia belum diukur, dan uji bersama mitra belum punya hasil tercatat saat tulisan ini dibuat."
+cover: "/images/sinora/editor.webp"
+final:
+  - "/images/sinora/status-proses.webp"
+  - "/images/sinora/dasbor.webp"
+  - "/images/sinora/pdf.webp"
+  - "/images/sinora/verifikasi.webp"
+captions:
+  "/images/sinora/editor.webp": "Editor: paragraf bernomor di kiri, lalu audio dan transkrip di kanan, dengan kutipan di balik paragraf terpilih yang disorot. Dua bagian masih menunggu konfirmasi."
+  "/images/sinora/status-proses.webp": "Rekaman yang sedang diproses: tahap yang sudah dicapai dan sisa waktunya."
+  "/images/sinora/dasbor.webp": "Dasbor notulis: rapat menurut statusnya, dari dijadwalkan sampai final."
+  "/images/sinora/pdf.webp": "Notula yang sudah terbit sebagai PDF, dengan kop instansi dan kode QR."
+  "/images/sinora/verifikasi.webp": "Halaman publik di balik kode QR: memberi tahu apakah sebuah PDF sama dengan yang terdaftar dan belum diubah."
+metrics:
+  - "17,8 menit untuk memproses rekaman 59,7 menit di satu RTX 3060 12 GB, dengan target 20 menit"
+  - "43 dari 55 istilah instansi tertranskripsi benar dengan glosarium, naik dari 34 tanpa glosarium"
+  - "0,86 detik median jeda transkrip langsung, dan 1,8 detik pada persentil ke-95"
+  - "0 dari 2.660 permintaan gagal dengan sepuluh pengguna aktif selagi AI bekerja"
+githubUrl: "https://github.com/Ikrar06/sinora"
+---
+
+## Bagian yang masih diketik manual
+
+Brida adalah badan riset dan inovasi daerah Kota Makassar. Sistemnya sendiri, SIGAP, sudah mengurus undangan, daftar hadir, dan foto rapat. Yang tersisa adalah catatan jalannya rapat, dan bagian itu masih diketik manual.
+
+SINORA mengisi celah itu. Notulis merekam rapat di browser atau mengunggah berkasnya, lalu menerima draf bernomor untuk ditinjau. Hasilnya bisa ditempel ke SIGAP atau diterbitkan sebagai PDF bertanda tangan.
+
+Kami membangunnya di mata kuliah rekayasa perangkat lunak Universitas Hasanuddin, dengan Brida sebagai mitra. Kami bertiga: satu orang di aplikasi web, satu orang di platform, data, dan pengujian, dan saya di layanan AI. Saya juga membangun sebagian aplikasi web, di antaranya rekaman langsung, pemutar audio di editor, pengelolaan topik, perbandingan versi, halaman verifikasi publik, dan API.
+
+## Dari rekaman menjadi draf
+
+```
+Rekaman → Pembicara dibedakan → Transkrip → Topik
+      ↓
+Butir dengan kutipan persis → Narasi → Diperiksa terhadap transkrip → Draf untuk ditinjau
+```
+
+Rekaman dipisah per pembicara sebelum ditranskripsi, sehingga setiap baris punya pemilik. pyannote membedakan pembicara, dan faster-whisper dengan large-v3-turbo mentranskripsinya. BGE-M3 mencari batas antara satu topik dan topik berikutnya. Qwen3.5 9B, yang disajikan dengan Ollama, mengambil butir dan menulis narasinya, lalu Gemma 4 12B memeriksa apakah ada yang bertentangan.
+
+![](/images/sinora/status-proses.webp)
+
+- **Muat di satu kartu grafis.** Model dimuat bergantian lalu dilepas lagi. Puncaknya 9,7 GB dari kartu 12 GB.
+- **Rekaman tetap lokal.** Browser mengirim audio langsung ke layanan AI, tidak pernah lewat server web, dan semua model berjalan di mesin itu. Instalasi di luar Brida bisa menyalakan model bahasa eksternal. Opsi itu mati secara bawaan, dan audionya tetap lokal meski opsi itu dinyalakan.
+- **Pekerjaan yang gagal tidak mulai dari awal.** Setiap tahap menyimpan hasilnya, jadi percobaan ulang melanjutkan dari tahap terakhir yang berhasil.
+
+## Ada bukti, atau ditandai
+
+Aturan ini dipaksakan oleh kode, bukan hanya diminta lewat prompt. Setiap paragraf wajib membawa kutipan yang disalin persis dari transkrip. Kalau kutipannya tidak cocok, atau paragrafnya menyebut fakta yang tidak ada di transkrip, paragraf itu tidak dibuang dan tidak dipoles. Paragraf itu ditandai.
+
+Di editor, klik pada paragraf melompat ke kutipannya dan ke detik audionya. Selama masih ada bagian bertanda, notula tidak bisa disalin, diajukan untuk ditandatangani, atau diekspor. Notulis mengonfirmasi bagian itu, memperbaikinya, atau menghapusnya.
+
+## Model dipilih dengan aturan yang dibuat lebih dulu
+
+Penantang hanya boleh menggantikan model suara kalau tingkat kesalahannya setidaknya 10% lebih rendah, dengan waktu paling lama 1,5 kali. Qwen3-ASR hanya kurang dari 2% lebih baik dan butuh waktu 4,8 kali, jadi Whisper dipertahankan. Gemma 4 12B juga dicoba sebagai penulis. Tulisannya lebih panjang, tetapi butuh waktu 1,7 kali, dan dua paragrafnya saling bertentangan. Model itu tetap dipakai sebagai pemeriksa.
+
+Memberi model suara glosarium instansi memang membantu: 43 dari 55 istilah keluar dengan benar, dari sebelumnya 34.
+
+## Yang belum diketahui
+
+- **Akurasi.** Word error rate 0,30 membandingkan dua transkrip mesin. Target 0,20 butuh transkrip manusia, dan itu belum ada.
+- **Kelengkapan dan gaya.** Apakah semua keputusan tertangkap, dan seberapa enak narasinya dibaca, perlu dinilai oleh orang.
+- **Sisa yang harus ditinjau.** Pada rapat panjang yang padat angka, 27% paragraf ditandai. Pada rapat singkat bersama mitra, 11%.
+- **Pemakaian di Brida.** Uji penerimaan dan uji kegunaan sudah disusun, tetapi belum punya hasil tercatat saat tulisan ini dibuat.
+
+Rekaman 59,7 menit itu adalah rapat terbuka DPR RI, bukan rapat Brida. Screenshot menampilkan akun demo dan rapat contoh.

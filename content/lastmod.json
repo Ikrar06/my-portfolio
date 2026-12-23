@@ -1,6 +1,6 @@
 {
   "pages": {
-    "/": "2026-12-21",
+    "/": "2026-12-23",
     "/design": "2026-12-21",
     "/design/coder-institute-coordinator": "2026-11-29",
     "/design/eduquest-educational-app-design": "2026-11-29",
@@ -8,7 +8,7 @@
     "/design/nexus-2024": "2026-11-29",
     "/design/recursion-10": "2026-11-29",
     "/design/saung-waste-management-design": "2026-11-29",
-    "/project": "2026-12-21",
+    "/project": "2026-12-23",
     "/project/absa-financial-news": "2026-12-16",
     "/project/agent-hub": "2026-11-29",
     "/project/chatbot-pustu": "2026-11-29",
@@ -23,6 +23,7 @@
     "/project/pokja-ai-rag-assistant": "2026-11-29",
     "/project/restaurant-management-system-api": "2026-11-29",
     "/project/self-driving-car-rl": "2026-11-29",
+    "/project/sinora": "2026-12-23",
     "/project/smartfarm-tonasa": "2026-11-29",
     "/project/sulo": "2026-12-15",
     "/project/tabe-lontara": "2026-12-21"

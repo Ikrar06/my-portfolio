@@ -32,7 +32,7 @@ describe('ProjectList', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(en.pages.projectIndex)
     expect(screen.getByText(en.index.projectLead)).toBeInTheDocument()
     const links = within(screen.getByRole('list')).getAllByRole('link')
-    expect(links).toHaveLength(17)
+    expect(links).toHaveLength(18)
     expect(links.map((link) => link.getAttribute('href'))).toEqual(projects.map((project) => `/project/${project.slug}`))
     links.forEach((link, index) => {
       expect(link).toHaveTextContent(projects[index].title)

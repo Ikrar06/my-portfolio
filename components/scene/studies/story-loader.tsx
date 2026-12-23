@@ -21,6 +21,7 @@ const SCENES: Record<string, React.ComponentType<{ name: string }>> = {
   'myfriends-emergency-sos-app': dynamic(() => import('@/components/scene/studies/myfriends-emergency-sos-app/scene').then((file) => file.Scene)),
   'restaurant-management-system-api': dynamic(() => import('@/components/scene/studies/restaurant-management-system-api/scene').then((file) => file.Scene)),
   'self-driving-car-rl': dynamic(() => import('@/components/scene/studies/self-driving-car-rl/scene').then((file) => file.Scene)),
+  sinora: dynamic(() => import('@/components/scene/studies/sinora/scene').then((file) => file.Scene)),
   'smartfarm-tonasa': dynamic(() => import('@/components/scene/studies/smartfarm-tonasa/scene').then((file) => file.Scene)),
 }
 

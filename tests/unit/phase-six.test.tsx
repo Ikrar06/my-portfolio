@@ -82,7 +82,7 @@ describe('the page for an address that leads nowhere', () => {
 
 describe('the scenes of the case studies', () => {
   it('gives every study outside the landing page\'s three a scene of its own, on one of the site\'s grounds', () => {
-    expect(Object.keys(STUDY_GROUNDS)).toHaveLength(13)
+    expect(Object.keys(STUDY_GROUNDS)).toHaveLength(14)
     for (const [slug, ground] of Object.entries(STUDY_GROUNDS)) {
       expect(['contrast', 'signal', 'surface'], slug).toContain(ground)
       expect(hasScene(slug), slug).toBe(true)

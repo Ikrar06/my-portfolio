@@ -1,0 +1,81 @@
+---
+title: "SINORA: Meeting Minutes That Point to Their Evidence"
+slug: "sinora"
+year: 2026
+month: 12
+role: "AI service, and part of the web app"
+tools: ["Python", "FastAPI", "Redis", "faster-whisper", "pyannote", "Silero VAD", "BGE-M3", "Qwen3.5 9B", "Gemma 4 12B", "Ollama", "Laravel", "Livewire", "Tailwind CSS", "MySQL", "Docker"]
+skills: ["Speech Recognition", "Speaker Diarization", "LLM Grounding", "Pipeline Engineering", "Model Evaluation", "Full-Stack Development"]
+tags: ["speech", "llm", "local-llm", "civic-tech"]
+category: "LLM System"
+duration: "September to December 2026"
+team: "A team of three"
+client: "Brida Kota Makassar, the partner of a software engineering course project"
+summary: "A system that turns the recording of a meeting in the room into draft minutes for Brida, Makassar's research and innovation agency. Each paragraph points to the quote it came from, and one without strong evidence waits for a person to confirm it. Every model runs on one local GPU."
+challenges: "At Brida, the account of how a meeting went is still typed by hand. A language model can draft it, but it can also write down things nobody said, and official minutes have no room for that."
+solutions: "A pipeline of eight stages that tells the speakers apart, transcribes them, finds the topics, takes out the points with their exact quotes, writes the narrative and checks it against the transcript. Around it, a web app to record, review with the audio, confirm, sign and publish."
+impact: "A 59.7-minute public recording is processed in 17.8 minutes on one RTX 3060, inside the 20-minute target. Accuracy against a human transcript has not been measured yet, and testing with the partner had no recorded results when this was written."
+cover: "/images/sinora/editor.webp"
+final:
+  - "/images/sinora/status-proses.webp"
+  - "/images/sinora/dasbor.webp"
+  - "/images/sinora/pdf.webp"
+  - "/images/sinora/verifikasi.webp"
+captions:
+  "/images/sinora/editor.webp": "The editor: numbered paragraphs on the left, and on the right the audio and the transcript, with the quote behind the chosen paragraph marked. Two parts are still waiting to be confirmed."
+  "/images/sinora/status-proses.webp": "A recording being processed: the stage it has reached and the time that is left."
+  "/images/sinora/dasbor.webp": "The note-taker's dashboard: meetings by status, from scheduled to final."
+  "/images/sinora/pdf.webp": "The published minutes as a PDF, with the agency's letterhead and a QR code."
+  "/images/sinora/verifikasi.webp": "The public page behind the QR code: it says whether a PDF is the registered one and unchanged."
+metrics:
+  - "17.8 minutes to process a 59.7-minute recording on one RTX 3060 12 GB, for a target of 20"
+  - "43 of 55 of the agency's terms transcribed right with the glossary, up from 34 without it"
+  - "0.86 seconds of median delay in the live transcript, and 1.8 seconds at the 95th percentile"
+  - "0 of 2,660 requests failed with ten users active while the AI was working"
+githubUrl: "https://github.com/Ikrar06/sinora"
+---
+
+## The part that is still typed by hand
+
+Brida is Makassar's research and innovation agency. Its own system, SIGAP, already takes care of the invitation, the attendance list and the photos of a meeting. What is left is the account of how the meeting went, and that is still typed by hand.
+
+SINORA fills that gap. The note-taker records the meeting in the browser or uploads the file, and gets back a numbered draft to review. The result can be pasted into SIGAP or published as a signed PDF.
+
+We built it in a software engineering course at Universitas Hasanuddin, with Brida as the partner. We were three: one on the web app, one on the platform, data and testing, and me on the AI service. I also built parts of the web app, among them live recording, the editor's audio player, topic editing, version comparison, the public verification page and the API.
+
+## From a recording to a draft
+
+```
+Recording → Speakers told apart → Transcript → Topics
+      ↓
+Points with exact quotes → Narrative → Checked against the transcript → Draft to review
+```
+
+The recording is split by speaker before it is transcribed, so every line has an owner. pyannote tells the speakers apart, and faster-whisper with large-v3-turbo transcribes them. BGE-M3 finds where one topic ends and the next begins. Qwen3.5 9B, served with Ollama, takes out the points and writes the narrative, and Gemma 4 12B checks it for contradictions.
+
+![](/images/sinora/status-proses.webp)
+
+- **It fits on one graphics card.** The models are loaded one after another and released again. The peak is 9.7 GB of a 12 GB card.
+- **The recording stays local.** The browser sends the audio straight to the AI service, never through the web server, and every model runs on that machine. Installations outside Brida can switch on an external language model. It is off by default, and the audio stays local even then.
+- **A failed job does not start over.** Every stage saves its result, so a retry goes on from the last good one.
+
+## Evidence, or a flag
+
+The rule is enforced in code, not only asked for in a prompt. Every paragraph must carry a quote copied exactly from the transcript. When the quote does not hold up, or the paragraph states a fact the transcript does not have, it is not dropped and not smoothed over. It is flagged.
+
+In the editor, a click on a paragraph jumps to its quote and to that second of the audio. While any flagged part is left, the minutes cannot be copied, sent for signing or exported. The note-taker confirms the part, corrects it or deletes it.
+
+## Models chosen by rules set beforehand
+
+A challenger could replace the speech model only with an error rate at least 10% lower, in at most 1.5 times the time. Qwen3-ASR came out less than 2% better and took 4.8 times as long, so Whisper stayed. Gemma 4 12B was tried as the writer too. It wrote more, but took 1.7 times as long, and two of its paragraphs contradicted each other. It stayed on as the checker.
+
+Giving the speech model the agency's glossary did help: 43 of 55 terms came out right instead of 34.
+
+## What is not known yet
+
+- **Accuracy.** The word error rate of 0.30 compares two machine transcripts. The target of 0.20 needs a human transcript, and there is none yet.
+- **Completeness and style.** Whether every decision is caught, and how well the narrative reads, needs people to judge.
+- **How much is left to review.** On the long session, dense with figures, 27% of the paragraphs were flagged. On a short meeting with the partner it was 11%.
+- **Use at Brida.** The acceptance and usability tests are written, but had no recorded results when this was written.
+
+The 59.7-minute recording is a public session of the Indonesian parliament, not a Brida meeting. The screenshots show demo accounts and a sample meeting.

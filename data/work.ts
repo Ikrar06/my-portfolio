@@ -139,10 +139,10 @@ const FEATURED_WORK: readonly Selection[] = [
 ]
 
 /**
- * Seven more, the strongest evidence first: work for a company, work for a
- * client, two live systems, then data and model work. The page is a selection: one
- * system per employer, and nothing whose claims the code does not yet carry.
- * Every other study is in the index.
+ * Eight more, the strongest evidence first: work for a company, for a public
+ * agency and for a client, two live systems, then data and model work. The
+ * page is a selection: one system per employer, and nothing whose claims the
+ * code does not yet carry. Every other study is in the index.
  */
 const LISTED_WORK: readonly Selection[] = [
   {
@@ -152,6 +152,15 @@ const LISTED_WORK: readonly Selection[] = [
     fact: {
       en: 'Four finance workflows moved out of spreadsheets, and every penetration-test finding fixed before rollout.',
       id: 'Empat alur kerja keuangan pindah dari spreadsheet, dan semua temuan uji penetrasi diperbaiki sebelum rilis.',
+    },
+  },
+  {
+    slug: 'sinora',
+    name: { en: 'SINORA meeting minutes', id: 'Notula rapat SINORA' },
+    chips: { en: ['Speech AI', 'Brida Makassar'], id: ['AI suara', 'Brida Makassar'] },
+    fact: {
+      en: 'Each paragraph points to its quote in the recording, and one without evidence waits for a person to confirm it.',
+      id: 'Tiap paragraf menunjuk ke kutipannya di rekaman, dan yang tanpa bukti menunggu konfirmasi orang.',
     },
   },
   {
