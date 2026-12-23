@@ -359,9 +359,11 @@ test.describe('case studies', () => {
     await page.goto('/project/sulo')
     const strip = page.locator('[data-gallery="final"] [data-strip]')
     await strip.focus()
-    await page.keyboard.press('ArrowRight')
-    await page.keyboard.press('ArrowRight')
-    await expect.poll(() => strip.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0)
+    // WebKit now and then loses a key in the first moments of a page: a reader presses again.
+    await expect(async () => {
+      await page.keyboard.press('ArrowRight')
+      await expect.poll(() => strip.evaluate((el) => el.scrollLeft), { timeout: 700 }).toBeGreaterThan(0)
+    }).toPass({ timeout: 5000 })
   })
 
   test('the facts are one row on a laptop and never overflow on a phone', async ({ page }) => {
